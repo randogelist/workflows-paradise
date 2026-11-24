@@ -1,0 +1,662 @@
+# workflows-paradise
+
+`workflows-paradise` is the canonical workflow provider for SPINAL-style formal proof projects.
+
+It defines the architecture that downstream repositories and branches follow. It does **not** contain a mathematical proof payload and it does **not** compile Lean. Its `main` branch is the workflow source of truth; consumer branches pin an exact provider commit before using the protocol.
+
+## Formal current state
+
+| Field | Value |
+|---|---|
+| Provider repository | `randogelist/workflows-paradise` |
+| Canonical provider branch | `main` |
+| Provider version | `1.0.0` |
+| Provider status | `ACTIVE` |
+| Repository role | `WORKFLOW_AUTHORITY` |
+| Mathematical project | `NONE` |
+| Lean source files | `0` |
+| Lean/Lake execution in this repository | `FORBIDDEN` |
+| Assistant-side Lean/Lake execution | `FORBIDDEN` |
+| Authorized Lean execution | `EXTERNAL_NETCUP_ONLY` |
+| GitHub Actions role | `STATIC_VALIDATION + RECEIPT_VERIFICATION + ARTIFACT_PUBLICATION` |
+| Binary protocol | `SPINAL_COMPOSABLE_BINARY_V1` |
+| Downstream provider pin | `REQUIRED` |
+| Workflow inheritance | `EXACT_COMMIT_PIN` |
+| Dummy fixture | `DUMMY_PROVIDER_0000` |
+| Dummy fixture status | `OPEN_CHAIN` |
+| Certified bridge count | `0` |
+| Sealed Spine count | `0` |
+
+The repository currently formalizes the architecture. It makes no claim that any downstream theorem, bridge, endpoint, chain, witness, or seal has been proved.
+
+---
+
+## 1. Authority boundary
+
+This repository is authoritative for:
+
+- command meanings;
+- branch families;
+- scope and target recovery;
+- status transitions;
+- evidence classifications;
+- Netcup work and finalization rules;
+- binary packaging and publication rules;
+- endpoint, bridge, adapter, Spine, seal, and witness registries;
+- downstream workflow synchronization;
+- the distinction between work passes, final passes, published binaries, frozen bridges, and sealed Spines.
+
+It is **not** authoritative for:
+
+- the mathematical content of a downstream project;
+- the truth of a theorem;
+- the correctness of a candidate proof before external verification;
+- the existence of an admitted witness;
+- the availability of a Netcup compiler;
+- the successful compilation of any downstream source revision.
+
+A workflow document never upgrades mathematical evidence by itself.
+
+---
+
+## 2. Main commands
+
+| Command | Meaning |
+|---|---|
+| `Init` | Resolve the downstream repository and branch, read its provider pin, reread this provider's `README.md`, `GPT.txt`, and `INDEX-WORTHY.txt` at the pinned commit, then recover local targets, phase, nodes, bridges, evidence, obstructions, binaries, seals, admissions, and reach. |
+| `local target <T>` | Set the downstream branch-local target without changing its project goal. |
+| `parse` | Enter ordered collection mode. Record input only; do not execute repository, proof, compiler, or publication actions. |
+| `Emit` | Remove only the latest uncompiled collected request. Preserve all earlier state. |
+| `compile` | Process the collected buffer inside the active scope. This command never authorizes local Lean/Lake execution. |
+| `compile branch` | Reconstruct an accessible branch's targets, route, evidence, binaries, obstructions, statuses, and reach. It does not run Lean and does not mutate Git. |
+| `Commit` | Update branch-local control files and indices, then commit and push the authenticated downstream branch. |
+| `CHANGE <G>` | Explicitly replace the downstream project goal. No other command changes it. |
+| `go on` | Continue the current work neutrally. It does not mean compile, create a branch, publish a binary, or change the project goal. |
+| `Sync Workflow` | Compare the downstream provider pin with this repository's current `main`, adopt an explicitly selected provider revision, update the pin and local workflow mirrors, and preserve all mathematics and evidence. |
+| `Reason Sync-Main` | Produce a non-mutating plan for integrating downstream branch material into its local `main`. |
+| `Sync Main` | Integrate selected downstream material into its local `main`, followed by the required re-audits. |
+| `CI call <trigger-id>` | Publish an authenticated exact-source Netcup final pass. GitHub verifies the receipt and package and publishes the unchanged binary artifact; it does not compile Lean. |
+| `BRANCH-AUTHENTICATED` | Single-use authorization for one exact branch, base revision, role, scope, endpoints, target, and merge destination. |
+
+---
+
+## 3. Provider pin contract
+
+Every governed downstream branch should contain a file named:
+
+```text
+WORKFLOW_PROVIDER.json
+```
+
+with an exact pin:
+
+```json
+{
+  "schema": "workflow-provider-pin-v1",
+  "repository": "randogelist/workflows-paradise",
+  "branch": "main",
+  "commit": "<40-hex-provider-commit>",
+  "version": "1.0.0",
+  "sync_status": "PINNED"
+}
+```
+
+The provider branch name is informative. The exact commit is authoritative.
+
+A consumer must not silently track a moving provider branch. A provider update becomes active only after `Sync Workflow` records a new exact commit.
+
+### `Init` order
+
+A governed branch initializes in this order:
+
+```text
+1. resolve downstream repository and branch;
+2. read WORKFLOW_PROVIDER.json;
+3. fetch provider README.md at the exact pinned commit;
+4. fetch provider GPT.txt at the exact pinned commit;
+5. fetch provider INDEX-WORTHY.txt at the exact pinned commit;
+6. read downstream README.md, GPT.txt, and INDEX-WORTHY.txt;
+7. recover project goal, local target, phase, Spine, bridges, evidence,
+   binaries, seals, admission state, and reach;
+8. report unknown or contradictory evidence as an obstruction;
+9. select B-tier, A-tier preparation, discussion, or parse mode.
+```
+
+Unknown evidence is never treated as a pass.
+
+---
+
+## 4. Scope hierarchy
+
+Each downstream project uses three target levels:
+
+```text
+MICRO := assistant-assessed next step
+MESO  := user-stated local target
+MACRO := project goal
+```
+
+Active scope is resolved as:
+
+```text
+ACTIVE_SCOPE := MESO
+                else nonempty MACRO
+                else explicit current task
+```
+
+Changing a local target does not change the project goal. Initializing, compiling a buffer, updating a micro-step, or synchronizing this provider does not change the project goal.
+
+---
+
+## 5. Structural phases
+
+The principal proof-program phases are:
+
+```text
+SPINE_CONSTRUCTION
+BRIDGE_DISCHARGE
+INTEGRATED_SEAL
+ADMISSION_CERTIFICATION
+```
+
+Typical progression:
+
+```text
+nodes and exact interfaces
+        ↓
+conditional chain
+        ↓
+one exact bridge per branch
+        ↓
+frozen compiled bridges
+        ↓
+integrated composition and seal
+        ↓
+optional witness/admission certification
+```
+
+A chain with every bridge individually closed is still not sealed until the combined imports and root composition have been externally audited together.
+
+---
+
+## 6. Branch families
+
+A governed downstream repository should use these branch families:
+
+```text
+main
+│
+├── observer/global/<route-name>
+├── observer/Spine_NNNN/top/<route-name>
+├── observer/Spine_NNNN/bottom/<route-name>
+├── observer/Spine_NNNN/junction/<route-name>
+│
+├── identity_register
+├── unconditional_endpoints
+│
+├── spine/Spine_NNNN/top
+├── spine/Spine_NNNN/bottom
+│
+├── bridge_assembler/Spine_NNNN/top/<source>-to-<destination>
+├── bridge_assembler/Spine_NNNN/bottom/<source>-to-<destination>
+├── bridge_assembler/Spine_NNNN/junction/<source>-to-<destination>
+│
+├── endpoint_recompiler/EPxxxxxx
+├── identity_recompiler/IDxxxxxx
+├── adapter/<adapter-name>
+├── seal/Spine_NNNN
+├── admission/checker
+├── admission/candidate-<id>
+├── admission/search-<name>
+└── archive/...
+```
+
+### Branch rules
+
+- `main` presents architecture, registries, frozen interfaces, integrated status, and released artifacts. It must not contain active unfinished bridge research payloads.
+- Observer branches perform B-tier route discovery only.
+- Spine branches define canonical nodes, endpoint interfaces, exact adjacent signatures, and conditional composition.
+- A Bridge Assembler branch proves exactly one signature: `A_i -> A_(i+1)`.
+- An adapter branch proves an explicit conversion between canonical endpoint families.
+- A seal branch imports exact frozen revisions and audits integrated composition.
+- Admission branches must not mutate a sealed Spine or its frozen bridges.
+
+---
+
+## 7. Evidence tiers
+
+### B-tier
+
+A B-tier result consists of:
+
+```text
+ordered nodes
++ individually reasoned edges
++ explicit premises
++ first obstruction
++ no Lean verification claim
+```
+
+At the first unresolved derivation edge, stop the remaining derivation and record:
+
+```text
+BLOCKED_EDGE
+CAUSE
+UNRESOLVED_REQUIREMENT
+```
+
+An incomplete chain does not yield the root conclusion.
+
+### Prepared
+
+Source and audit surfaces exist but no matching external compiler evidence exists.
+
+### Netcup work pass
+
+A mutable persistent Netcup workspace compiled a candidate and returned diagnostics. It is useful for iteration only.
+
+### Netcup final pass
+
+A clean exact-source finalization compiled and audited one exact Git commit and produced an immutable authenticated receipt and binary package.
+
+### CI-published binary
+
+GitHub authenticated the Netcup receipt, verified exact source and binary hashes, and published the unchanged package as an artifact. GitHub did not run Lean.
+
+### Frozen unconditional bridge
+
+A bridge is frozen only when all of these hold:
+
+```text
+exact signature A_i -> A_(i+1)
+matching canonical endpoint interfaces
+matching source commit and tree
+matching external compilation
+exact theorem type audit
+transitive axiom audit
+no unresolved mathematical premise
+published binary package
+immutable receipt and digest
+```
+
+### Sealed Spine
+
+A Spine is sealed only when all required bridges are frozen and the integrated composition imports those exact frozen packages and passes a final root audit.
+
+---
+
+## 8. Status lattice
+
+```text
+SOURCE_CANDIDATE
+  -> NETCUP_WORK_PASS
+  -> TRIGGER_READY
+  -> NETCUP_FINAL_PASS
+  -> CI_PUBLISHED_BINARY
+  -> FROZEN_UNCONDITIONAL
+  -> SPINE_FRAGMENT_VERIFIED
+  -> SPINE_SEALED
+```
+
+Important non-implications:
+
+```text
+prepared source          != Netcup work pass
+Netcup work pass         != Netcup final pass
+Netcup final pass        != CI-published binary
+CI-published binary      != frozen bridge unless the exact bridge contract holds
+all bridges frozen       != sealed Spine
+conditional closure      != unconditional closure
+clicked chain            != realized clicked chain
+```
+
+Reserved signals:
+
+```text
+🟢                  matching published certification
+🟢 BRIDGE-CLOSED    frozen unconditional bridge
+🟢 ⟐                certified clicked conditional chain
+🟢 !=!              sealed integrated Spine
+!!!!                 final admitted witness/root closure where applicable
+```
+
+No signal may be emitted for queued, running, failed, cancelled, skipped, source-mismatched, type-mismatched, or unaudited work.
+
+---
+
+## 9. Canonical endpoint ABI
+
+Endpoint modules are the stable ABI of the proof graph.
+
+A reusable bridge must reference the exact canonical endpoint constants. It must not copy or recreate them under new names.
+
+Conceptual example:
+
+```lean
+import Project.Spines.Spine_0001.Bottom.BridgeSignatures
+
+namespace Project.Frozen
+
+theorem BR000104 :
+    Project.Spine_0001.Bottom.A3 ->
+    Project.Spine_0001.Bottom.A4 := by
+  -- externally developed and compiled on Netcup
+  ...
+
+end Project.Frozen
+```
+
+The reusable theorem identity includes:
+
+```text
+module name
+fully qualified theorem name
+exact type
+source endpoint name and hash
+destination endpoint name and hash
+Lean toolchain
+Lake manifest
+Mathlib revision
+source tree
+axiom surface
+```
+
+---
+
+## 10. Direct Netcup work
+
+Netcup is the persistent Lean work machine.
+
+Its mutable work lane may:
+
+- keep warm Lake, Mathlib, and project build state;
+- receive small source batches;
+- compile changed modules;
+- return diagnostics directly;
+- preserve Last-Good state;
+- discard failed candidate state;
+- mark a candidate `TRIGGER_READY`.
+
+A mutable work pass cannot by itself certify a bridge, endpoint, chain, seal, or witness.
+
+The provider repository does not invoke Netcup and does not run Lean. Downstream projects implement the transport and finalizer specified here.
+
+---
+
+## 11. Exact Netcup finalization
+
+A finalization operation must use a clean checkout of one exact downstream source commit. It must verify:
+
+```text
+repository and branch
+source commit and Git tree
+clean tracked source
+Lean toolchain
+Lake manifest and dependency revisions
+exact target module
+exact theorem name and type
+transitive axioms
+relevant source hashes
+compiled binary member hashes
+complete archive hash
+```
+
+The final pass produces:
+
+```text
+receipt.json
+receipt.hmac
+bundle.tar.gz
+```
+
+The receipt authenticates the exact compiler result. It is not a claim about a mutable workspace.
+
+---
+
+## 12. GitHub publication role
+
+GitHub Actions must not compile Lean under this architecture.
+
+A publication workflow may:
+
+1. receive a receipt ID and exact downstream source commit;
+2. check out that exact source commit;
+3. verify the source tree and source hashes;
+4. download the immutable Netcup receipt and bundle;
+5. authenticate the receipt;
+6. verify theorem name, exact type, and axiom record;
+7. verify every bundle member and the complete archive digest;
+8. publish the unchanged Netcup package as an Actions artifact or durable release object;
+9. attach a commit status pointing to the publication.
+
+It may not substitute a fresh GitHub compilation for the Netcup final pass.
+
+---
+
+## 13. Composable binary protocol
+
+A frozen proof package should have this logical shape:
+
+```text
+<object-id>-<version>/
+├── receipt.json
+├── receipt.hmac
+├── bundle.tar.gz
+├── manifest.json
+├── lean-toolchain
+├── lake-manifest.json
+├── source/
+├── lib/lean/<canonical-module>.olean
+├── lib/lean/<canonical-module>.ilean
+└── audit/
+    ├── exact-type.txt
+    ├── axioms.txt
+    ├── checker.txt
+    └── file-sha256.txt
+```
+
+The `.olean` contains the imported theorem environment. The `.ilean` supports source and language-server information. A compatible downstream Lean installation imports the frozen module by canonical module name; it does not re-elaborate the internal bridge proof.
+
+Compatibility requires at least:
+
+```text
+exact Lean toolchain
+compatible platform when native objects are included
+same dependency revisions
+same canonical endpoint modules
+same module names and package layout
+verified package digest
+```
+
+---
+
+## 14. Building generalized structures
+
+Frozen bridges can be composed directly:
+
+```text
+frozen bridge A0 -> A1
++ frozen bridge A1 -> A2
++ new composition module
+= verified fragment A0 -> A2
+```
+
+They can also be reused through explicit adapters:
+
+```text
+B2 -> A3
++ frozen bridge A3 -> A4
++ A4 -> B3
+= generalized bridge B2 -> B3
+```
+
+The adapter premises remain explicit. No certificate, typeclass, hidden axiom, or copied endpoint may silently change the bridge signature.
+
+---
+
+## 15. Required downstream registries
+
+A governed project should maintain machine-readable registries for:
+
+```text
+projects
+Spines
+nodes
+endpoint interfaces
+bridges
+identities
+adapters
+binary artifacts
+trigger events
+seals
+admission checkers
+witness candidates
+workflow provider pins
+```
+
+Registries must distinguish:
+
+```text
+proposed
+prepared
+work-pass
+final-pass
+published
+frozen
+integrated
+sealed
+obstructed
+superseded
+archived
+```
+
+---
+
+## 16. Workflow synchronization
+
+Provider changes are developed on proposal branches such as:
+
+```text
+proposal/v1.1.0/<topic>
+```
+
+After review, selected changes merge into provider `main` and increment `VERSION`.
+
+Downstream `Sync Workflow` then:
+
+```text
+1. reads the current provider pin;
+2. reads provider main at a selected new commit;
+3. compares command, status, schema, and protocol changes;
+4. reports conflicts with downstream mathematics or evidence;
+5. updates WORKFLOW_PROVIDER.json;
+6. updates local workflow mirrors and schema copies as needed;
+7. does not modify theorem sources merely because the provider changed;
+8. requires re-audit only where the new provider changes an applicable evidence rule.
+```
+
+Workflow synchronization is not a project-goal change.
+
+---
+
+## 17. Dummy architecture fixture
+
+The repository contains a non-mathematical fixture:
+
+```text
+DUMMY_PROVIDER_0000
+```
+
+Its purpose is to exercise:
+
+- provider pinning;
+- node and bridge registries;
+- status transitions;
+- branch-local state recovery;
+- obstruction reporting;
+- binary-manifest shapes;
+- seal preconditions.
+
+It contains no Lean and asserts no theorem.
+
+Current fixture:
+
+```text
+D0 --DE000[PROPOSED]--> D1 --DE001[PROPOSED]--> D2
+```
+
+```text
+chain status: OPEN_CHAIN
+work passes: 0
+final passes: 0
+published binaries: 0
+frozen bridges: 0 / 2
+sealed: false
+```
+
+---
+
+## 18. Repository map
+
+```text
+README.md
+GPT.txt
+INDEX-WORTHY.txt
+VERSION
+CURRENT_STATE.json
+CUSTOM_INSTRUCTION_SNIPPET.txt
+WORKFLOW_SPECIFICATION.txt
+CHANGELOG.md
+
+provider/
+  ADOPTION.md
+  BRANCH_MODEL.md
+  COMMANDS.md
+  STATUS_MODEL.md
+  SYNC_PROTOCOL.md
+  NETCUP_BINARY_PROTOCOL.md
+
+schemas/
+  WORKFLOW_PROVIDER_PIN.schema.json
+  PROJECT_STATE.schema.json
+  BRANCH_STATE.schema.json
+  NETCUP_FINAL_PASS_RECEIPT.schema.json
+  FROZEN_MODULE_MANIFEST.schema.json
+  SEAL_MANIFEST.schema.json
+
+templates/
+  WORKFLOW_PROVIDER.json
+  PROJECT_STATE.json
+  BRANCH_STATE.json
+  NETCUP_WORK_REQUEST.json
+  FROZEN_MODULE_MANIFEST.json
+  SEAL_MANIFEST.json
+
+dummy/
+  README.md
+  PROJECT_STATE.json
+  BRANCH_STATE.json
+  NODES.json
+  BRIDGES.json
+  SPINE.json
+
+.github/workflows/
+  validate-provider.yml
+```
+
+---
+
+## 19. Adoption rule
+
+A downstream branch is governed by this provider only when it contains an exact `WORKFLOW_PROVIDER.json` pin and its local `Init` report confirms that the provider files were read at that exact commit.
+
+Suggested custom instruction anchor:
+
+```text
+No Lean compilation. Workflow authority:
+https://github.com/randogelist/workflows-paradise
+
+On Init, read README.md, GPT.txt, and INDEX-WORTHY.txt at the exact commit
+pinned by the current branch's WORKFLOW_PROVIDER.json. Never use a moving
+provider branch as evidence. Never fall back to local Lean or Lake execution.
+```
