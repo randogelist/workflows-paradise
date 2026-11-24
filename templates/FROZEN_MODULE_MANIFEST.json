@@ -1,0 +1,15 @@
+{
+  "schema": "frozen-module-manifest-v1",
+  "object_id": "BR000000@1",
+  "kind": "BRIDGE",
+  "module": "Project.Frozen.BR000000",
+  "theorem": "Project.Frozen.BR000000",
+  "exact_type": "A -> B",
+  "source_endpoint": "Project.A",
+  "destination_endpoint": "Project.B",
+  "source_commit": "0000000000000000000000000000000000000000",
+  "receipt_id": "receipt-id",
+  "bundle_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "artifact_locations": [],
+  "status": "CI_PUBLISHED_BINARY"
+}

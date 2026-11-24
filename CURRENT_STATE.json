@@ -1,0 +1,50 @@
+{
+  "schema": "workflow-provider-state-v1",
+  "provider": {
+    "repository": "randogelist/workflows-paradise",
+    "branch": "main",
+    "version": "1.0.0",
+    "status": "ACTIVE",
+    "role": "WORKFLOW_AUTHORITY"
+  },
+  "execution_policy": {
+    "local_lean": "FORBIDDEN",
+    "local_lake": "FORBIDDEN",
+    "assistant_side_lean": "FORBIDDEN",
+    "authorized_external_compiler": "NETCUP_ONLY",
+    "github_actions_lean_compilation": "FORBIDDEN",
+    "github_actions_roles": [
+      "STATIC_VALIDATION",
+      "RECEIPT_VERIFICATION",
+      "HASH_VERIFICATION",
+      "ARTIFACT_PUBLICATION"
+    ]
+  },
+  "architecture": {
+    "binary_protocol": "SPINAL_COMPOSABLE_BINARY_V1",
+    "provider_pin_required": true,
+    "provider_pin_mode": "EXACT_COMMIT",
+    "canonical_endpoint_abi": true,
+    "one_bridge_per_branch": true,
+    "integrated_seal_required": true
+  },
+  "status_lattice": [
+    "SOURCE_CANDIDATE",
+    "NETCUP_WORK_PASS",
+    "TRIGGER_READY",
+    "NETCUP_FINAL_PASS",
+    "CI_PUBLISHED_BINARY",
+    "FROZEN_UNCONDITIONAL",
+    "SPINE_FRAGMENT_VERIFIED",
+    "SPINE_SEALED"
+  ],
+  "dummy_fixture": {
+    "id": "DUMMY_PROVIDER_0000",
+    "status": "OPEN_CHAIN",
+    "nodes": 3,
+    "bridges": 2,
+    "frozen_bridges": 0,
+    "sealed": false,
+    "mathematical_claims": []
+  }
+}

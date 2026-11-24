@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Netcup Final Pass Receipt",
+  "type": "object",
+  "required": ["schema", "receipt_id", "repository", "branch", "source_commit", "source_tree", "toolchain", "lake_manifest_sha256", "mathlib_revision", "target_module", "theorem", "exact_type", "axioms", "source_files", "binary_members", "bundle_sha256", "bundle_bytes", "result"],
+  "properties": {
+    "schema": {"const": "netcup-final-pass-receipt-v1"},
+    "receipt_id": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}$"},
+    "repository": {"type": "string"},
+    "branch": {"type": "string"},
+    "source_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "source_tree": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "toolchain": {"type": "string"},
+    "lake_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "mathlib_revision": {"type": "string"},
+    "target_module": {"type": "string"},
+    "theorem": {"type": "string"},
+    "exact_type": {"type": "string"},
+    "source_endpoint": {"type": ["string", "null"]},
+    "destination_endpoint": {"type": ["string", "null"]},
+    "axioms": {"type": "array", "items": {"type": "string"}},
+    "source_files": {"type": "array", "items": {"type": "object", "required": ["path", "sha256"]}},
+    "binary_members": {"type": "array", "items": {"type": "object", "required": ["path", "sha256", "bytes"]}},
+    "bundle_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "bundle_bytes": {"type": "integer", "minimum": 1},
+    "result": {"const": "PASS"}
+  }
+}

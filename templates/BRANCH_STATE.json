@@ -1,0 +1,10 @@
+{
+  "schema": "governed-branch-state-v1",
+  "branch": "main",
+  "role": "MAIN",
+  "active_scope": "PROJECT_0000",
+  "local_target": null,
+  "evidence_status": "NONE",
+  "obstructions": [],
+  "provider_pin_file": "WORKFLOW_PROVIDER.json"
+}

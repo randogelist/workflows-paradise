@@ -1,0 +1,8 @@
+{
+  "schema": "workflow-provider-pin-v1",
+  "repository": "randogelist/workflows-paradise",
+  "branch": "main",
+  "commit": "0000000000000000000000000000000000000000",
+  "version": "1.0.0",
+  "sync_status": "PINNED"
+}

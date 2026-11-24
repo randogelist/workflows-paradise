@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Governed Branch State",
+  "type": "object",
+  "required": ["schema", "branch", "role", "active_scope", "local_target", "evidence_status", "obstructions"],
+  "properties": {
+    "schema": {"const": "governed-branch-state-v1"},
+    "branch": {"type": "string"},
+    "role": {"enum": ["MAIN", "OBSERVER", "SPINE", "BRIDGE_ASSEMBLER", "ENDPOINT_RECOMPILER", "IDENTITY_RECOMPILER", "ADAPTER", "SEAL", "ADMISSION", "ARCHIVE", "DUMMY"]},
+    "active_scope": {"type": "string"},
+    "local_target": {"type": ["string", "null"]},
+    "evidence_status": {"enum": ["NONE", "B_TIER", "PREPARED", "NETCUP_WORK_PASS", "TRIGGER_READY", "NETCUP_FINAL_PASS", "CI_PUBLISHED_BINARY", "FROZEN_UNCONDITIONAL", "SPINE_FRAGMENT_VERIFIED", "SPINE_SEALED"]},
+    "obstructions": {"type": "array", "items": {"type": "object"}},
+    "provider_pin_file": {"type": "string"}
+  }
+}

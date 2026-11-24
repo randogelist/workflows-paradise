@@ -1,0 +1,10 @@
+{
+  "schema": "governed-project-state-v1",
+  "project_id": "PROJECT_0000",
+  "project_goal": null,
+  "structural_phase": "SPINE_CONSTRUCTION",
+  "active_spine": null,
+  "status": "OPEN",
+  "provider_pin": "WORKFLOW_PROVIDER.json",
+  "notes": []
+}

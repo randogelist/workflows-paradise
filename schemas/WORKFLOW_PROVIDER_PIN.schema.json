@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Workflow Provider Pin",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "repository", "branch", "commit", "version", "sync_status"],
+  "properties": {
+    "schema": {"const": "workflow-provider-pin-v1"},
+    "repository": {"const": "randogelist/workflows-paradise"},
+    "branch": {"const": "main"},
+    "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "sync_status": {"enum": ["PINNED", "UPDATE_AVAILABLE", "CONFLICT", "SUPERSEDED"]}
+  }
+}

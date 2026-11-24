@@ -1,0 +1,16 @@
+{
+  "schema": "governed-branch-state-v1",
+  "branch": "main",
+  "role": "DUMMY",
+  "active_scope": "DUMMY_PROVIDER_0000",
+  "local_target": "Register exact proposed edges",
+  "evidence_status": "B_TIER",
+  "obstructions": [
+    {
+      "blocked_edge": "DE000",
+      "cause": "No implementation or external evidence",
+      "unresolved_requirement": "Provide a source candidate before any work pass"
+    }
+  ],
+  "provider_pin_file": "SELF_MAIN"
+}

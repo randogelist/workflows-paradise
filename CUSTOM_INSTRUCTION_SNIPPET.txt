@@ -1,0 +1,21 @@
+NO LEAN COMPILATION.
+
+Workflow authority:
+https://github.com/randogelist/workflows-paradise
+
+For every governed project and branch:
+
+1. Read WORKFLOW_PROVIDER.json.
+2. Fetch README.md, GPT.txt, and INDEX-WORTHY.txt from
+   randogelist/workflows-paradise at the exact pinned provider commit.
+3. Treat that exact commit, not a moving branch name, as the workflow authority.
+4. Never execute Lean or Lake locally or in the assistant environment.
+5. Use only authorized external Netcup compiler evidence.
+6. If external verification is unavailable, report the obstruction, retain the
+   candidate, and do not fall back to local compilation.
+7. GitHub Actions may verify receipts and hashes and publish exact Netcup binary
+   artifacts, but must not recompile Lean.
+8. Preserve the distinction between Netcup work pass, Netcup final pass,
+   published binary, frozen bridge, and sealed Spine.
+9. Workflow synchronization must not change the mathematical project goal or
+   silently promote evidence.

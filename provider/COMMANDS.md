@@ -1,0 +1,58 @@
+# Command contract
+
+This document expands the canonical command semantics. Downstream branches may add local commands, but they must not redefine these commands incompatibly.
+
+## `Init`
+
+`Init` is a state-recovery command, not a compiler command.
+
+It must:
+
+1. resolve the downstream repository, branch, and commit;
+2. read `WORKFLOW_PROVIDER.json`;
+3. fetch provider `README.md`, `GPT.txt`, and `INDEX-WORTHY.txt` at the exact pin;
+4. read the downstream control files;
+5. recover the project goal, local target, phase, nodes, bridges, evidence, binaries, seals, admissions, and reach;
+6. report contradictions and unknown evidence;
+7. leave the project goal unchanged;
+8. perform no Lean/Lake execution.
+
+## `local target <T>`
+
+Sets the branch-local mesoscopic target. It does not replace the project goal.
+
+## `parse`
+
+Enters ordered collection mode. Repository, compiler, and publication actions are deferred.
+
+## `Emit`
+
+Removes only the most recent uncompiled request from the collection buffer.
+
+## `compile`
+
+Processes the ordered buffer within the active scope. The term `compile` refers to processing instructions, not running Lean locally. Any Lean execution must be delegated to the authorized external Netcup lane.
+
+## `compile branch`
+
+Reconstructs an accessible branch's state and reports its evidence. It cannot mutate Git, change the goal, or run Lean.
+
+## `Commit`
+
+Synchronizes local control files and indices, commits, and pushes the currently authenticated branch.
+
+## `CHANGE <G>`
+
+The only command that replaces the project goal.
+
+## `go on`
+
+Continues the present task neutrally. It does not imply compilation, branch creation, goal change, or publication.
+
+## `Sync Workflow`
+
+Moves a downstream branch from one exact provider revision to another. It must report semantic changes before updating the pin. It must not alter theorem content merely because the provider changed.
+
+## `CI call <trigger-id>`
+
+Invokes final publication of an existing authenticated Netcup final pass. GitHub verifies and publishes; it does not compile Lean.

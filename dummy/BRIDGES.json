@@ -1,0 +1,28 @@
+{
+  "schema": "dummy-bridges-v1",
+  "project_id": "DUMMY_PROVIDER_0000",
+  "bridges": [
+    {
+      "id": "DE000",
+      "source": "D0",
+      "destination": "D1",
+      "signature": "D0 -> D1",
+      "status": "PROPOSED",
+      "work_pass": false,
+      "final_pass": false,
+      "published_binary": false,
+      "frozen": false
+    },
+    {
+      "id": "DE001",
+      "source": "D1",
+      "destination": "D2",
+      "signature": "D1 -> D2",
+      "status": "PROPOSED",
+      "work_pass": false,
+      "final_pass": false,
+      "published_binary": false,
+      "frozen": false
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Governed Project State",
+  "type": "object",
+  "required": ["schema", "project_id", "project_goal", "structural_phase", "active_spine", "status"],
+  "properties": {
+    "schema": {"const": "governed-project-state-v1"},
+    "project_id": {"type": "string"},
+    "project_goal": {"type": ["string", "null"]},
+    "structural_phase": {"enum": ["SPINE_CONSTRUCTION", "BRIDGE_DISCHARGE", "INTEGRATED_SEAL", "ADMISSION_CERTIFICATION"]},
+    "active_spine": {"type": ["string", "null"]},
+    "status": {"enum": ["OPEN", "CONDITIONAL", "CLICK_CANDIDATE", "CLICKED_CHAIN", "REALIZED", "SEAL_CANDIDATE", "SEALED", "OBSTRUCTED", "ARCHIVED"]},
+    "provider_pin": {"type": "string"},
+    "notes": {"type": "array", "items": {"type": "string"}}
+  }
+}

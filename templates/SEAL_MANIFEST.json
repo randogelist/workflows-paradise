@@ -1,0 +1,12 @@
+{
+  "schema": "spine-seal-manifest-v1",
+  "spine_id": "Spine_0000@1",
+  "root_theorem": "Project.root",
+  "root_type": "A0 -> AX",
+  "frozen_objects": [{"object_id": "BR000000@1", "source_commit": "0000000000000000000000000000000000000000", "bundle_sha256": "0000000000000000000000000000000000000000000000000000000000000000"}],
+  "source_commit": "0000000000000000000000000000000000000000",
+  "receipt_id": "seal-receipt-id",
+  "bundle_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "axioms": [],
+  "status": "SPINE_SEALED"
+}

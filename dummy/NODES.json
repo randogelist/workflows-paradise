@@ -1,0 +1,9 @@
+{
+  "schema": "dummy-nodes-v1",
+  "project_id": "DUMMY_PROVIDER_0000",
+  "nodes": [
+    {"id": "D0", "meaning": "dummy source", "formalized": false},
+    {"id": "D1", "meaning": "dummy intermediate", "formalized": false},
+    {"id": "D2", "meaning": "dummy destination", "formalized": false}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "schema": "netcup-work-request-v1",
+  "request_id": "WORK-0000",
+  "repository": "owner/repository",
+  "branch": "branch/name",
+  "source_commit": "0000000000000000000000000000000000000000",
+  "mode": "FAST_DIAGNOSTIC",
+  "target_module": "Project.Module",
+  "target_theorem": "Project.theorem",
+  "expected_type": "A -> B",
+  "batch_files": [],
+  "promote_last_good_on_success": false,
+  "finalization_requested": false
+}

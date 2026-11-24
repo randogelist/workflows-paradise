@@ -1,0 +1,14 @@
+{
+  "schema": "governed-project-state-v1",
+  "project_id": "DUMMY_PROVIDER_0000",
+  "project_goal": "D0 -> D2",
+  "structural_phase": "SPINE_CONSTRUCTION",
+  "active_spine": "DummySpine_0000",
+  "status": "OPEN",
+  "provider_pin": "SELF_MAIN",
+  "notes": [
+    "Documentation-only fixture",
+    "No Lean source",
+    "No mathematical claim"
+  ]
+}

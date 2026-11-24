@@ -1,0 +1,12 @@
+{
+  "schema": "dummy-spine-v1",
+  "id": "DummySpine_0000",
+  "project_id": "DUMMY_PROVIDER_0000",
+  "route": ["D0", "D1", "D2"],
+  "bridge_ids": ["DE000", "DE001"],
+  "chain_status": "OPEN_CHAIN",
+  "conditional_closure": false,
+  "clicked": false,
+  "realized": false,
+  "sealed": false
+}

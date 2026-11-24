@@ -1,0 +1,99 @@
+WORKFLOWS-PARADISE INDEX
+========================
+
+[PROVIDER]
+  repository: randogelist/workflows-paradise
+  canonical branch: main
+  version: 1.0.0
+  status: ACTIVE
+  role: canonical workflow authority
+  mathematical claims: NONE
+
+[EXECUTION-POLICY]
+  local Lean: FORBIDDEN
+  local Lake: FORBIDDEN
+  assistant-side Lean: FORBIDDEN
+  authorized external Lean: NETCUP_ONLY
+  GitHub Actions Lean compilation: FORBIDDEN
+  GitHub Actions role:
+    static validation
+    authenticated receipt verification
+    source and binary hash verification
+    unchanged artifact publication
+
+[PROVIDER-PIN]
+  required downstream file: WORKFLOW_PROVIDER.json
+  authoritative selector: exact provider commit
+  moving main reference: NOT EVIDENCE
+  sync command: Sync Workflow
+
+[STATUS-LATTICE]
+  SOURCE_CANDIDATE
+    -> NETCUP_WORK_PASS
+    -> TRIGGER_READY
+    -> NETCUP_FINAL_PASS
+    -> CI_PUBLISHED_BINARY
+    -> FROZEN_UNCONDITIONAL
+    -> SPINE_FRAGMENT_VERIFIED
+    -> SPINE_SEALED
+
+[BRANCH-FAMILIES]
+  main
+  observer/...
+  spine/Spine_NNNN/top
+  spine/Spine_NNNN/bottom
+  bridge_assembler/Spine_NNNN/<layer>/<source>-to-<destination>
+  endpoint_recompiler/EPxxxxxx
+  identity_recompiler/IDxxxxxx
+  adapter/<name>
+  seal/Spine_NNNN
+  admission/...
+  archive/...
+
+[BINARY-PROTOCOL]
+  name: SPINAL_COMPOSABLE_BINARY_V1
+  Netcup output:
+    receipt.json
+    receipt.hmac
+    bundle.tar.gz
+  importable payload:
+    canonical .olean modules
+    supporting .ilean modules
+    exact source and audit metadata
+
+[DUMMY-PROVIDER-0000]
+  route: D0 -> D1 -> D2
+  bridges: DE000, DE001
+  bridge status: PROPOSED, PROPOSED
+  chain status: OPEN_CHAIN
+  Netcup work passes: 0
+  Netcup final passes: 0
+  published binaries: 0
+  frozen bridges: 0 / 2
+  sealed: FALSE
+  mathematical claims: NONE
+
+[PRIMARY-DOCUMENTS]
+  README.md
+  GPT.txt
+  WORKFLOW_SPECIFICATION.txt
+  CURRENT_STATE.json
+  CUSTOM_INSTRUCTION_SNIPPET.txt
+
+[SCHEMAS]
+  schemas/WORKFLOW_PROVIDER_PIN.schema.json
+  schemas/PROJECT_STATE.schema.json
+  schemas/BRANCH_STATE.schema.json
+  schemas/NETCUP_FINAL_PASS_RECEIPT.schema.json
+  schemas/FROZEN_MODULE_MANIFEST.schema.json
+  schemas/SEAL_MANIFEST.schema.json
+
+[VALIDATION]
+  workflow: .github/workflows/validate-provider.yml
+  Lean execution: NONE
+  checks:
+    JSON parsing
+    provider version consistency
+    required file presence
+    absence of Lean project files and Lean source
+    dummy fixture consistency

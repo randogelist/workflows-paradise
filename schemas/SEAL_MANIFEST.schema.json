@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Spine Seal Manifest",
+  "type": "object",
+  "required": ["schema", "spine_id", "root_theorem", "root_type", "frozen_objects", "source_commit", "receipt_id", "bundle_sha256", "status"],
+  "properties": {
+    "schema": {"const": "spine-seal-manifest-v1"},
+    "spine_id": {"type": "string"},
+    "root_theorem": {"type": "string"},
+    "root_type": {"type": "string"},
+    "frozen_objects": {"type": "array", "minItems": 1, "items": {"type": "object"}},
+    "source_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "receipt_id": {"type": "string"},
+    "bundle_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "axioms": {"type": "array", "items": {"type": "string"}},
+    "status": {"const": "SPINE_SEALED"}
+  }
+}
