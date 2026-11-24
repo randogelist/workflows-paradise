@@ -1,8 +1,9 @@
 name: "[WORKFLOW-PROVIDER][STATIC-VALIDATION]"
 
+# This repository is documentation-only. Validation is manual because the
+# current private-repository account cannot allocate a GitHub-hosted runner.
+# The job performs no Lean or Lake command.
 on:
-  push:
-  pull_request:
   workflow_dispatch:
 
 permissions:
