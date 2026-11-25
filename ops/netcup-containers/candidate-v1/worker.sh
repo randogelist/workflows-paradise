@@ -11,8 +11,8 @@ operation=${1:-}
 [ "$#" -gt 0 ] || fail OPERATION_REQUIRED
 shift
 case "${SPINAL_TOOLCHAIN:-}" in
-  leanprover/lean4:v4.33.0|leanprover/lean4:v4.33.1) ;;
-  *) fail EXACT_433_TOOLCHAIN_REQUIRED ;;
+  leanprover/lean4:v4.33.0) ;;
+  *) fail EXACT_4330_TOOLCHAIN_REQUIRED ;;
 esac
 expected=${SPINAL_TOOLCHAIN#leanprover/lean4:v}
 check_toolchain() {

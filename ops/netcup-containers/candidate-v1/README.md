@@ -3,8 +3,10 @@
 This is an additive implementation candidate under provider v1.6.0,
 not an installed manager, a new admission policy, or a proof result.
 
-Reuse an administrator-reviewed existing Linux amd64 Lean 4.33.0 or
-4.33.1 image matching the project's exact toolchain. No Lean source
+Initial deployment target: exactly leanprover/lean4:v4.33.0 on Linux amd64.
+Reuse an administrator-reviewed existing image matching that version.
+Lean 4.33.1 and other versions are outside this initial deployment; do not
+change existing project pins or reuse incompatible compiled objects. No Lean source
 compilation, no per-Leaner reinstall. Select an exact base manifest digest
 and image config ID, verify its package/native ABI and toolchain inventory,
 and instantiate the image lock. The Methboke Dockerfile referenced in the
@@ -18,7 +20,7 @@ The preferred zero-rebuild variant mounts worker.sh read-only at
 /opt/spinal/worker.sh into the exact reviewed base. Alternatively the thin
 Dockerfile adds just this wrapper, with no RUN instructions and no package
 or compiler installation. The independent Netcup administrator/manager
-must choose and verify the exact base and resulting image identity before
+must choose and verify the exact 4.33.0 base and resulting image identity before
 starting any worker. Do not build or run this image from a GitHub CI job.
 
 The actual compiler is the exact verified distribution at /opt/lean/bin,

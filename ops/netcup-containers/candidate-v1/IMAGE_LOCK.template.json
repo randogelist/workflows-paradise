@@ -3,10 +3,9 @@
   "candidate_only": true,
   "profile": "SPINAL_CONTAINER_V1",
   "toolchain_candidates": [
-    "leanprover/lean4:v4.33.0",
-    "leanprover/lean4:v4.33.1"
+    "leanprover/lean4:v4.33.0"
   ],
-  "selected_toolchain": null,
+  "selected_toolchain": "leanprover/lean4:v4.33.0",
   "base_image_reference": null,
   "base_image_manifest_digest": null,
   "base_image_config_id": null,
@@ -17,7 +16,7 @@
   "toolchain_inventory_sha256": null,
   "dependency_inventory_sha256": null,
   "environment_lock_sha256": null,
-  "wrapper_sha256": "fb78f6e5d58fe758d1e0989f437b40b8e7b559750f00db6d53e88728ab567753",
+  "wrapper_sha256": "25e72f045a8b62ab42649208b19d9eb887c3c993d5e22dcd7ca1cf50d56e00b8",
   "reference_existing_image_recipe": {
     "repository": "randogelist/Methboke",
     "commit": "fb78468d9a9e3b6586b06b3461d485a4127a37e3",
