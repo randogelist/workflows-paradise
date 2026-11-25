@@ -1,5 +1,7 @@
 # Global Leaner pool protocol
 
+**v1.13.0 extension:** [LEANER_BRANCH_UNCONDITIONAL_FLAG.md](LEANER_BRANCH_UNCONDITIONAL_FLAG.md) adds the mandatory authenticated branch flag readback before terminal closure/release and the GPT worker signal for newly explicitly adopted v1.13 native jobs. Prior exact pins unchanged.
+
 **Profile scope (v1.8.0):** For newly explicitly adopted native sessions, [COMPILE_ONCE_PROTOCOL.md](COMPILE_ONCE_PROTOCOL.md) is authoritative for certification, publication, observation and release. Earlier CI job, repeated rebuild and replay requirements apply only to legacy pinned CI profiles. All shared source, dependency, scope, proof-audit and safety requirements remain in force. No automatic migration.
 
 

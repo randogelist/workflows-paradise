@@ -101,6 +101,19 @@ no automatic transport change or fallback. See
 
 
 
+
+## Branch-authenticated unconditionality (v1.13.0)
+
+After certified binary publication and durable registry admission, the
+trusted Netcup manager writes a branch-local unconditional flag at the
+authorized `.spinal/UNCONDITIONAL.json` path, as a metadata-only child
+of the certified source commit. Read back the exact flag, commit and
+evidence before returning BRIDGE-CLOSED and releasing the Leaner. GPT
+observes matching authenticated terminal status and independently checks
+the exact branch flag before emitting **🟢 BRIDGE-CLOSED**. No flag, no
+sign; no scope or Spine promotion. Existing exact pins and five routes
+unchanged. See [branch flag protocol](provider/LEANER_BRANCH_UNCONDITIONAL_FLAG.md). Runtime NOT_VERIFIED.
+
 ## Autonomous identity finalization (v1.12.0)
 
 On recognition of the exact locked implication, Netcup automatically
@@ -270,7 +283,7 @@ A confirmed timeout of the current matching Leaner session CI run (or a session-
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.12.0` |
+| Provider version | `1.13.0` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |

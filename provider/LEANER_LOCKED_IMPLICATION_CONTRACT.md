@@ -1,5 +1,7 @@
 # LEANER_LOCKED_IMPLICATION_CONTRACT
 
+**v1.13.0 extension:** [LEANER_BRANCH_UNCONDITIONAL_FLAG.md](LEANER_BRANCH_UNCONDITIONAL_FLAG.md) adds the mandatory authenticated branch flag readback before terminal closure/release and the GPT worker signal for newly explicitly adopted v1.13 native jobs. Prior exact pins unchanged.
+
 **v1.12.0 extension:** [LEANER_IDENTITY_FINALIZATION.md](LEANER_IDENTITY_FINALIZATION.md) specifies the Mathlib-free closing evidence and atomic library admission for new explicitly adopted native sessions. Existing exact pins and five-route v5 API remain unchanged.
 
 **v1.10.0 minimal frontend override:** [LEANER_MINIMAL_API_PROTOCOL.md](LEANER_MINIMAL_API_PROTOCOL.md) specifies the four public operations, reset fencing, and Lean 4.33.0 default for new explicitly adopted v1.10 native sessions. Existing exact pins unchanged. Locked autonomous closing remains binding.

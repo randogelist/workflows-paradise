@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "1.12.0",
+    "version": "1.13.0",
     "status": "ACTIVE",
     "role": "WORKFLOW_AUTHORITY"
   },
@@ -592,6 +592,26 @@
       "release_separate": true,
       "public_api_unchanged": true,
       "old_pins_unchanged": true,
+      "admission_enabled": false,
+      "deployment": "NOT_VERIFIED",
+      "evidence_promotion": false
+    },
+    "branch_unconditional_flag": {
+      "protocol": "provider/LEANER_BRANCH_UNCONDITIONAL_FLAG.md",
+      "flag_schema": "schemas/LEANER_BRANCH_UNCONDITIONAL_FLAG.schema.json",
+      "status_template": "templates/LEANER_BRANCH_FLAG_STATUS.json",
+      "default_for_explicit_v1_13_adoption": true,
+      "default_flag_path": ".spinal/UNCONDITIONAL.json",
+      "flag_writer": "TRUSTED_NETCUP_MANAGER",
+      "flag_after_final_publication_and_registry": true,
+      "flag_metadata_only_child_of_certified_source": true,
+      "flag_requires_exact_remote_readback": true,
+      "gpt_worker_sign": "🟢 BRIDGE-CLOSED",
+      "worker_requires_matching_authenticated_status_and_remote_branch_flag": true,
+      "terminal_requires_flag": true,
+      "release_after_flag": true,
+      "old_pins_unchanged": true,
+      "public_api_unchanged": true,
       "admission_enabled": false,
       "deployment": "NOT_VERIFIED",
       "evidence_promotion": false

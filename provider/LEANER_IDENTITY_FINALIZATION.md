@@ -1,5 +1,7 @@
 # LEANER_IDENTITY_FINALIZATION
 
+**v1.13.0 extension:** [LEANER_BRANCH_UNCONDITIONAL_FLAG.md](LEANER_BRANCH_UNCONDITIONAL_FLAG.md) adds the mandatory authenticated branch flag readback before terminal closure/release and the GPT worker signal for newly explicitly adopted v1.13 native jobs. Prior exact pins unchanged.
+
 Normative extension for newly explicitly adopted v1.12.0 native
 Mathlib-free library sessions. Preserve the v1.9 locked implication
 contract, v1.10 reset lifecycle and v1.11 five-route API/library policy.

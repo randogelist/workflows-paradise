@@ -1,0 +1,22 @@
+{
+  "schema": "spinal-branch-flag-status-v1",
+  "template_only": true,
+  "branch_flag": {
+    "project_repository": null,
+    "assigned_branch": null,
+    "contract_sha256": null,
+    "source_commit": null,
+    "source_tree": null,
+    "flag_path": ".spinal/UNCONDITIONAL.json",
+    "flag_commit": null,
+    "flag_tree": null,
+    "flag_sha256": null,
+    "flag_verification_receipt_sha256": null,
+    "unconditional_flag": null,
+    "evidence_status": null,
+    "remote_readback_verified": null
+  },
+  "worker_signal": null,
+  "proof_evidence": false,
+  "deployment": "NOT_VERIFIED"
+}

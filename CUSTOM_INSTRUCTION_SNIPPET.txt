@@ -190,3 +190,10 @@ For every governed project and branch:
     persist BRIDGE-CLOSED and safely release. No GPT commit or extra API.
     A -> B is not proof of B. See provider/LEANER_IDENTITY_FINALIZATION.md. Old pins unchanged;
     runtime NOT_VERIFIED.
+
+37. v1.13 native branch unconditional flag: Netcup writes and verifies
+    the authorized branch-local flag after final certification, actual
+    publication and registry admission. GPT only emits 🟢 BRIDGE-CLOSED
+    on matching authenticated terminal status and independently verified
+    current branch flag. Missing/stale/mismatched evidence => no sign.
+    See provider/LEANER_BRANCH_UNCONDITIONAL_FLAG.md. Earlier exact pins unchanged; runtime NOT_VERIFIED.

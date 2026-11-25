@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.12.0
+  version: 1.13.0
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -340,3 +340,11 @@ WORKFLOWS-PARADISE INDEX
   Mathlib-free final receipt: schemas/NETCUP_LIBRARY_FINAL_PASS_RECEIPT.schema.json
   manifest: schemas/SPINAL_LIBRARY_PACKAGE_MANIFEST.schema.json; fixture: templates/LEANER_IDENTITY_FINALIZATION.json
   five routes unchanged; deployment NOT_VERIFIED; old pins unchanged
+
+[LEANER_BRANCH_UNCONDITIONAL_FLAG]
+  Netcup-only branch flag after exact certification/publication/index, metadata-only CAS and readback
+  GPT sign 🟢 BRIDGE-CLOSED only after matching authenticated terminal status and independently verified current branch flag
+  default authorized .spinal/UNCONDITIONAL.json; no sign from source commit, logs, or stale flag
+  protocol: provider/LEANER_BRANCH_UNCONDITIONAL_FLAG.md
+  schema: schemas/LEANER_BRANCH_UNCONDITIONAL_FLAG.schema.json; status fixture: templates/LEANER_BRANCH_FLAG_STATUS.json
+  five routes and prior pins unchanged; runtime NOT_VERIFIED
