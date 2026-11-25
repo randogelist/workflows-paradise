@@ -1,0 +1,42 @@
+{
+  "schema": "spinal-locked-implication-contract-v1",
+  "template_only": true,
+  "profile": "NATIVE_LOCKED_AUTO_CLOSE",
+  "contract_sha256": null,
+  "project_repository": null,
+  "assigned_bridge_branch": null,
+  "bridge_id": null,
+  "expected_branch_head": null,
+  "baseline_tree": null,
+  "provider_commit": null,
+  "lease_sha256": null,
+  "generation": null,
+  "authorized_principal": null,
+  "source_endpoint": {
+    "declaration": null,
+    "canonical_identity_sha256": null,
+    "dependency_lock_sha256": null
+  },
+  "target_endpoint": {
+    "declaration": null,
+    "canonical_identity_sha256": null,
+    "dependency_lock_sha256": null
+  },
+  "designated_bridge_declaration": null,
+  "exact_elaborated_type_sha256": null,
+  "premise_contract_sha256": null,
+  "allowed_axiom_policy_sha256": null,
+  "b_tier_derivation_sha256": null,
+  "environment_lock_sha256": null,
+  "dependency_lock_sha256": null,
+  "authorized_proof_paths": [],
+  "approved_artifact_destination": null,
+  "visibility_scope": null,
+  "layout_contract_sha256": null,
+  "automatic_close": true,
+  "mandatory_closing_recompile": true,
+  "annotation_interval_seconds": 30,
+  "gpt_commit_required": false,
+  "admission_enabled": false,
+  "deployment": "NOT_VERIFIED"
+}

@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "1.8.0",
+    "version": "1.9.0",
     "status": "ACTIVE",
     "role": "WORKFLOW_AUTHORITY"
   },
@@ -413,7 +413,7 @@
     "native_compile_once": {
       "schema": "spinal-compile-once-policy-v1",
       "profile": "NATIVE_COMPILE_ONCE",
-      "default_for_explicit_new_native_adoption": true,
+      "default_for_explicit_new_native_adoption": false,
       "legacy_pins_unchanged": true,
       "authoritative_host": "INDEPENDENT_NETCUP_SERVICE",
       "final_build_identity": [
@@ -451,7 +451,38 @@
       "default_tail_lines": 15,
       "compiler_admission": false,
       "evidence_promotion": false,
-      "deployment": "NOT_VERIFIED"
+      "deployment": "NOT_VERIFIED",
+      "applies_to": "V1_8_EXACT_PINS"
+    },
+    "native_locked_auto_close": {
+      "profile": "NATIVE_LOCKED_AUTO_CLOSE",
+      "name": "LEANER_LOCKED_IMPLICATION_CONTRACT",
+      "default_for_explicit_new_v1_9_native_adoption": true,
+      "protocol": "provider/LEANER_LOCKED_IMPLICATION_CONTRACT.md",
+      "contract_template": "templates/LEANER_LOCKED_IMPLICATION_CONTRACT.json",
+      "receipt_template": "templates/LEANER_AUTOCLOSE_RECEIPT.json",
+      "immutable_endpoints": true,
+      "exact_designated_implication": true,
+      "forward_derivation": true,
+      "gpt_commit_required": false,
+      "automatic_closure": true,
+      "mandatory_closing_recompile": true,
+      "marker_seconds": 30,
+      "marker_policy": "MEASURED_SAFE_DECLARATION_BOUNDARY",
+      "annotated_source_requires_matching_build": true,
+      "final_timing_sidecar": true,
+      "source_binary_pairing": "SPINAL_COMPOSABLE_BINARY_V1",
+      "raw_binary_modification": false,
+      "source_writer": "NETCUP_TRUSTED_EXPORTER",
+      "source_commit_cas_and_readback": true,
+      "github_binary_destination": "APPROVED_DURABLE_RELEASE_ASSET_DEFAULT",
+      "github_actions_required": false,
+      "durable_terminal_status_after_release": true,
+      "release_state_separate": true,
+      "legacy_pins_unchanged": true,
+      "admission_enabled": false,
+      "deployment": "NOT_VERIFIED",
+      "evidence_promotion": false
     }
   },
   "status_lattice": [

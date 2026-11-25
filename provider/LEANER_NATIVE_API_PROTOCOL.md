@@ -1,5 +1,8 @@
 # SPINAL_NATIVE_API_V1
 
+**Profile scope (v1.9.0):** For new explicitly adopted NATIVE_LOCKED_AUTO_CLOSE sessions, [LEANER_LOCKED_IMPLICATION_CONTRACT.md](LEANER_LOCKED_IMPLICATION_CONTRACT.md) controls automatic closure, mandatory closing rebuild and measured annotations, source delivery, publication and terminal response. The v1.8.0 NATIVE_COMPILE_ONCE and older LEGACY_CI exact pins retain their original requirements. No automatic migration or evidence promotion.
+
+
 **Profile scope (v1.8.0):** For newly explicitly adopted native sessions, [COMPILE_ONCE_PROTOCOL.md](COMPILE_ONCE_PROTOCOL.md) is authoritative for certification, publication, observation and release. Earlier CI job, repeated rebuild and replay requirements apply only to legacy pinned CI profiles. All shared source, dependency, scope, proof-audit and safety requirements remain in force. No automatic migration.
 
 

@@ -1,5 +1,8 @@
 # SPINAL_NATIVE_COMMIT_V1 — Leaner delivery and project ownership
 
+**Profile scope (v1.9.0):** For new explicitly adopted NATIVE_LOCKED_AUTO_CLOSE sessions, [LEANER_LOCKED_IMPLICATION_CONTRACT.md](LEANER_LOCKED_IMPLICATION_CONTRACT.md) controls automatic closure, mandatory closing rebuild and measured annotations, source delivery, publication and terminal response. The v1.8.0 NATIVE_COMPILE_ONCE and older LEGACY_CI exact pins retain their original requirements. No automatic migration or evidence promotion.
+
+
 ## Layout and authority
 
 Netcup owns the eight-lane HTTPS frontend and the independently managed

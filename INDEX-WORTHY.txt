@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.8.0
+  version: 1.9.0
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -294,9 +294,21 @@ WORKFLOWS-PARADISE INDEX
   runtime NOT_VERIFIED; frontend smoke-only
 
 [SPINAL-COMPILE-ONCE-V1]
-  default for explicitly adopted native jobs; legacy pinned CI rules unchanged
+  historical v1.8 exact native pins; legacy pinned CI rules unchanged
   one authoritative exact source/build identity; initial proof/type/axiom/serialized object audit
   no duplicate rebuild or post-upload kernel replay; direct Netcup publication of identical bytes with readback hash/size
   NETCUP_PUBLISHED_BINARY; durable scoped theorem registry supply; no CI requirement
   GitHub observation only, native observer timeout no lease mutation
   protocol: provider/COMPILE_ONCE_PROTOCOL.md; deployment NOT_VERIFIED
+
+[LEANER_LOCKED_IMPLICATION_CONTRACT]
+  normative default for newly explicitly adopted v1.9 native profile NATIVE_LOCKED_AUTO_CLOSE
+  v1.8 and legacy exact pins unchanged; new protocol supersedes old native COMMIT trigger
+  immutable canonical A -> B, designated declaration, allowed axioms, exact lock and authorized delivery scope
+  GPT forward constructive proof development via FEED; detector independently recognizes exact proof
+  automatic close: measured closing rebuild -> 30s safe comments -> matching annotated build/audit -> autopack -> trusted exact branch commit/readback -> direct GitHub binary publication/readback -> durable shared registry -> BRIDGE-CLOSED -> safe release
+  no GPT COMMIT required; no GitHub Actions required; status durable after teardown/reassignment
+  actual proof-source and module bytes unchanged after certification; no .olean padding
+  protocol: provider/LEANER_LOCKED_IMPLICATION_CONTRACT.md
+  fixtures: templates/LEANER_LOCKED_IMPLICATION_CONTRACT.json, templates/LEANER_AUTOCLOSE_RECEIPT.json
+  deployment NOT_VERIFIED; evidence promotion NONE

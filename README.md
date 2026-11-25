@@ -96,9 +96,30 @@ no automatic transport change or fallback. See
 [native API protocol](provider/LEANER_NATIVE_API_PROTOCOL.md) and
 [deployment candidate](ops/netcup-native-api/README.md).
 
-## Native compile-once architecture (v1.8.0)
 
-**Current native default after explicit adoption:** the independent
+## Native locked implication and autonomous closing (v1.9.0)
+
+**Frozen name:** `LEANER_LOCKED_IMPLICATION_CONTRACT`. New explicitly
+adopted native jobs lock two canonical endpoints A, B, the designated exact
+implication A -> B, approved axioms, source/environment, fenced lease,
+assigned bridge branch and publication destination at registration. GPT
+constructs forward via API; the independent Netcup detector recognizes
+the exact kernel-valid implication and autonomously claims finalization.
+No GPT COMMIT or CI run is required. Netcup freezes the candidate,
+recompiles with measured 30-second checkpoints, annotates at safe
+declaration boundaries, certifies the exact annotated source (rebuild if
+its bytes changed), pairs intact binary/source closure and timing evidence,
+commits the minimal proof to the assigned branch with CAS/readback,
+publishes the immutable artifact, verifies actual bytes and indexes the
+shared theorem registry. Persist BRIDGE-CLOSED for authorized polling
+even after release; no closure on unknown evidence. This is the new
+NATIVE_LOCKED_AUTO_CLOSE profile; v1.8.0 and older exact pins retain their
+original rules. See [locked implication protocol](provider/LEANER_LOCKED_IMPLICATION_CONTRACT.md).
+Runtime NOT_VERIFIED; smoke frontend and disabled admission unchanged.
+
+## Historical native compile-once architecture (v1.8.0)
+
+**For explicitly adopted v1.8.0 native pins:** the independent
 Netcup service compiles and certifies each exact frozen source/build
 identity once, freezes the audited serialized binary closure, and
 publishes the identical bytes directly with authenticated evidence and
@@ -112,10 +133,12 @@ only to legacy pinned sessions. No automatic migration or evidence
 promotion. See [compile-once protocol](provider/COMPILE_ONCE_PROTOCOL.md).
 The native runtime is still smoke-only and not verified.
 
-## Native Leaner delivery — LOAD_THEOREM and COMMIT
+## Native Leaner delivery — LOAD_THEOREM and historical explicit COMMIT
 
 The same two native endpoint families carry COMPILE, read-only registry
-discovery, LOAD_THEOREM and COMMIT; status returns stage and tail 15.
+discovery and LOAD_THEOREM; historical v1.8 pins also use explicit COMMIT.
+For v1.9 the locked implication detector automatically finalizes; status
+returns stage and tail 15.
 LOAD_THEOREM attaches the exact compatible certified library closure to
 the assigned idle workspace, returning the imports and dependency lock.
 COMMIT drains and freezes a ready bridge candidate. A trusted Netcup
@@ -192,7 +215,7 @@ A confirmed timeout of the current matching Leaner session CI run (or a session-
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.8.0` |
+| Provider version | `1.9.0` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |

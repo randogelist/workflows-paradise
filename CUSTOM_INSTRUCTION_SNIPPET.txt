@@ -159,3 +159,13 @@ For every governed project and branch:
     release a lease. Use NETCUP_PUBLISHED_BINARY, not CI_PUBLISHED_BINARY.
     Older CI pins retain their original requirements. No automatic migration
     or proof promotion. See provider/COMPILE_ONCE_PROTOCOL.md.
+
+33. v1.9.0 native locked implication: at registration lock exact canonical
+    A -> B, designated theorem, approved axioms, lease, environment and
+    authorized branch/artifact scope. GPT develops from A toward B via API.
+    Netcup detects exact proof, autonomously freezes, performs measured
+    closing rebuild, inserts safe 30-second comments and certifies exact
+    annotated source, autopacks intact binaries, commits assigned source,
+    publishes and verifies artifact bytes, indexes and persists
+    BRIDGE-CLOSED before safe release. No GPT COMMIT or CI is required.
+    Earlier pins unchanged; runtime NOT_VERIFIED. See provider/LEANER_LOCKED_IMPLICATION_CONTRACT.md.

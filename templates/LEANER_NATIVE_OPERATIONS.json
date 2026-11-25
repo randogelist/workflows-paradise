@@ -55,11 +55,21 @@
       "side_effect": "NETCUP_OWNED_MINIMAL_SOURCE_COMMIT_INITIAL_CERTIFICATION_AND_DIRECT_PUBLICATION",
       "live": false,
       "certification_profile": "NATIVE_COMPILE_ONCE",
-      "github_actions_required": false
+      "github_actions_required": false,
+      "applies_to": "V1_8_NATIVE_EXPLICIT_COMMIT_ONLY"
     }
   },
   "smoke_transport_schema": "spinal-native-feed-v2",
   "compiler_admission": false,
   "evidence_promotion": false,
-  "deployment": "NOT_VERIFIED"
+  "deployment": "NOT_VERIFIED",
+  "native_locked_auto_close": {
+    "profile": "NATIVE_LOCKED_AUTO_CLOSE",
+    "trigger": "TRUSTED_MATCHING_WORK_BUILD_DETECTOR",
+    "gpt_commit_required": false,
+    "contract_template": "templates/LEANER_LOCKED_IMPLICATION_CONTRACT.json",
+    "receipt_template": "templates/LEANER_AUTOCLOSE_RECEIPT.json",
+    "terminal_status_route": "GET /api/v1/status/{request_id}",
+    "live": false
+  }
 }
