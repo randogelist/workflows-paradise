@@ -211,7 +211,7 @@ No runtime deployment is implied by the policy.
 ## Compact API status
 
 See LEANER_API_PROTOCOL.md. Default last 15 captured worker output lines
-plus matching validation and execution identity. Direct known Check Run
-read after authorized publisher deployment, not routine full CI logs or
+plus matching validation and execution identity. Filtered commit Check Run list and exact known check-ID match after
+authorized publisher deployment, not routine full CI logs or
 new runs. Larger diagnostics on demand; short result JSON fallback.
 Existing gateway routes and evidence ceilings unchanged; runtime pending.

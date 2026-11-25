@@ -22,7 +22,7 @@
   "partial_line_counts_toward_limit": true,
   "max_display_utf8_bytes_per_line": 1024,
   "full_log_default": false,
-  "primary_read_surface": "DEDICATED_CHECK_RUN_GET",
+  "primary_read_surface": "FILTERED_COMMIT_CHECK_RUN_LIST_EXACT_ID",
   "publisher": "SCOPED_CHECKS_WRITE_REQUIRED",
   "check_per": "SESSION_OBSERVER_EPOCH",
   "ordinary_poll_new_ci_required_after_deployment": false,
@@ -32,5 +32,10 @@
   "fallback": "SHORT_AUTHORIZED_STATUS_RELAY_JSON",
   "deployment": "NOT_VERIFIED",
   "admission_enabled": false,
-  "evidence_promotion": false
+  "evidence_promotion": false,
+  "connector_read_verification": {
+    "filtered_commit_check_run_list": "OBSERVED_ON_EXISTING_RELAY_JOB",
+    "individual_check_run_get": "UNAVAILABLE_IN_CURRENT_CONNECTOR",
+    "publisher": "NOT_VERIFIED"
+  }
 }

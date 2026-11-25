@@ -85,8 +85,8 @@ Runtime integration and performance measurements remain pending.
 
 Default status returns the last **15 lines of worker output** plus exact
 request validation, observation time, sequence and truncation metadata.
-Prefer one direct known Check Run read per poll after its scoped publisher
-is deployed. No routine full CI log download or new CI run for every poll.
+Prefer one filtered commit Check Run list and exact check-ID match per poll
+after its scoped publisher is deployed. No routine full CI log download or new CI run for every poll.
 Larger diagnostics on demand, short status relay fallback. Non-executing
 VALIDATE and authoritative revalidation on SUBMIT remain distinct from
 proof verification. See [Leaner API protocol](provider/LEANER_API_PROTOCOL.md).

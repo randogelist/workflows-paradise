@@ -257,6 +257,6 @@ WORKFLOWS-PARADISE INDEX
 [SPINAL-LEANER-API-V1]
   default last 15 captured worker output lines; bounded and redacted
   validate without execution; revalidate on submit; exact lease/request/epoch/sequence
-  direct known Check Run GET after scoped publisher deployment; no routine full CI logs
+  filtered commit Check Run list plus exact check-ID match after scoped publisher deployment; no routine full CI logs
   full diagnostics on demand; short status relay fallback; soft adaptive 300s
   protocol: provider/LEANER_API_PROTOCOL.md; deployment NOT_VERIFIED

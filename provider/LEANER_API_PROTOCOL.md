@@ -52,8 +52,16 @@ events promptly, with bounded coalescing and rate limits; otherwise use
 the existing soft 300-second reporting default. Capture and watchdog
 remain independent of that interval.
 
-GPT reads the known Check Run directly through the GitHub check-run GET
-API and verifies identity, request binding, observation time and sequence.
+GPT reads the designated Check Run through the verified GitHub connector
+endpoint GET /repos/{owner}/{repo}/commits/{control_sha}/check-runs,
+filtered by check_name, with filter=all and bounded pagination. Select
+only the independently recorded exact check ID and trusted publisher.
+Verify identity, request binding, observation time and sequence. The
+individual /check-runs/{id} GET was rejected by this connector; do not
+assume that path is available. A future authorized direct endpoint may
+replace the list lookup without changing identity checks. If a matching
+check cannot be located within the bounded read budget, return an
+obstruction, not a different check or inferred status.
 Ordinary status polling should need neither a new workflow run nor Git
 commit nor full CI log download once this publisher is operational.
 Check Run read access has been observed for an existing relay job; the

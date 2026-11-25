@@ -320,12 +320,13 @@
       "status_template": "templates/LEANER_API_STATUS.json",
       "default_output_tail_lines": 15,
       "full_log_default": false,
-      "primary_read_surface": "DEDICATED_CHECK_RUN_GET",
+      "primary_read_surface": "FILTERED_COMMIT_CHECK_RUN_LIST_EXACT_ID",
       "publisher": "SCOPED_CHECKS_WRITE_REQUIRED",
       "validate_mutates": false,
       "poll_default_seconds": 300,
       "deployment": "NOT_VERIFIED",
-      "evidence_promotion": false
+      "evidence_promotion": false,
+      "connector_individual_check_get": "UNAVAILABLE"
     }
   },
   "status_lattice": [
