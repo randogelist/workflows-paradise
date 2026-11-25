@@ -1,0 +1,5 @@
+{
+  "schema": "spinal-dummy-e2e-event-v1",
+  "event_id": "QFB-DUMMY-E2E-PROBE-0001",
+  "mode": "PROBE"
+}
