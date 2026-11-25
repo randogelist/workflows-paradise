@@ -1,0 +1,29 @@
+[Unit]
+Description=SPINAL independent Netcup container lifecycle candidate
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+User=root
+Group=root
+StateDirectory=spinal-container-manager
+StateDirectoryMode=0700
+RuntimeDirectory=spinal-container-manager
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=no
+UMask=0077
+ExecStart=/usr/bin/python3 -I /opt/spinal/container-manager/manager.py serve
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX
+MemoryMax=256M
+TasksMax=32
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,8 @@
+{
+  "schema": "spinal-container-manager-config-v1",
+  "image_id": null,
+  "image_manifest_digest": null,
+  "wrapper_sha256": "e4f903fbb19414eee051b4bb99b566f4d4075214e640553a29ccb707882d8326",
+  "smoke_enabled": false,
+  "live_admission": false
+}
