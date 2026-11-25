@@ -78,7 +78,7 @@ class Manager:
             if path=="/api/v1/reset_target":
                 feed=make_reset(self.a,self.event);expected=wrap(self.a,feed)
                 need(digest(w)==digest(expected),"RESET_ASSIGNMENT_OR_REQUEST_MISMATCH")
-                if self.state["reset"]:return 200,self.state["reset"]
+                if self.state["reset"]:return 200,json.loads(canonical(self.state["reset"]))
                 need(self.state["phase"]=="IDLE","DUMMY_LANE_NOT_IDLE")
                 idle_gate()
                 # Source and release must still match; no compiler on registration.
@@ -105,11 +105,11 @@ class Manager:
                 need(self.state["active"] is not None,"NO_APPROVED_ASSIGNMENT")
                 feed=make_feed(self.a,self.state["active"],self.event,self.raw)
                 need(digest(w)==digest(wrap(self.a,feed)),"FIXED_SOURCE_OR_FENCE_MISMATCH")
-                if self.state["feed"]:return 200,self.state["feed"]
+                if self.state["feed"]:return 200,json.loads(canonical(self.state["feed"]))
                 need(self.state["phase"]=="ASSIGNED","DUMMY_LANE_NOT_ASSIGNED")
                 status=self.status_body(feed,"QUEUED",release_state="HELD",data=None,closure=None)
                 self.state.update(phase="QUEUED",feed=status);self.save();self.wake.set()
-                return 202,status
+                return 202,json.loads(canonical(status))
             return 409,{"error":"SINGLE_DUMMY_ASSIGNMENT_OPERATION_REFUSED"}
     def update(self,phase=None,**status):
         with self.lock:

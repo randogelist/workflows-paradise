@@ -19,3 +19,5 @@ Alternatively use --release-id ID for an already independently approved private 
 After actual authenticated readiness, copy only the non-secret run-event.json to an explicit new provider event file ops/netcup-dummy-e2e/events/QFB-DUMMY-E2E-LIVE-0001.json, sole addition in one main commit. The existing API-only observer submits RESET_TARGET and FEED once, then waits for remote flag before polling. No manual GitHub delivery or compiler CI. Never reuse this one-assignment fixture under a new ID after an ambiguous submission. No proof/closure on unknown.
 
 This implementation is prepared source, not installed or verified. The operator provisioning/activation and real E2E are outstanding. Existing v5, production v6, project pins and admission remain unchanged.
+
+Static validation uses AST/shell syntax and synthetic audit-output parser rejection cases only; it cannot verify the actual Lean audit source or runtime.

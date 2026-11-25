@@ -1127,3 +1127,7 @@ NOTE-0004: allow a theorem itself as an explicit condition in a tagged test assi
 ## Live DUMMY end-to-end acceptance harness
 
 [API-only E2E observer](ops/netcup-dummy-e2e/README.md) sends one FEED and observes automatic remote branch delivery before polling terminal status; checks actual container/audit, branch/flag, release asset bytes and lease release. DUMMY_E2E_PASS is observation only. Live dedicated service, approval, cache and release required.
+
+## Fixed QFB DUMMY live host service
+
+[Operator-staged service](ops/netcup-dummy-live/README.md) implements the one-assignment ROOT flow from FEED through offline Docker compilation, conditional type/axiom audit, expected-head source commit, private dummy release byte readback, test flag and release. The pinned Mathlib cache import benchmark is observed PASS. Root approval, isolated deployment, credentials and real E2E remain required. Production admission and pins unchanged.

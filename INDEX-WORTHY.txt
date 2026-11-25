@@ -422,3 +422,6 @@ WORKFLOWS-PARADISE INDEX
 [LEANER_DUMMY_END_TO_END]
   API-only one-FEED observer; remote branch flag before first status poll; actual host audit + full source/flag ancestry and asset byte readback + release; DUMMY_E2E_PASS != simulation or proof
   provider/LEANER_DUMMY_END_TO_END.md; ops/netcup-dummy-e2e/; dedicated live service 19440 proposed; deployment NOT_VERIFIED
+
+[DUMMY_LIVE_QFB_HOST_SERVICE]
+  ops/netcup-dummy-live/; exact fixed QFB source and observed image; independent one-shot loopback 19440; private test ledger/release; operator staging -InstallDummyLive; live activation and E2E NOT_VERIFIED

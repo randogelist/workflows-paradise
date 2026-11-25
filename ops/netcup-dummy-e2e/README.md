@@ -22,3 +22,5 @@ PROBE event is harmless and needs no secret. RUN example deliberately uninstanti
 The assigned contract hash is derived only after lease allocation from the canonical `spinal-dummy-live-contract-v1` record (tag, assignment digest, mode, principal, lane, lease and generation). The client recomputes it; no self-referential hash is placed in the assignment.
 
 Observation JSON is retained in the job log and job summary. Actions artifact upload is optional because its storage quota can block; the actual published dummy release assets remain mandatory for E2E acceptance.
+
+A fixed QFB live host implementation is now available at ../netcup-dummy-live/; activate only through its reviewed operator approval. It is not deployed by this observer.

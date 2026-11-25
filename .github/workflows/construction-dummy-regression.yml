@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - "ops/netcup-construction-dummy/**"
+      - "ops/netcup-dummy-live/**"
       - "schemas/LEANER_DUMMY_ROOT_ASSIGNMENT.schema.json"
       - ".github/workflows/construction-dummy-regression.yml"
   workflow_dispatch:
@@ -26,6 +27,12 @@ jobs:
           set -euo pipefail
           [[ "$(hostname -s)" == v2202607376101477840 && "$(id -un)" == spinal-runner && "$(id -u)" != 0 ]]
           python3 -I ops/netcup-construction-dummy/test_architecture.py
+      - name: Static live-service syntax and parser fixtures (no compiler)
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(hostname -s)" == v2202607376101477840 && "$(id -un)" == spinal-runner && "$(id -u)" != 0 ]]
+          python3 -I ops/netcup-dummy-live/test_static.py
       - name: Observe v6 loopback ingress without credentials (read only)
         shell: bash
         run: |

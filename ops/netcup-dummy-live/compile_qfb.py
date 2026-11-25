@@ -138,4 +138,8 @@ def stop_lane(cid,folder,remove=False):
     rows=json.loads(dk("container","inspect",cid).stdout)
     need(not rows[0]["State"]["Running"],"DUMMY_STOP_UNVERIFIED")
     if remove:
-        dk("rm",cid);need(dk("container","inspect",cid,check=False).returncode!=0,"DUMMY_RELEASE_UNVERIFIED")
+        dk("rm",cid)
+        # Successful daemon response is required; a failed inspect alone
+        # cannot distinguish a removed container from an unavailable engine.
+        rows=dk("ps","-aq","--no-trunc","--filter","id="+cid).stdout.decode().splitlines()
+        need(not rows,"DUMMY_RELEASE_UNVERIFIED")
