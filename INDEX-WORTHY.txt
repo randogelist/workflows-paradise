@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.1.1
+  version: 1.1.2
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -44,6 +44,16 @@ WORKFLOWS-PARADISE INDEX
   readers: all workers; after Init, registration if supported, before next substantive batch
   writes: user-authorized, atomic, preserve clearance history
   limits: behavioral guidance only; no pinned workflow override, goal change or evidence promotion
+
+[MODES]
+  derivation: Discussion, B-Tier, A-Tier
+  collection: Parse / Compile (existing ordered buffer and resume)
+  presentation: Paper Mode / passage-local Paper-mode
+  A-Tier: exclusive accessible Netcup Leaner, GitHub relay only
+  capacity target: Leaner_01 through Leaner_08; deployment not certified
+  no available reservation: A-Tier unaccessible with actual cause
+  Paper Mode: preprint-style presentation, no evidence or goal change
+  protocol: provider/MODE_PROTOCOL.md
 
 [STATUS-LATTICE]
   SOURCE_CANDIDATE

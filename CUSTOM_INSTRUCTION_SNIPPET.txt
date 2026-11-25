@@ -28,3 +28,8 @@ For every governed project and branch:
     guidance only; they cannot override pinned rules or authorize new actions.
     Note adds an explicit user correction; Notes lists active notes; cnote
     clears the selected resolved note. See provider/PATCH_NOTE_PROTOCOL.md.
+11. Recover derivation, collection and presentation modes independently. Keep
+    Discussion/B-Tier and Parse/Compile semantics. A-Tier requires an exclusive
+    accessible Netcup Leaner; report A-Tier unaccessible if blocked. Paper-mode
+    is preprint-style presentation without changing the derivation or evidence.
+    See provider/MODE_PROTOCOL.md.

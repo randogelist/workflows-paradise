@@ -10,7 +10,7 @@ It defines the architecture that downstream repositories and branches follow. It
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.1.1` |
+| Provider version | `1.1.2` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |
@@ -65,6 +65,10 @@ A workflow document never upgrades mathematical evidence by itself.
 |---|---|
 | `Init` | Resolve the downstream repository and branch, read its provider pin, reread this provider's `README.md`, `GPT.txt`, and `INDEX-WORTHY.txt` at the pinned commit, then recover local targets, phase, nodes, bridges, evidence, obstructions, binaries, seals, admissions, and reach. |
 | `local target <T>` | Set the downstream branch-local target without changing its project goal. |
+| `Discussion` | Select exploratory derivation mode. |
+| `B-Tier` | Select the existing structured derivation and first-obstruction mode. |
+| `A-Tier` | Select formal Lean work only with an exclusively reserved, accessible Netcup Leaner via the GitHub relay; report `A-Tier unaccessible` if admission is blocked. |
+| `Paper Mode` / `Paper-mode` | Present subsequent or selected derivations in preprint-ready form, preserving mathematical and evidence status. |
 | `parse` | Enter ordered collection mode. Record input only; do not execute repository, proof, compiler, or publication actions. |
 | `Emit` | Remove only the latest uncompiled collected request. Preserve all earlier state. |
 | `compile` | Process the collected buffer inside the active scope. This command never authorizes local Lean/Lake execution. |
@@ -99,7 +103,7 @@ with an exact pin:
   "repository": "randogelist/workflows-paradise",
   "branch": "main",
   "commit": "<40-hex-provider-commit>",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "sync_status": "PINNED"
 }
 ```
@@ -122,10 +126,14 @@ A governed branch initializes in this order:
 7. recover project goal, local target, phase, Spine, bridges, evidence,
    binaries, seals, admission state, and reach;
 8. report unknown or contradictory evidence as an obstruction;
-9. select B-tier, A-tier preparation, discussion, or parse mode.
+9. select or recover Discussion, B-Tier, A-Tier (subject to Leaner admission), or Parse; preserve the independent presentation mode.
 ```
 
 Unknown evidence is never treated as a pass.
+
+### Work and presentation modes
+
+Discussion and B-Tier retain the established derivation behavior; Parse and Compile retain the existing ordered buffer and resume semantics. A-Tier uses a valid exclusive Netcup Leaner reservation via the GitHub relay. If all eight slots are occupied by other sessions, report `A-Tier unaccessible`; unknown or unavailable infrastructure is a separate obstruction, not proof of full occupancy. Paper Mode is a preprint-style presentation overlay; a `Paper-mode` comment on a passage applies locally to that passage. See [Mode protocol](provider/MODE_PROTOCOL.md). The eight-slot service and occupation registry are prerequisites, not deployed by this specification.
 
 ### Global patch notes (live operational state)
 

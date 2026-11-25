@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2 — Derivation and presentation modes
+
+Formalizes Discussion, B-Tier, A-Tier admission via an exclusive accessible Netcup Leaner, and Paper Mode (including passage-local annotations). Preserves Parse/Compile and evidence/goal boundaries. Specifies the eight-slot target without claiming deployment.
+
 ## 1.1.1 — Global live patch notes
 
 Adds the user-controlled `Note`, `Notes` and `cnote` commands and a global live register readable by all workers. Minor operational corrections and clearances preserve history, exact provider pins, goals, and evidence. No change to compiler or certification rules.

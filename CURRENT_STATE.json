@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "status": "ACTIVE",
     "role": "WORKFLOW_AUTHORITY"
   },
@@ -45,6 +45,25 @@
       "guidance_only": true,
       "pinned_workflow_override": false,
       "evidence_promotion": false
+    },
+    "modes": {
+      "derivation": [
+        "DISCUSSION",
+        "B_TIER",
+        "A_TIER"
+      ],
+      "collection": [
+        "NORMAL",
+        "PARSE"
+      ],
+      "presentation": [
+        "STANDARD",
+        "PAPER"
+      ],
+      "a_tier_requires_exclusive_accessible_netcup_leaner": true,
+      "leaner_pool_target": 8,
+      "leaner_pool_deployment": "NOT_VERIFIED",
+      "paper_mode_promotes_evidence": false
     }
   },
   "status_lattice": [
