@@ -1,0 +1,5 @@
+{
+  "schema": "spinal-docker-request-v1",
+  "request_id": "DOCKER-ADAPTER-PROBE-0001",
+  "operation": "DOCKER_STATUS"
+}
