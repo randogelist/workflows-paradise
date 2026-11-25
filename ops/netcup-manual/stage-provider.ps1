@@ -5,10 +5,11 @@ param(
     [switch]$InstallAdminBroker,
     [switch]$InstallDockerAdapter,
     [switch]$BuildMathlibProfile,
-    [switch]$InstallConstructionSnap
+    [switch]$InstallConstructionSnap,
+    [switch]$InstallDummyLive
 )
 $ErrorActionPreference = 'Stop'
-$modeCount = [int][bool]$InstallAdminBroker + [int][bool]$InstallDockerAdapter + [int][bool]$BuildMathlibProfile + [int][bool]$InstallConstructionSnap
+$modeCount = [int][bool]$InstallAdminBroker + [int][bool]$InstallDockerAdapter + [int][bool]$BuildMathlibProfile + [int][bool]$InstallConstructionSnap + [int][bool]$InstallDummyLive
 if ($modeCount -gt 1) { throw 'SELECT_ONE_INSTALL_MODE' }
 if ($Server -ne 'v2202607376101477840.nicesrv.de') { throw 'WRONG_SERVER' }
 foreach ($cmd in 'git','ssh','scp') {
@@ -37,6 +38,10 @@ if ($InstallConstructionSnap) {
                 'schemas/NETCUP_CONSTRUCTION_REGISTRY_ADMISSION.schema.json',
                 'schemas/NETCUP_CONSTRUCTION_RELEASE.schema.json',
                 'schemas/SPINAL_CONSTRUCTION_PACKAGE_MANIFEST.schema.json')
+}
+if ($InstallDummyLive) {
+    $paths += @('ops/netcup-dummy-live','ops/netcup-dummy-e2e','ops/netcup-construction-dummy',
+                'ops/netcup-construction-snap','ops/netcup-native-api/candidate-v6')
 }
 $rows = @(& git -C $repo ls-tree --full-tree -r $Revision -- $paths)
 if ($LASTEXITCODE -ne 0 -or $rows.Count -eq 0) { throw 'TREE_UNAVAILABLE' }
@@ -207,6 +212,12 @@ try {
         & ssh -t -o StrictHostKeyChecking=yes $hostUser $installCommand
         if ($LASTEXITCODE -ne 0) { throw 'CONSTRUCTION_RELEASE_STAGE_FAILED' }
         Write-Host 'CONSTRUCTION_RELEASE_STAGE_COMMAND_COMPLETED'
+    } elseif ($InstallDummyLive) {
+        $installCommand = "cd '$remoteDir' && bash -n ops/netcup-dummy-live/install-stage.sh && bash ops/netcup-dummy-live/install-stage.sh '$Revision'"
+        Write-Host "STAGING_APPROVED_DUMMY_LIVE_RELEASE=$Revision"
+        & ssh -t -o StrictHostKeyChecking=yes $hostUser $installCommand
+        if ($LASTEXITCODE -ne 0) { throw 'DUMMY_LIVE_STAGE_FAILED' }
+        Write-Host 'DUMMY_LIVE_STAGE_COMMAND_COMPLETED_SERVICE_NOT_STARTED'
     } elseif ($BuildMathlibProfile) {
         $installCommand = "cd '$remoteDir' && bash -n ops/netcup-mathlib-perf/install.sh && bash ops/netcup-mathlib-perf/install.sh '$Revision'"
         Write-Host "STARTING_APPROVED_MATHLIB_PROFILE_BUILD=$Revision"
@@ -217,7 +228,7 @@ try {
     } else {
         Write-Host "On Netcup, review the files and execute:"
     }
-    if (-not $InstallAdminBroker -and -not $InstallDockerAdapter -and -not $BuildMathlibProfile -and -not $InstallConstructionSnap) {
+    if (-not $InstallAdminBroker -and -not $InstallDockerAdapter -and -not $BuildMathlibProfile -and -not $InstallConstructionSnap -and -not $InstallDummyLive) {
         Write-Host "cd '$remoteDir'"
         Write-Host "bash -n ops/netcup-manual/install-api-loopback.sh && bash -n ops/netcup-manual/build-leaner.sh && bash -n ops/netcup-manual/archive-binary.sh"
         Write-Host "bash ops/netcup-manual/install-api-loopback.sh '$Revision'"
