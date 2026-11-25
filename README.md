@@ -280,7 +280,7 @@ A clean exact-source finalization compiled and audited one exact Git commit and 
 
 ### CI-published binary
 
-GitHub authenticated the Netcup receipt, verified exact source and binary hashes, and published the unchanged package as an artifact. GitHub did not run Lean.
+For new publications under this revision, GitHub authenticated the Netcup receipt and hashes, obtained a matching authenticated Netcup replay of the quarantined artifact, and published the unchanged inner package with replay evidence. GitHub did not run Lean. Historical certifications retain their recorded provider version.
 
 ### Frozen unconditional bridge
 
@@ -668,6 +668,7 @@ provider/
   STATUS_MODEL.md
   SYNC_PROTOCOL.md
   NETCUP_BINARY_PROTOCOL.md
+  CI_PUBLICATION_PROTOCOL.md
 
 schemas/
   WORKFLOW_PROVIDER_PIN.schema.json
@@ -684,6 +685,7 @@ templates/
   NETCUP_WORK_REQUEST.json
   FROZEN_MODULE_MANIFEST.json
   SEAL_MANIFEST.json
+  ci/spinal-publication.yml
 
 dummy/
   README.md

@@ -19,6 +19,11 @@ default branch; check out the exact requested source separately as inert data.
 Do not run source checkout scripts, Lake configuration, or arbitrary commands.
 The relay runner must be isolated and limited to reviewed authorized projects,
 with no root privileges, Docker socket or compiler invocation capability.
+Protect the workflow branch and enforce runner access outside the workflow;
+a ref check inside a job is not an access-control boundary. Do not admit
+untrusted branch or pull-request jobs to the privileged relay runner. If
+repository-level controls cannot enforce this, use a separate restricted
+relay repository or service before enabling the workflow.
 
 Prerequisites: provision a runner labelled spinal-relay and a trusted,
 administrator-installed relay adapter at /opt/spinal/bin/ci-relay, with

@@ -77,7 +77,9 @@ jobs:
           ARTIFACT_DIGEST: ${{ steps.candidate.outputs.artifact-digest }}
         run: |
           set -euo pipefail
-          [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]] && [[ "$ARTIFACT_DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]] || exit 1
+          ARTIFACT_DIGEST="${ARTIFACT_DIGEST#sha256:}"
+          [[ "$ARTIFACT_DIGEST" =~ ^[0-9a-f]{64}$ ]] || exit 1
           "$RELAY" replay --repository "$GITHUB_REPOSITORY" --trigger-id "$TRIGGER_ID" \
             --receipt-id "$RECEIPT_ID" --source-commit "$SOURCE_COMMIT" --run-id "$GITHUB_RUN_ID" \
             --artifact-id "$ARTIFACT_ID" --artifact-digest "$ARTIFACT_DIGEST" --staging "$STAGING"
@@ -98,7 +100,9 @@ jobs:
           ARTIFACT_DIGEST: ${{ steps.final.outputs.artifact-digest }}
         run: |
           set -euo pipefail
-          [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]] && [[ "$ARTIFACT_DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]] || exit 1
+          ARTIFACT_DIGEST="${ARTIFACT_DIGEST#sha256:}"
+          [[ "$ARTIFACT_DIGEST" =~ ^[0-9a-f]{64}$ ]] || exit 1
           "$RELAY" record-publication --repository "$GITHUB_REPOSITORY" --trigger-id "$TRIGGER_ID" \
             --receipt-id "$RECEIPT_ID" --source-commit "$SOURCE_COMMIT" --run-id "$GITHUB_RUN_ID" \
             --artifact-id "$ARTIFACT_ID" --artifact-digest "$ARTIFACT_DIGEST" --staging "$STAGING"
