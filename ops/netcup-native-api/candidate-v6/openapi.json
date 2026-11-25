@@ -3,7 +3,7 @@
   "info": {
     "title": "SPINAL native v6 — construction-mode API candidate",
     "version": "6.0.0",
-    "description": "Five routes; immutable BRIDGE or ROOT assignment; Lean 4.33.0 Mathlib-free profile. Candidate only; manager and deployment NOT_VERIFIED."
+    "description": "Five routes; immutable BRIDGE or ROOT assignment; Lean 4.33.0 Mathlib-free profile. Candidate only; manager and deployment NOT_VERIFIED. Exact audited snap auto-finalization and Docker archive publication required; transport contract only."
   },
   "security": [
     {
@@ -696,7 +696,8 @@
                   "final_status",
                   "publication_status",
                   "identity_status",
-                  "declaration_kind"
+                  "declaration_kind",
+                  "docker_archive"
                 ],
                 "properties": {
                   "source_commit": {
@@ -742,6 +743,9 @@
                       "UNCONDITIONAL_BRIDGE",
                       "UNCONDITIONAL_THEOREM"
                     ]
+                  },
+                  "docker_archive": {
+                    "$ref": "#/components/schemas/DockerArchive"
                   }
                 }
               }
@@ -752,7 +756,7 @@
               "object",
               "null"
             ],
-            "description": "For IDENTITY_SUPPLIED, manager returns canonical ID/version, declaration kind/name, bounded human-readable Lean type and exact type digest, import modules, package/catalog/foundation and receipt digests, mathlib_free=true, compiler_launched=false, previous/active library lock, source inventory and active workspace epoch. Reset receipts include restored library lock. RESET_COMPLETE includes active_workspace.construction_mode. Terminal closure includes mode-bound branch_flag; client verifies matching actual evidence."
+            "description": "For IDENTITY_SUPPLIED, manager returns canonical ID/version, declaration kind/name, bounded human-readable Lean type and exact type digest, import modules, package/catalog/foundation and receipt digests, mathlib_free=true, compiler_launched=false, previous/active library lock, source inventory and active workspace epoch. Reset receipts include restored library lock. RESET_COMPLETE includes active_workspace.construction_mode. Terminal closure includes mode-bound branch_flag; client verifies matching actual evidence. CLOSING and terminal states carry the original request-bound BRIDGE_SNAP or ROOT_SNAP; terminal closure also carries verified Docker archive publication metadata."
           },
           "observed_at_utc": {
             "type": "string",
@@ -944,6 +948,103 @@
                   "properties": {
                     "active_workspace": {
                       "$ref": "#/components/schemas/ActiveWorkspace"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "CLOSING",
+                    "BRIDGE-CLOSED",
+                    "ROOT-CLOSED"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "operation": {
+                  "const": "COMPILE"
+                },
+                "data": {
+                  "type": "object",
+                  "required": [
+                    "snap"
+                  ],
+                  "properties": {
+                    "snap": {
+                      "$ref": "#/components/schemas/Snap"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "CLOSING",
+                    "BRIDGE-CLOSED"
+                  ]
+                },
+                "construction_mode": {
+                  "const": "BRIDGE"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "snap": {
+                      "properties": {
+                        "construction_mode": {
+                          "const": "BRIDGE"
+                        },
+                        "snap_kind": {
+                          "const": "BRIDGE_SNAP"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "CLOSING",
+                    "ROOT-CLOSED"
+                  ]
+                },
+                "construction_mode": {
+                  "const": "ROOT"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "data": {
+                  "properties": {
+                    "snap": {
+                      "properties": {
+                        "construction_mode": {
+                          "const": "ROOT"
+                        },
+                        "snap_kind": {
+                          "const": "ROOT_SNAP"
+                        }
+                      }
                     }
                   }
                 }
@@ -1443,6 +1544,138 @@
           "library_lock_sha256",
           "construction_mode"
         ]
+      },
+      "Snap": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "snap_kind",
+          "construction_mode",
+          "contract_sha256",
+          "lease_sha256",
+          "generation",
+          "workspace_epoch",
+          "trigger_request_id",
+          "trigger_request_sha256",
+          "candidate_inventory_sha256",
+          "work_audit_receipt_sha256",
+          "closure_id"
+        ],
+        "properties": {
+          "snap_kind": {
+            "enum": [
+              "BRIDGE_SNAP",
+              "ROOT_SNAP"
+            ]
+          },
+          "construction_mode": {
+            "enum": [
+              "BRIDGE",
+              "ROOT"
+            ]
+          },
+          "contract_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "lease_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "generation": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "workspace_epoch": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "trigger_request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,95}$"
+          },
+          "trigger_request_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "candidate_inventory_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "work_audit_receipt_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "closure_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "construction_mode": {
+                "const": "BRIDGE"
+              },
+              "snap_kind": {
+                "const": "BRIDGE_SNAP"
+              }
+            }
+          },
+          {
+            "properties": {
+              "construction_mode": {
+                "const": "ROOT"
+              },
+              "snap_kind": {
+                "const": "ROOT_SNAP"
+              }
+            }
+          }
+        ]
+      },
+      "DockerArchive": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "archive_id",
+          "image_id",
+          "docker_save_sha256",
+          "docker_save_bytes",
+          "publication_reference",
+          "publication_readback_receipt_sha256",
+          "readback_verified"
+        ],
+        "properties": {
+          "archive_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "image_id": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "docker_save_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "docker_save_bytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "publication_reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "publication_readback_receipt_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "readback_verified": {
+            "const": true
+          }
+        }
       }
     }
   }

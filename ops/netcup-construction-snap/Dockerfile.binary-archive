@@ -1,0 +1,5 @@
+# Data-only OCI/Docker image. Never start it as a process.
+FROM scratch
+COPY bundle.tar.gz /spinal/bundle.tar.gz
+COPY receipt.json /spinal/receipt.json
+COPY receipt.hmac /spinal/receipt.hmac

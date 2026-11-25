@@ -286,6 +286,36 @@ def validate_envelope(obj):
         require(obj["method"] == "STATUS" and obj["feed"] is None, "IPC_METHOD")
     return obj
 
+def validate_snap(body):
+    data = body["data"]
+    require(isinstance(data, dict) and isinstance(data.get("snap"), dict),
+            "IPC_SNAP_MISSING", 503)
+    snap = data["snap"]
+    fields(snap, ("snap_kind", "construction_mode", "contract_sha256", "lease_sha256", "generation", "workspace_epoch", "trigger_request_id", "trigger_request_sha256", "candidate_inventory_sha256", "work_audit_receipt_sha256", "closure_id"))
+    require(body["operation"] == "COMPILE" and
+            snap["snap_kind"] == body["construction_mode"] + "_SNAP" and
+            all(snap[k] == body[k] for k in ("construction_mode", "contract_sha256",
+                     "lease_sha256", "generation", "workspace_epoch")) and
+            snap["trigger_request_id"] == body["request_id"] and
+            snap["trigger_request_sha256"] == body["request_sha256"] and
+            all(matches(HEX, snap[k]) for k in ("candidate_inventory_sha256",
+                         "work_audit_receipt_sha256", "closure_id")),
+            "IPC_SNAP_MISMATCH", 503)
+    return snap
+
+
+def validate_archive(archive):
+    fields(archive, ("archive_id", "image_id", "docker_save_sha256", "docker_save_bytes", "publication_reference", "publication_readback_receipt_sha256", "readback_verified"))
+    require(all(matches(HEX, archive[k]) for k in ("archive_id", "docker_save_sha256",
+                       "publication_readback_receipt_sha256")) and
+            isinstance(archive["image_id"], str) and
+            re.fullmatch(r"sha256:[0-9a-f]{64}", archive["image_id"]) is not None and
+            type(archive["docker_save_bytes"]) is int and archive["docker_save_bytes"] > 0 and
+            isinstance(archive["publication_reference"], str) and
+            1 <= len(archive["publication_reference"]) <= 512 and
+            archive["readback_verified"] is True, "IPC_ARCHIVE_UNVERIFIED", 503)
+
+
 def validate_reply(reply, envelope):
     """Verify transport binding and shape, not mathematical proof evidence."""
     fields(reply, ("schema", "principal_id", "worker_id", "request_id",
@@ -427,12 +457,14 @@ def validate_reply(reply, envelope):
                     data["source_inventory_sha256"] == feed["expected_source_inventory_sha256"],
                     "IPC_SUPPLY_SCOPE", 503)
 
+    if body["status"] in ("CLOSING", "BRIDGE-CLOSED", "ROOT-CLOSED"):
+        validate_snap(body)
     if body["status"] in ("BRIDGE-CLOSED", "ROOT-CLOSED"):
         c = body["closure"]
         fields(c, ("source_commit", "source_tree", "final_receipt_sha256",
                    "bundle_sha256", "bundle_bytes", "publication_reference",
                    "registry_index_sha256", "final_status", "publication_status",
-                   "identity_status", "declaration_kind"))
+                   "identity_status", "declaration_kind", "docker_archive"))
         require(body["operation"] == "COMPILE" and
                 ((body["construction_mode"] == "BRIDGE" and body["status"] == "BRIDGE-CLOSED" and
                   c["declaration_kind"] == "UNCONDITIONAL_BRIDGE") or
@@ -448,6 +480,7 @@ def validate_reply(reply, envelope):
                 c["publication_status"] == "NETCUP_PUBLISHED_BINARY" and
                 c["identity_status"] == "FROZEN_UNCONDITIONAL",
                 "IPC_CLOSURE_INCOMPLETE", 503)
+        validate_archive(c["docker_archive"])
         # Shape/correlation only; manager verifies actual evidence.
         data = body["data"]
         require(isinstance(data, dict) and isinstance(data.get("branch_flag"), dict),

@@ -1111,3 +1111,7 @@ new build/measurements are NOT_VERIFIED.
 NOTE-0001 requests Bridge and Root construction. See [mode-bound protocol candidate](provider/LEANER_CONSTRUCTION_MODES.md) and [native v6 candidate](ops/netcup-native-api/candidate-v6/README.md). Existing pins and deployed API unchanged; manager and runtime NOT_VERIFIED. No profile release or evidence promotion.
 
 NOTE-0002: endpoint extraction is root assembly; theorem construction is bridge assembly culminating in root assembly. Extracted interfaces are not proofs; a separately authorized exact root certification is still required for new ROOT-CLOSED evidence. No third API mode.
+
+## Automatic identity snap and Docker delivery (candidate)
+
+NOTE-0003: BRIDGE_SNAP | ROOT_SNAP; clean exact audited work match automatically starts Netcup-only finalization and inert Docker archive publication with verified byte readback, then registry/flag/terminal closure. [Implementation candidate](ops/netcup-construction-snap/README.md). No new route or deployment; old pins unchanged.

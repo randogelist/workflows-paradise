@@ -405,3 +405,7 @@ WORKFLOWS-PARADISE INDEX
   no automatic adoption, proof/evidence promotion or Spine seal
 
   NOTE-0002: endpoint extraction -> ROOT assembly; theorem construction -> BRIDGE assembly -> ROOT assembly; distinct authorized assignments; no extra route or evidence promotion
+
+[IDENTITY_SNAP_CANDIDATE]
+  NOTE-0003; BRIDGE_SNAP | ROOT_SNAP; one exact audited work snap, durable automatic Netcup finalization and source/Docker asset delivery; actual readback before index/flag/closure
+  v6 STATUS data.snap and closure.docker_archive; five routes unchanged; ops/netcup-construction-snap/; authoritative manager integration and deployment NOT_VERIFIED
