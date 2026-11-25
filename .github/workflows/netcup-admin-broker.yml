@@ -1,0 +1,39 @@
+name: "[NETCUP][ADMIN-BROKER][API-ONLY]"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ops/netcup-admin-broker/events/*.json"
+permissions:
+  contents: read
+jobs:
+  call:
+    if: github.repository == 'randogelist/workflows-paradise' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: [self-hosted, linux, x64, spinal-relay]
+    timeout-minutes: 5
+    concurrency:
+      group: spinal-admin-broker
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          clean: true
+      - name: Validate and call fixed local administrator API
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          [[ "$(hostname -s)" == v2202607376101477840 && "$(id -un)" == spinal-runner && "$(id -u)" != 0 ]] || exit 1
+          [[ "$BEFORE" =~ ^[a-f0-9]{40}$ ]] || exit 1
+          mapfile -t diff < <(git diff --name-status --no-renames "$BEFORE" "$GITHUB_SHA")
+          [[ ${#diff[@]} == 1 ]] || { echo REQUIRE_ONE_NEW_EVENT; exit 1; }
+          IFS=$'\t' read -r action file <<< "${diff[0]}"
+          [[ "$action" == A && "$file" =~ ^ops/netcup-admin-broker/events/[A-Za-z0-9._-]+\.json$ && -f "$file" && ! -L "$file" ]] || exit 1
+          bash -n ops/netcup-admin-broker/install.sh
+          python3 -I -c 'import ast,pathlib; [ast.parse(pathlib.Path(p).read_text()) for p in ("ops/netcup-admin-broker/broker.py","ops/netcup-admin-broker/caller.py")]'
+          python3 -I ops/netcup-admin-broker/caller.py "$file"
+          echo ADMIN_RELAY_COMPLETE_NO_LEAN

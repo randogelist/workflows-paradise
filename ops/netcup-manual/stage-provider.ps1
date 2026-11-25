@@ -16,7 +16,7 @@ if ($LASTEXITCODE -ne 0) { throw 'FETCH_FAILED' }
 & git -C $repo merge-base --is-ancestor $Revision refs/remotes/origin/main
 if ($LASTEXITCODE -ne 0) { throw 'REVISION_NOT_ON_MAIN' }
 
-$paths = @('ops/netcup-manual','ops/netcup-native-api/candidate-v5',
+$paths = @('ops/netcup-manual','ops/netcup-admin-broker','ops/netcup-native-api/candidate-v5',
            'templates/LEANER_DEFAULT_433_LIBRARY_PROFILE.json',
            'schemas/NETCUP_LIBRARY_FINAL_PASS_RECEIPT.schema.json',
            'schemas/SPINAL_LIBRARY_PACKAGE_MANIFEST.schema.json',

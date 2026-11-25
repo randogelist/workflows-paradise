@@ -675,6 +675,25 @@
       "compiler_admission": false,
       "deployment": "NOT_VERIFIED",
       "proof_evidence": false
+    },
+    "netcup_admin_broker": {
+      "protocol": "provider/NETCUP_ADMIN_BROKER.md",
+      "source": "ops/netcup-admin-broker/broker.py",
+      "installer": "ops/netcup-admin-broker/install.sh",
+      "workflow": ".github/workflows/netcup-admin-broker.yml",
+      "caller": "DEDICATED_NETCUP_RUNNER_UNIX_PEER_UID",
+      "socket": "/run/spinal-admin-broker/control.sock",
+      "operations": [
+        "STATUS",
+        "APPLY_APPROVED_API"
+      ],
+      "root_approval_required": true,
+      "arbitrary_shell": false,
+      "public_exposure": false,
+      "manager_active_updates": false,
+      "compiler_admission": false,
+      "deployment": "NOT_VERIFIED",
+      "proof_evidence": false
     }
   },
   "status_lattice": [

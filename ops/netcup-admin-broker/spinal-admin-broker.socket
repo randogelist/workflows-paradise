@@ -1,0 +1,15 @@
+[Unit]
+Description=SPINAL local privileged administration socket
+
+[Socket]
+ListenStream=/run/spinal-admin-broker/control.sock
+Accept=yes
+SocketUser=root
+SocketGroup=@RUNNER_GROUP@
+SocketMode=0660
+DirectoryMode=0755
+RemoveOnStop=yes
+MaxConnections=4
+
+[Install]
+WantedBy=sockets.target

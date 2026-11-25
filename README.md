@@ -67,6 +67,15 @@ The extracted bytes are read back against the same manifest. Do not
 normalize an already hash-verified stage in place or reuse a failed
 stage. No server installation is implied by staging.
 
+
+## Local administrator broker
+
+A root-owned [NETCUP_ADMIN_BROKER](provider/NETCUP_ADMIN_BROKER.md) accepts only authenticated
+local runner requests for status and activation of explicitly approved
+v5 API releases. Separate from mathematical endpoints; no general root
+shell, public privileged listener, compiler or proof mutation. Operator
+bootstrap and runtime verification are required.
+
 ## Netcup infrastructure patch transport
 
 The central [patch relay](.github/workflows/netcup-patch-relay.yml) stages exact revision files on

@@ -369,3 +369,8 @@ WORKFLOWS-PARADISE INDEX
 [OPERATOR-STAGING-BYTE-IDENTITY]
   explicit Git archive LF + committed attributes; manifest and exact Git blob verification before staging
   reject CRLF/mismatch before install; exact staged readback; runtime NOT_VERIFIED
+
+[NETCUP_ADMIN_BROKER]
+  fixed local root-owned API, exact approved frontend activation only; protected CI caller
+  protocol: provider/NETCUP_ADMIN_BROKER.md; workflow: .github/workflows/netcup-admin-broker.yml
+  no public root shell, no Lean, deployment NOT_VERIFIED
