@@ -25,6 +25,25 @@ try:
         r=json.loads(raw);assert r["revision"]==rev and r["proof_evidence"] is False and r["compiler_admission"] is False
         print(json.dumps(r,sort_keys=True))
     if s["stage"]=="BLOCKED":sys.exit(1)
-except (OSError,ValueError,AssertionError,KeyError):
-    print("MATHLIB_PERF_OBSERVATION_UNAVAILABLE_OR_UNVERIFIED")
+except OSError as e:
+    # Report only the fixed public observation path, never private logs.
+    print(json.dumps({"status":"MATHLIB_PERF_OBSERVATION_BLOCKED",
+                      "revision":rev,"errno":e.errno,
+                      "reason":"PERMISSION_DENIED" if isinstance(e,PermissionError) else
+                               "RECEIPT_OR_DIRECTORY_MISSING" if isinstance(e,FileNotFoundError) else
+                               "OBSERVATION_IO_ERROR",
+                      "proof_evidence":False,"compiler_admission":False},sort_keys=True))
+    # Identify the first inaccessible path without opening any private file.
+    for q in (pathlib.Path("/var/lib/spinal"),root.parent.parent,root.parent,root,root/"status.json"):
+        try:
+            st=q.lstat()
+            print(json.dumps({"path":str(q),"uid":st.st_uid,
+                              "mode":oct(stat.S_IMODE(st.st_mode)),
+                              "traversable_or_readable":os.access(q,os.X_OK if stat.S_ISDIR(st.st_mode) else os.R_OK)},sort_keys=True))
+        except OSError as x:
+            print(json.dumps({"path":str(q),"errno":x.errno},sort_keys=True))
+            break
+    sys.exit(1)
+except (ValueError,AssertionError,KeyError):
+    print("MATHLIB_PERF_OBSERVATION_EVIDENCE_MISMATCH")
     sys.exit(1)
