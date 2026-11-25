@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.6.3
+  version: 1.6.4
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -238,8 +238,18 @@ WORKFLOWS-PARADISE INDEX
   work: manuscript cutouts, binary reuse, immutable overlays, matching diagnostics, no routine mathematical source commits
   observer: exact session/run/attempt/epoch; soft adaptive polling; verified status fallback for unavailable live logs
   exit: candidate ready -> FINALIZE -> exact candidate source commit -> audited final package
-  fresh Netcup checks: original artifact binary/kernel replay AND separate clean source rebuild; both authenticated
+  fresh Netcup checks: original artifact A replay -> separate clean source rebuild -> clean package B with own receipt -> actual B replay; all authenticated
   complete: exact unconditional audit + final publication + durable index -> BRIDGE-CLOSED -> safe unregister
   protocol: provider/LEANER_JOB_PROTOCOL.md
   fixture: templates/LEANER_JOB.json
+  deployment: NOT_VERIFIED
+
+[SPINAL-CODE-PACKET-V1 / SPINAL-PARALLEL-BRIDGE-V1]
+  JSON file amendments + typed CHECK/BUILD/NATIVE; exact lease/source/plan/cache lock
+  immutable artifact reference; bounded inline JSON only after reviewed implementation
+  original candidate A -> replay A -> clean rebuild -> quarantine B -> replay B -> publish unchanged B
+  measured source-bound build metadata, 30s soft ASCII checkpoint view + sidecar
+  actual dependency DAG, balanced composition tree, verified CPU/RAM admission; target 16 cores not guaranteed
+  no extra leases/requests, no automatic dependency rebuild, no proof from timing or scheduler
+  protocols: provider/LEANER_CODE_PACKET_PROTOCOL.md, provider/LEANER_PARALLEL_BUILD_PROTOCOL.md
   deployment: NOT_VERIFIED

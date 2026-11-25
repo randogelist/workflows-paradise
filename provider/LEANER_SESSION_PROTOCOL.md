@@ -191,3 +191,15 @@ must be verified before admission.
 ## Branch-bound Leaner job (v1.6.3)
 
 See LEANER_JOB_PROTOCOL.md for branch junction, commit-light iteration and the exact job exit condition. FINALIZE means candidate readiness; freeze/commit exact source before certification. Under v1.6.3 fresh verification requires original artifact binary/kernel replay and separate clean source rebuild of packaged bridge modules in isolated Netcup state using pinned caches. Bind the additional authenticated rebuild evidence before publication/finish; no mutable candidate reuse or silent artifact replacement. A CI observer is not a compiler; use matching sequenced status when live logs are unavailable.
+
+
+## JSON and clean parallel bridge extension (v1.6.4)
+
+Under the new job protocol use typed JSON source packets and reviewed
+internal dependency-DAG scheduling within the same assigned bridge and
+lease. Require original A replay, separate clean source rebuild, own final
+receipt and independent replay of clean B, and unchanged final B publication
+with complete lineage before job closure. Prior v1.6.3 gate is refined,
+not retroactively changed. Timing metadata and 30-second source views
+are scheduling hints only. No runtime deployment or evidence promotion.
+See LEANER_CODE_PACKET_PROTOCOL.md and LEANER_PARALLEL_BUILD_PROTOCOL.md.

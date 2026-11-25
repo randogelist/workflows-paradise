@@ -1,0 +1,14 @@
+{
+  "schema": "spinal-code-plan-v1",
+  "request_id": "WORK-EXAMPLE",
+  "lease_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "allowed_paths": [
+    "Bridge/Segment01.lean"
+  ],
+  "cmd": {
+    "operation": "BUILD",
+    "modules": [
+      "Bridge.Segment01"
+    ]
+  }
+}

@@ -72,8 +72,10 @@ authenticated operations. It must not launch the Netcup compiler service.
    final receipt ID, candidate artifact ID/digest, bundle digest, environment,
    theorem/type/axioms, checker identity and audit hashes all matched. If
    unavailable or failed, retain candidate evidence and stop.
-7. Prepare final publication containing the identical inner bundle, original
-   final receipt and authenticated replay receipt; upload as final artifact.
+7. Prepare final publication of the selected replayed inner bundle, its own
+   final/replay receipts and all additional required lineage evidence; for
+   v1.6.4 Leaner jobs follow the A/rebuild/B selection gate below. Upload as
+   final artifact.
    Record final artifact ID/digest and bind it to the tested inner digest and
    replay record. Verify publication identity and content; record a durable
    mirror if required by artifact retention policy. Only then may the
@@ -154,23 +156,30 @@ and replay remain required for certification, including any native C/Lean
 packaging inventory. See LEANER_CONTAINER_TRANSPORT_PROTOCOL.md.
 
 
-## Additional Leaner-job fresh source rebuild gate (v1.6.3)
+## Clean artifact selection and lineage gate (v1.6.4)
 
-For new Leaner-job certifications under this revision, the original artifact
-replay in stage 5 must remain unchanged: verify/import/replay the actual
-quarantined artifact, not a substitute rebuilt binary. Also request a
-separate independent Netcup clean source rebuild of the exact packaged
-bridge and required project-owned module closure, with no mutable worker
-build state, using the verified pinned immutable dependency cache. The
-trusted adapter must retrieve and authenticate a separate rebuild receipt
-binding repository/branch, source commit/tree, artifact ID and digest,
-environment, exact bridge target/type, accepted transitive axioms, fresh
-workspace identity and actual outcome/diagnostics. No hidden extra premise
-or automatic dependency rebuild. Source rebuild must not overwrite or
-replace the original artifact. Require both fresh checks before final
-publication and verify the rebuild receipt again at record-publication
-and session finish. Failure or missing evidence retains the candidate;
-no closure signal. This is an additional required evidence gate under
-v1.6.3, not a retroactive change to prior certifications. The required
-adapter and receipt format are not yet implemented or runtime verified.
-See LEANER_JOB_PROTOCOL.md.
+For new Leaner-job closure the candidate in stages 1–5 is A. Verify its
+own final receipt and actual artifact binary/kernel replay. Then the
+independent Netcup service performs a separate clean source rebuild of
+A's exact packaged project-owned bridge module closure using verified
+immutable pinned dependencies, recording actual timing/profile metadata.
+Obtain an independently authenticated rebuild receipt and produce clean
+package B with its own matching final-pass receipt, manifest, source and
+binary hashes. Record the lineage A -> replay A -> rebuild -> B. No
+equality of bytes is assumed, no mutation of A or reuse of A's replay
+receipt for B. Quarantine and upload B under its own artifact identity,
+then retrieve, verify and independently replay actual B in a new
+compatible Netcup container. Stages 6–7 select and publish unchanged B
+with the complete lineage, A/B receipts and exact unconditional audits;
+do not publish A as the clean rebuild or substitute unverified B.
+Verify all bindings at record-publication and session finish. Keep
+candidate and lease on failure or missing evidence.
+
+This is an additional required gate under v1.6.4, not retroactive to
+historical evidence. The original inner-package immutability rule applies
+per candidate; the final published package must be the actually replayed
+clean package. Existing publication YAML and adapter command shapes do not
+yet implement this new multi-artifact lineage. The trusted ci-relay,
+finalizer, rebuild receipt and fresh replay adapters require reviewed
+implementation before enabling certification. No Lean/Lake/kernel work
+in GitHub Actions. See LEANER_PARALLEL_BUILD_PROTOCOL.md.

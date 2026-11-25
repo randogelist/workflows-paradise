@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "1.6.3",
+    "version": "1.6.4",
     "status": "ACTIVE",
     "role": "WORKFLOW_AUTHORITY"
   },
@@ -270,7 +270,49 @@
       "completion_requires_unconditional_audit_final_artifact_durable_index": true,
       "auto_unregister_after_indexed_closure": true,
       "deployment": "NOT_VERIFIED",
-      "evidence_promotion": false
+      "evidence_promotion": false,
+      "fresh_clean_artifact_B_replay": true,
+      "clean_artifact_lineage": "A_REPLAY_THEN_CLEAN_REBUILD_THEN_B_REPLAY_THEN_PUBLISH_B",
+      "clean_artifact_own_final_receipt": true
+    },
+    "code_packet": {
+      "protocol": "provider/LEANER_CODE_PACKET_PROTOCOL.md",
+      "template": "templates/LEANER_CODE_PACKET.json",
+      "plan": "templates/LEANER_CODE_PLAN.json",
+      "representation": "TYPED_UTF8_JSON",
+      "commands": [
+        "CHECK",
+        "BUILD",
+        "NATIVE"
+      ],
+      "arbitrary_shell": false,
+      "existing_gateway_schema_unchanged": true,
+      "primary_transport": "IMMUTABLE_ARTIFACT_REFERENCE",
+      "inline_deployment": "NOT_VERIFIED",
+      "candidate_packet_bytes": 33554432,
+      "candidate_file_bytes": 8388608,
+      "candidate_max_amendments": 256,
+      "source_compare_and_swap": true,
+      "dependency_mode": "CACHE_ONLY",
+      "deployment": "NOT_VERIFIED"
+    },
+    "parallel_bridge": {
+      "protocol": "provider/LEANER_PARALLEL_BUILD_PROTOCOL.md",
+      "profile": "templates/LEANER_BUILD_PROFILE.json",
+      "lineage": "templates/LEANER_CLEAN_ARTIFACT_LINEAGE.json",
+      "requested_target_cores": 16,
+      "admitted_cores": null,
+      "marker_seconds": 30,
+      "marker_policy": "SOFT_COMPLETE_DECLARATION_BOUNDARY",
+      "annotated_source_view_only": true,
+      "dependency_dag_required": true,
+      "balanced_composition": true,
+      "resource_budget_required": true,
+      "additional_leases": false,
+      "additional_requests": false,
+      "clean_B_replay_required": true,
+      "evidence_promotion": false,
+      "deployment": "NOT_VERIFIED"
     }
   },
   "status_lattice": [

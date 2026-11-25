@@ -101,3 +101,15 @@ All upstream submodules and parent project branches are source/evidence surfaces
 ## Branch-bound Leaner job (v1.6.3)
 
 A Leaner job formalizes one mapped directional bridge between exact canonical interfaces. Its successful output is a dependency-complete frozen binary bridge, not proof of either endpoint in isolation or an integrated Spine seal. See LEANER_JOB_PROTOCOL.md. Under v1.6.3 closure requires separate fresh source rebuild and actual binary/kernel replay evidence.
+
+
+## JSON and clean parallel bridge extension (v1.6.4)
+
+Under the new job protocol use typed JSON source packets and reviewed
+internal dependency-DAG scheduling within the same assigned bridge and
+lease. Require original A replay, separate clean source rebuild, own final
+receipt and independent replay of clean B, and unchanged final B publication
+with complete lineage before job closure. Prior v1.6.3 gate is refined,
+not retroactively changed. Timing metadata and 30-second source views
+are scheduling hints only. No runtime deployment or evidence promotion.
+See LEANER_CODE_PACKET_PROTOCOL.md and LEANER_PARALLEL_BUILD_PROTOCOL.md.

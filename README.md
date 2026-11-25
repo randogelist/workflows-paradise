@@ -52,14 +52,34 @@ operates independently. No claim of live log access or background GPT.
 At candidate readiness, request authenticated FINALIZE, freeze and commit
 the exact candidate source, finalize/audit on Netcup, wrap and upload the
 dependency-complete bridge package. A fresh Netcup verification stage must
-check both the actual original artifact through binary/kernel replay and
-a separate clean rebuild of the exact packaged source against pinned
-dependencies. Preserve the original inner package. New closure under this
-revision requires both authenticated checks, exact unconditional audit,
-final publication and durable index, then safe unregistration. A mere
+replay original candidate A, separately rebuild its exact packaged source
+against pinned dependencies, and produce clean candidate B with its own
+final receipt. Replay actual B before publishing its unchanged inner
+package. New closure requires both authenticated replays, clean rebuild,
+exact unconditional audit, final publication and durable index, then safe
+unregistration. Preserve A as provenance. A mere
 recompile or exit flag is not unconditional closure. See
 [Leaner job protocol](provider/LEANER_JOB_PROTOCOL.md) and
 [template](templates/LEANER_JOB.json). Runtime adapters remain unverified.
+
+## JSON source packets and parallel bridge builds
+
+GPT supplies UTF-8 JSON file amendments and allowlisted CHECK/BUILD/NATIVE
+operations under the exact assigned lease and verified source/build plan.
+The central relay transports immutable packets; the independent Netcup
+manager validates, stages and executes. Large packets use immutable
+artifact references; existing gateway control limits remain. No shell RPC.
+After clean reconstruction, profile exact source/module durations and
+dependencies. Keep a machine-readable timing sidecar and an ASCII source
+view annotated at soft 30-second checkpoints at safe declaration
+boundaries. Partition into dependency-compatible segments, compile ready
+independent modules, then merge explicit proof compositions in a balanced
+tree. Target up to 16 cores only if admitted host CPU/RAM allow; the
+previous host inventory had eight logical CPUs. Preserve cache-only work,
+one request per lease, global limits and proof audits. See
+[JSON code packets](provider/LEANER_CODE_PACKET_PROTOCOL.md) and
+[parallel bridge protocol](provider/LEANER_PARALLEL_BUILD_PROTOCOL.md).
+Runtime integration and performance measurements remain pending.
 
 ## Persistent Leaner sessions
 
@@ -79,7 +99,7 @@ A confirmed timeout of the current matching Leaner session CI run (or a session-
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.6.3` |
+| Provider version | `1.6.4` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |
@@ -176,7 +196,7 @@ with an exact pin:
   "repository": "randogelist/workflows-paradise",
   "branch": "main",
   "commit": "<40-hex-provider-commit>",
-  "version": "1.6.3",
+  "version": "1.6.4",
   "sync_status": "PINNED"
 }
 ```
@@ -361,7 +381,7 @@ A clean exact-source finalization compiled and audited one exact Git commit and 
 
 ### CI-published binary
 
-For new publications under this revision, GitHub authenticated the Netcup receipt and hashes, obtained a matching authenticated Netcup replay of the quarantined artifact, and published the unchanged inner package with replay evidence. GitHub did not run Lean. Historical certifications retain their recorded provider version.
+For new publications under this revision, GitHub authenticated the Netcup receipt and hashes, obtained matching authenticated Netcup replay of the original candidate and of the clean rebuilt package selected for publication, and published that unchanged selected inner package with rebuild and replay evidence. GitHub did not run Lean. Historical certifications retain their recorded provider version.
 
 ### Frozen unconditional bridge
 
@@ -558,12 +578,12 @@ A publication workflow may:
 7. verify every bundle member and the complete archive digest;
 8. safely unpack and verify the package, then repack its outer transport envelope without modifying the authenticated inner bundle;
 9. upload a quarantined candidate artifact and relay an explicit independent Netcup clean-container replay of that exact artifact;
-10. verify the authenticated replay receipt; publish the unchanged inner bundle and replay evidence as the final artifact and record its digest and location;
+10. verify original candidate replay, obtain an authenticated separate clean rebuild and new clean package B, quarantine and replay B, then publish B's unchanged inner bundle with both replay receipts and rebuild lineage; record exact digests and durable location;
 11. attach a commit status pointing to the publication when authorized.
 
 It may not substitute a fresh GitHub compilation for the Netcup final pass.
 
-The canonical publication workflow is installed once at `workflows-paradise/main:.github/workflows/spinal-publication.yml`; adopting mathematical projects do not install or execute a local copy. The CI job consumes a completed exact-source Netcup final pass, verifies and safely unpacks it, checks the exact source checkout, repacks only the outer transport envelope, uploads a quarantined candidate, requests the independent Netcup service to replay that actual artifact in a clean exact-compatible container, verifies the authenticated replay receipt, and publishes the unchanged inner binary with replay evidence as the final artifact. No GitHub job, Docker container launched by that job, or child process may invoke Lean/Lake. The independent Netcup service performs all Lean and kernel work. Missing adapters, runner labels, authorization, cache, receipts or replay evidence block publication/closure; no local fallback. See [CI publication protocol](provider/CI_PUBLICATION_PROTOCOL.md).
+The canonical publication workflow is installed once at `workflows-paradise/main:.github/workflows/spinal-publication.yml`; adopting mathematical projects do not install or execute a local copy. The CI job consumes a completed exact-source Netcup final pass, verifies and safely unpacks it, checks the exact source checkout, repacks only the outer transport envelope, uploads a quarantined candidate, requests the independent Netcup service to replay that actual artifact in a clean exact-compatible container, verifies the authenticated original replay receipt, obtains a separate clean source rebuild and authenticated clean package, quarantines and replays that actual clean package, and publishes its unchanged inner binary with lineage and replay evidence as the final artifact. No GitHub job, Docker container launched by that job, or child process may invoke Lean/Lake. The independent Netcup service performs all Lean and kernel work. Missing adapters, runner labels, authorization, cache, receipts or replay evidence block publication/closure; no local fallback. See [CI publication protocol](provider/CI_PUBLICATION_PROTOCOL.md).
 
 ---
 

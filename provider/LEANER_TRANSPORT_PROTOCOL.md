@@ -115,3 +115,14 @@ No runtime deployment is implied by the policy.
 ## Branch-bound Leaner job (v1.6.3)
 
 The authenticated project branch is the scope junction, not a project-local CI runner or required micro-commit path. Preserve source inventory and durable candidate/diagnostic history across amendments. The central CI observer is bound to the designated Netcup session and lease; use its accessible logs or authenticated sequenced status snapshots. No promise of currently available live logs or commit-free overlay deployment. See LEANER_JOB_PROTOCOL.md.
+
+## JSON source packets (v1.6.4)
+
+See LEANER_CODE_PACKET_PROTOCOL.md. The primary source representation is
+an immutable typed JSON code packet carrying explicit Lean file operations
+and allowlisted CHECK/BUILD/NATIVE. The old gateway work request schema is
+unchanged; use a separately verified overlay reference, not new inline
+fields. The independent host stages atomically, validates actual source
+and command scope, and returns sequenced diagnostics. No deployment
+claim or shell RPC. One outstanding request may contain an internal
+reviewed dependency DAG; see LEANER_PARALLEL_BUILD_PROTOCOL.md.

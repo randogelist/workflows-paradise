@@ -104,3 +104,15 @@ All session/control/exit/publication/timeout runs occur in workflows-paradise/ma
 ## Branch-bound Leaner job (v1.6.3)
 
 The Leaner job is defined in LEANER_JOB_PROTOCOL.md: exact source/destination interfaces, mapped B-Tier manuscript, one directional bridge and authenticated branch junction. New job completion under v1.6.3 additionally requires a matching authenticated separate clean source rebuild on Netcup, as well as original artifact replay, exact unconditional audit and durable indexing. A closure candidate exit request does not release the reservation.
+
+
+## JSON and clean parallel bridge extension (v1.6.4)
+
+Under the new job protocol use typed JSON source packets and reviewed
+internal dependency-DAG scheduling within the same assigned bridge and
+lease. Require original A replay, separate clean source rebuild, own final
+receipt and independent replay of clean B, and unchanged final B publication
+with complete lineage before job closure. Prior v1.6.3 gate is refined,
+not retroactively changed. Timing metadata and 30-second source views
+are scheduling hints only. No runtime deployment or evidence promotion.
+See LEANER_CODE_PACKET_PROTOCOL.md and LEANER_PARALLEL_BUILD_PROTOCOL.md.

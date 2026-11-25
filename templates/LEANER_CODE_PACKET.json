@@ -1,0 +1,25 @@
+{
+  "schema": "spinal-code-packet-v1",
+  "request_id": "WORK-EXAMPLE",
+  "lease_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "base_inventory_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "resulting_inventory_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "environment_lock_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "toolchain": "leanprover/lean4:v4.33.0",
+  "dependency_mode": "CACHE_ONLY",
+  "files": [
+    {
+      "path": "Bridge/Segment01.lean",
+      "action": "replace",
+      "prior_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "new_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "code": "-- Replace with exact authorized source.\n"
+    }
+  ],
+  "cmd": {
+    "operation": "BUILD",
+    "modules": [
+      "Bridge.Segment01"
+    ]
+  }
+}

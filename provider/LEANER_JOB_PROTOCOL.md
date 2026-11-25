@@ -65,8 +65,8 @@ source batches as allowed by the adaptive batch policy; keep unresolved
 dependencies explicit. One outstanding immutable compiler request per
 lease, and up to three useful preparation targets while it is pending.
 
-Prefer immutable, hash-bound source amendments (ZIP overlays or another
-reviewed equivalent) transported through central CI to the private
+Prefer typed JSON source packets with exact file amendments and compiler
+operation (optionally carried in ZIP overlays; see LEANER_CODE_PACKET_PROTOCOL.md) transported through central CI to the private
 persistent Netcup workspace. Record exact base/current source inventories,
 overlay/request digest and resulting candidate inventory. Apply additions,
 replacements and explicit deletions only under the matching lease. Preserve
@@ -143,7 +143,7 @@ uploads the unchanged inner package as a quarantined central artifact.
 
 The user-requested restart/check is a fresh verification stage on Netcup,
 never on a GitHub runner. Do not reuse mutable proof/build state from the
-Leaner. Verify both:
+Leaner. Verify the following sequence:
 
 A. BINARY_REPLAY: retrieve the actual quarantined GitHub artifact by exact
    immutable ID and digest, verify/extract it in a fresh isolated compatible
@@ -156,22 +156,27 @@ B. CLEAN_SOURCE_REBUILD: in a separate clean isolated build workspace
    (fresh container or independently reset sandbox), rebuild the packaged
    exact bridge source and its required project-owned module closure against
    the verified pinned dependency cache. Do not recompile frozen external
-   dependencies or replace the tested artifact with newly compiled objects.
+   dependencies. Keep A immutable; build a separately identified clean B.
    Require exact type, allowed transitive axioms and no additional unresolved
    mathematical premise. Record a separately authenticated rebuild receipt
    bound to the source/tree, quarantined artifact, environment and target,
-   with fresh workspace identity and diagnostics. Byte-for-byte equality of
-   separately built objects is not presumed; the original tested inner
-   bundle must remain unchanged throughout publication.
+   with fresh workspace identity, diagnostics and measured build profile.
+   Generate clean package B with its own matching final receipt. Byte-for-byte
+   equality is not presumed.
+
+C. CLEAN_BINARY_REPLAY: quarantine/upload B as a distinct artifact, verify
+   and independently kernel-replay that actual B in another fresh compatible
+   Netcup workspace. Retain A and both replays plus authenticated rebuild
+   lineage. Publish unchanged B only after its own evidence passes.
 
 A mere successful recompilation is not proof certification, and a source
-rebuild is not a binary replay. Both fresh checks are required for new
-Leaner-job closure under this revision. The existing final-pass and replay
+rebuild is not a binary replay. Both artifact replays and the clean rebuild
+are required for new Leaner-job closure under this revision. The existing final-pass and replay
 receipt contracts remain binding; the clean rebuild result is an additional
 authenticated evidence record to be implemented by the trusted adapters.
 
-After matching final pass, binary replay, clean source rebuild, exact
-unconditional bridge audit, central final artifact publication and durable
+After matching A/B final passes, A/B binary replays, clean source rebuild,
+exact unconditional bridge audit, final B publication and durable
 binary indexing, mark the exact bridge FROZEN_UNCONDITIONAL and emit
 BRIDGE-CLOSED. Safely unregister the owning reservation only after confirmed
 fencing/reconciliation; on release failure retain RELEASE_PENDING.
@@ -192,3 +197,12 @@ watchdog control, finalizer, fresh binary replay and clean source rebuild
 adapters and authenticated receipts all require reviewed runtime implementation
 and matching Netcup tests. Do not enable admission from the fixture.
 No local Lean/Lake/kernel execution; no CI compiler invocation.
+
+## Parallel build and measured metadata
+
+See LEANER_PARALLEL_BUILD_PROTOCOL.md. Store exact source-bound timing
+sidecar and 30-second soft checkpoint comments in an annotated ASCII view.
+Use actual dependency DAG and explicit composition modules to parallelize
+independent segments inside one authorized bridge request. The 16-core
+target is bounded by actual admitted CPU/RAM and global worker limits.
+No performance guarantee, proof claim or source identity change.

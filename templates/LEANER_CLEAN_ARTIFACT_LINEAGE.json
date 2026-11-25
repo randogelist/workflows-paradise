@@ -1,0 +1,42 @@
+{
+  "schema": "spinal-clean-artifact-lineage-v1",
+  "fixture_only": true,
+  "project_repository": null,
+  "project_branch": null,
+  "lease_sha256": null,
+  "source_commit": null,
+  "source_tree": null,
+  "environment_lock_sha256": null,
+  "original_candidate_A": {
+    "artifact_id": null,
+    "artifact_sha256": null,
+    "inner_bundle_sha256": null,
+    "netcup_final_receipt": null,
+    "binary_replay_receipt": null
+  },
+  "clean_rebuild": {
+    "receipt": null,
+    "workspace_identity": null,
+    "profile_sha256": null
+  },
+  "clean_candidate_B": {
+    "artifact_id": null,
+    "artifact_sha256": null,
+    "inner_bundle_sha256": null,
+    "netcup_final_receipt": null,
+    "binary_replay_receipt": null
+  },
+  "final_publication": {
+    "artifact_id": null,
+    "artifact_sha256": null,
+    "inner_bundle_sha256": null,
+    "durable_index": null
+  },
+  "requires_independent_A_replay": true,
+  "requires_clean_source_rebuild": true,
+  "requires_independent_B_replay": true,
+  "requires_B_final_receipt": true,
+  "immutable_selected_B": true,
+  "proof_evidence": false,
+  "deployment": "NOT_VERIFIED"
+}

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.4 — JSON source packets, clean artifact lineage and parallel bridge profiling
+
+Defines typed hash-bound UTF-8 Lean amendments and allowlisted compiler operations, independent host staging/listener contract, original candidate A replay then clean rebuild and separately authenticated/replayed clean B publication. Adds measured timing sidecars, ASCII source views at soft 30-second declaration boundaries, dependency-aware balanced composition and a 16-core requested target subject to verified host CPU/RAM. Includes pure validation/planning candidates and fixtures; no live deployment, additional leases/requests, downstream pin change, or proof promotion.
+
 ## 1.6.3 — Branch-bound Leaner job and fresh verification
 
 Defines one exact directional bridge formalization job from a mapped B-Tier manuscript, authenticated project branch as the scope junction, commit-light source amendments, designated central CI observer with authenticated status fallback, and candidate exit distinct from certified completion. Requires both original artifact binary/kernel replay and separate authenticated clean source rebuild on Netcup for new job closure, before final publication, indexing and safe unregistration. Adds job protocol and fixture; no existing downstream pin, mathematical goal or historical evidence changes. Runtime integration and receipt implementation remain pending.

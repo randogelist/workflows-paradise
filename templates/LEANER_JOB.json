@@ -60,7 +60,10 @@
     "last_status_sequence": null,
     "durable_history_reference": null,
     "intermediate_mathematical_source_commits_required": false,
-    "overlay_deployment": "NOT_VERIFIED"
+    "overlay_deployment": "NOT_VERIFIED",
+    "code_packet_reference": null,
+    "build_profile_reference": null,
+    "parallel_plan_reference": null
   },
   "completion": {
     "phase": "UNASSIGNED",
@@ -75,7 +78,11 @@
     "final_artifact": null,
     "durable_binary_index": null,
     "frozen_unconditional": false,
-    "release_status": null
+    "release_status": null,
+    "clean_artifact_lineage_reference": null,
+    "clean_candidate_B": null,
+    "clean_B_final_receipt": null,
+    "clean_B_replay_receipt": null
   },
   "deployment": "NOT_VERIFIED",
   "admission_enabled": false
