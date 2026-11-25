@@ -9,6 +9,14 @@ NOTE-0001: resolve two construction modes, Bridge construction and Root construc
 
 A root is a standalone assigned proposition (which may itself contain authorized binders or be an implication), not an assumed endpoint. Construct it directly or using compatible certified roots and bridges. No added unresolved premises or unapproved axioms. A conditional bridge does not prove its consequent. ROOT-CLOSED covers only the assigned root; a Spine seal or stronger project-goal signal still needs separate integrated evidence.
 
+## Assembly workflows (NOTE-0002)
+
+Endpoint extraction is **root assembly**: select an existing exact theorem endpoint, extract its dependency-complete proof material from a pinned source, preserve its statement, binders, premises, imports, source provenance and licenses, and assemble the corresponding ROOT candidate. An interface alone is not a root proof. Extraction, static inspection and candidate assembly do not create new proof evidence. Reuse existing certified compatible objects when available; any new certification remains subject to the authorized exact Netcup audit and publication gates.
+
+Theorem construction is **bridge assembly culminating in root assembly**: fix the intended root proposition, design the canonical directional proof graph, construct the unresolved BRIDGE obligations, and assemble the final ROOT from the exact certified roots and bridges. A directly provable root may have zero intermediate bridge obligations. An implication A → B cannot establish B without the appropriate proof of A or its authorized binding. Each bridge has its own immutable assignment. Final root assembly has a separate approved ROOT assignment, with its own exact type, dependency lock and certification. The transition is not an automatic mode switch, and an incomplete chain does not yield the root. A root assembly that is part of a Spine does not bypass its integrated seal.
+
+These are workflow roles for the same two modes, not extra API operations or evidence states. Observation and indexing remain read-only with respect to proof sources and evidence; neither an extracted endpoint nor a root candidate is ROOT-CLOSED without the applicable matching evidence.
+
 ## Assignment and API
 
 Use schemas/LEANER_CONSTRUCTION_ASSIGNMENT.schema.json (v2). Proposed profile NATIVE_MODE_BOUND_AUTO_CLOSE. BRIDGE requires bridge_id, source_endpoint, designated_bridge_declaration; ROOT requires root_id and designated_root_declaration and forbids bridge-only fields. Both bind target_endpoint, exact elaborated type, premise/axiom policy, derivation, exact repository/branch/head/tree, authorized proof/flag paths, provider/environment/foundation/dependency locks, and independent approval. Manager derives contract_sha256 from canonical immutable assignment, mode and fenced lease; caller cannot grant authority.

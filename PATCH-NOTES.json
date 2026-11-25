@@ -8,6 +8,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-25T11:29:00Z",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0002",
+      "correction": "Endpoint extraction is more like root assembly; theorem construction is bridge assembly where finally we end at root assembly.",
+      "scope": "global",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-25T11:34:22Z",
+      "cleared_at_utc": null
     }
   ]
 }

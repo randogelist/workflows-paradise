@@ -403,3 +403,5 @@ WORKFLOWS-PARADISE INDEX
   protocol: provider/LEANER_CONSTRUCTION_MODES.md; API: ops/netcup-native-api/candidate-v6/
   five route paths; v6 schemas and distinct IPC; prepared only, manager/runtime NOT_VERIFIED
   no automatic adoption, proof/evidence promotion or Spine seal
+
+  NOTE-0002: endpoint extraction -> ROOT assembly; theorem construction -> BRIDGE assembly -> ROOT assembly; distinct authorized assignments; no extra route or evidence promotion
