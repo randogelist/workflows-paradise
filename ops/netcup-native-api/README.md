@@ -41,3 +41,16 @@ packets. Actual source staging, trusted plan, lease and cache checks,
 live worker output capture, quotas and scoped production authentication
 must be integrated independently before admission. Existing CI publication
 and proof evidence rules remain unchanged.
+
+## Private custom GPT Action
+
+openapi.json describes the two smoke operations for a private custom GPT
+using API key authentication with Bearer scheme. Use the smoke-only key
+in the authentication settings, not the instructions/chat. Use a supported
+action-capable model; GPT Actions are not available in Pro mode per the
+current OpenAI help documentation. Test the exact example in smoke-packet.json
+using a fresh request ID and challenge, then read its exact status. Keep
+the GPT private. This is separate from this ordinary conversation's tool
+set. Browser-console sign-in remains a possible alternative with an
+approved saved browser profile. Do not enable real Lean until the trusted
+native adapter and scoped production authorization pass review.

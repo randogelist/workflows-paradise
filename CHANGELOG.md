@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.0 — Native two-endpoint Netcup API candidate
+
+Adds preferred direct HTTPS microscopic transport after explicit adoption and verification, a dedicated unprivileged smoke-only service, administrator installer, local transport test, reverse proxy examples and private GPT Action schema. Inert Lean text/hash transport and synthetic tail-15 only; actual native worker adapter, public TLS route and authenticated client are not verified. Existing lease authority, cache safety and CI publication remain unchanged.
+
 ## 1.6.5 — Compact Leaner API and default tail-15 status
 
 Adds non-executing validation, revalidation on submission, bounded default 15-line worker output, designated Check Run status reads, on-demand diagnostics and short relay fallback. Pure capture/validation/status helpers and fixtures prepared; collector, publisher and endpoint integration remain unverified. No proof promotion, admission or downstream pin changes.

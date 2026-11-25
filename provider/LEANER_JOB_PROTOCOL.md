@@ -214,3 +214,12 @@ plus matching validation and execution identity. Filtered commit Check Run list 
 authorized publisher deployment, not routine full CI logs or
 new runs. Larger diagnostics on demand; short result JSON fallback.
 Existing gateway routes and evidence ceilings unchanged; runtime pending.
+
+## Native transport extension (v1.7.0)
+
+See LEANER_NATIVE_API_PROTOCOL.md. All actual CI remains central, but
+microscopic native feed/status may bypass CI only after explicit adoption,
+authenticated client and runtime verification. Existing GitHub-bound
+sessions remain pinned and unchanged. Native smoke-only candidate does
+not reserve or compile. No independent duplicate queue, implicit fallback
+or change to final artifact publication/replay requirements.

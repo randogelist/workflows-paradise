@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "1.6.5",
+    "version": "1.7.0",
     "status": "ACTIVE",
     "role": "WORKFLOW_AUTHORITY"
   },
@@ -327,6 +327,24 @@
       "deployment": "NOT_VERIFIED",
       "evidence_promotion": false,
       "connector_individual_check_get": "UNAVAILABLE"
+    },
+    "native_api": {
+      "protocol": "provider/LEANER_NATIVE_API_PROTOCOL.md",
+      "implementation": "ops/netcup-native-api/",
+      "origin": "https://randogelion.xyz",
+      "loopback_port": 19435,
+      "feed": "POST /api/v1/feed",
+      "status": "GET /api/v1/status/{request_id}",
+      "default_tail_lines": 15,
+      "initial_mode": "TRANSPORT_SMOKE_ONLY",
+      "compiler_adapter": "REQUIRED_NOT_VERIFIED",
+      "admission_enabled": false,
+      "public_https": "NOT_VERIFIED",
+      "authenticated_chatgpt_client": "NOT_VERIFIED",
+      "native_preferred_after_adoption_and_verification": true,
+      "automatic_fallback": false,
+      "ci_publication_unchanged": true,
+      "evidence_promotion": false
     }
   },
   "status_lattice": [

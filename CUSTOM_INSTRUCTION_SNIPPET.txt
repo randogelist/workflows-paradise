@@ -123,3 +123,9 @@ For every governed project and branch:
     and exact check-ID reads after scoped publisher deployment; larger diagnostics on demand.
     VALIDATE is non-executing; revalidate on SUBMIT. Status is not proof.
     See provider/LEANER_API_PROTOCOL.md. No local execution or background GPT.
+28. Native HTTPS micro transport is preferred only after explicit pin adoption
+    and verified deployment. Two route families: feed POST and exact status
+    GET, tail 15. Prepared smoke interface validates inert payload hashes
+    but does not authorize compiler work. Keep credentials out of chat and Git.
+    Use the single existing fenced Netcup queue after backend integration;
+    no implicit fallback, CI/publication changes, or proof promotion.

@@ -1,0 +1,254 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SPINAL Netcup Native API — smoke only",
+    "version": "1.0.0",
+    "description": "Authenticated transport smoke for inert Lean source text. Does not run Lean, reserve a worker, or prove a theorem. Real compilation disabled."
+  },
+  "servers": [
+    {
+      "url": "https://randogelion.xyz"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/api/v1/feed": {
+      "post": {
+        "operationId": "feedLeanTransportSmoke",
+        "summary": "Submit inert Lean source bytes to verify the native communication path",
+        "description": "Smoke only. Use the exact example source and matching SHA-256. A new unique request ID and 32 hex digit challenge identify the submission. Repeating identical input is idempotent. Never submit credentials as code.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Feed"
+              },
+              "example": {
+                "schema": "spinal-native-feed-v1",
+                "operation": "SMOKE",
+                "request_id": "SMOKE-CHATGPT-0001",
+                "challenge": "13a5d0c41a2b3c4d5e6f708192a3b4c5",
+                "code": "theorem transport_example (p : Prop) : p -> p := fun h => h",
+                "code_sha256": "3dcb3b0bd3ef97db7051ba10cec33c5c3c7afe3000be85370734fb77caef85dc"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Matching transport smoke status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or code hash"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "409": {
+            "description": "Conflicting request ID"
+          },
+          "429": {
+            "description": "Storage quota reached"
+          },
+          "503": {
+            "description": "Unavailable or compilation disabled"
+          }
+        },
+        "x-openai-isConsequential": true
+      }
+    },
+    "/api/v1/status/{request_id}": {
+      "get": {
+        "operationId": "readLeanTransportStatus",
+        "summary": "Read persisted status and last 15 synthetic transport output lines",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,95}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching compact transport status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Request not found or expired"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        },
+        "x-openai-isConsequential": false
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Feed": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "operation",
+          "request_id",
+          "challenge",
+          "code",
+          "code_sha256"
+        ],
+        "properties": {
+          "schema": {
+            "type": "string",
+            "enum": [
+              "spinal-native-feed-v1"
+            ]
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "SMOKE"
+            ]
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 96,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,95}$"
+          },
+          "challenge": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{32}$"
+          },
+          "code": {
+            "type": "string",
+            "description": "Exact UTF-8 Lean text (inert, not executed). Use known source bytes and matching hash.",
+            "minLength": 1,
+            "maxLength": 65536
+          },
+          "code_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      },
+      "Status": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "challenge",
+          "code_sha256",
+          "status",
+          "last_output_lines",
+          "output_tail_limit",
+          "compiler_launched",
+          "proof_evidence"
+        ],
+        "properties": {
+          "schema": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "request_sha256": {
+            "type": "string"
+          },
+          "challenge": {
+            "type": "string"
+          },
+          "code_sha256": {
+            "type": "string"
+          },
+          "code_bytes": {
+            "type": "integer"
+          },
+          "stage": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "integer"
+          },
+          "observed_at_utc": {
+            "type": "string"
+          },
+          "last_output_lines": {
+            "type": "array",
+            "maxItems": 15,
+            "items": {
+              "type": "string"
+            }
+          },
+          "output_tail_limit": {
+            "type": "integer",
+            "const": 15
+          },
+          "total_output_lines": {
+            "type": "integer"
+          },
+          "earlier_lines_omitted": {
+            "type": "integer"
+          },
+          "output_origin": {
+            "type": "string"
+          },
+          "validation": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "compiler_launched": {
+            "type": "boolean",
+            "const": false
+          },
+          "admission_enabled": {
+            "type": "boolean",
+            "const": false
+          },
+          "proof_evidence": {
+            "type": "boolean",
+            "const": false
+          },
+          "classification_ceiling": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

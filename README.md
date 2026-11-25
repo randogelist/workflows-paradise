@@ -81,6 +81,21 @@ one request per lease, global limits and proof audits. See
 [parallel bridge protocol](provider/LEANER_PARALLEL_BUILD_PROTOCOL.md).
 Runtime integration and performance measurements remain pending.
 
+## Native Netcup API (prepared, not deployed)
+
+Preferred future microscopic transport is authenticated HTTPS with two
+route families at randogelion.xyz: POST /api/v1/feed and GET
+/api/v1/status/{request_id}. The prepared smoke-only service accepts inert
+Lean bytes, validates their hash and returns a synthetic tail of 15 lines.
+It refuses compilation, has no gateway/Docker authority and leaves
+admission disabled. A separate approved TLS proxy and authenticated
+ChatGPT client must be verified. Real native work must use the same
+authoritative fenced queue and watchdog, with no fabricated artifact IDs.
+Existing pinned CI sessions and final publication remain unchanged;
+no automatic transport change or fallback. See
+[native API protocol](provider/LEANER_NATIVE_API_PROTOCOL.md) and
+[deployment candidate](ops/netcup-native-api/README.md).
+
 ## Compact Leaner API
 
 Default status returns the last **15 lines of worker output** plus exact
@@ -110,7 +125,7 @@ A confirmed timeout of the current matching Leaner session CI run (or a session-
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.6.5` |
+| Provider version | `1.7.0` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |
@@ -171,7 +186,7 @@ A workflow document never upgrades mathematical evidence by itself.
 | `Lean status` | Read global occupation and separately report verified backend accessibility. |
 | `Lean unregister` | Request FINALIZE; drain, finalize, publish and replay, then safely release after matching indexed closure. If already certified, proceed directly to safe release. |
 | `Lean unregister abort` | Explicitly abort, preserve candidates, and release only after safe reconciliation without a closure signal. |
-| `A-Tier` | Select formal Lean work only with an exclusively reserved, accessible Netcup Leaner via the GitHub relay; report `A-Tier unaccessible` if admission is blocked. |
+| `A-Tier` | Select formal Lean work only with an exclusively reserved, accessible Netcup Leaner via a verified pin-compatible transport; report `A-Tier unaccessible` if admission is blocked. |
 | `Paper Mode` / `Paper-mode` | Present subsequent or selected derivations in preprint-ready form, preserving mathematical and evidence status. |
 | `parse` | Enter ordered collection mode. Record input only; do not execute repository, proof, compiler, or publication actions. |
 | `Emit` | Remove only the latest uncompiled collected request. Preserve all earlier state. |
@@ -207,7 +222,7 @@ with an exact pin:
   "repository": "randogelist/workflows-paradise",
   "branch": "main",
   "commit": "<40-hex-provider-commit>",
-  "version": "1.6.5",
+  "version": "1.7.0",
   "sync_status": "PINNED"
 }
 ```
@@ -241,7 +256,7 @@ Default response header: `Branch: <actual branch or none>` followed by `Target: 
 
 ### Work and presentation modes
 
-Discussion and B-Tier retain the established derivation behavior; Parse and Compile retain the existing ordered buffer and resume semantics. A-Tier uses a valid exclusive Netcup Leaner reservation via the GitHub relay. If all eight slots are occupied by other sessions, report `A-Tier unaccessible`; unknown or unavailable infrastructure is a separate obstruction, not proof of full occupancy. Paper Mode is a preprint-style presentation overlay; a `Paper-mode` comment on a passage applies locally to that passage. See [Mode protocol](provider/MODE_PROTOCOL.md). The global occupation register is initialized but the eight-slot Netcup backend, service leases and registration enforcement remain unverified.
+Discussion and B-Tier retain the established derivation behavior; Parse and Compile retain the existing ordered buffer and resume semantics. A-Tier uses a valid exclusive Netcup Leaner reservation via a verified pin-compatible transport. If all eight slots are occupied by other sessions, report `A-Tier unaccessible`; unknown or unavailable infrastructure is a separate obstruction, not proof of full occupancy. Paper Mode is a preprint-style presentation overlay; a `Paper-mode` comment on a passage applies locally to that passage. See [Mode protocol](provider/MODE_PROTOCOL.md). The global occupation register is initialized but the eight-slot Netcup backend, service leases and registration enforcement remain unverified.
 
 ### Global patch notes (live operational state)
 

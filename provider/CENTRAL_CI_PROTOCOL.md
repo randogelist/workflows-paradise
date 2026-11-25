@@ -121,3 +121,12 @@ active work or separately authorized automation. No artificial waiting.
 An authorized Check Run writer is a proposed status surface; do not assume
 read-only workflow tokens can write Checks or that running job logs can be
 retrieved live. See LEANER_CONTAINER_TRANSPORT_PROTOCOL.md.
+
+## Native transport extension (v1.7.0)
+
+See LEANER_NATIVE_API_PROTOCOL.md. All actual CI remains central, but
+microscopic native feed/status may bypass CI only after explicit adoption,
+authenticated client and runtime verification. Existing GitHub-bound
+sessions remain pinned and unchanged. Native smoke-only candidate does
+not reserve or compile. No independent duplicate queue, implicit fallback
+or change to final artifact publication/replay requirements.
