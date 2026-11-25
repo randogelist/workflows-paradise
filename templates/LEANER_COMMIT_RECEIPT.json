@@ -26,5 +26,8 @@
   "registry_catalog_revision": null,
   "durable_index_reference": null,
   "frozen_unconditional": false,
-  "proof_evidence": false
+  "proof_evidence": false,
+  "certification_profile": "NATIVE_COMPILE_ONCE",
+  "native_publication_receipt_reference": null,
+  "final_artifact_lineage_reference_legacy_only": true
 }

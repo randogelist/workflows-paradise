@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.0 — Native compile-once certification and direct binary supply
+
+For newly explicitly adopted native jobs, one authoritative exact-source build and initial serialized proof/type/axiom audit suffice. Netcup directly publishes immutable certified bytes with authenticated evidence and actual readback verification; no Actions job, duplicate clean rebuild or post-upload kernel replay. GitHub optional observation only; native observer timeout has no lease authority. Adds NETCUP_PUBLISHED_BINARY and profile-specific receipts. Legacy pinned CI/replay requirements, historical evidence and workflow files preserved. No runtime deployment, admission or downstream migration.
+
 ## 1.7.3 — Native library loading and Netcup-owned proof delivery
 
 Defines typed LOAD_THEOREM and COMMIT within the two native API families, scoped verified library attachment, minimal proof-source export by the trusted Netcup service, explicit user-instantiated bridge/Spine architecture and central matching CI visibility. Exact source commit/readback precedes existing A/rebuild/B certification and durable indexing. Adds nonexecuting operation/receipt fixtures. Runtime remains smoke-only; no new credentials, source commits, registry entries, project pin or proof evidence changes.

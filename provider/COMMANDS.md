@@ -121,3 +121,11 @@ automatically requests safe abort/unregistration and branch reconciliation;
 ordinary cancellation without timeout or planned window expiry does not.
 See [Leaner pool protocol](LEANER_POOL_PROTOCOL.md) and
 [persistent session protocol](LEANER_SESSION_PROTOCOL.md).
+
+## Native COMMIT and observation (v1.8.0)
+
+For explicitly adopted NATIVE_COMPILE_ONCE jobs, COMMIT sends the scoped
+native delivery request. Netcup certifies, packages, directly publishes,
+verifies actual readback and indexes; CI call is legacy-only and is not
+required or inferred. Native status is observation only; no CI timeout
+can release a native lease. See COMPILE_ONCE_PROTOCOL.md. No auto migration.

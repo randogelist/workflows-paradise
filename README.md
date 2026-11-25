@@ -96,6 +96,22 @@ no automatic transport change or fallback. See
 [native API protocol](provider/LEANER_NATIVE_API_PROTOCOL.md) and
 [deployment candidate](ops/netcup-native-api/README.md).
 
+## Native compile-once architecture (v1.8.0)
+
+**Current native default after explicit adoption:** the independent
+Netcup service compiles and certifies each exact frozen source/build
+identity once, freezes the audited serialized binary closure, and
+publishes the identical bytes directly with authenticated evidence and
+verified readback. No mandatory second clean source build or post-upload
+kernel replay. Initial exact type, transitive axiom and serialized
+proof/import compatibility audits remain required. GitHub is storage
+and optional observation; no Actions job is required. Native observer
+timeout cannot release a lease. Use NETCUP_PUBLISHED_BINARY for this
+path. Existing CI publication and A/rebuild/B requirements below apply
+only to legacy pinned sessions. No automatic migration or evidence
+promotion. See [compile-once protocol](provider/COMPILE_ONCE_PROTOCOL.md).
+The native runtime is still smoke-only and not verified.
+
 ## Native Leaner delivery — LOAD_THEOREM and COMMIT
 
 The same two native endpoint families carry COMPILE, read-only registry
@@ -177,7 +193,7 @@ A confirmed timeout of the current matching Leaner session CI run (or a session-
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.7.3` |
+| Provider version | `1.8.0` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |
@@ -185,7 +201,7 @@ A confirmed timeout of the current matching Leaner session CI run (or a session-
 | Lean/Lake execution in this repository | `FORBIDDEN` |
 | Assistant-side Lean/Lake execution | `FORBIDDEN` |
 | Authorized Lean execution | `EXTERNAL_NETCUP_ONLY` |
-| GitHub Actions role | `STATIC_VALIDATION + AUTHENTICATED_NETCUP_REQUEST_RELAY + NETCUP_DIAGNOSTIC_RETRIEVAL + RECEIPT_VERIFICATION + HASH_VERIFICATION + ARTIFACT_PUBLICATION` |
+| GitHub Actions role | `OPTIONAL_OBSERVATION` for native; legacy pinned CI roles retained |
 | Binary protocol | `SPINAL_COMPOSABLE_BINARY_V1` |
 | Downstream provider pin | `REQUIRED` |
 | Workflow inheritance | `EXACT_COMMIT_PIN` |
@@ -250,7 +266,7 @@ A workflow document never upgrades mathematical evidence by itself.
 | `Sync Workflow` | Compare the downstream provider pin with this repository's current `main`, adopt an explicitly selected provider revision, update the pin and local workflow mirrors, and preserve all mathematics and evidence. |
 | `Reason Sync-Main` | Produce a non-mutating plan for integrating downstream branch material into its local `main`. |
 | `Sync Main` | Resolve current `randogelist/workflows-paradise/main` to one exact commit, read `README.md`, `GPT.txt`, `INDEX-WORTHY.txt`, and the live `PATCH-NOTES.json` at that snapshot, follow relevant provider references and re-infer the workflow. Read-only: no project merge, branch switch, Lean execution, evidence promotion or automatic downstream pin change. |
-| `CI call <trigger-id>` | Publish an authenticated exact-source Netcup final pass through central workflows-paradise CI. GitHub verifies the receipt and package and publishes the unchanged binary artifact; it does not compile Lean. |
+| `CI call <trigger-id>` | Legacy pinned CI publication only. Native jobs use Netcup `COMMIT`; no Actions dispatch. |
 | `Note <correction>` | Record one user-authorized minor global behavioral correction in the live patch-note register. |
 | `Notes` | Read and state the currently active patch notes only; no mutation or execution. |
 | `cnote <note-id>` | Mark the selected note `CLEARED` when the user confirms the unwanted behavior has been resolved; preserve history. |
@@ -274,7 +290,7 @@ with an exact pin:
   "repository": "randogelist/workflows-paradise",
   "branch": "main",
   "commit": "<40-hex-provider-commit>",
-  "version": "1.7.3",
+  "version": "1.8.0",
   "sync_status": "PINNED"
 }
 ```

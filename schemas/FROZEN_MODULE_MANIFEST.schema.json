@@ -2,20 +2,110 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Frozen Module Manifest",
   "type": "object",
-  "required": ["schema", "object_id", "kind", "module", "theorem", "exact_type", "source_commit", "receipt_id", "bundle_sha256", "status"],
+  "required": [
+    "schema",
+    "object_id",
+    "kind",
+    "module",
+    "theorem",
+    "exact_type",
+    "source_commit",
+    "receipt_id",
+    "bundle_sha256",
+    "status"
+  ],
   "properties": {
-    "schema": {"const": "frozen-module-manifest-v1"},
-    "object_id": {"type": "string"},
-    "kind": {"enum": ["ENDPOINT", "BRIDGE", "ADAPTER", "SPINE_FRAGMENT", "SEAL"]},
-    "module": {"type": "string"},
-    "theorem": {"type": "string"},
-    "exact_type": {"type": "string"},
-    "source_endpoint": {"type": ["string", "null"]},
-    "destination_endpoint": {"type": ["string", "null"]},
-    "source_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
-    "receipt_id": {"type": "string"},
-    "bundle_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-    "artifact_locations": {"type": "array", "items": {"type": "string"}},
-    "status": {"enum": ["CI_PUBLISHED_BINARY", "FROZEN_UNCONDITIONAL", "SPINE_FRAGMENT_VERIFIED", "SPINE_SEALED"]}
-  }
+    "schema": {
+      "const": "frozen-module-manifest-v1"
+    },
+    "object_id": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "ENDPOINT",
+        "BRIDGE",
+        "ADAPTER",
+        "SPINE_FRAGMENT",
+        "SEAL"
+      ]
+    },
+    "module": {
+      "type": "string"
+    },
+    "theorem": {
+      "type": "string"
+    },
+    "exact_type": {
+      "type": "string"
+    },
+    "source_endpoint": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "destination_endpoint": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "receipt_id": {
+      "type": "string"
+    },
+    "bundle_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "artifact_locations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "enum": [
+        "CI_PUBLISHED_BINARY",
+        "NETCUP_PUBLISHED_BINARY",
+        "FROZEN_UNCONDITIONAL",
+        "SPINE_FRAGMENT_VERIFIED",
+        "SPINE_SEALED"
+      ]
+    },
+    "certification_profile": {
+      "enum": [
+        "NATIVE_COMPILE_ONCE",
+        "LEGACY_PINNED_CI"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "NETCUP_PUBLISHED_BINARY"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "certification_profile": {
+            "const": "NATIVE_COMPILE_ONCE"
+          }
+        },
+        "required": [
+          "certification_profile"
+        ]
+      }
+    }
+  ]
 }

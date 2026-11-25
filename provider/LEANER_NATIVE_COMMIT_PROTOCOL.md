@@ -20,14 +20,13 @@ Spine, add project scaffolding, change scope, create another branch,
 change the provider pin or redefine existing canonical function spaces.
 
 workflows-paradise/main remains the pinned protocol provider and central
-CI observation, receipt verification, replay coordination and artifact
-publication authority. Users can observe each registered Leaner through
+optional observation and protocol authority. Netcup owns native certification
+and direct artifact publication. Users can observe each registered Leaner through
 its designated matching CI observer/check status. Native GPT feed/status
 does not need to traverse that observer. Mirror host-owned state with
 exact session, reservation/generation, request and observation sequence;
 report unregistered/unverified lanes honestly. No eight long-running
-jobs are required merely to show eight logical slots. Retain separate
-capacity for authorized session/publication jobs. CI must not start a
+jobs are required merely to show eight logical slots. Retain separate capacity only for legacy pinned session/publication jobs. CI must not start a
 compiler or act as the host process supervisor. Distinguish display-only
 status from a verified current session-owned CI job timeout: only the
 existing verified timeout protocol grants automatic timeout release.
@@ -124,27 +123,21 @@ trigger a general host shell. Preserve prior candidates on failure.
 Source commit success is only CANDIDATE_SOURCE_COMMITTED. No proof
 closure, automatic merge or branch reallocation from Git success.
 
-### Packaging and certification
+### Packaging and certification — native compile-once profile
 
-The source checkpoint must exist before the existing exact-source final
-pass. Once the commit/tree matches the frozen candidate, COMMIT carries
-the durable authenticated FINALIZE handoff for this job. Independent
-Netcup finalization verifies exact target/type, allowed transitive axioms
-and pinned source/registry dependencies and creates immutable package A.
-Central workflows-paradise CI authenticates and quarantines A; fresh
-independent Netcup replay checks the actual A artifact. Perform a separate
-clean bridge-source rebuild (not Mathlib or the shared library), collect
-timing/dependency metadata, produce clean package B with its own final
-receipt, quarantine and independently replay actual B. Publish unchanged
-B with matching rebuild/replay lineage and durable binary index.
-Admit eligible new supply to the persistent theorem registry only after
-the applicable certification, actual bytes and scope checks. Record
-matching proof evidence on the project/index surface. COMMIT is not
-FROZEN_UNCONDITIONAL until all required checks and durable indexing pass.
-Only then signal BRIDGE-CLOSED and safely release the exact reservation.
-Failure retains source checkpoint/candidate and lease or explicit
-release-pending reconciliation. No rollback by force, no implicit retry
-with different source, and no project-goal change.
+After the exact source checkpoint and remote readback, follow
+COMPILE_ONCE_PROTOCOL.md. One authoritative Netcup build of the exact
+frozen identity, or independently verified matching certified reuse,
+plus initial exact type, transitive axiom and serialized proof/import
+compatibility audit yields the authenticated final receipt and immutable
+binary package. Netcup publishes those exact bytes directly to the
+approved storage (proposed GitHub Release asset), verifies actual
+readback size/digest and records durable evidence and index. No Actions
+job, duplicate clean source rebuild or post-upload kernel replay is
+required. New supply is admitted to the registry only with matching
+certification and verified actual objects. Only then FROZEN_UNCONDITIONAL,
+BRIDGE-CLOSED and safe release. Failure retains candidate/lease.
+Legacy pinned CI jobs keep their original A/rebuild/B gates.
 
 Keep the project source writer, publication/receipt authority, registry
 importer and proof container separate. Existing pinned legacy CI paths
@@ -158,8 +151,8 @@ delivery is not already complete; explicit abort remains distinct.
 Report compact stages for LOAD_THEOREM and COMMIT, including exact
 operation/request binding and last 15 lines: RECEIVED, VALIDATING,
 RESOLVING_SUPPLY or DRAINING, ATTACHING_SUPPLY or FREEZING_SOURCE,
-SOURCE_COMMITTED, FINALIZING, PACKAGING, REPLAY_A, CLEAN_REBUILD,
-REPLAY_B, PUBLISHING, INDEXING, COMPLETE or FAILED_RETAINED.
+SOURCE_COMMITTED, FINALIZING, AUDITING, PACKAGING, PUBLISHING,
+VERIFYING_READBACK, INDEXING, COMPLETE or FAILED_RETAINED.
 These are proposed operational stages; terminal evidence classification
 remains independent and never inferred from text output. Record
 authenticated transaction and output references durably. On lost

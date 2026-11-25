@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.7.3
+  version: 1.8.0
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -292,3 +292,11 @@ WORKFLOWS-PARADISE INDEX
   protocol: provider/LEANER_NATIVE_COMMIT_PROTOCOL.md
   fixtures: templates/LEANER_NATIVE_OPERATIONS.json, templates/LEANER_COMMIT_RECEIPT.json
   runtime NOT_VERIFIED; frontend smoke-only
+
+[SPINAL-COMPILE-ONCE-V1]
+  default for explicitly adopted native jobs; legacy pinned CI rules unchanged
+  one authoritative exact source/build identity; initial proof/type/axiom/serialized object audit
+  no duplicate rebuild or post-upload kernel replay; direct Netcup publication of identical bytes with readback hash/size
+  NETCUP_PUBLISHED_BINARY; durable scoped theorem registry supply; no CI requirement
+  GitHub observation only, native observer timeout no lease mutation
+  protocol: provider/COMPILE_ONCE_PROTOCOL.md; deployment NOT_VERIFIED

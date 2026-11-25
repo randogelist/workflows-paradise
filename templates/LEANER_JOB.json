@@ -96,7 +96,11 @@
     "clean_B_final_receipt": null,
     "clean_B_replay_receipt": null,
     "native_commit_request": null,
-    "native_commit_receipt": null
+    "native_commit_receipt": null,
+    "certification_profile": null,
+    "native_publication_receipt": null,
+    "initial_serialized_proof_audit": null,
+    "legacy_ci_replay_rebuild_fields_apply_to": "LEGACY_PINNED_CI_ONLY"
   },
   "deployment": "NOT_VERIFIED",
   "admission_enabled": false

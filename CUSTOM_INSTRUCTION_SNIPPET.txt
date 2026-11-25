@@ -151,3 +151,11 @@ For every governed project and branch:
     Existing final certification/publication/index and safe release apply.
     Central CI mirrors exact worker status for users. No new live operations
     or proof evidence implied. See provider/LEANER_NATIVE_COMMIT_PROTOCOL.md.
+32. Native v1.8.0 profile: one authoritative exact-source build with initial
+    serialized-proof, type and axiom audit; freeze and publish identical
+    bytes via trusted Netcup publisher with verified readback and durable
+    index. No duplicate source rebuild, post-upload kernel replay or CI job
+    requirement. GitHub observation only; native observer timeout cannot
+    release a lease. Use NETCUP_PUBLISHED_BINARY, not CI_PUBLISHED_BINARY.
+    Older CI pins retain their original requirements. No automatic migration
+    or proof promotion. See provider/COMPILE_ONCE_PROTOCOL.md.

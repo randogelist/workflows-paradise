@@ -1,0 +1,43 @@
+{
+  "schema": "spinal-compile-once-policy-v1",
+  "profile": "NATIVE_COMPILE_ONCE",
+  "default_for_explicit_new_native_adoption": true,
+  "legacy_pins_unchanged": true,
+  "authoritative_host": "INDEPENDENT_NETCUP_SERVICE",
+  "final_build_identity": [
+    "source_commit",
+    "source_tree",
+    "source_inventory_sha256",
+    "compiler_build_sha256",
+    "environment_lock_sha256",
+    "dependency_lock_sha256",
+    "audit_contract_sha256"
+  ],
+  "one_authoritative_build_sufficient": true,
+  "reuse_matching_certified_build": true,
+  "mutable_work_pass_sufficient": false,
+  "initial_exact_type_and_transitive_axiom_audit": true,
+  "initial_serialized_proof_kernel_and_import_compatibility_check": true,
+  "mandatory_duplicate_source_rebuild": false,
+  "mandatory_post_upload_kernel_replay": false,
+  "publication": {
+    "authority": "NETCUP_TRUSTED_PUBLISHER",
+    "proposed_storage": "GITHUB_RELEASE_ASSET",
+    "require_actual_uploaded_byte_readback": true,
+    "verify_sha256_and_size": true,
+    "immutable_inner_bundle": true,
+    "durable_netcup_copy": true,
+    "no_overwrite": true,
+    "status": "NETCUP_PUBLISHED_BINARY"
+  },
+  "github_actions_required": false,
+  "github_observer_role": "DISPLAY_ONLY",
+  "native_observer_timeout_releases_lease": false,
+  "legacy_ci_timeout_policy_unchanged": true,
+  "compile_new_composition_only": true,
+  "cache_only": true,
+  "default_tail_lines": 15,
+  "compiler_admission": false,
+  "evidence_promotion": false,
+  "deployment": "NOT_VERIFIED"
+}
