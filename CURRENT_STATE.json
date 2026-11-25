@@ -693,7 +693,14 @@
       "manager_active_updates": false,
       "compiler_admission": false,
       "deployment": "NOT_VERIFIED",
-      "proof_evidence": false
+      "proof_evidence": false,
+      "static_ci_probe": {
+        "run_id": 45592373443,
+        "revision": "acd6f18d73246dcb03ede5607996ec9ed6130a2a",
+        "syntax_validation": "PASS",
+        "result": "ADMIN_BROKER_UNAVAILABLE_OR_RESPONSE_UNVERIFIED",
+        "proof_evidence": false
+      }
     }
   },
   "status_lattice": [

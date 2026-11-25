@@ -55,3 +55,7 @@ The broker's root access is confined to these predefined operations.
 Direct GPT private-network/API connectivity is not established; the
 actual available caller is the existing CI runner. All runtime
 deployment and service smoke verification remain outstanding.
+
+The service permits AF_NETLINK for fixed listener inspection with ss;
+network connections remain restricted to local Unix/loopback. The
+installer validates the actual systemd units before socket activation.

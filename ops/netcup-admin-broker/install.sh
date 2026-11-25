@@ -9,7 +9,7 @@ rev="$1"
 base="$(cd "$(dirname "$0")" && pwd)"
 stage="$(cd "$base/../.." && pwd)"
 [[ "$stage" == /root/spinal-manual/spinal-"$rev"-* ]] || exit 1
-for cmd in python3 ss systemctl runuser; do command -v "$cmd" >/dev/null || exit 1; done
+for cmd in python3 ss systemctl systemd-analyze runuser; do command -v "$cmd" >/dev/null || exit 1; done
 python3 -I - "$base/broker.py" "$base/caller.py" <<'PY'
 import ast,pathlib,sys
 for p in sys.argv[1:]:
@@ -48,6 +48,7 @@ trap 'rm -f -- "$tmp"' EXIT
 sed "s/@RUNNER_GROUP@/$group/" "$base/spinal-admin-broker.socket" > "$tmp"
 install -m 0644 -o root -g root "$tmp" /etc/systemd/system/spinal-admin-broker.socket
 install -m 0644 -o root -g root "$base/spinal-admin-broker@.service" /etc/systemd/system/spinal-admin-broker@.service
+systemd-analyze verify /etc/systemd/system/spinal-admin-broker.socket /etc/systemd/system/spinal-admin-broker@.service
 systemctl daemon-reload
 systemctl start spinal-admin-broker.socket
 runuser -u spinal-runner -- python3 -I - <<'PY'
