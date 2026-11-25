@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "1.7.0",
+    "version": "1.7.1",
     "status": "ACTIVE",
     "role": "WORKFLOW_AUTHORITY"
   },
@@ -344,7 +344,14 @@
       "native_preferred_after_adoption_and_verification": true,
       "automatic_fallback": false,
       "ci_publication_unchanged": true,
-      "evidence_promotion": false
+      "evidence_promotion": false,
+      "lane_count": 8,
+      "lane_map": "templates/LEANER_NATIVE_LANE_MAP.json",
+      "lane_protocol": "provider/LEANER_NATIVE_LANES_PROTOCOL.md",
+      "smoke_schema": "spinal-native-feed-v2",
+      "auth_scope": "DISTINCT_LANE_SMOKE_ONLY_KEYS",
+      "actual_container_routing": "NOT_VERIFIED",
+      "max_heavy_requests_default": 2
     }
   },
   "status_lattice": [

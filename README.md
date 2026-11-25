@@ -96,6 +96,20 @@ no automatic transport change or fallback. See
 [native API protocol](provider/LEANER_NATIVE_API_PROTOCOL.md) and
 [deployment candidate](ops/netcup-native-api/README.md).
 
+## Eight incoming native lanes
+
+One HTTPS frontend multiplexes lanes 01–08 to the existing logical
+Leaner_01–Leaner_08 slots. The smoke frontend uses eight distinct lane
+credentials and credential-scoped request/status namespaces, an eight-card
+browser console and the same two public endpoint families. Actual Docker
+routing must match the authoritative active lease, generation and container
+identity; a caller's worker ID alone grants no authority. All backends
+remain UNVERIFIED. Eight communication lanes are not eight heavy build
+processes; the global initial two-heavy-request cap and one in-flight
+request per lease remain unchanged. See
+[eight-lane protocol](provider/LEANER_NATIVE_LANES_PROTOCOL.md).
+No actual host deployment is claimed.
+
 ## Compact Leaner API
 
 Default status returns the last **15 lines of worker output** plus exact
@@ -125,7 +139,7 @@ A confirmed timeout of the current matching Leaner session CI run (or a session-
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.7.0` |
+| Provider version | `1.7.1` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |
@@ -222,7 +236,7 @@ with an exact pin:
   "repository": "randogelist/workflows-paradise",
   "branch": "main",
   "commit": "<40-hex-provider-commit>",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "sync_status": "PINNED"
 }
 ```

@@ -116,3 +116,12 @@ with complete lineage before job closure. Prior v1.6.3 gate is refined,
 not retroactively changed. Timing metadata and 30-second source views
 are scheduling hints only. No runtime deployment or evidence promotion.
 See LEANER_CODE_PACKET_PROTOCOL.md and LEANER_PARALLEL_BUILD_PROTOCOL.md.
+
+## Native lane multiplexing (v1.7.1)
+
+See LEANER_NATIVE_LANES_PROTOCOL.md. One frontend maps lane NN to the
+existing Leaner_NN slot, for 01..08. The v2 transport smoke has distinct
+lane keys and isolated namespaces. The real manager/lease/container
+adapter, HTTPS and authenticated external client are not verified.
+Global resource limits, registry ownership, legacy pins and final
+publication rules unchanged. No automatic v1 smoke credential migration.

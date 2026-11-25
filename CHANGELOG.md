@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.1 — Eight-lane native frontend candidate
+
+Maps eight logical incoming lanes to the existing Leaner slots. Adds distinct lane smoke credentials, v2 payload worker scope, isolated request/status namespaces, eight-card browser console and concurrent/cross-lane loopback smoke tests. Preserves v1 credential/data on disk but requires explicit v2 client adoption. Actual leases, Docker routing, public HTTPS and authenticated client remain unverified; compiler admission disabled. No registry, goal, final publication or historical proof change.
+
 ## 1.7.0 — Native two-endpoint Netcup API candidate
 
 Adds preferred direct HTTPS microscopic transport after explicit adoption and verification, a dedicated unprivileged smoke-only service, administrator installer, local transport test, reverse proxy examples and private GPT Action schema. Inert Lean text/hash transport and synthetic tail-15 only; actual native worker adapter, public TLS route and authenticated client are not verified. Existing lease authority, cache safety and CI publication remain unchanged.

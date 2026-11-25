@@ -34,3 +34,12 @@ requirements are retained. Native sessions must not invent CI timeout
 events. Adoption of a new pin and transport is explicit. All prior proof
 evidence, goals and cache safety rules preserved. No local Lean fallback.
 Deployment and authenticated external round-trip are NOT_VERIFIED.
+
+## Native lane multiplexing (v1.7.1)
+
+See LEANER_NATIVE_LANES_PROTOCOL.md. One frontend maps lane NN to the
+existing Leaner_NN slot, for 01..08. The v2 transport smoke has distinct
+lane keys and isolated namespaces. The real manager/lease/container
+adapter, HTTPS and authenticated external client are not verified.
+Global resource limits, registry ownership, legacy pins and final
+publication rules unchanged. No automatic v1 smoke credential migration.

@@ -42,7 +42,9 @@
     "container_id": null,
     "environment_lock_sha256": null,
     "toolchain": null,
-    "initial_deployment_toolchain": "leanprover/lean4:v4.33.0"
+    "initial_deployment_toolchain": "leanprover/lean4:v4.33.0",
+    "native_lane": null,
+    "native_lane_binding": null
   },
   "work": {
     "source_baseline": null,

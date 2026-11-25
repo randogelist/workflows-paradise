@@ -129,3 +129,9 @@ For every governed project and branch:
     but does not authorize compiler work. Keep credentials out of chat and Git.
     Use the single existing fenced Netcup queue after backend integration;
     no implicit fallback, CI/publication changes, or proof promotion.
+29. One native frontend has eight logical lanes mapped exactly to Leaner_01
+    through Leaner_08. Lane credentials scope smoke requests only; actual
+    compiler routing requires the authoritative lease/generation/container.
+    No cross-lane routing or status reads, implicit failover, extra queues,
+    or assumption that eight communications imply eight heavy builds.
+    Tail 15; global resource limits unchanged. See LEANER_NATIVE_LANES_PROTOCOL.md.

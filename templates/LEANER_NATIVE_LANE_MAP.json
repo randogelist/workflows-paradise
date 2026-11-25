@@ -1,0 +1,78 @@
+{
+  "schema": "spinal-native-lane-map-v1",
+  "fixture_only": true,
+  "origin": "https://randogelion.xyz",
+  "feed": "POST /api/v1/feed",
+  "status": "GET /api/v1/status/{request_id}",
+  "lane_count": 8,
+  "lanes": [
+    {
+      "lane": 1,
+      "worker_id": "Leaner_01",
+      "backend_state": "UNVERIFIED",
+      "container_id": null,
+      "active_reservation": null
+    },
+    {
+      "lane": 2,
+      "worker_id": "Leaner_02",
+      "backend_state": "UNVERIFIED",
+      "container_id": null,
+      "active_reservation": null
+    },
+    {
+      "lane": 3,
+      "worker_id": "Leaner_03",
+      "backend_state": "UNVERIFIED",
+      "container_id": null,
+      "active_reservation": null
+    },
+    {
+      "lane": 4,
+      "worker_id": "Leaner_04",
+      "backend_state": "UNVERIFIED",
+      "container_id": null,
+      "active_reservation": null
+    },
+    {
+      "lane": 5,
+      "worker_id": "Leaner_05",
+      "backend_state": "UNVERIFIED",
+      "container_id": null,
+      "active_reservation": null
+    },
+    {
+      "lane": 6,
+      "worker_id": "Leaner_06",
+      "backend_state": "UNVERIFIED",
+      "container_id": null,
+      "active_reservation": null
+    },
+    {
+      "lane": 7,
+      "worker_id": "Leaner_07",
+      "backend_state": "UNVERIFIED",
+      "container_id": null,
+      "active_reservation": null
+    },
+    {
+      "lane": 8,
+      "worker_id": "Leaner_08",
+      "backend_state": "UNVERIFIED",
+      "container_id": null,
+      "active_reservation": null
+    }
+  ],
+  "credential_scope": "ONE_LANE_SMOKE_ONLY",
+  "request_namespace": [
+    "lane",
+    "request_id"
+  ],
+  "production_authority": "EXACT_AUTHENTICATED_LEASE_AND_FENCING_GENERATION",
+  "compiler_admission": false,
+  "max_inflight_per_lease": 1,
+  "global_default_heavy_requests": 2,
+  "output_tail_lines": 15,
+  "smoke_protocol": "spinal-native-feed-v2",
+  "runtime": "NOT_VERIFIED"
+}

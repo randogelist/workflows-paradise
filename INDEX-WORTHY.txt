@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.7.0
+  version: 1.7.1
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -267,3 +267,10 @@ WORKFLOWS-PARADISE INDEX
   no deployed compiler adapter, public HTTPS or authenticated client verified
   native preferred only after adoption and verification; CI publication unchanged
   protocol: provider/LEANER_NATIVE_API_PROTOCOL.md
+
+[SPINAL-NATIVE-LANES-V1]
+  one HTTPS frontend, two API families, eight logical lane-to-Leaner mappings
+  distinct lane-scoped smoke credentials and request/status namespaces
+  exact live lease/generation/container binding required for real work
+  tail 15, global two-heavy-request default, no deployment or proof claim
+  protocol: provider/LEANER_NATIVE_LANES_PROTOCOL.md; fixture: templates/LEANER_NATIVE_LANE_MAP.json
