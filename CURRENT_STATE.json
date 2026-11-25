@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "1.6.1",
+    "version": "1.6.2",
     "status": "ACTIVE",
     "role": "WORKFLOW_AUTHORITY"
   },
@@ -234,6 +234,23 @@
       "exit_process_promptly": true,
       "missing_heartbeat_implies_ci_timeout": false,
       "background_gpt_implied": false,
+      "deployment": "NOT_VERIFIED"
+    },
+    "watchdog": {
+      "protocol": "provider/LEANER_WATCHDOG_PROTOCOL.md",
+      "policy": "templates/LEANER_WATCHDOG_POLICY.json",
+      "candidate": "ops/netcup-containers/candidate-v1/manager/watchdog_policy.py",
+      "authority": "INDEPENDENT_NETCUP_MANAGER",
+      "dependency_mode": "CACHE_ONLY",
+      "preflight_fail_closed": true,
+      "host_sampling_target_seconds": 2,
+      "gpt_reporting_default_seconds": 300,
+      "cancel_requires_reconciliation": true,
+      "unknown_cleanup": "INTERRUPTED",
+      "retain_lease": true,
+      "automatic_retry": false,
+      "automatic_unregister": false,
+      "evidence_promotion": false,
       "deployment": "NOT_VERIFIED"
     }
   },

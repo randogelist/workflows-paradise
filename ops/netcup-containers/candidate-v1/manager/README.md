@@ -52,3 +52,13 @@ separate gates. No proof result is implied by successful idle start/stop.
 Static validation only: review tests and run AST/shell syntax checks;
 runtime installation, idle smoke and Lean/native checks require the
 authorized Netcup host. No local Lean or Lake. No CI compilation.
+
+## Watchdog policy candidate (provider v1.6.2)
+
+watchdog_policy.py defines pure decisions for cache-only preflight, matched
+host observations, suspected output hints and cancellation reconciliation.
+It is not called by manager.py; no collector, watchdog thread, process-tree
+termination, durable cancellation ledger or response publisher is deployed.
+See ../../../../provider/LEANER_WATCHDOG_PROTOCOL.md and test_watchdog_policy.py.
+Admission stays disabled. Integrate only after reviewed host-side evidence
+and actual termination controls are available.

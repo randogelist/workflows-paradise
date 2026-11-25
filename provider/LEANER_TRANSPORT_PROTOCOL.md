@@ -100,3 +100,13 @@ safe paths and exact source reconciliation before compilation. Artifact
 amendments create new immutable identities. ZIP overlay application and its
 quotas are NOT deployed by this policy revision. No additional compiler
 requests, cache relaxation or evidence promotion are authorized.
+
+## Autonomous execution supervision
+
+See LEANER_WATCHDOG_PROTOCOL.md. Ordinary dependency builds are cache-only:
+verify closure and compatible traces before launch. The independent Netcup
+watchdog stops unauthorized rebuilds, provisioning or resource violations
+without waiting for GPT polling. Persist and reconcile exact cancellation;
+retain the lease and Last-Good. Unknown cleanup is INTERRUPTED. No CI
+job cancellation substitutes for host termination or verified timeout.
+No runtime deployment is implied by the policy.

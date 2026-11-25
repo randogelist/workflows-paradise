@@ -197,3 +197,13 @@ finalizer/replay paths need implementation, exact image/package pins and
 Netcup runtime verification. No admission or proof evidence is promoted by
 this specification. The user-selected polling setting is soft, and all
 other safety, evidence and scope invariants remain in force.
+
+## Autonomous execution supervision
+
+See LEANER_WATCHDOG_PROTOCOL.md. Ordinary dependency builds are cache-only:
+verify closure and compatible traces before launch. The independent Netcup
+watchdog stops unauthorized rebuilds, provisioning or resource violations
+without waiting for GPT polling. Persist and reconcile exact cancellation;
+retain the lease and Last-Good. Unknown cleanup is INTERRUPTED. No CI
+job cancellation substitutes for host termination or verified timeout.
+No runtime deployment is implied by the policy.

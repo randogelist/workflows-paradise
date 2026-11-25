@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.6.1
+  version: 1.6.2
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -219,3 +219,14 @@ WORKFLOWS-PARADISE INDEX
   admission default: DISABLED
   queue: SQLite, 8 logical slots, default 2 execution workers
   backend / finalizer / replay: implementation and live verification required
+
+[SPINAL-WATCHDOG-V1]
+  authority: independent Netcup manager, not GPT or GitHub job
+  cache-only ordinary dependency policy; missing/unknown preflight blocks launch
+  autonomous request-bound stop on unauthorized rebuild/provisioning/resource breach
+  untrusted log hints are suspected only; verify actual process-tree cleanup
+  retain lease, source and Last-Good; unknown cleanup INTERRUPTED; no auto retry
+  watchdog cancellation is not a CI timeout or proof result
+  protocol: provider/LEANER_WATCHDOG_PROTOCOL.md
+  policy: templates/LEANER_WATCHDOG_POLICY.json
+  deployment: NOT_VERIFIED

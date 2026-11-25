@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.2 — Independent execution watchdog
+
+Requires cache-only ordinary work, verified preflight, independent host observation, automatic request-bound stop on unauthorized dependency rebuilds/provisioning and resource violations, durable diagnostics and safe reconciliation. Watchdog cancellation retains the lease and Last-Good; unknown cleanup stays INTERRUPTED. CI timeout unregistration is unchanged. Adds policy and pure decision candidate; runtime integration and fault-injection verification remain pending.
+
 ## 1.6.1 — Adaptive larger Lean source batches
 
 Makes line-count bands nonbinding repair and preparation heuristics. Allows coherent full-file and multi-file source submissions of hundreds or thousands of lines, subject to the exact bridge, verified transport and resource limits. Keeps one outstanding request, three preparation targets, existing gateway limits, immutable source identity, Last-Good and evidence ceilings. Adds a source-batch policy template and metrics. ZIP overlay runtime remains unverified. Existing project pins are unchanged until explicit adoption.

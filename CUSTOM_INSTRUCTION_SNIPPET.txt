@@ -85,3 +85,11 @@ For every governed project and branch:
     and up to three preparation targets. Use immutable source or reviewed
     hash-bound overlays. No implicit compile, evidence promotion or local fallback.
     See provider/LEANER_MICRO_PROTOCOL.md and templates/LEANER_SOURCE_BATCH_POLICY.json.
+24. Independent Netcup watchdog: ordinary dependency-cache-only preflight;
+    block launch on missing/unknown cache, observe exact execution, stop
+    unauthorized rebuild/update/install/hydration or resource violations.
+    Persist cancellation, reconcile the actual process tree, preserve source
+    and Last-Good, and relay diagnostics promptly without waiting for GPT.
+    Unconfirmed stop stays INTERRUPTED and blocks work. Watchdog cancellation
+    retains the lease; verified current CI timeout is a separate release path.
+    No implicit bootstrap or proof promotion. See provider/LEANER_WATCHDOG_PROTOCOL.md.
