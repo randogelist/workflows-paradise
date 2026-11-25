@@ -146,3 +146,9 @@ A verified timeout in a current session-owned publication/finish job is also
 covered by LEANER_TIMEOUT_PROTOCOL.md. Preserve existing valid evidence and
 candidate artifacts; timeout never promotes proof status. Reconcile publication
 claims and fence the old lease before automatic branch/global unregistration.
+
+Periodic container status and mutable GitHub Check Runs are operational
+observations only. A soft 300-second reporting cadence does not delay
+available terminal results or exit. The independent exact-source finalizer
+and replay remain required for certification, including any native C/Lean
+packaging inventory. See LEANER_CONTAINER_TRANSPORT_PROTOCOL.md.

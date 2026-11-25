@@ -26,6 +26,10 @@ Registered: 0 / 8. Verified accessible compiler slots: unknown (deployment not v
 
 All governed Leaner CI runs, registration/session triggers, work and diagnostic relays, exit, finalization publication, clean Netcup replay coordination and timeout reconciliation are owned by `randogelist/workflows-paradise/main`. A mathematical repository or submodule supplies exact source, interfaces, B-Tier chains, provider pins, assignments and evidence; it does not run or install its own governed Leaner CI. Central CI identity is distinct from project source identity. Artifacts are uploaded in the central repository and indexed against the exact originating project/branch. Independent Netcup service controls persistent compiler containers; CI runners, including Dockerized runners, are transport-only. The central runtime, restricted runner capacity and adapters must be independently verified. See [central orchestration protocol](provider/CENTRAL_CI_PROTOCOL.md).
 
+## Persistent container transport and soft polling
+
+Each assigned Leaner has a lightweight persistent Netcup work container with an independently responsive control/heartbeat agent, pinned Lean and optional native outputs, minimal C/build and packaging tools, private candidate storage, and shared immutable caches. The central GitHub relay uses an authenticated restricted gateway; Netcup resolves the designated container from the exact lease/session. The reporting and GPT polling default is **300 seconds, SOFT and adaptive**. Earlier or later polling is allowed; no artificial wait, no mandatory barrier. Internal compiler control, terminal-result persistence and exit processing remain responsive independently of reporting cadence. Container status and GitHub check colors are infrastructure observations, not proof evidence. See [container and polling protocol](provider/LEANER_CONTAINER_TRANSPORT_PROTOCOL.md).
+
 ## Central Netcup CI deployment
 
 The central provider now contains a restricted [Netcup control relay](.github/workflows/netcup-control-relay.yml) and a prepared independent Netcup control-plane implementation in [ops/netcup-control](ops/netcup-control/README.md). Explicit immutable mailbox events are the fallback for missing direct dispatch. The service uses eight logical slots, fenced leases and a persistent SQLite work queue; its shipped configuration disables admission until a reviewed backend is provisioned. Runner registration, host installation, compiler adapters and final/replay certification are not established by the repository update.
@@ -44,7 +48,7 @@ A confirmed timeout of the current matching Leaner session CI run (or a session-
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.5.0` |
+| Provider version | `1.6.0` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |
@@ -141,7 +145,7 @@ with an exact pin:
   "repository": "randogelist/workflows-paradise",
   "branch": "main",
   "commit": "<40-hex-provider-commit>",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "sync_status": "PINNED"
 }
 ```
@@ -209,7 +213,7 @@ A governed proof project may pin N upstream Git submodules and define a top-leve
 
 ### Leaner micro-target preparation
 
-Every Leaner works from a recorded B-Tier derived chain within its assigned mesoscopic bridge. The agent chooses a rolling set of at most three microscopic preparation targets. While one Netcup request is pending, the agent may prepare independent or explicitly dependency-blocked subsequent source fragments, inspect declarations, and plan composition; it polls the exact request between useful preparation steps. No pending result is assumed verified. Preserve immutable submitted source, Last-Good state, exact scope and the first-obstruction rule. See [Leaner micro-target protocol](provider/LEANER_MICRO_PROTOCOL.md).
+Every Leaner works from a recorded B-Tier derived chain within its assigned mesoscopic bridge. The agent chooses a rolling set of at most three microscopic preparation targets. While one Netcup request is pending, the agent may prepare independent or explicitly dependency-blocked subsequent source fragments, inspect declarations, and plan composition; it polls the exact request using a soft five-minute default, earlier or later as useful between preparation steps. No pending result is assumed verified. Preserve immutable submitted source, Last-Good state, exact scope and the first-obstruction rule. See [Leaner micro-target protocol](provider/LEANER_MICRO_PROTOCOL.md).
 
 ---
 

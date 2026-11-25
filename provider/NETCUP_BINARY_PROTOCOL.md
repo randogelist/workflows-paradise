@@ -45,7 +45,7 @@ may implicitly request compilation; explicit scoped requests are required.
 
 ## Micro-target preparation during polling
 
-Every Leaner works from a recorded B-Tier derived chain within its assigned mesoscopic bridge. The agent chooses a rolling set of at most three microscopic preparation targets. While one Netcup request is pending, the agent may prepare independent or explicitly dependency-blocked subsequent source fragments, inspect declarations, and plan composition; it polls the exact request between useful preparation steps. No pending result is assumed verified. Preserve immutable submitted source, Last-Good state, exact scope and the first-obstruction rule. See [Leaner micro-target protocol](LEANER_MICRO_PROTOCOL.md).
+Every Leaner works from a recorded B-Tier derived chain within its assigned mesoscopic bridge. The agent chooses a rolling set of at most three microscopic preparation targets. While one Netcup request is pending, the agent may prepare independent or explicitly dependency-blocked subsequent source fragments, inspect declarations, and plan composition; it polls the exact request on a soft adaptive five-minute default, earlier or later as useful between preparation steps. No pending result is assumed verified. Preserve immutable submitted source, Last-Good state, exact scope and the first-obstruction rule. See [Leaner micro-target protocol](LEANER_MICRO_PROTOCOL.md).
 
 ## Work pass
 
@@ -98,3 +98,12 @@ as a substitute for binary replay. See LEANER_SESSION_PROTOCOL.md.
 ## Central orchestration
 
 All session, work, exit, publication and timeout CI runs belong to workflows-paradise/main. Artifact locators name that central repository; source provenance names the actual mathematical repository/branch and exact source revision. See CENTRAL_CI_PROTOCOL.md.
+
+## Native tooling and lightweight worker profile
+
+The proposed persistent container includes minimal C/native and archive tools.
+When required by the authorized target, package the exact native .c/.o/.a/.so
+outputs and ABI/link dependency metadata with the dependency-complete Lean
+module closure. All members are manifest-bound and hash-verified; preserve
+the existing immutable inner bundle and independent finalizer/replay contract.
+Native output is not proof evidence. See LEANER_CONTAINER_TRANSPORT_PROTOCOL.md.

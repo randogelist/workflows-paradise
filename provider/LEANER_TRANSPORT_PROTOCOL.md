@@ -33,9 +33,12 @@ restart reconciliation, with request IDs and Last-Good preserved.
 Parallel artifact verification/extraction is dependency-aware and
 resource bounded; do not promise eight simultaneous heavy builds.
 
-The GitHub relay polls the exact Netcup job and retrieves bounded logs,
-result, and hashes. GPT polls the exact GitHub run/request during active
-interactions, using the up-to-three micro-target window between polls.
+The GitHub relay collects exact designated-container status, heartbeat and
+Netcup job diagnostics, and reports them centrally with a soft default cadence
+of 300 seconds. GPT polls the exact GitHub run/request during active
+interactions on the same adaptive default, earlier or later as useful,
+using the up-to-three micro-target window. Terminal results are persisted
+promptly and relayed when available; no artificial waiting.
 A receipt or terminal state must match the submitted identity. Preserve
 request/run IDs across turns; if a result is unavailable, report
 obstruction and reconcile before retry. Do not imply continuous GPT
@@ -70,3 +73,13 @@ be verified. See LEANER_TIMEOUT_PROTOCOL.md.
 ## Sole central control plane
 
 Every governed request and observer run is issued in workflows-paradise/main. Project repositories and submodules are not CI launchers. Distinguish the central run/commit identity from the target repository/branch/source tree and exact adopted provider pin. All source retrieval and cross-repository state writes are independently scoped and authorized; artifacts are uploaded centrally. See CENTRAL_CI_PROTOCOL.md.
+
+## Bidirectional worker transport
+
+See [container transport and polling](LEANER_CONTAINER_TRANSPORT_PROTOCOL.md).
+A separate container control loop reports heartbeat/state during active
+compilation; the host owns routing, durable queue and authentication. The
+preferred restricted Unix socket transport is a target, not a claim about the
+existing loopback gateway. Five-minute polling is soft, not a hard clock,
+compiler timeout, CI timeout or proof-evidence gate. Preserve responsiveness
+for control and exit and do not require a new commit for each status update.

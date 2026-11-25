@@ -127,3 +127,22 @@ runtime validation for containerized runner agents. The session-relay and
 ci-relay adapters must enforce the new distinct control/project identities,
 exact central event authorization and compatible provider pin. No host
 installation or compiler capacity is asserted here.
+
+## Lightweight container transport and polling (v1.6.0)
+
+Target design: permanent independent manager, one lightweight isolated persistent
+compiler container per reservation, read-only shared toolchain/dependency
+cache, private candidate output and minimal C/Lean packaging tools. The
+preferred runner gateway is a restricted authenticated Unix socket at
+/run/spinal/gateway.sock; existing gateway.py and relay-client.py still use
+host loopback 19434. Do not assume socket migration has occurred.
+The worker control/heartbeat loop must remain responsive during compilation.
+Report container/Netcup/GitHub status and adapt GPT polling to a soft default
+of 300 seconds. Terminal results and exit control are prompt, not delayed
+until a reporting boundary. A separately authorized Check Run publisher or
+verified status relay is required; current read-only Actions tokens do not
+supply Checks write authority. Session adapter flags --poll-default-seconds
+300 --poll-policy soft are a target interface, not implemented by the current
+gateway. The uninstantiated profile and status templates are not live state.
+See ../../provider/LEANER_CONTAINER_TRANSPORT_PROTOCOL.md. Keep admission
+disabled until reviewed runtime implementation and Netcup verification.

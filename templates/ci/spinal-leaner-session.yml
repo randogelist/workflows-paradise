@@ -125,7 +125,8 @@ jobs:
             --session-id "$SESSION_ID" --reservation-id "$RESERVATION_ID" \
             --generation "$GENERATION" --event-id "$EVENT_ID" \
             --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
-            --observe-seconds 12600 --output "$out/handoff.json"
+            --observe-seconds 12600 --poll-default-seconds 300 --poll-policy soft \
+            --output "$out/handoff.json"
           python3 -I - "$out/handoff.json" <<'PY'
           import json, os, re, sys
           from pathlib import Path

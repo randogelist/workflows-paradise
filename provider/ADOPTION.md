@@ -26,3 +26,10 @@ manager, reviewed relay adapters, restricted central observer/control capacity,
 scoped project-branch writes and global CAS. Existing downstream CI and older
 pins are not silently changed. Explicit adoption/migration must reconcile old
 leases and prevent dual execution before new central admission.
+
+For the lightweight container and adaptive polling protocol, verify exact image
+and package/environment pins, restricted gateway, independently responsive
+container control and compiler loops, authorized central status publishing,
+and prompt exit/terminal-result handling. The default polling interval is a
+soft 300 seconds; it must not be treated as a timeout. Templates are not
+live state or a deployed image. See LEANER_CONTAINER_TRANSPORT_PROTOCOL.md.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0 — Lightweight container transport and adaptive polling
+
+Defines the persistent Netcup container profile, native C/Lean packaging inventory, restricted gateway and per-reservation routing, independent control/heartbeat and compiler loops, central periodic status reporting and immutable terminal results. Sets a soft 300-second default for container reporting, Netcup/GitHub status collection and active GPT polling; earlier/later polling is allowed, with responsive internal control and exit processing. No mandatory wait, heartbeat-derived timeout, or evidence promotion. Runtime deployment remains unverified.
+
 ## 1.5.0 — Centralized CI orchestration
 
 Moves governed session, exit, publication and timeout workflows into workflows-paradise/main alongside its short control relay. Separates CI repository/run identity from source repository/branch/provider pin, centralizes artifacts, and requires scoped cross-project authorization. Project-local Leaner CI is no longer required or used after explicit adoption. Existing downstream histories/pins are preserved; runtime adapters and runner deployment remain unverified.

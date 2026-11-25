@@ -26,5 +26,10 @@
   "timeout_reconciliation": null,
   "control_repository": "randogelist/workflows-paradise",
   "control_commit": null,
-  "observer_epoch": 0
+  "observer_epoch": 0,
+  "poll_default_seconds": 300,
+  "poll_policy": "SOFT_ADAPTIVE",
+  "container_epoch": null,
+  "last_status_sequence": null,
+  "last_observed_at_utc": null
 }

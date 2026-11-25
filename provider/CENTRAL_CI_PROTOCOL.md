@@ -1,4 +1,4 @@
-# Central CI orchestration (provider v1.5.0)
+# Central CI orchestration
 
 ## Authority and topology
 
@@ -109,3 +109,15 @@ session-relay and ci-relay contracts are not supplied by the YAML. Keep
 admission disabled; verify runner access/labels, resource limits, event
 authorization, timeout recovery and exact artifact replay before any
 A-Tier accessibility or certification claim. No local fallback.
+
+## Container transport and periodic responses
+
+The central runner relays over an authenticated restricted gateway to the
+independent Netcup manager, which routes to the exact assigned container.
+The container has a separate responsive control/heartbeat loop and compiler
+loop. Central Actions report status to GitHub with a soft 300-second cadence,
+with prompt terminal events. GPT follows the adaptive default only during
+active work or separately authorized automation. No artificial waiting.
+An authorized Check Run writer is a proposed status surface; do not assume
+read-only workflow tokens can write Checks or that running job logs can be
+retrieved live. See LEANER_CONTAINER_TRANSPORT_PROTOCOL.md.

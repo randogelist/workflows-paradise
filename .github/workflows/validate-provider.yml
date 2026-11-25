@@ -150,6 +150,33 @@ jobs:
           assert '--project-repository' in (root / ci['publication_workflow']).read_text()
           assert '--control-repository' in (root / ci['publication_workflow']).read_text()
           assert session['control_repository'] == ci['control_repository']
+          polling = state['architecture']['polling']
+          transport = state['architecture']['container_transport']
+          policy = json.loads((root / transport['polling_policy']).read_text())
+          profile = json.loads((root / transport['profile']).read_text())
+          status = json.loads((root / transport['status_template']).read_text())
+          assert polling['default_seconds'] == policy['default_seconds'] == 300
+          assert polling['policy'] == policy['policy'] == 'SOFT_ADAPTIVE'
+          assert polling['allow_earlier'] and polling['allow_later']
+          assert policy['allow_earlier'] and policy['allow_later']
+          assert not polling['artificial_wait'] and not polling['synchronization_barrier']
+          assert not policy['artificial_wait'] and not policy['mandatory_barrier']
+          assert polling['internal_control_responsive'] and polling['exit_process_promptly']
+          assert polling['terminal_result_persist_immediately']
+          assert not polling['missing_heartbeat_implies_ci_timeout']
+          assert not polling['background_gpt_implied']
+          assert transport['preferred_gateway'] == 'UNIX_SOCKET'
+          assert transport['separate_control_and_compiler_loops']
+          assert not transport['runner_docker_socket']
+          assert profile['template_only'] and not profile['admission_enabled']
+          assert not profile['docker_socket'] and not profile['github_credentials']
+          assert profile['final_image_digest'] is None
+          assert status['fixture_only'] and status['classification_ceiling'] == 'OPERATIONAL_STATUS_ONLY'
+          assert transport['deployment'] == polling['deployment'] == 'NOT_VERIFIED'
+          assert (root / transport['protocol']).is_file()
+          assert session['poll_default_seconds'] == 300
+          assert session['poll_policy'] == 'SOFT_ADAPTIVE'
+          assert '--poll-default-seconds 300 --poll-policy soft' in (root / ci['session_workflow']).read_text()
           print('PROVIDER_STATIC_VALIDATION=PASS')
           print(f'PROVIDER_VERSION={version}')
           print('LEAN_EXECUTION=NONE')

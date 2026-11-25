@@ -71,3 +71,10 @@ For every governed project and branch:
     mathematical repository/branch/source and adopted provider pin. All
     governed session, work, exit, publication and timeout requests use the
     central repository. Netcup alone operates the compiler containers.
+22. Container and GPT polling default: 300 seconds, SOFT/ADAPTIVE. Poll
+    earlier or later when useful; no artificial waiting or mandatory barrier.
+    Use up to three preparation targets. Worker heartbeat/control remains
+    responsive independently of compilation. Persist terminal results promptly;
+    process exit without waiting for a poll boundary. Missing heartbeat is
+    stale/obstruction, not CI timeout or proof. No implicit background GPT.
+    See provider/LEANER_CONTAINER_TRANSPORT_PROTOCOL.md.

@@ -56,3 +56,11 @@ phases only. Detached, timed-out or cancelled CI observers do not unregister.
 Normal exit retains the slot until indexed unconditional closure; explicit
 safe abort can release without evidence promotion. See
 [session protocol](LEANER_SESSION_PROTOCOL.md).
+
+## Container heartbeat and polling
+
+Container status, heartbeat age, Check Run state/color and periodic relay
+responses are operational only. STALE indicates missing or delayed observation,
+not proof failure/success or a confirmed GitHub CI timeout. Only verified
+current timeout evidence authorizes the existing timeout-release procedure.
+Five minutes is a soft polling default, not a mandatory wait or proof gate.

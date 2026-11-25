@@ -129,7 +129,8 @@ allowlisted operations before admission is enabled:
 observe --control-repository R --control-commit W --session-id S
         --reservation-id L --generation G --project-repository P
         --project-branch B --provider-commit V --event-id E
-        --run-id U --run-attempt A --observe-seconds N --output O
+        --run-id U --run-attempt A --observe-seconds N
+        --poll-default-seconds 300 --poll-policy soft --output O
 
 Accept an authorized start/reattach event and matching RESERVED_PENDING or
 REGISTERED lease; reconcile idempotently. Return bounded JSON binding
@@ -173,3 +174,15 @@ Central session start/reattach uses an immutable event under
 ops/netcup-control/session-events/ or dispatch of an existing event ID.
 The adapter checks the authorized reservation and exact project/provider
 pin compatibility, not only the JSON shape. See CENTRAL_CI_PROTOCOL.md.
+
+## 8. Container heartbeat and adaptive observation
+
+The independent lightweight worker control agent remains responsive during
+compilation and returns authenticated-channel status/heartbeat snapshots to
+the manager. The central observer reports them to GitHub on a soft 300-second
+default, adapting earlier or later as useful; terminal events and exit
+requests are processed promptly. This is not the 210-minute observation
+window or 240-minute CI timeout. Missing heartbeat means STALE/obstruction,
+not automatic timeout or release. See LEANER_CONTAINER_TRANSPORT_PROTOCOL.md.
+The new observer CLI flags are a proposed adapter contract; runtime support
+must be verified before admission.

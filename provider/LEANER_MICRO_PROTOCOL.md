@@ -27,7 +27,9 @@ an explicit adapter, a composition wrapper, or an audit surface.
 2. Select up to three useful preparation targets from the recorded B-Tier
    chain, recording dependencies and intended signatures.
 3. While the request is pending, prepare source and inspect declarations.
-   Between preparation steps, poll the same request via the authorized relay.
+   Poll the same request via the authorized relay using a soft default of
+   300 seconds, earlier or later according to useful preparation work and
+   available diagnostics. Do not wait artificially for a scheduled boundary.
    Avoid idle tight polling or duplicate submissions. Do not modify the
    submitted payload or its identity while it is running.
 4. On matching result, reconcile diagnostics, Last-Good state and prepared
@@ -72,3 +74,8 @@ FINALIZE or ABORT trigger. Drain/reconcile the exact outstanding request and
 retain candidates on observer timeout/disconnect. A verified current CI
 timeout initiates safe timeout-abort/unregistration; see LEANER_TIMEOUT_PROTOCOL.md. See
 [session protocol](LEANER_SESSION_PROTOCOL.md).
+
+The GPT polling cadence is adaptive, not a mandatory interval or an implied
+background agent. Retain the request ID and latest observed sequence across
+turns. Consume terminal results whenever accessible; do not assume a result
+exists solely because five minutes elapsed. See LEANER_CONTAINER_TRANSPORT_PROTOCOL.md.

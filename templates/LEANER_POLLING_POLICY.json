@@ -1,0 +1,22 @@
+{
+  "schema": "spinal-polling-policy-v1",
+  "template_only": true,
+  "default_seconds": 300,
+  "policy": "SOFT_ADAPTIVE",
+  "reporting_surfaces": [
+    "CONTAINER_HEARTBEAT_REPORT",
+    "NETCUP_STATUS_COLLECTION",
+    "GITHUB_STATUS_REPORT",
+    "GPT_ACTIVE_POLL"
+  ],
+  "allow_earlier": true,
+  "allow_later": true,
+  "artificial_wait": false,
+  "mandatory_barrier": false,
+  "internal_control": "RESPONSIVE_INDEPENDENT",
+  "terminal_result": "PERSIST_IMMEDIATELY_RELAY_WHEN_AVAILABLE",
+  "exit_processing": "PROMPT",
+  "missing_heartbeat": "STALE_OR_OBSTRUCTION",
+  "heartbeat_is_ci_timeout": false,
+  "gpt_background_implied": false
+}

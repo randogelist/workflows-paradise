@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.5.0
+  version: 1.6.0
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -91,6 +91,19 @@ WORKFLOWS-PARADISE INDEX
   templates: templates/LEANER_SESSION.json, templates/LEANER_SESSION_EXIT.json
   CI: templates/ci/spinal-leaner-session.yml
   session adapter/backend/exit enforcement: NOT_VERIFIED
+
+[CONTAINER-TRANSPORT-AND-POLLING]
+  protocol: provider/LEANER_CONTAINER_TRANSPORT_PROTOCOL.md
+  profile: templates/LEANER_CONTAINER_PROFILE.json (uninstantiated candidate)
+  policy: templates/LEANER_POLLING_POLICY.json
+  status: templates/LEANER_CONTAINER_STATUS.json (fixture only)
+  one persistent lightweight work container per exact reservation; independent host manager
+  restricted authenticated Unix socket preferred; current gateway source uses host loopback 19434
+  bidirectional status/heartbeat independent of compiler loop
+  reporting/GPT polling soft default: 300 seconds, adapt earlier or later, no artificial wait
+  terminal events and exit: process promptly; no polling-derived timeout or proof promotion
+  GitHub live check/status requires scoped authorized publisher; immutable result evidence separate
+  deployment: NOT_VERIFIED
 
 [LEANER-MICRO-WORK]
   base: recorded B-Tier chain + authorized mesoscopic bridge
@@ -197,7 +210,8 @@ WORKFLOWS-PARADISE INDEX
   workflow: .github/workflows/netcup-control-relay.yml
   host implementation: ops/netcup-control/
   runner: spinal-relay (registration not verified)
-  port: 19434, loopback authenticated
+  existing gateway source: port 19434, loopback authenticated
+  target runner transport: restricted Unix socket, not deployed
   admission default: DISABLED
   queue: SQLite, 8 logical slots, default 2 execution workers
   backend / finalizer / replay: implementation and live verification required

@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "1.5.0",
+    "version": "1.6.0",
     "status": "ACTIVE",
     "role": "WORKFLOW_AUTHORITY"
   },
@@ -168,7 +168,9 @@
       "timeout_adapter_deployment": "NOT_VERIFIED",
       "control_repository": "randogelist/workflows-paradise",
       "control_branch": "main",
-      "exit_workflow": ".github/workflows/spinal-leaner-exit.yml"
+      "exit_workflow": ".github/workflows/spinal-leaner-exit.yml",
+      "poll_default_seconds": 300,
+      "poll_policy": "SOFT_ADAPTIVE"
     },
     "central_ci": {
       "control_repository": "randogelist/workflows-paradise",
@@ -189,6 +191,46 @@
       "runner_scope": "PROVIDER_ONLY",
       "deployment": "NOT_VERIFIED",
       "legacy_project_ci_migration": "EXPLICIT_ADOPTION_ONLY"
+    },
+    "container_transport": {
+      "protocol": "provider/LEANER_CONTAINER_TRANSPORT_PROTOCOL.md",
+      "profile": "templates/LEANER_CONTAINER_PROFILE.json",
+      "polling_policy": "templates/LEANER_POLLING_POLICY.json",
+      "status_template": "templates/LEANER_CONTAINER_STATUS.json",
+      "manager_lifetime": "PERMANENT",
+      "worker_lifetime": "EXACT_RESERVATION",
+      "preferred_gateway": "UNIX_SOCKET",
+      "preferred_socket": "/run/spinal/gateway.sock",
+      "legacy_gateway": "AUTHENTICATED_HOST_LOOPBACK_19434",
+      "separate_control_and_compiler_loops": true,
+      "shared_immutable_cache": true,
+      "native_tooling_profile": true,
+      "container_git_credentials": false,
+      "runner_docker_socket": false,
+      "status_reporting": "CENTRAL_RELAY",
+      "check_writer": "REQUIRES_SCOPED_AUTHORIZATION",
+      "deployment": "NOT_VERIFIED"
+    },
+    "polling": {
+      "default_seconds": 300,
+      "policy": "SOFT_ADAPTIVE",
+      "allow_earlier": true,
+      "allow_later": true,
+      "artificial_wait": false,
+      "synchronization_barrier": false,
+      "applies_to": [
+        "CONTAINER_HEARTBEAT_REPORT",
+        "NETCUP_STATUS_COLLECTION",
+        "GITHUB_STATUS_REPORT",
+        "GPT_ACTIVE_POLL"
+      ],
+      "internal_control_responsive": true,
+      "terminal_result_persist_immediately": true,
+      "terminal_result_relay_when_available": true,
+      "exit_process_promptly": true,
+      "missing_heartbeat_implies_ci_timeout": false,
+      "background_gpt_implied": false,
+      "deployment": "NOT_VERIFIED"
     }
   },
   "status_lattice": [
