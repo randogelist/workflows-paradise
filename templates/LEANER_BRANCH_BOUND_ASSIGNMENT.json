@@ -1,0 +1,71 @@
+{
+  "schema": "spinal-branch-bound-assignment-fixture-v1",
+  "template_only": true,
+  "assignment": {
+    "schema": "spinal-branch-bound-assignment-v1",
+    "profile": "NATIVE_LOCKED_AUTO_CLOSE",
+    "provider_commit": null,
+    "worker_id": null,
+    "authorized_principal": null,
+    "bridge_id": null,
+    "github_destination": {
+      "repository": null,
+      "repository_id": null,
+      "branch": null,
+      "expected_branch_head": null,
+      "baseline_tree": null,
+      "authorized_proof_paths": [],
+      "authorized_flag_path": ".spinal/UNCONDITIONAL.json",
+      "artifact_destination": {
+        "repository": null,
+        "release_id": null,
+        "visibility_scope": null
+      }
+    },
+    "source_endpoint": {
+      "declaration": null,
+      "canonical_identity_sha256": null,
+      "dependency_lock_sha256": null
+    },
+    "target_endpoint": {
+      "declaration": null,
+      "canonical_identity_sha256": null,
+      "dependency_lock_sha256": null
+    },
+    "designated_bridge_declaration": null,
+    "exact_elaborated_type_sha256": null,
+    "premise_contract_sha256": null,
+    "allowed_axiom_policy_sha256": null,
+    "b_tier_derivation_sha256": null,
+    "layout_contract_sha256": null,
+    "baseline_source_inventory_sha256": null,
+    "foundation_sha256": null,
+    "environment_lock_sha256": null,
+    "library_baseline_lock_sha256": null,
+    "authorized_supply_policy_sha256": null,
+    "toolchain": "leanprover/lean4:v4.33.0",
+    "mathlib_free_required": true,
+    "automatic_close": true,
+    "gpt_commit_required": false,
+    "annotation_interval_seconds": 30
+  },
+  "target_assignment_sha256": null,
+  "manager_authorization_reference": null,
+  "reset_target_request": {
+    "schema": "spinal-native-feed-v5",
+    "operation": "RESET_TARGET",
+    "request_id": null,
+    "worker_id": null,
+    "contract_sha256": null,
+    "lease_sha256": null,
+    "generation": null,
+    "workspace_epoch": null,
+    "library_lock_sha256": null,
+    "target_assignment_sha256": null
+  },
+  "identity_lock_sha256": null,
+  "status": "UNREGISTERED",
+  "compiler_admission": false,
+  "proof_evidence": false,
+  "deployment": "NOT_VERIFIED"
+}

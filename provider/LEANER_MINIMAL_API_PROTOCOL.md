@@ -1,5 +1,7 @@
 # LEANER_MINIMAL_API_V1 — four public operations
 
+**v1.15.0 registration extension:** [LEANER_BRANCH_BOUND_IDENTITY_LOCK.md](LEANER_BRANCH_BOUND_IDENTITY_LOCK.md) requires the immutable, independently authorized GitHub destination in the registration assignment before proof work. The existing v5 wire API and earlier exact pins remain unchanged.
+
 **v1.11.0 scope override:** [LEANER_BINARY_LIBRARY_PROTOCOL.md](LEANER_BINARY_LIBRARY_PROTOCOL.md) controls new explicitly adopted native sessions: five routes including SUPPLY_IDENTITY, exact Mathlib-free foundation, library lock and epoch. Prior exact pins remain unchanged.
 
 Normative for newly explicitly adopted provider v1.10.0 native minimal

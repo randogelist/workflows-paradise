@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "1.14.0",
+    "version": "1.15.0",
     "status": "ACTIVE",
     "role": "WORKFLOW_AUTHORITY"
   },
@@ -746,6 +746,29 @@
       "compiler_admission": false,
       "public_docker_listener": false,
       "runner_direct_docker_access": false,
+      "deployment": "NOT_VERIFIED",
+      "proof_evidence": false
+    },
+    "branch_bound_identity_lock": {
+      "protocol": "provider/LEANER_BRANCH_BOUND_IDENTITY_LOCK.md",
+      "assignment_schema": "schemas/LEANER_BRANCH_BOUND_ASSIGNMENT.schema.json",
+      "assignment_template": "templates/LEANER_BRANCH_BOUND_ASSIGNMENT.json",
+      "applies_to": "NEW_EXPLICIT_V1_15_ADOPTION",
+      "registration_route": "POST /api/v1/reset_target",
+      "assignment_transport": "EXISTING_V5_APPROVED_ASSIGNMENT_DIGEST",
+      "github_destination_required": true,
+      "exact_repository_and_branch_head_tree": true,
+      "branch_reservation_required": true,
+      "identity_lock": "MATERIALIZED_CONTRACT_SHA256",
+      "trigger": "EXACT_TRUSTED_WORK_DECLARATION_MATCH",
+      "reset_local_retains_branch": true,
+      "branch_change_requires_new_authorized_assignment": true,
+      "closing_branch_cas_required": true,
+      "gpt_commit_required": false,
+      "five_routes_unchanged": true,
+      "frontend_unchanged": true,
+      "manager_provisioning": "REQUIRED_NOT_IMPLEMENTED",
+      "compiler_admission": false,
       "deployment": "NOT_VERIFIED",
       "proof_evidence": false
     }

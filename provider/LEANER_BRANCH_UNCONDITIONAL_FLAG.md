@@ -1,5 +1,7 @@
 # LEANER_BRANCH_UNCONDITIONAL_FLAG
 
+**v1.15.0 registration extension:** [LEANER_BRANCH_BOUND_IDENTITY_LOCK.md](LEANER_BRANCH_BOUND_IDENTITY_LOCK.md) requires the immutable, independently authorized GitHub destination in the registration assignment before proof work. The existing v5 wire API and earlier exact pins remain unchanged.
+
 Normative extension for newly explicitly adopted v1.13.0 native
 Mathlib-free locked implication sessions. Retain v1.12 finalization,
 v1.11 five-route API and v1.10 reset lifecycle. Prior exact provider

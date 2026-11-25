@@ -202,3 +202,10 @@ For every governed project and branch:
     user's PowerShell and SSH/SCP. Netcup-only explicit bootstrap. Docker
     archive wraps exact certified package/receipt in a scratch image; no
     proof from transport. Five routes and old pins unchanged. See provider/NETCUP_MANUAL_DOCKER_ARCHIVES.md.
+
+39. v1.15 registration binds the exact GitHub repository/branch/head/tree
+    and A -> B in an independently authorized assignment digest. Use
+    RESET_TARGET, retain the materialized contract as IDENTITY_LOCK,
+    and automatically close only on exact audited work match. Branch
+    changes require a new authorized assignment. See provider/LEANER_BRANCH_BOUND_IDENTITY_LOCK.md.
+    Five routes unchanged; manager runtime NOT_VERIFIED.

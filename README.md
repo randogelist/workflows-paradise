@@ -43,6 +43,19 @@ or Docker, writes no proof, and reports observation evidence only. The
 Leaner image candidate now includes Git; initial host-only package
 provisioning records actual package inventory and image identity.
 
+
+## Branch-bound identity-lock registration (v1.15.0)
+
+Every new native Leaner registration binds A -> B and the exact authorized
+GitHub repository/branch/head/tree before code submission. The existing
+RESET_TARGET assignment digest references a separately approved immutable
+registration object; the materialized contract digest is the identity-lock.
+An exact independently recognized work proof snaps the lock into automatic
+closing on that branch, never a later caller-selected destination. The
+branch flag and matching published evidence precede GPT's sign. See
+[branch-bound identity-lock](provider/LEANER_BRANCH_BOUND_IDENTITY_LOCK.md). Five routes unchanged; actual
+manager registration and closure runtime remain NOT_VERIFIED.
+
 ## User-mediated Docker and API bootstrap (v1.14.0)
 
 Windows PowerShell stages an exact reviewed provider revision through the
@@ -348,7 +361,7 @@ A confirmed timeout of the current matching Leaner session CI run (or a session-
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.14.0` |
+| Provider version | `1.15.0` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |

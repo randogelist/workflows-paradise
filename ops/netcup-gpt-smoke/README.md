@@ -55,3 +55,8 @@ The first PROBE generates a fresh recorded 48-bit seed and exact source
 hash without submitting proof code. It is deliberately nonmutating. RUN is prepared but
 not authorized by the empty assignment fixture; supply an actual
 external project branch and manager-issued assignment separately.
+
+For newly adopted v1.15 the smoke RUN assignment must resolve to the
+branch-bound registration object defined in provider/LEANER_BRANCH_BOUND_IDENTITY_LOCK.md. The
+existing event's repository/branch must match the approved manifest;
+a reset receipt must echo its exact assignment digest. No new wire fields.

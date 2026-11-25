@@ -112,5 +112,16 @@
     "toolchain": "leanprover/lean4:v4.33.0",
     "supply_receipt_template": "templates/LEANER_IDENTITY_SUPPLY_RECEIPT.json",
     "live": false
+  },
+  "branch_bound_v1_15": {
+    "registration_route": "POST /api/v1/reset_target",
+    "assignment_schema": "schemas/LEANER_BRANCH_BOUND_ASSIGNMENT.schema.json",
+    "assignment_template": "templates/LEANER_BRANCH_BOUND_ASSIGNMENT.json",
+    "branch_required_in_assignment": true,
+    "assignment_authorized_by_manager": true,
+    "identity_lock": "contract_sha256",
+    "five_routes_unchanged": true,
+    "wire_schema": "spinal-native-feed-v5",
+    "live": false
   }
 }

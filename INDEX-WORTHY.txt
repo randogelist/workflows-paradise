@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.14.0
+  version: 1.15.0
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -382,3 +382,9 @@ WORKFLOWS-PARADISE INDEX
   fixed local Engine control API; approved independent host image build; inert archive smoke SQLite index
   protocol: provider/NETCUP_DOCKER_ADAPTER.md; workflow: .github/workflows/netcup-docker-adapter.yml
   no production lease or certified supply admission; runtime NOT_VERIFIED
+
+[LEANER_BRANCH_BOUND_IDENTITY_LOCK]
+  register exact A -> B plus authorized GitHub repository/branch/head/tree, branch reservation before work
+  existing RESET_TARGET assignment digest, materialized contract_sha256 identity-lock, exact recognized work triggers autonomous closing
+  protocol: provider/LEANER_BRANCH_BOUND_IDENTITY_LOCK.md; assignment schema: schemas/LEANER_BRANCH_BOUND_ASSIGNMENT.schema.json; fixture: templates/LEANER_BRANCH_BOUND_ASSIGNMENT.json
+  five routes and old pins unchanged; runtime NOT_VERIFIED
