@@ -55,6 +55,18 @@ bootstrap](ops/netcup-manual/README.md) and [archive protocol](provider/NETCUP_M
 No CI compilation, automatic privileged patch, evidence promotion or
 admission. Existing exact pins unchanged; runtime NOT_VERIFIED.
 
+
+### Windows archive byte-identity gate
+
+Use the updated staging script. The Git archive invocation overrides
+Windows checkout CRLF conversion; `.gitattributes` fixes deployment
+text line endings. A SHA-256-bound exact Git tree manifest accompanies
+the archive. Netcup validates every regular member against its Git blob
+identity and rejects CR in Bash scripts before writing a fresh stage.
+The extracted bytes are read back against the same manifest. Do not
+normalize an already hash-verified stage in place or reuse a failed
+stage. No server installation is implied by staging.
+
 ## Netcup infrastructure patch transport
 
 The central [patch relay](.github/workflows/netcup-patch-relay.yml) stages exact revision files on

@@ -654,7 +654,11 @@
       "deployment": "NOT_VERIFIED",
       "proof_evidence": false,
       "git_installed_in_candidate": true,
-      "os_package_provisioning": "INITIAL_NETCUP_ONLY_APT_WITH_ACTUAL_IMAGE_AND_PACKAGE_INVENTORY_RECORD"
+      "os_package_provisioning": "INITIAL_NETCUP_ONLY_APT_WITH_ACTUAL_IMAGE_AND_PACKAGE_INVENTORY_RECORD",
+      "stage_exact_git_blob_readback": true,
+      "stage_line_ending_policy": "GIT_ARCHIVE_EXPLICIT_LF_AND_COMMITTED_ATTRIBUTES_PLUS_REMOTE_GIT_BLOB_VERIFICATION",
+      "stage_transfer_manifest": "GIT_LS_TREE_RAW_BLOB_IDENTITIES_SHA256_TRANSFER_BOUND",
+      "stage_fix_runtime": "NOT_VERIFIED"
     },
     "ci_gpt_worker_simulation": {
       "workflow": ".github/workflows/netcup-gpt-worker-smoke.yml",

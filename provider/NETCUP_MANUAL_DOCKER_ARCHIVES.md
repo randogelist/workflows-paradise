@@ -71,3 +71,14 @@ automatic closing, branch flag, the five public routes or old pins.
 Manager/loader, finalizer, trusted exporter, archive certification
 integration, public HTTPS and external authenticated client remain
 unverified. Admission stays disabled.
+
+### Windows archive byte-identity gate
+
+Use the updated staging script. The Git archive invocation overrides
+Windows checkout CRLF conversion; `.gitattributes` fixes deployment
+text line endings. A SHA-256-bound exact Git tree manifest accompanies
+the archive. Netcup validates every regular member against its Git blob
+identity and rejects CR in Bash scripts before writing a fresh stage.
+The extracted bytes are read back against the same manifest. Do not
+normalize an already hash-verified stage in place or reuse a failed
+stage. No server installation is implied by staging.

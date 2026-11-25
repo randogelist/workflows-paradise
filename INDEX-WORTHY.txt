@@ -365,3 +365,7 @@ WORKFLOWS-PARADISE INDEX
   real API-only probe/seeded proof observer; dedicated external approved smoke assignment; no CI compiler or proof writer
   workflow: .github/workflows/netcup-gpt-worker-smoke.yml; client: ops/netcup-gpt-smoke/worker.py
   Git installed in candidate Leaner image; runtime NOT_VERIFIED
+
+[OPERATOR-STAGING-BYTE-IDENTITY]
+  explicit Git archive LF + committed attributes; manifest and exact Git blob verification before staging
+  reject CRLF/mismatch before install; exact staged readback; runtime NOT_VERIFIED

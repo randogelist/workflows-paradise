@@ -33,3 +33,14 @@ initial administrator-run Netcup image build. Actual installed package
 versions and image ID are recorded; this first package resolution is not
 a fully reproducible pre-pinned OS package set. No package installation
 or network access during ordinary Leaner work.
+
+### Windows archive byte-identity gate
+
+Use the updated staging script. The Git archive invocation overrides
+Windows checkout CRLF conversion; `.gitattributes` fixes deployment
+text line endings. A SHA-256-bound exact Git tree manifest accompanies
+the archive. Netcup validates every regular member against its Git blob
+identity and rejects CR in Bash scripts before writing a fresh stage.
+The extracted bytes are read back against the same manifest. Do not
+normalize an already hash-verified stage in place or reuse a failed
+stage. No server installation is implied by staging.
