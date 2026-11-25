@@ -1,0 +1,6 @@
+{
+  "schema": "spinal-mathlib-perf-observe-v1",
+  "request_id": "MATHLIB-PERF-STATIC-0002",
+  "revision": "5130009ff3addbba66eadf4efea323f5f098e3dd",
+  "mode": "STATIC_CHECK"
+}
