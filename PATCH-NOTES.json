@@ -1,4 +1,13 @@
 {
   "schema": "global-patch-notes-v1",
-  "notes": []
+  "notes": [
+    {
+      "id": "NOTE-0001",
+      "correction": "Resolve 2 construction modes: Bridge construction; Root construction.",
+      "scope": "global",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-25T11:29:00Z",
+      "cleared_at_utc": null
+    }
+  ]
 }
