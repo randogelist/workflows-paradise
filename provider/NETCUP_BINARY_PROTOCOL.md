@@ -85,3 +85,12 @@ Each adopting proof project installs the provider-pinned `templates/ci/spinal-pu
 ## Distributed binary instantiation
 
 See [distributed Spine protocol](DISTRIBUTED_SPINE_PROTOCOL.md) and [Leaner work-request transport](LEANER_TRANSPORT_PROTOCOL.md). A truncated binary is a dependency-complete module subset. Resolve exact locks, verify, safely unpack independent objects in parallel, import and build only new composition modules on Netcup. Share immutable caches and reject path/hash conflicts. No silent recompilation during replay.
+
+## Persistent work-container lifecycle
+
+Keep one isolated persistent Netcup work container per registered lease.
+The independently managed service handles startup, exact-source finalization
+and fresh-container artifact replay. An authenticated FINALIZE exit may
+continue to the existing publication pipeline only after matching final-pass
+evidence. Retain immutable inner bundle bytes; do not recompile the proof
+as a substitute for binary replay. See LEANER_SESSION_PROTOCOL.md.

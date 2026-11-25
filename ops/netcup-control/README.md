@@ -94,3 +94,13 @@ lease object. The controller denies status retrieval under a different
 reservation. Historical post-release evidence must be obtained from the
 recorded run/artifact, not a newly claimed lease. The SQLite local lease
 phase fences submissions during acquisition and release.
+
+## Persistent session target contract (v1.4.0)
+
+The next runtime layer is defined in ../../provider/LEANER_SESSION_PROTOCOL.md.
+This existing controller does not yet implement persistent container session
+start/reattach, durable exit flags, finalization or session-relay operations.
+Do not enable admission from YAML alone. The renewable observer uses separate
+runner capacity from short control/publication jobs. All compiler execution
+and container management remain in the independent Netcup service, not in
+GitHub job processes or their children.

@@ -66,3 +66,8 @@ authorized Netcup service. This protocol defines agent behavior; it does
 not deploy the eight-Leaner pool, overlay transport or a new poller.
 
 See the global [Leaner pool](LEANER_POOL_PROTOCOL.md) and [work-request transport](LEANER_TRANSPORT_PROTOCOL.md) contracts for ownership, polling and automatic safe release. The preparation state is not an occupation registry.
+
+Within a persistent session, reject new micro work after an authenticated
+FINALIZE or ABORT trigger. Drain/reconcile the exact outstanding request and
+retain candidates on observer timeout/disconnect. See
+[session protocol](LEANER_SESSION_PROTOCOL.md).

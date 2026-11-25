@@ -88,3 +88,10 @@ mathematical results or closure signals.
 ## Default response format
 
 Default response header: `Branch: <actual branch or none>` followed by `Target: <A-Tier | B-Tier | Discussion | explicit custom target>`. Report actual resolved state; do not invent branch names or imply authentication. For an unavailable requested A-Tier, state the obstruction after the header. Pure Parse acknowledgments, Notes listings and manuscript content retain their specific formats; when presenting a paper passage, the header is outside the manuscript.
+
+## Persistent container sessions
+
+A-Tier also requires the matching persistent container/session to be ready. An
+unavailable session is not an accessible compiler. CI observer renewal or
+detachment does not change reservation or evidence. Normal unregister finalizes;
+explicit abort preserves candidates. See [session protocol](LEANER_SESSION_PROTOCOL.md).

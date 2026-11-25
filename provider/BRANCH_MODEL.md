@@ -63,3 +63,8 @@ its Spine in the parent repository. Observer branches index exact roots,
 edges, bridges, binary evidence and reach; bridge assembler branches own
 one exact obligation with a global Leaner reservation. The provider remains
 main-only. See [distributed Spine protocol](DISTRIBUTED_SPINE_PROTOCOL.md).
+
+A Leaner session is bound to the exact authorized bridge branch and lease.
+Its CI observer executes a reviewed default-branch workflow; the bridge
+branch is pinned source data, not unreviewed workflow code. See
+[session protocol](LEANER_SESSION_PROTOCOL.md).

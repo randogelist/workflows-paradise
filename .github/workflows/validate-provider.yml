@@ -112,6 +112,18 @@ jobs:
           assert (root / control['workflow']).is_file()
           config = json.loads((root / 'ops/netcup-control/control.example.json').read_text())
           assert config['admission_enabled'] is False and not config['allowed_repositories']
+          session = state['architecture']['leaner_sessions']
+          assert session['persistent_container_per_reservation'] is True
+          assert session['container_authority'] == 'INDEPENDENT_NETCUP_SERVICE_ONLY'
+          assert session['observer_window_minutes'] < session['observer_job_timeout_minutes']
+          assert session['observer_runner_label'] != session['short_control_runner_label']
+          assert session['ci_timeout_implies_exit'] is False
+          assert session['deployment'] == 'NOT_VERIFIED'
+          assert session['exit_modes'] == ['NONE', 'FINALIZE', 'ABORT']
+          for name in (session['protocol'], session['session_template'],
+                       session['exit_template'], session['workflow_template']):
+              assert (root / name).is_file(), f'missing session file: {name}'
+          assert 'workflow_call:' in (root / ci['template']).read_text()
           print('PROVIDER_STATIC_VALIDATION=PASS')
           print(f'PROVIDER_VERSION={version}')
           print('LEAN_EXECUTION=NONE')

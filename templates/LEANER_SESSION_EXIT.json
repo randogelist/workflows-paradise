@@ -1,0 +1,15 @@
+{
+  "schema": "spinal-session-exit-v1",
+  "template_only": true,
+  "event_id": null,
+  "session_id": null,
+  "reservation_id": null,
+  "generation": null,
+  "sequence": 1,
+  "mode": "FINALIZE",
+  "authorization_reference": null,
+  "trigger_id": null,
+  "source_commit": null,
+  "source_tree": null,
+  "environment_lock_sha256": null
+}

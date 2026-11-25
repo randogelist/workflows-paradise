@@ -1,0 +1,130 @@
+name: "[SPINAL][LEANER-SESSION][NO-LEAN]"
+on:
+  workflow_dispatch:
+    inputs:
+      session_id:
+        description: "Authorized branch-bound session ID"
+        required: true
+        type: string
+      reservation_id:
+        description: "Exact Leaner reservation ID"
+        required: true
+        type: string
+      generation:
+        description: "Exact positive fencing generation"
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  observe:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: [self-hosted, linux, x64, spinal-session]
+    timeout-minutes: 240
+    outputs:
+      outcome: ${{ steps.handoff.outputs.outcome }}
+      trigger_id: ${{ steps.handoff.outputs.trigger_id }}
+      receipt_id: ${{ steps.handoff.outputs.receipt_id }}
+      source_commit: ${{ steps.handoff.outputs.source_commit }}
+    env:
+      SESSION_ID: ${{ inputs.session_id }}
+      RESERVATION_ID: ${{ inputs.reservation_id }}
+      GENERATION: ${{ inputs.generation }}
+      RELAY: /opt/spinal/bin/session-relay
+    steps:
+      - name: Validate reviewed adapter and session inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(hostname -s)" == v2202607376101477840 ]]
+          [[ "$SESSION_ID" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{2,127}$ ]]
+          [[ "$RESERVATION_ID" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{2,127}$ ]]
+          [[ "$GENERATION" =~ ^[1-9][0-9]{0,17}$ ]]
+          [[ -x "$RELAY" && ! -L "$RELAY" && "$(stat -c %u "$RELAY")" == 0 ]]
+          mode="$(stat -c %a "$RELAY")"
+          (( (8#$mode & 0022) == 0 ))
+      - name: Observe independent Netcup session
+        id: handoff
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          out="$(mktemp -d "$RUNNER_TEMP/spinal-session.XXXXXXXX")"
+          "$RELAY" observe --repository "$GITHUB_REPOSITORY" \
+            --session-id "$SESSION_ID" --reservation-id "$RESERVATION_ID" \
+            --generation "$GENERATION" --run-id "$GITHUB_RUN_ID" \
+            --run-attempt "$GITHUB_RUN_ATTEMPT" --observe-seconds 12600 \
+            --output "$out/handoff.json"
+          python3 -I - "$out/handoff.json" <<'PY'
+          import json, os, re, sys
+          from pathlib import Path
+          p = Path(sys.argv[1])
+          if p.is_symlink() or not p.is_file() or p.stat().st_size > 65536:
+              raise SystemExit("INVALID_SESSION_HANDOFF")
+          x = json.loads(p.read_text())
+          if (x.get("session_id") != os.environ["SESSION_ID"]
+              or x.get("reservation_id") != os.environ["RESERVATION_ID"]
+              or type(x.get("generation")) is not int
+              or str(x["generation"]) != os.environ["GENERATION"]
+              or x.get("repository") != os.environ["GITHUB_REPOSITORY"]):
+              raise SystemExit("SESSION_IDENTITY_MISMATCH")
+          outcome = x.get("outcome")
+          if outcome not in ("WINDOW_EXPIRED", "FINAL_PASS_READY", "ABORT_READY"):
+              raise SystemExit("SESSION_BLOCKED")
+          values = {"outcome": outcome}
+          if outcome == "FINAL_PASS_READY":
+              for key in ("trigger_id", "receipt_id"):
+                  value = x.get(key)
+                  if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{2,127}", value):
+                      raise SystemExit("INVALID_HANDOFF_ID")
+                  values[key] = value
+              sha = x.get("source_commit")
+              if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+                  raise SystemExit("INVALID_SOURCE_COMMIT")
+              values["source_commit"] = sha
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              for key, value in values.items():
+                  f.write(key + "=" + value + "\n")
+          print("SESSION_OBSERVATION=" + outcome)
+          PY
+  publish:
+    needs: observe
+    if: needs.observe.outputs.outcome == 'FINAL_PASS_READY'
+    uses: ./.github/workflows/spinal-publication.yml
+    with:
+      trigger_id: ${{ needs.observe.outputs.trigger_id }}
+      receipt_id: ${{ needs.observe.outputs.receipt_id }}
+      source_commit: ${{ needs.observe.outputs.source_commit }}
+  finish:
+    needs: [observe, publish]
+    if: >-
+      ${{ always() && !cancelled() && needs.observe.result == 'success' && ((needs.observe.outputs.outcome == 'FINAL_PASS_READY' && needs.publish.result == 'success') || (needs.observe.outputs.outcome == 'ABORT_READY' && needs.publish.result == 'skipped')) }}
+    runs-on: [self-hosted, linux, x64, spinal-relay]
+    timeout-minutes: 15
+    env:
+      SESSION_ID: ${{ inputs.session_id }}
+      RESERVATION_ID: ${{ inputs.reservation_id }}
+      GENERATION: ${{ inputs.generation }}
+      OUTCOME: ${{ needs.observe.outputs.outcome }}
+      RELAY: /opt/spinal/bin/session-relay
+    steps:
+      - name: Authenticate completion and safely release
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(hostname -s)" == v2202607376101477840 ]]
+          [[ "$SESSION_ID" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{2,127}$ ]]
+          [[ "$RESERVATION_ID" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{2,127}$ ]]
+          [[ "$GENERATION" =~ ^[1-9][0-9]{0,17}$ ]]
+          [[ "$OUTCOME" == FINAL_PASS_READY || "$OUTCOME" == ABORT_READY ]]
+          [[ -x "$RELAY" && ! -L "$RELAY" && "$(stat -c %u "$RELAY")" == 0 ]]
+          mode="$(stat -c %a "$RELAY")"
+          (( (8#$mode & 0022) == 0 ))
+          umask 077
+          out="$(mktemp -d "$RUNNER_TEMP/spinal-finish.XXXXXXXX")"
+          "$RELAY" finish --repository "$GITHUB_REPOSITORY" \
+            --session-id "$SESSION_ID" --reservation-id "$RESERVATION_ID" \
+            --generation "$GENERATION" --run-id "$GITHUB_RUN_ID" \
+            --run-attempt "$GITHUB_RUN_ATTEMPT" --outcome "$OUTCOME" \
+            --output "$out/receipt.json"

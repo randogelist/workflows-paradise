@@ -26,13 +26,17 @@ Registered: 0 / 8. Verified accessible compiler slots: unknown (deployment not v
 
 The central provider now contains a restricted [Netcup control relay](.github/workflows/netcup-control-relay.yml) and a prepared independent Netcup control-plane implementation in [ops/netcup-control](ops/netcup-control/README.md). Explicit immutable mailbox events are the fallback for missing direct dispatch. The service uses eight logical slots, fenced leases and a persistent SQLite work queue; its shipped configuration disables admission until a reviewed backend is provisioned. Runner registration, host installation, compiler adapters and final/replay certification are not established by the repository update.
 
+## Persistent Leaner sessions
+
+Each registered Leaner has one persistent isolated Netcup Docker work container bound to its exact lease, branch, bridge and environment lock. Registration explicitly starts or reattaches its branch-bound CI observation session through the independently managed Netcup service. Normal unregistration requests a durable authenticated FINALIZE exit, drains work, freezes the exact committed source, obtains the final pass, and hands off to binary publication and fresh-container replay. The slot remains reserved until matching indexed unconditional closure and confirmed safe release. Explicit `Lean unregister abort` preserves candidates and releases only after safe reconciliation. A timed-out or cancelled CI observer does not end the container or reservation. See [persistent session protocol](provider/LEANER_SESSION_PROTOCOL.md).
+
 ## Formal current state
 
 | Field | Value |
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.3.1` |
+| Provider version | `1.4.0` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |
@@ -89,9 +93,10 @@ A workflow document never upgrades mathematical evidence by itself.
 | `local target <T>` | Set the downstream branch-local target without changing its project goal. |
 | `Discussion` | Select exploratory derivation mode. |
 | `B-Tier` | Select the existing structured derivation and first-obstruction mode. |
-| `Lean register` | Reserve one verified accessible Leaner for one authorized, distinct B-Tier bridge obligation; atomically update the global occupation registry and README. |
+| `Lean register` | Reserve one accessible Leaner for an authorized distinct B-Tier bridge, start or attach its persistent Netcup session through explicit CI, and record verified readiness. |
 | `Lean status` | Read global occupation and separately report verified backend accessibility. |
-| `Lean unregister` | Safely release the matching owned reservation and record its history. |
+| `Lean unregister` | Request FINALIZE; drain, finalize, publish and replay, then safely release after matching indexed closure. If already certified, proceed directly to safe release. |
+| `Lean unregister abort` | Explicitly abort, preserve candidates, and release only after safe reconciliation without a closure signal. |
 | `A-Tier` | Select formal Lean work only with an exclusively reserved, accessible Netcup Leaner via the GitHub relay; report `A-Tier unaccessible` if admission is blocked. |
 | `Paper Mode` / `Paper-mode` | Present subsequent or selected derivations in preprint-ready form, preserving mathematical and evidence status. |
 | `parse` | Enter ordered collection mode. Record input only; do not execute repository, proof, compiler, or publication actions. |
@@ -128,7 +133,7 @@ with an exact pin:
   "repository": "randogelist/workflows-paradise",
   "branch": "main",
   "commit": "<40-hex-provider-commit>",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "sync_status": "PINNED"
 }
 ```

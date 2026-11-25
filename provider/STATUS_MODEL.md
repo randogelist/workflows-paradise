@@ -47,3 +47,12 @@ final pass -> published binary
 published binary -> frozen bridge without exact contract
 all bridges frozen -> sealed Spine without integrated audit
 ```
+
+## Session state is not proof evidence
+
+STARTING, ACTIVE, DRAINING, FINALIZING, FINAL_PASS_READY, PUBLISHING,
+REPLAYING, FAILED_RETAINED, ABORT_READY and release states are operational
+phases only. Detached, timed-out or cancelled CI observers do not unregister.
+Normal exit retains the slot until indexed unconditional closure; explicit
+safe abort can release without evidence promotion. See
+[session protocol](LEANER_SESSION_PROTOCOL.md).

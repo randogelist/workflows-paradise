@@ -1,0 +1,25 @@
+{
+  "schema": "spinal-leaner-session-v1",
+  "template_only": true,
+  "session_id": null,
+  "lease": null,
+  "repository": null,
+  "target_branch": null,
+  "phase": "STARTING",
+  "observer_attachment": "DETACHED",
+  "container_id": null,
+  "container_image_digest": null,
+  "toolchain": null,
+  "environment_lock_sha256": null,
+  "b_tier_chain_sha256": null,
+  "exit_trigger": {
+    "mode": "NONE",
+    "event_id": null,
+    "sequence": 0,
+    "authorization_reference": null
+  },
+  "inflight_request_id": null,
+  "finalization": null,
+  "publication": null,
+  "release": null
+}

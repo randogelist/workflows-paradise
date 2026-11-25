@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.3.1
+  version: 1.4.0
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -75,6 +75,18 @@ WORKFLOWS-PARADISE INDEX
   MACRO joint goal; MESO exclusive bridge; MICRO autonomous preparation
   reuse compatible certified binary; no duplicate active obligation
   template: templates/PROJECT_INGESTION.json, templates/PROOF_GRAPH_INDEX.json, templates/SPINE_BINARY_LOCK.json
+
+[PERSISTENT-LEANER-SESSION]
+  protocol: provider/LEANER_SESSION_PROTOCOL.md
+  one persistent isolated Netcup container per exact lease
+  renewable branch-bound CI observer; separate short-control capacity
+  observer window: 210 min; job timeout: 240 min (template defaults)
+  exit: durable authenticated NONE / FINALIZE / ABORT; timeout is not exit
+  unregister: drain -> exact final receipt -> publish/replay -> index -> safe release
+  abort: explicit, preserve candidates, no closure
+  templates: templates/LEANER_SESSION.json, templates/LEANER_SESSION_EXIT.json
+  CI: templates/ci/spinal-leaner-session.yml
+  session adapter/backend/exit enforcement: NOT_VERIFIED
 
 [LEANER-MICRO-WORK]
   base: recorded B-Tier chain + authorized mesoscopic bridge

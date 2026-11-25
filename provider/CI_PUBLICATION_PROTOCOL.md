@@ -13,8 +13,9 @@ CI call requires a scoped TRIGGER_READY event and an existing authenticated
 NETCUP_FINAL_PASS for the exact source commit/tree, repository, branch,
 canonical theorem/type, accepted transitive axioms, exact Lean toolchain
 (including patch version), dependency manifest, and binary digest.
-Use explicit workflow_dispatch only, never implicit compilation or publication
-on a source push. The workflow definition must be reviewed and run on the
+Use explicit workflow_dispatch or the explicitly authorized session workflow_call
+handoff, never implicit compilation or publication on a source push. Both entry
+points must satisfy the same exact trigger, source and receipt checks. The workflow definition must be reviewed and run on the
 default branch; check out the exact requested source separately as inert data.
 Do not run source checkout scripts, Lake configuration, or arbitrary commands.
 The relay runner must be isolated and limited to reviewed authorized projects,
@@ -111,3 +112,14 @@ transport success. Failed release is RELEASE_PENDING, not a free slot.
 The publication template alone does not implement this service operation.
 
 The central work-control relay is separate from this publication workflow. It does not implement the finalizer, replay checker, or ci-relay publication adapter. No central control response may be substituted for those receipts.
+
+## Persistent session handoff
+
+An authorized FINALIZE event may automatically continue to this exact publication
+workflow after matching Netcup final-pass evidence. Bind the durable idempotent
+publication claim to session, lease generation, trigger, source and receipt;
+reconcile existing artifacts before retrying. Concurrent observer retries must
+not produce competing certifications. The session finish operation independently
+verifies actual publication, replay, unconditional closure, durable location and
+index before safe release. Job success alone is insufficient. See
+LEANER_SESSION_PROTOCOL.md.

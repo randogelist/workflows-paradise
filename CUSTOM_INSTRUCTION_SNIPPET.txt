@@ -59,3 +59,8 @@ For every governed project and branch:
 19. Central control relay: explicit mailbox event or dispatch, restricted
     spinal-relay runner, independently installed Netcup control service.
     Admission defaults disabled; do not claim live accessibility from code.
+20. A registered Leaner owns one persistent isolated Netcup container and
+    renewable branch-bound CI observer. Durable authenticated FINALIZE/ABORT
+    controls exit. Normal unregister finalizes, replays, publishes and indexes
+    before safe release. Timeout/cancellation is not exit. No GitHub or local
+    Lean execution. See provider/LEANER_SESSION_PROTOCOL.md.

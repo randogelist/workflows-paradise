@@ -38,8 +38,8 @@ To prevent cross-system races, use a durable reservation state machine:
 UNREGISTERED -> RESERVED_PENDING -> REGISTERED -> RELEASE_PENDING ->
 UNREGISTERED. A pending reservation holds the slot and obligation key
 but authorizes no compiler work. The independent Netcup service must
-issue and verify the matching exclusive lease/fencing generation before
-REGISTERED is recorded. Confirm the service lease and registry state
+issue and verify the matching exclusive lease/fencing generation and
+persistent container/session readiness before REGISTERED is recorded. Confirm the service lease and registry state
 before each request; credentials remain outside Git. Every request,
 result, cancel and release is bound to the reservation ID, generation,
 controller ID, project, branch and exact obligation. Reconcile ambiguous
@@ -56,12 +56,16 @@ Unknown capacity, unavailable service, or no authenticated lease is a
 distinct obstruction. An existing valid own reservation is usable even
 when all other slots are occupied.
 
-Lean unregister may release only the caller's reservation or a separately
-authorized administrative release. Reconcile active requests first;
-never abandon a running compiler into a newly allocated workspace.
-Release the matching service lease, record history, then atomically
-clear occupation and obligation ownership. A failed release remains
-pending, not free. Repeated identical release is idempotent.
+Lean unregister affects only the caller's reservation or an explicitly
+authorized administrative release. Normally it requests authenticated FINALIZE,
+retains the slot during draining and certification, and releases only after
+matching indexed unconditional closure. An already-certified exact bridge
+can proceed directly to safe release. Lean unregister abort is an explicit
+alternative preserving candidates and requiring confirmed safe abort without
+proof promotion. Reconcile jobs and container state, fence and release the
+matching service lease, record history, then atomically clear ownership.
+A failed release remains pending, not free. Identical retries are idempotent.
+CI cancellation or timeout is not an exit. See LEANER_SESSION_PROTOCOL.md.
 
 ## Bridge completion
 

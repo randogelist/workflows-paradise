@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "1.3.1",
+    "version": "1.4.0",
     "status": "ACTIVE",
     "role": "WORKFLOW_AUTHORITY"
   },
@@ -142,6 +142,30 @@
       "backend_adapter": "REQUIRED_NOT_VERIFIED",
       "finalizer_replay": "NOT_VERIFIED",
       "initial_health_event": "HEALTH-0001"
+    },
+    "leaner_sessions": {
+      "protocol": "provider/LEANER_SESSION_PROTOCOL.md",
+      "session_template": "templates/LEANER_SESSION.json",
+      "exit_template": "templates/LEANER_SESSION_EXIT.json",
+      "workflow_template": "templates/ci/spinal-leaner-session.yml",
+      "installation_path": ".github/workflows/spinal-leaner-session.yml",
+      "container_authority": "INDEPENDENT_NETCUP_SERVICE_ONLY",
+      "persistent_container_per_reservation": true,
+      "observer_runner_label": "spinal-session",
+      "short_control_runner_label": "spinal-relay",
+      "observer_job_timeout_minutes": 240,
+      "observer_window_minutes": 210,
+      "exit_modes": [
+        "NONE",
+        "FINALIZE",
+        "ABORT"
+      ],
+      "normal_unregister": "FINALIZE_THEN_MATCHING_INDEXED_CLOSURE_AND_SAFE_RELEASE",
+      "explicit_abort_requires_safe_reconciliation": true,
+      "ci_timeout_implies_exit": false,
+      "publication_handoff": "EXPLICIT_AUTHORIZED_SESSION_WORKFLOW_CALL",
+      "deployment": "NOT_VERIFIED",
+      "adapter": "REQUIRED_NOT_IMPLEMENTED"
     }
   },
   "status_lattice": [

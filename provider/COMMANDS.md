@@ -110,8 +110,12 @@ Default response header: `Branch: <actual branch or none>` followed by `Target: 
 
 `Lean register` requires an authorized recorded B-Tier bridge, checks the
 live global occupation, compatible binaries and duplicate obligations, and
-reserves a matching accessible backend lease. `Lean status` reports live
-occupation and accessibility separately without mutation. `Lean unregister`
-releases the owned matching lease after active-request reconciliation.
-Automatic safe unregister follows complete indexed unconditional closure.
-See [Leaner pool protocol](LEANER_POOL_PROTOCOL.md).
+reserves a matching accessible backend lease and starts or attaches its
+branch-bound persistent Netcup session through explicit CI. `Lean status`
+reports occupation, session and accessibility without mutation.
+`Lean unregister` requests FINALIZE unless already certified, retains
+ownership during exact finalization, publication/replay and indexing, then
+safely releases. `Lean unregister abort` is explicit safe abort without
+closure, preserving candidates. CI cancellation or timeout is not exit.
+See [Leaner pool protocol](LEANER_POOL_PROTOCOL.md) and
+[persistent session protocol](LEANER_SESSION_PROTOCOL.md).

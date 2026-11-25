@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0 — Persistent Leaner container sessions and exit handoff
+
+Defines one persistent isolated Netcup Docker workspace per exact reservation, renewable branch-bound CI observation, authenticated durable FINALIZE/ABORT triggers, normal unregister as finalize-and-certify, explicit safe abort, and a reusable publication handoff after exact final-pass evidence. Adds session and exit templates and downstream session CI. No runtime deployment or proof evidence is asserted.
+
 ## 1.3.1 — Central Netcup control implementation candidate
 
 Adds explicit mailbox/dispatch CI relay, independent loopback controller source, durable queue and fenced lease control, administrator-only installation and disabled-by-default configuration. Initial health event requests infrastructure evidence only. No live worker, backend, finalizer, replay or publication is asserted.

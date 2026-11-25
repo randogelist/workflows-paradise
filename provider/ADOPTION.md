@@ -19,3 +19,10 @@ canonical interface and binary indices, record the B-Tier Spine and exclusive
 bridge assignments, and use the global occupation registry. See
 [DISTRIBUTED_SPINE_PROTOCOL.md](DISTRIBUTED_SPINE_PROTOCOL.md). An initialized
 registry does not establish compiler access.
+
+For persistent sessions, install the exact pinned
+[session workflow](../templates/ci/spinal-leaner-session.yml) together with the
+matching reusable publication workflow on the reviewed default branch.
+Verify the independent Netcup manager, reviewed session-relay adapter,
+separate observer/control runner capacity and exit/release enforcement before
+admitting work. A template is not proof of deployment.

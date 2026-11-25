@@ -1,0 +1,152 @@
+# Persistent Leaner session protocol
+
+## 1. Reservation and persistent container
+
+Each Leaner has one authorized B-Tier-derived bridge and one persistent,
+isolated Netcup Docker workspace per exact reservation. Bind session ID to
+the entire lease (worker, reservation, generation, controller, repository,
+branch, obligation and provider pin), B-Tier chain, exact Lean patch version,
+image digest, platform, environment/dependency lock and canonical interfaces.
+Record actual container and workspace identities. Attach verified immutable
+toolchain, Mathlib and frozen binary caches read-only. Candidate output alone
+is writable. No per-request toolchain installation, lake update or hidden
+dependency drift. Do not expose host credentials, unrestricted mounts or
+Docker sockets to proof code or the CI relay.
+
+Lean register reserves slot and obligation atomically as RESERVED_PENDING,
+acquires a fenced backend lease, and authorizes an explicit start/attach
+event. The independent Netcup manager starts or reattaches the container.
+Only matching container readiness and a live lease permit REGISTERED/ACTIVE
+work. Failed or ambiguous startup is an obstruction, not a free slot or
+accessible A-Tier. No automatically spawned GPT. The logical session is
+bound to the target bridge branch. CI runs reviewed workflow code from the
+downstream default branch; the assigned branch is exact source data, not an
+authorization to execute arbitrary branch workflows or shell scripts.
+
+## 2. CI observation and compiler control
+
+Registration explicitly triggers a GitHub Actions observation session when
+the dispatcher is available. Use the reviewed immutable request mailbox if
+direct dispatch is unavailable; no ordinary source push implies compilation.
+GitHub jobs relay authenticated requests, observe status, retrieve bounded
+diagnostics and publish artifacts. The independently installed Netcup manager,
+not a GitHub job or any child/container of it, starts and operates the
+compiler. No local Lean, Lake or kernel audit.
+
+Keep the Netcup session/container lifetime independent of CI run lifetime.
+The observer template uses a 240-minute job timeout and a 210-minute
+observation window as conservative defaults. An expired observer returns
+WINDOW_EXPIRED; a subsequent authorized run attaches to the same container,
+reservation and generation. Timeout, cancellation, disconnection or expired
+observer is not FINALIZE, ABORT, unregistration, proof closure or permission
+to reassign. Automatic renewal requires a reviewed authorized dispatcher;
+this release does not provide one.
+
+Use separate restricted runner capacity for short control/status/exit and
+publication requests; eight long observers must not starve those requests.
+The durable Netcup queue owns compiler scheduling. Eight logical leases do
+not guarantee eight concurrent heavy compiles. Preserve the shared CPU/RAM
+budget and isolated workspaces. GPT chooses up to three microscopic source
+preparation targets during polling; default one outstanding compiler request
+per lease. No implicit background GPT execution.
+
+## 3. Durable exit and unregistration
+
+EXIT_TRIGGER is a durable authenticated control record, not a mutable
+environment variable in an already-running process. Modes: NONE, FINALIZE,
+ABORT. Bind each event to an immutable event ID, session, reservation,
+generation, monotonically increasing sequence and explicit authorization.
+Reject stale/conflicting events; reconcile identical retries idempotently.
+Do not store credentials in Git or exit records.
+
+Normal Lean unregister requests FINALIZE unless matching indexed unconditional
+closure already exists. The service rejects new work, drains and reconciles
+outstanding requests, and retains the slot. Require the matching TRIGGER_READY
+event, exact clean committed source/tree, environment and proof target.
+Commit an authorized overlay before finalization or retain it as a candidate.
+If readiness or exact source is missing, report obstruction and keep
+candidate and lease. Never release solely because the exit flag was set.
+
+Lean unregister abort is the distinct explicit ABORT path: preserve candidates
+and Last-Good, stop or reconcile active jobs, verify the old generation is
+fenced and the container cannot execute further work, then release safely.
+No green proof signal. Failed release remains RELEASE_PENDING; timeout or
+cancellation never substitutes for ABORT.
+
+## 4. Finalization, packaging and replay
+
+On an authorized FINALIZE event, the independent Netcup finalizer freezes
+the exact source, revalidates or cleanly builds the exact target, and produces
+a matching authenticated NETCUP_FINAL_PASS and immutable archive containing
+Lean sources, compiled modules and required dependency objects, manifest,
+receipt and audit evidence. Mutable work output is not final evidence.
+
+The authorized exit may automatically continue the existing CI call after
+the matching final receipt exists; this is not a bypass of its contract.
+CI checks out exact source, authenticates and hash-checks the package, safely
+unpacks and repacks its outer transport envelope, and uploads a quarantined
+artifact. An independent fresh Netcup replay container with the exact
+compatible toolchain and dependency lock downloads that actual artifact by
+immutable ID and digest. It verifies/extracts it, imports canonical modules,
+checks exact theorem type and transitive axioms and performs the required
+independent kernel replay using a reviewed checker. No mutable work-container
+mount and no silent proof rebuild during replay.
+
+Only after authenticated replay and final publication of the unchanged inner
+binary with matching evidence and a verified durable index/location may the
+complete FROZEN_UNCONDITIONAL contract produce BRIDGE-CLOSED. Bind publication
+claims to session, generation, trigger, source and receipt; reconcile repeated
+or concurrent attempts idempotently instead of issuing competing evidence.
+Record closure before safe release of that exact generation and tear down or
+detach the workspace only after evidence and candidate state are preserved.
+A release failure does not invalidate independently valid evidence, but keeps
+the slot unavailable. Failed finalization, replay or publication retains the
+candidate and reservation; no closure signal. All bridges frozen is not a
+sealed Spine.
+
+## 5. State and implementation handoff
+
+Session phases are operational, not proof evidence: STARTING, ACTIVE, DRAINING,
+FINALIZING, FINAL_PASS_READY, PUBLISHING, REPLAYING, CERTIFIED_RELEASE_PENDING,
+ABORTING, ABORT_READY, FAILED_RETAINED, RELEASED. Observer attachment is a
+separate state. Global occupation remains RESERVED_PENDING during acquisition,
+REGISTERED during work/finalization, RELEASE_PENDING during safe teardown,
+then UNREGISTERED only after confirmed fencing and release. Keep history.
+
+Install the pinned templates/ci/spinal-leaner-session.yml and
+templates/ci/spinal-publication.yml as their matching .github/workflows files
+on the reviewed downstream default branch. The session observer requires a
+restricted spinal-session runner; control, publication and finish use a
+separate spinal-relay capacity. Enforce runner access outside workflow YAML.
+
+The root-owned, administrator-installed /opt/spinal/bin/session-relay adapter
+and independent Netcup session manager must implement and verify these
+allowlisted operations before admission is enabled:
+
+observe --repository R --session-id S --reservation-id L --generation G
+        --run-id U --run-attempt A --observe-seconds N --output O
+
+Accept an authorized start/reattach event and matching RESERVED_PENDING or
+REGISTERED lease; reconcile idempotently. Return bounded JSON binding
+repository, session_id, reservation_id, generation and outcome. Allowed
+outcomes: WINDOW_EXPIRED (retain lease), FINAL_PASS_READY (matching
+trigger_id, receipt_id, source_commit and scoped publication authorization),
+ABORT_READY (safe abort reconciliation ready). Blocked or failed returns
+nonzero. The service authenticates all claims; JSON shape is not authentication.
+
+finish --repository R --session-id S --reservation-id L --generation G
+       --run-id U --run-attempt A --outcome K --output O
+
+For FINAL_PASS_READY, independently verify the actual published artifact and
+replay, exact unconditional closure, durable index/location and matching lease
+before recording closure and safely releasing. For ABORT_READY, confirm safe
+abort with no evidence promotion. Reconcile idempotently; retain lease if any
+release step is uncertain. Registry transitions must use the authorized global
+CAS mechanism; absence of a trusted writer is a release obstruction. Return a
+bounded receipt without secrets. Never release on job exit code alone.
+
+The adapter relays to the independent service; no direct compiler or container
+launch. The previous central control gateway does not implement these new
+session/exit/finalization operations. The templates are prepared configuration,
+not proof of deployment. No live session manager, adapter, automatic renewal,
+runner capacity, finalizer or replay pass is asserted by this release.
