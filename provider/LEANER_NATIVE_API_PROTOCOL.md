@@ -56,3 +56,8 @@ native feed family, not new endpoints. The pure metadata resolver and
 empty catalog do not constitute runtime deployment or mathematical supply.
 Final certification, global resource limits, lane fencing and prior
 provider pins remain unchanged.
+
+## Native delivery (v1.7.3)
+
+The same two native route families gain proposed typed LOAD_THEOREM and COMMIT operations. LOAD_THEOREM resolves and attaches exact authorized certified library dependencies; COMMIT delegates the minimal assigned proof-source write and finalization to the trusted Netcup exporter. The current v2 smoke frontend does not accept real operations. No new public endpoint, credential, deployment or certification.
+See LEANER_NATIVE_COMMIT_PROTOCOL.md. Runtime implementation remains pending.

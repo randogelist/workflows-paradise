@@ -142,3 +142,12 @@ For every governed project and branch:
     binary slicing, implicit adapter, hidden premise or source fallback.
     Catalog metadata is not proof; existing final publication and evidence
     gates remain binding. See provider/THEOREM_REGISTRY_PROTOCOL.md.
+31. Native Leaner delivery: LOAD_THEOREM attaches verified exact canonical
+    supply at a safe idle boundary. COMMIT sends the ready proof to the
+    trusted Netcup exporter, not GPT's GitHub source writer. Commit only
+    minimal authorized Lean payload, exact parent/tree CAS and readback;
+    preserve the user-instantiated bridge/Spine design, dependency locks
+    and non-payload tree. A changed compactification requires revalidation.
+    Existing final certification/publication/index and safe release apply.
+    Central CI mirrors exact worker status for users. No new live operations
+    or proof evidence implied. See provider/LEANER_NATIVE_COMMIT_PROTOCOL.md.

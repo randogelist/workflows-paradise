@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.7.2
+  version: 1.7.3
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -282,3 +282,13 @@ WORKFLOWS-PARADISE INDEX
   protocol: provider/THEOREM_REGISTRY_PROTOCOL.md
   fixtures: templates/THEOREM_REGISTRY_CATALOG.json, templates/THEOREM_REGISTRY_LOCK.json
   pure dependency resolver candidate; empty catalog; runtime NOT_VERIFIED
+
+[SPINAL-NATIVE-DELIVERY-V1]
+  typed feed operations COMPILE / REGISTRY_QUERY / LOAD_THEOREM / COMMIT; status tail 15
+  one authorized idle workspace library attachment; exact canonical lock and explicit imports
+  trusted Netcup source exporter only for native proof COMMIT; minimal proof delta; non-force CAS and remote readback
+  user-authorized bridge and Spine instantiation; no extra project scaffolding
+  central CI user observation plus existing A/rebuild/B certification; source commit is candidate only
+  protocol: provider/LEANER_NATIVE_COMMIT_PROTOCOL.md
+  fixtures: templates/LEANER_NATIVE_OPERATIONS.json, templates/LEANER_COMMIT_RECEIPT.json
+  runtime NOT_VERIFIED; frontend smoke-only

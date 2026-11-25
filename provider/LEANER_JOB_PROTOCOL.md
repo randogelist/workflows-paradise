@@ -236,3 +236,8 @@ native feed family, not new endpoints. The pure metadata resolver and
 empty catalog do not constitute runtime deployment or mathematical supply.
 Final certification, global resource limits, lane fencing and prior
 provider pins remain unchanged.
+
+## Native delivery (v1.7.3)
+
+For a native session adopted under v1.7.3, GPT invokes typed COMMIT as the durable delivery/finalization request. The trusted Netcup exporter performs the minimal authorized proof-source commit to X and verifies the remote tree before finalization; GPT does not use its GitHub connector to write the proof payload. User-authorized instantiation fixes bridge/Spine structure and proof destinations. Prefer one complete Lean module, but preserve all required source and dependencies. LOAD_THEOREM attaches verified canonical supply at a safe idle boundary. No change to A/B replay and final publication gates.
+See LEANER_NATIVE_COMMIT_PROTOCOL.md. Runtime implementation remains pending.

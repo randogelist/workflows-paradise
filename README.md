@@ -96,6 +96,26 @@ no automatic transport change or fallback. See
 [native API protocol](provider/LEANER_NATIVE_API_PROTOCOL.md) and
 [deployment candidate](ops/netcup-native-api/README.md).
 
+## Native Leaner delivery — LOAD_THEOREM and COMMIT
+
+The same two native endpoint families carry COMPILE, read-only registry
+discovery, LOAD_THEOREM and COMMIT; status returns stage and tail 15.
+LOAD_THEOREM attaches the exact compatible certified library closure to
+the assigned idle workspace, returning the imports and dependency lock.
+COMMIT drains and freezes a ready bridge candidate. A trusted Netcup
+exporter, not GPT's GitHub connector, writes the minimal authorized Lean
+proof delta to the exact assigned branch, verifies remote source identity,
+then invokes the existing finalization/packaging/replay/publication gate.
+Prefer one complete proof module where valid; preserve all required
+source and exact dependencies. The user authorizes the Spine/bridge
+design and project instantiation. No automatic proof scaffolding,
+documentation rewrite, provider pin or unrelated tree change. CI remains
+a user-visible observer and central certification plane, not the routine
+native transport. See
+[native delivery protocol](provider/LEANER_NATIVE_COMMIT_PROTOCOL.md).
+The new operations and source writer are specified, not deployed; the
+current frontend remains smoke-only.
+
 ## Shared Netcup theorem registry
 
 All eight Leaners reuse one persistent content-addressed supply store on
@@ -157,7 +177,7 @@ A confirmed timeout of the current matching Leaner session CI run (or a session-
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.7.2` |
+| Provider version | `1.7.3` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |
@@ -224,7 +244,7 @@ A workflow document never upgrades mathematical evidence by itself.
 | `Emit` | Remove only the latest uncompiled collected request. Preserve all earlier state. |
 | `compile` | Process the collected buffer inside the active scope. This command never authorizes local Lean/Lake execution. |
 | `compile branch` | Reconstruct an accessible branch's targets, route, evidence, binaries, obstructions, statuses, and reach. It does not run Lean and does not mutate Git. |
-| `Commit` | Update branch-local control files and indices, then commit and push the authenticated downstream branch. |
+| `Commit` | Legacy administrative command: update branch-local control files and indices, then commit and push the authenticated downstream branch. Native Leaner proof delivery instead uses typed `COMMIT` through Netcup. |
 | `CHANGE <G>` | Explicitly replace the downstream project goal. No other command changes it. |
 | `go on` | Continue the current work neutrally. It does not mean compile, create a branch, publish a binary, or change the project goal. |
 | `Sync Workflow` | Compare the downstream provider pin with this repository's current `main`, adopt an explicitly selected provider revision, update the pin and local workflow mirrors, and preserve all mathematics and evidence. |
@@ -254,7 +274,7 @@ with an exact pin:
   "repository": "randogelist/workflows-paradise",
   "branch": "main",
   "commit": "<40-hex-provider-commit>",
-  "version": "1.7.2",
+  "version": "1.7.3",
   "sync_status": "PINNED"
 }
 ```

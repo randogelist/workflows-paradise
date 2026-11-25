@@ -130,3 +130,8 @@ authenticated client and runtime verification. Existing GitHub-bound
 sessions remain pinned and unchanged. Native smoke-only candidate does
 not reserve or compile. No independent duplicate queue, implicit fallback
 or change to final artifact publication/replay requirements.
+
+## Native delivery (v1.7.3)
+
+For explicitly adopted native sessions, ordinary feed/status/library load bypasses CI. Central matching CI observers/checks provide user visibility into each of the eight logical lanes, with no compiler ownership or unnecessary long-running job per unregistered slot. Netcup owns the native COMMIT proof-source export to the assigned project branch, then uses the existing central certification pipeline. Display-only status must not be treated as a session timeout. Existing pinned CI paths are unchanged.
+See LEANER_NATIVE_COMMIT_PROTOCOL.md. Runtime implementation remains pending.

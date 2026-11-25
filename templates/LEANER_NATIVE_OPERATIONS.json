@@ -1,0 +1,63 @@
+{
+  "schema": "spinal-native-operations-contract-v1",
+  "template_only": true,
+  "origin": "https://randogelion.xyz",
+  "routes": {
+    "feed": "POST /api/v1/feed",
+    "status": "GET /api/v1/status/{request_id}"
+  },
+  "slot_count": 8,
+  "operation_contracts": {
+    "COMPILE": {
+      "side_effect": "LEASE_SCOPED_SOURCE_STAGE_AND_NETCUP_WORK",
+      "existing_code_packet_contract": "spinal-code-packet-v1",
+      "live": false
+    },
+    "STATUS": {
+      "side_effect": "NONE",
+      "default_output_lines": 15,
+      "live_worker_output": false
+    },
+    "REGISTRY_QUERY": {
+      "side_effect": "NONE",
+      "live": false
+    },
+    "LOAD_THEOREM": {
+      "schema": "spinal-native-load-theorem-v1",
+      "request_id": null,
+      "lease_sha256": null,
+      "generation": null,
+      "expected_source_inventory_sha256": null,
+      "expected_registry_lock_sha256": null,
+      "catalog_sha256": null,
+      "selected_declaration_ids": [],
+      "expected_environment_lock_sha256": null,
+      "side_effect": "VERIFIED_READ_ONLY_LIBRARY_ATTACHMENT",
+      "compiler_launch": false,
+      "live": false
+    },
+    "COMMIT": {
+      "schema": "spinal-native-commit-v1",
+      "request_id": null,
+      "lease_sha256": null,
+      "generation": null,
+      "project_repository": null,
+      "project_branch": null,
+      "provider_commit": null,
+      "expected_branch_head": null,
+      "baseline_tree": null,
+      "candidate_source_inventory_sha256": null,
+      "work_receipt_sha256": null,
+      "bridge_type_sha256": null,
+      "allowed_axiom_policy_sha256": null,
+      "registry_lock_sha256": null,
+      "layout_contract_sha256": null,
+      "side_effect": "NETCUP_OWNED_MINIMAL_SOURCE_COMMIT_AND_FINALIZATION",
+      "live": false
+    }
+  },
+  "smoke_transport_schema": "spinal-native-feed-v2",
+  "compiler_admission": false,
+  "evidence_promotion": false,
+  "deployment": "NOT_VERIFIED"
+}

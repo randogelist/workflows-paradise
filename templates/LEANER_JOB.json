@@ -18,7 +18,9 @@
     "bridge_type_sha256": null,
     "obligation_key": null,
     "premise_contract_sha256": null,
-    "allowed_axiom_policy_sha256": null
+    "allowed_axiom_policy_sha256": null,
+    "user_layout_contract_sha256": null,
+    "authorized_proof_payload_paths": []
   },
   "derivation": {
     "manuscript_reference": null,
@@ -72,7 +74,8 @@
     "status_api_deployment": "NOT_VERIFIED",
     "theorem_registry_catalog_sha256": null,
     "theorem_registry_lock_sha256": null,
-    "canonical_supply_refs": []
+    "canonical_supply_refs": [],
+    "native_load_theorem_request": null
   },
   "completion": {
     "phase": "UNASSIGNED",
@@ -91,7 +94,9 @@
     "clean_artifact_lineage_reference": null,
     "clean_candidate_B": null,
     "clean_B_final_receipt": null,
-    "clean_B_replay_receipt": null
+    "clean_B_replay_receipt": null,
+    "native_commit_request": null,
+    "native_commit_receipt": null
   },
   "deployment": "NOT_VERIFIED",
   "admission_enabled": false

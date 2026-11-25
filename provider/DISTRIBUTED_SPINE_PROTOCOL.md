@@ -126,3 +126,8 @@ native feed family, not new endpoints. The pure metadata resolver and
 empty catalog do not constitute runtime deployment or mathematical supply.
 Final certification, global resource limits, lane fencing and prior
 provider pins remain unchanged.
+
+## Native delivery (v1.7.3)
+
+The user authorizes Spine and bridge architecture at project instantiation, including exact canonical interfaces and proof destinations. The Leaner supplies only the assigned minimal complete Lean proof payload and does not create extra structure or redefine canonical spaces. Native LOAD_THEOREM and COMMIT use the shared supply and trusted Netcup exporter. Reuse exact dependencies, preserve user-owned structure and all existing finalization and seal requirements.
+See LEANER_NATIVE_COMMIT_PROTOCOL.md. Runtime implementation remains pending.

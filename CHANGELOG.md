@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.3 — Native library loading and Netcup-owned proof delivery
+
+Defines typed LOAD_THEOREM and COMMIT within the two native API families, scoped verified library attachment, minimal proof-source export by the trusted Netcup service, explicit user-instantiated bridge/Spine architecture and central matching CI visibility. Exact source commit/readback precedes existing A/rebuild/B certification and durable indexing. Adds nonexecuting operation/receipt fixtures. Runtime remains smoke-only; no new credentials, source commits, registry entries, project pin or proof evidence changes.
+
 ## 1.7.2 — Shared Netcup theorem registry candidate
 
 Defines one indexed content-addressed supply store for eight Leaners, canonical definition and exact theorem/bridge discovery, authenticated dependency-complete binary locks and scoped read-only cache attachment. Adds empty catalog/lock fixtures and a pure conservative dependency resolver with test fixtures. Future read-only registry queries retain two native route families. No actual ingestion, registry service, backend admission, new evidence or downstream pin changes.

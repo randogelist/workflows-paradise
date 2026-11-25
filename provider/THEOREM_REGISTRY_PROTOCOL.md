@@ -153,3 +153,8 @@ query API and manager cache attachment must be implemented and verified
 on the authorized host. No initial certified mathematical payload has
 been admitted by this update. No local Lean/Lake/kernel audits, no CI
 compilation, no automatic pin change or evidence promotion.
+
+## Native delivery (v1.7.3)
+
+LOAD_THEOREM is the proposed typed feed operation that combines exact selected declaration resolution and authorized idle attachment. Return explicit module imports and matching lock. REGISTRY_QUERY remains read-only discovery; no compile or mutable shared-cache action. COMMIT extends supply only after existing certification and independently verified registry ingestion.
+See LEANER_NATIVE_COMMIT_PROTOCOL.md. Runtime implementation remains pending.

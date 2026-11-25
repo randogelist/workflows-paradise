@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "1.7.2",
+    "version": "1.7.3",
     "status": "ACTIVE",
     "role": "WORKFLOW_AUTHORITY"
   },
@@ -351,7 +351,32 @@
       "smoke_schema": "spinal-native-feed-v2",
       "auth_scope": "DISTINCT_LANE_SMOKE_ONLY_KEYS",
       "actual_container_routing": "NOT_VERIFIED",
-      "max_heavy_requests_default": 2
+      "max_heavy_requests_default": 2,
+      "delivery": {
+        "protocol": "provider/LEANER_NATIVE_COMMIT_PROTOCOL.md",
+        "operations_template": "templates/LEANER_NATIVE_OPERATIONS.json",
+        "commit_receipt_template": "templates/LEANER_COMMIT_RECEIPT.json",
+        "typed_operations": [
+          "COMPILE",
+          "REGISTRY_QUERY",
+          "LOAD_THEOREM",
+          "COMMIT"
+        ],
+        "status_tail_lines": 15,
+        "source_writer": "TRUSTED_NETCUP_EXPORTER",
+        "gpt_direct_proof_source_write": false,
+        "minimal_proof_payload": true,
+        "prefer_single_complete_lean_module": true,
+        "user_authorized_spine_bridge_instantiation": true,
+        "source_commit_before_final_certification": true,
+        "source_commit_requires_cas_and_readback": true,
+        "non_payload_tree_preserved": true,
+        "observer": "CENTRAL_MATCHING_CI_VISIBILITY",
+        "existing_certification_unchanged": true,
+        "compiler_admission": false,
+        "deployment": "NOT_VERIFIED",
+        "evidence_promotion": false
+      }
     },
     "theorem_registry": {
       "protocol": "provider/THEOREM_REGISTRY_PROTOCOL.md",

@@ -203,3 +203,8 @@ with complete lineage before job closure. Prior v1.6.3 gate is refined,
 not retroactively changed. Timing metadata and 30-second source views
 are scheduling hints only. No runtime deployment or evidence promotion.
 See LEANER_CODE_PACKET_PROTOCOL.md and LEANER_PARALLEL_BUILD_PROTOCOL.md.
+
+## Native delivery (v1.7.3)
+
+Native COMMIT is the authorized bridge delivery transaction: drain/freeze candidate, trusted Netcup minimal source export with CAS/readback, then existing authenticated FINALIZE and certification. Normal native unregister uses this delivery lifecycle when required. Legacy administrative Commit and pinned CI exit contracts remain distinct. User-visible central CI observation mirrors exact host status; display-only status is not a current session-owned CI timeout. No additional lease or parallel compiler queue.
+See LEANER_NATIVE_COMMIT_PROTOCOL.md. Runtime implementation remains pending.
