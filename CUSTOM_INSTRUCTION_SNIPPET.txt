@@ -33,3 +33,10 @@ For every governed project and branch:
     accessible Netcup Leaner; report A-Tier unaccessible if blocked. Paper-mode
     is preprint-style presentation without changing the derivation or evidence.
     See provider/MODE_PROTOCOL.md.
+12. Default response header: Branch: actual branch or none; Target: A-Tier,
+    B-Tier, Discussion or explicit custom target. Preserve specific collection
+    and note response contracts; keep header outside manuscript text.
+13. Observer branches index exact evidence and endpoints without promotion.
+14. Adopting projects install the pinned CI template. Independent Netcup replay
+    of the exact quarantined artifact is required before final publication.
+    No GitHub or local Lean/Lake/kernel execution.

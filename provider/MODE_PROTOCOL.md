@@ -79,3 +79,7 @@ separately. Preserve the exact active scope. Read applicable global patch
 notes according to the existing live-note contract. Unknown or conflicting
 state is reported rather than guessed. Mode transitions alone are not
 mathematical results or closure signals.
+
+## Default response format
+
+Default response header: `Branch: <actual branch or none>` followed by `Target: <A-Tier | B-Tier | Discussion | explicit custom target>`. Report actual resolved state; do not invent branch names or imply authentication. For an unavailable requested A-Tier, state the obstruction after the header. Pure Parse acknowledgments, Notes listings and manuscript content retain their specific formats; when presenting a paper passage, the header is outside the manuscript.

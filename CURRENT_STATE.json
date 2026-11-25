@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "1.1.2",
+    "version": "1.2.0",
     "status": "ACTIVE",
     "role": "WORKFLOW_AUTHORITY"
   },
@@ -64,6 +64,25 @@
       "leaner_pool_target": 8,
       "leaner_pool_deployment": "NOT_VERIFIED",
       "paper_mode_promotes_evidence": false
+    },
+    "response_header": {
+      "branch": "ACTUAL_OR_NONE",
+      "target": "MODE_OR_CUSTOM"
+    },
+    "observers": {
+      "route_discovery": true,
+      "evidence_indexing": true,
+      "compiles": false,
+      "promotes_evidence": false
+    },
+    "downstream_ci": {
+      "template": "templates/ci/spinal-publication.yml",
+      "install_path": ".github/workflows/spinal-publication.yml",
+      "required_for_adopting_projects": true,
+      "quarantined_artifact_replay_required": true,
+      "replay_host": "INDEPENDENT_NETCUP_SERVICE_ONLY",
+      "inner_bundle_immutable": true,
+      "deployment": "NOT_VERIFIED"
     }
   },
   "status_lattice": [

@@ -64,7 +64,7 @@ operation changes the semantics of `CI call`.
 
 ## `CI call <trigger-id>`
 
-Invokes final publication of an existing authenticated Netcup final pass. GitHub verifies and publishes; it does not compile Lean.
+Invokes final publication of an existing authenticated Netcup final pass through the pinned downstream CI template. Verify exact checkout, unpack/hash-check, repack outer envelope, upload quarantined artifact, relay independent Netcup clean-container replay, authenticate replay and publish unchanged inner package with evidence. GitHub never invokes Lean or Lake. See [CI publication protocol](CI_PUBLICATION_PROTOCOL.md).
 
 ## Global `Note`, `Notes`, `cnote`
 
@@ -75,3 +75,7 @@ All GPT workers may read the live [global patch-note register](../PATCH-NOTES.js
 ## Work and presentation modes
 
 `Discussion` and `B-Tier` retain the established derivation contracts. `A-Tier` requires an exclusive accessible Netcup Leaner via the authenticated GitHub relay. Report `A-Tier unaccessible` when all eight slots are held by others or when required infrastructure is inaccessible, with the actual cause. `Paper Mode` selects preprint presentation; `Paper-mode` on a specific passage requests a local rewrite. No change to Parse/Compile, project goal, evidence, or permitted execution hosts. See [Mode protocol](MODE_PROTOCOL.md).
+
+## Default response header
+
+Default response header: `Branch: <actual branch or none>` followed by `Target: <A-Tier | B-Tier | Discussion | explicit custom target>`. Report actual resolved state; do not invent branch names or imply authentication. For an unavailable requested A-Tier, state the obstruction after the header. Pure Parse acknowledgments, Notes listings and manuscript content retain their specific formats; when presenting a paper passage, the header is outside the manuscript.

@@ -11,3 +11,5 @@
 A downstream branch is not governed until it reports a valid exact provider pin.
 
 After adopting a version with the patch-note protocol, read the active live `PATCH-NOTES.json` register at Init and before substantive work as defined in `provider/PATCH_NOTE_PROTOCOL.md`. Live notes never replace the exact provider pin.
+
+Each adopting mathematical project must install the pinned [publication workflow template](../templates/ci/spinal-publication.yml) and verify the required relay adapter, runner and independent Netcup service before using `CI call`. Do not claim deployment from a YAML copy. If infrastructure is missing, record the obstruction and retain the candidate. See [CI publication protocol](CI_PUBLICATION_PROTOCOL.md).

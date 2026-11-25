@@ -73,3 +73,7 @@ The consumer verifies compatibility and digest, exposes the package's `lib/lean`
 ## Generalization
 
 Existing frozen bridges can be reused through explicit adapters. Adapters must reference canonical endpoint declarations and keep all premises visible.
+
+## Downstream publication and replay
+
+Each adopting proof project installs the provider-pinned `templates/ci/spinal-publication.yml` as `.github/workflows/spinal-publication.yml` on its reviewed workflow branch. The CI job consumes a completed exact-source Netcup final pass, verifies and safely unpacks it, checks the exact source checkout, repacks only the outer transport envelope, uploads a quarantined candidate, requests the independent Netcup service to replay that actual artifact in a clean exact-compatible container, verifies the authenticated replay receipt, and publishes the unchanged inner binary with replay evidence as the final artifact. No GitHub job, Docker container launched by that job, or child process may invoke Lean/Lake. The independent Netcup service performs all Lean and kernel work. Missing adapters, runner labels, authorization, cache, receipts or replay evidence block publication/closure; no local fallback. See [CI publication protocol](CI_PUBLICATION_PROTOCOL.md).
