@@ -1,0 +1,424 @@
+{
+  "document": "SYSTEM_WORKFLOW_MINIMAL",
+  "version": "0.3.1-DESIGN",
+  "status": "PROPOSED_NOT_DEPLOYED",
+  "purpose": "One theorem, one registered Leaner, three microgoals, one automatic certification and publication pipeline.",
+  "sources": {
+    "provider_repository": "https://github.com/randogelist/workflows-paradise",
+    "provider_commit": "311d5609f3b3bc31024cc275308d38d3f58a1209",
+    "provider_files": [
+      "README.md",
+      "GPT.txt",
+      "INDEX-WORTHY.txt",
+      "PATCH-NOTES.json",
+      "provider/LEANER_CONSTRUCTION_MODES.md",
+      "provider/LEANER_BRANCH_BOUND_IDENTITY_LOCK.md",
+      "provider/LEANER_BINARY_LIBRARY_PROTOCOL.md",
+      "provider/LEANER_IDENTITY_FINALIZATION.md",
+      "provider/LEANER_BRANCH_UNCONDITIONAL_FLAG.md",
+      "provider/LEANER_MINIMAL_API_PROTOCOL.md",
+      "ops/netcup-native-api/candidate-v6/openapi.json"
+    ],
+    "active_notes": [
+      "NOTE-0001",
+      "NOTE-0002",
+      "NOTE-0003",
+      "NOTE-0004"
+    ],
+    "prior_blueprint": {
+      "version": "0.2.2-DESIGN",
+      "library_file_id": "libfile_4a228967f62c8191a02bd9fbf94a1808",
+      "sha256": "3d9aafd631f17748e9855e8eefe531c47925fd8f121ebfc732d7179ab48ee0df"
+    },
+    "proposed_profile": "SYSTEM_JOINT_NATIVE_V1",
+    "adopted": false,
+    "compatibility": "New architecture/schema proposal reusing the five v6 route paths; not a claim that existing ingress accepts these extensions. Existing consumer pins and sessions are unchanged.",
+    "repository_layout": "GPT/spec + API/spec + API/Docker_adapter",
+    "canonical_policy_path": "API/spec/workflow.json"
+  },
+  "components": {
+    "leaner": "GPT indexes or derives the theorem, prepares source and three microgoals, and reads authenticated API status.",
+    "netcup": "One persistent coordinator owns authentication, admission, fenced leases, queue, compiler observations, closure and publication. Isolated workers execute Lean; publishing credentials stay outside compiler containers.",
+    "store": "One transactional catalog/event database plus immutable content-addressed source/binary objects. Strict, conditional and DUMMY eligibility are separate.",
+    "github": "Final source branch, immutable binary/Docker assets and one mode-specific evidence flag. Native work requires no CI; any enabled central CI is transport/receipt/hash/publication only."
+  },
+  "records": {
+    "run": [
+      "immutable assignment",
+      "signed registration",
+      "exactly three microgoal slots",
+      "phase",
+      "blocker/resume_step",
+      "publication step ledger",
+      "release status"
+    ],
+    "attempt": [
+      "run/revision",
+      "source digest",
+      "registration/lease/generation/epoch",
+      "library lock",
+      "compiler 1/2 results and retained tails",
+      "work audit"
+    ],
+    "package": [
+      "exact declaration/type",
+      "owned modules and complete dependency lock",
+      "intact source/binary bytes",
+      "final certificate",
+      "catalog classification",
+      "publication evidence"
+    ],
+    "event": [
+      "monotonic sequence",
+      "run/request/attempt binding",
+      "kind",
+      "evidence digest",
+      "signature",
+      "durable outbox action"
+    ]
+  },
+  "api": [
+    {
+      "operation": "RESET_TARGET",
+      "method": "POST",
+      "path": "/api/v1/reset_target",
+      "role": "Register using a preprovisioned authorized assignment digest; null clears the current target after safe cancellation. Return ARMED only after verified setup."
+    },
+    {
+      "operation": "FEED",
+      "method": "POST",
+      "path": "/api/v1/feed",
+      "role": "Submit immutable hashed source amendments and the current three-slot plan; one build in flight per lease."
+    },
+    {
+      "operation": "STATUS",
+      "method": "GET",
+      "path": "/api/v1/status/{request_id}",
+      "role": "One durable view: registration receipt, compiler 1/2 tails of at most 15 real lines each, phase/blocker, snap, publication evidence and separate release status."
+    },
+    {
+      "operation": "RESET_LOCAL",
+      "method": "POST",
+      "path": "/api/v1/reset_local",
+      "role": "Restore the same registered target baseline, stop/fence unfinished work, restore baseline attachments and advance workspace epoch."
+    },
+    {
+      "operation": "SUPPLY_IDENTITY",
+      "method": "POST",
+      "path": "/api/v1/supply_identity",
+      "role": "Resolve and attach an exact authorized compatible certified identity or pinned unique alias, read-only and without recompiling it."
+    }
+  ],
+  "preparation": {
+    "target": "Exactly one canonical theorem per run. Macro = meso = that theorem; a BRIDGE target is itself the exact implication theorem.",
+    "routes": [
+      "PREINDEX observed proof and dependencies",
+      "PREDERIVE mathematical argument and explicit obligations"
+    ],
+    "reuse_order": [
+      "exact certified root",
+      "compatible certified roots/bridges",
+      "pinned Mathbook/project source cutouts",
+      "new derivation"
+    ],
+    "ready_gate": "Exact statement/binders/interfaces, reviewed derivation, known obligations, compatible dependency plan and an available strict or soft formalization route.",
+    "signal": "A-TIERABLE",
+    "provisioning": "Trusted coordinator prepares and authorizes the immutable assignment below before RESET_TARGET. This setup is not a sixth public worker endpoint and is not implemented by the existing ingress.",
+    "edges": "Definitions and graph edges are preparation metadata, without compiler leases or proof/closure signals.",
+    "scope": "Intermediate helpers may serve the locked theorem. Publishing a separate bridge or changing BRIDGE to ROOT requires its own exact assignment; a bridge pass never silently closes the root."
+  },
+  "assignment_blueprint": {
+    "template_only": true,
+    "principal_id": null,
+    "prompt_session_id": null,
+    "prompt_artifact_sha256": null,
+    "provider_pin": null,
+    "derivation_readiness_sha256": null,
+    "construction": "ROOT",
+    "tier": "STRICT",
+    "test_profile": "PRODUCTION",
+    "target": {
+      "canonical_id": null,
+      "declaration": null,
+      "type_sha256": null,
+      "interface_versions": [],
+      "allowed_axioms": [],
+      "external_obligations": []
+    },
+    "source": {
+      "repository_id": null,
+      "repository": null,
+      "working_branch": null,
+      "base_head": null,
+      "base_tree": null,
+      "allowed_paths": [],
+      "baseline_inventory_sha256": null
+    },
+    "environment": {
+      "lean_toolchain": "leanprover/lean4:v4.33.0",
+      "foundation_profile": "OWN_CERTIFIED_LIBRARY",
+      "compiler_sha256": null,
+      "image_sha256": null,
+      "foundation_lock_sha256": null,
+      "baseline_library_lock_sha256": null,
+      "authorized_supply_policy_sha256": null
+    },
+    "publication": {
+      "branch": null,
+      "source_ref_precondition": null,
+      "flag_path": null,
+      "artifact_destination": null,
+      "visibility": null,
+      "authorization_sha256": null
+    },
+    "snap_policy_sha256": null
+  },
+  "registration": {
+    "required": "All identity, target, branch/base, environment, authorization and publication fields are resolved and validated; template nulls never authorize a run.",
+    "assignment_digest": "SHA256 of canonical assignment bytes; assignment excludes its own digest, registration, leases and future receipts.",
+    "single_identity": "registration_id is the only materialized identity-lock; contract_sha256 is its compatibility alias, not a second independent hash.",
+    "binding": [
+      "assignment_digest",
+      "prompt_session_id",
+      "prompt_artifact_sha256",
+      "netcup_worker_instance_id",
+      "workspace_id",
+      "lease_id",
+      "lease_generation",
+      "snap_policy_sha256",
+      "server_nonce_256bit"
+    ],
+    "digest": "sha256:HEX(SHA256(UTF8(\"SYSTEM_JOINT_REGISTRATION_V1\" + newline) || canonical_json(binding)))",
+    "canonical_json": "UTF-8; NFC strings; sorted ASCII keys; compact separators; no duplicate keys/floats/NaN; integers within exact JSON safe range. Binding values must equal assignment/manager records.",
+    "armed_requires": [
+      "authenticated authorized assignment and live exclusive worker lease",
+      "verified pinned toolchain/image/foundation/cache",
+      "working branch/head/tree and authorized future destination frozen",
+      "strict output name valid, absent and exclusively reserved by manager",
+      "mode-bound detector and durable finalization/publication handler installed and read back",
+      "signed registration receipt with snap_status ARMED"
+    ],
+    "signal": "LEANER_REGISTERED",
+    "authentication": "SHA-256 commits identity; credentials, trusted signature verification and fencing authenticate actions. Hashes alone grant no access.",
+    "uniqueness": "At most one active run per prompt session, worker lease, exact obligation and reserved publication destination. Replay of the same accepted request returns the same identity/nonce.",
+    "changes": "Different target, tier, construction, branch/base, foundation or publication authorization requires a new approved assignment/registration."
+  },
+  "work": {
+    "microgoals": [
+      "M1",
+      "M2",
+      "M3"
+    ],
+    "microgoal_fields": [
+      "id",
+      "target_id",
+      "statement",
+      "status",
+      "evidence_ref"
+    ],
+    "microgoal_status": [
+      "READY",
+      "SUBMITTED",
+      "BLOCKED",
+      "VERIFIED",
+      "NOT_NEEDED"
+    ],
+    "microgoal_rule": "Exactly three distinct slots, all scoped to the run target. NOT_NEEDED is explicit; no invented work. VERIFIED requires matching evidence. Plan revision/digest changes do not alter the immutable assignment.",
+    "compiler_1": "Authoritative full candidate build and exact work audit on Netcup.",
+    "compiler_2": "Matched frontier/diagnostic observation; never independently proves closure. A stale, inconsistent or missing result must be reconciled before exact-target snap.",
+    "compiler_names": "1/2 (A/B) are work compiler observations, not legacy publication packages A/B.",
+    "envelope": [
+      "request_id",
+      "registration_id",
+      "lease_id",
+      "lease_generation",
+      "workspace_epoch",
+      "library_lock_sha256",
+      "source_revision",
+      "source_sha256",
+      "microgoal_plan_revision",
+      "microgoal_plan_sha256"
+    ],
+    "transport": "Authenticated typed source packets; bounded inline content or immutable authorized artifact references. No shell RPC, arbitrary flags or Git operations from the prompt.",
+    "serialization": "One in-flight attempt per lease. FEED, supply, resets and closure claim share the same coordinator lock. One request ID plus canonical digest is idempotent; changed payload under the same ID is rejected.",
+    "observation": "Active A/soft-A uses only the compiler/API view. Preserve real per-attempt tails and terminal evidence after exit/release/reset. No GitHub polling or manual commit/snap call.",
+    "supply": "Exact canonical ID/version or authorized pinned unique alias; verify bytes, receipts, transitive imports, axioms and ABI. Attach only while idle and within frozen supply policy; changed attachment lock advances epoch. Supply is not proof of the target.",
+    "foundation": "Default is Lean 4.33.0 plus own certified Mathlib-free library. Mathbook/project indexing may inspect other source profiles; execution/reuse requires a separately authorized compatible pinned profile. No automatic hydration, dependency rebuild or profile conversion.",
+    "capacity": "Eight logical provider slots do not imply available compilers; one build per lease and initially at most two heavy jobs globally, subject to verified host admission.",
+    "execution": "Lean/lake/kernel audits run only on authorized Netcup. If unavailable, retain candidates and report the obstruction.",
+    "proof_policy": "Every tier and test profile rejects sorry, sorryAx, admitted placeholder proofs, skipped kernel checks and unapproved transitive axioms. A caller allowlist cannot override these exclusions. Verify actual declarations and dependencies on Netcup; source text alone is insufficient."
+  },
+  "lifecycle": {
+    "phases": [
+      "DRAFT",
+      "ARMING",
+      "ACTIVE",
+      "FINALIZING",
+      "PUBLISHING",
+      "COMPLETE",
+      "CANCELLING",
+      "ABORTED"
+    ],
+    "transitions": [
+      [
+        "DRAFT",
+        "ARMING",
+        "A-TIERABLE plus provisioned authorized assignment and registration request"
+      ],
+      [
+        "ARMING",
+        "ACTIVE",
+        "all ARMED requirements verified and signed ready receipt persisted"
+      ],
+      [
+        "ACTIVE",
+        "ACTIVE",
+        "candidate failure/repair or successful non-target work; retain evidence"
+      ],
+      [
+        "ACTIVE",
+        "FINALIZING",
+        "trusted exact target/type/axiom/dependency work match; atomically claim snap and fence mutations"
+      ],
+      [
+        "FINALIZING",
+        "PUBLISHING",
+        "exact final certificate, package bytes and mode-appropriate database admission verified"
+      ],
+      [
+        "PUBLISHING",
+        "COMPLETE",
+        "GitHub source/binary/flag readbacks verified; terminal receipt persisted"
+      ],
+      [
+        "ARMING",
+        "CANCELLING",
+        "authorized clear/reassign wins before snap"
+      ],
+      [
+        "ACTIVE",
+        "CANCELLING",
+        "authorized clear/reassign wins before snap"
+      ],
+      [
+        "CANCELLING",
+        "ABORTED",
+        "process termination/fences confirmed and diagnostic history retained"
+      ]
+    ],
+    "blocker": "Orthogonal {phase, step, reason, evidence_ref}; resume the same durable operation. Unknown evidence or cleanup never advances the phase.",
+    "reset_rules": "RESET_LOCAL keeps registration/lease/generation, restores baseline and advances epoch after confirmed stop. RESET_TARGET advances generation and epoch, safely closes the previous unfinished run, then clears or registers the authorized new run. Neither mutates completed history or shared certified objects.",
+    "closure_priority": "Once snap is claimed, reject feed/supply/resets; coordinator finishes or records a durable blocker. A disconnect or observer timeout never cancels the run.",
+    "release": "After COMPLETE, release the exact fenced lease; release failure is RELEASE_PENDING and never erases completion. Failed or unknown stop cannot free the worker."
+  },
+  "finalization": {
+    "owner": "Persistent Netcup coordinator; continues without a prompt or poll.",
+    "steps": [
+      [
+        "CLAIM",
+        "Persist signed strict/soft trigger, freeze exact attempt and enqueue one durable finalization transaction."
+      ],
+      [
+        "PREPARE_SOURCE",
+        "On Netcup profile new modules, preserve measured sidecar and safe 30-second annotations; prepare exact final source and source lineage. Never recompile reused certified dependencies."
+      ],
+      [
+        "LOCAL_COMMIT",
+        "Create/retain exact final source Git objects on the new local output branch, with sole parent frozen working base; leave working ref unchanged."
+      ],
+      [
+        "CERTIFY",
+        "Certify exact final source/binaries on Netcup, including rebuild if annotation/source bytes changed; audit declaration/type, transitive axioms, premises, serialized objects/imports and dependencies. No duplicate build merely for delivery retry."
+      ],
+      [
+        "PACKAGE",
+        "Freeze intact source/.olean/.ilean/needed native objects, ownership and dependency lock, evidence and measured sidecars. SHA-256 every member; wrap exact certified bytes in a data-only Docker archive and verify inner/archive bytes."
+      ],
+      [
+        "DATABASE",
+        "Atomically admit verified strict supply or store conditional/DUMMY output in its separate partition. Preserve immutable type identity and namespace ownership; publication_status=PENDING_GITHUB."
+      ],
+      [
+        "GITHUB_SOURCE",
+        "Create the frozen strict output ref at the certified commit with atomic absent-ref precondition; verify ref/parent/tree/source bytes. Soft uses its frozen conditional create-or-update plan."
+      ],
+      [
+        "GITHUB_BINARY",
+        "Publish the unchanged package, Docker archive and authenticated receipts to the authorized destination; read back actual bytes/hash/size."
+      ],
+      [
+        "GITHUB_FLAG",
+        "Write the single authorized mode-specific metadata flag as a child of the certified source commit on the output branch; verify parent, allowed diff, unchanged source and actual flag bytes."
+      ],
+      [
+        "COMPLETE",
+        "Append immutable publication evidence, persist signed mode-specific terminal receipt, then safely release."
+      ]
+    ],
+    "no_circular_hashes": "Manifests exclude themselves/containing archive hashes; final receipt binds package and source hashes. Flag binds earlier evidence but not its own commit; terminal receipt binds flag commit. Later publication is an immutable sidecar to admission.",
+    "recovery": "Persist each step ID, inputs, outputs and authenticated readback. Retry the same objects/transaction; no automatic recompile, overwrite, force push, rebase or destination change. Retain admitted objects if publication blocks."
+  },
+  "outcomes": {
+    "STRICT": {
+      "external_obligations": "empty; ordinary theorem binders/antecedents remain explicit",
+      "trigger": "SUCCESS_SNAP_TRIGGERED",
+      "terminal": "SUCCESS_SNAP",
+      "eligible_store": "UNCONDITIONAL",
+      "branch_rule": "working_branch + \"_unconditional\"",
+      "flag_default": ".spinal/UNCONDITIONAL.json"
+    },
+    "SOFT": {
+      "external_obligations": "exact nonempty locked set, represented in the kernel-valid conditional theorem; no sorry or unapproved axiom",
+      "trigger": "SOFT_SNAP_TRIGGERED",
+      "terminal": "SOFT_SNAP",
+      "eligible_store": "CONDITIONAL_ONLY",
+      "branch_rule": "explicit separate authorized destination; cannot end _unconditional",
+      "flag_default": ".spinal/CONDITIONAL.json"
+    },
+    "DUMMY": {
+      "allowed_tiers": [
+        "SOFT"
+      ],
+      "effect": "Override soft trigger/terminal with DUMMY_SOFT_SNAP_TRIGGERED / DUMMY_SOFT_SNAP; isolated branch, artifact store, flag and test ledger. H may equal the target; never production supply.",
+      "flag_default": ".spinal/DUMMY.json"
+    },
+    "strict_scope_labels": {
+      "BRIDGE": "BRIDGE-CLOSED",
+      "ROOT": "ROOT-CLOSED"
+    },
+    "signals": "A-TIERABLE is preparation; ARMED is registration; trigger is work closure; SUCCESS_SNAP is completed publication. Scope labels are views of one terminal receipt. None imply a larger Spine seal.",
+    "reuse_before_github": "Strict database admission permits authorized compatible reuse while PENDING_GITHUB; this is distinct from final SUCCESS_SNAP. Conditional and DUMMY outputs are ineligible for unconditional supply."
+  },
+  "branch_rules": {
+    "arming": "Resolve the actual working branch and exact head/tree; derive the strict output name once, validate Git ref and namespace, authorize/reserve it, and observe it absent. No branch is created at ARMED. Soft validates its explicit destination/precondition instead.",
+    "creation": "Strict output is a new branch after snap; remote creation follows final certification and database admission. The working branch stays unchanged.",
+    "replay": "Reuse the frozen destination and retained commits. Existing output is acceptable only with matching same-transaction ledger and exact ref/readback; matching content alone is insufficient.",
+    "collision": "Conflicting destination blocks; never overwrite or invent another suffix. Retain reservation and certified database object for reconciliation.",
+    "base": "After ARMED, independent working-branch movement never changes the frozen parent; changing the intended base requires a new registration.",
+    "flag": "Use one mode-specific evidence flag referencing the database catalog admission; no separate GitHub theorem register. The flag is the sole metadata child of the source commit on the output branch. SUCCESS_SNAP is an API event, not a second flag file.",
+    "soft_parent": "For SOFT create, destination must be absent. For SOFT update, the frozen expected destination head must equal source.base_head; otherwise block arming until an explicitly authorized new base/assignment is resolved. In both cases source commit parent is the frozen base."
+  },
+  "joint_decisions": [
+    "Five native routes replace duplicated handshake, compiler, receipt and internal-service public surfaces. Status/receipts are projections of the same durable records.",
+    "One database catalog replaces duplicate database/GitHub theorem registers. The sole GitHub flag references the immutable catalog admission and published evidence.",
+    "One exact theorem replaces bridge-only worker scope; BRIDGE and ROOT remain distinct frozen construction modes. Three slots replace scattered microgoal state.",
+    "One registration identity replaces overlapping identity-lock hashes; assignment digest remains the stable pre-lease authorization commitment.",
+    "User-directed new _unconditional branch replaces publication onto the original working branch.",
+    "User-directed database-first admission replaces provider source/binary-publication-before-eligible-registry order; PENDING_GITHUB stays visible.",
+    "User-directed API-only observation moves GitHub flag readback to the trusted publisher; prompt receives authenticated evidence and does not independently poll GitHub.",
+    "SOFT production mode is an explicit extension beyond strict provider supply; DUMMY remains isolated.",
+    "Retain native final profiling/exact-source certification and intact Docker packaging. Historical compile-once v1.8 and legacy A/rebuild/B replay are not mixed into this profile.",
+    "Existing legacy pins stay on their original rules. Design review neither adopts the new profile nor deploys the manager."
+  ],
+  "validation": {
+    "json": "STATIC_PASS",
+    "source_route_match": "STATIC_PASS",
+    "lifecycle_and_policy_consistency": "STATIC_PASS",
+    "live_registration": false,
+    "lean_executed": false,
+    "branch_created": false,
+    "deployed": false,
+    "scope": "Design structure only; no wire-schema conformance, service execution, proof certification or publication verified.",
+    "independent_review": "Architecture reviewed during repository overhaul; run API/spec/validate.py for current static structure."
+  }
+}

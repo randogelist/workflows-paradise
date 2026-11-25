@@ -1,0 +1,31 @@
+# GPT workflow specification
+
+Provider version **2.0.0**. The runtime is unimplemented and unverified; these files define the intended behavior.
+
+[workflow.json](../../API/spec/workflow.json) is the canonical machine policy. [GPT.txt](GPT.txt) is its concise prompt contract; the repository-root GPT.txt forwards here. Read both from the consumer's exact adopted provider commit. Existing pins retain their original rules.
+
+## Prepare one theorem
+
+Begin in B-Tier with one exact theorem. Pre-index an observed proof or prederive its argument. Search certified root entrypoints first, then compatible roots/bridges and pinned Mathbook/project source. Identify the exact statement, dependencies, interfaces, and external obligations. Emit `A-TIERABLE` only when the reviewed derivation supports strict or soft formalization; this is preparation evidence.
+
+The run's macro and meso both close that theorem. A bridge target closes its exact implication, not its consequent or a larger project. Preserve the broader project goal.
+
+## Register and work
+
+The trusted coordinator provisions the authorized assignment. Registration freezes the actual working repository, branch, head/tree, theorem, mode, dependencies, and publication plan. Strict output is exactly `<working_branch>_unconditional`; it must be valid, authorized, absent, and reserved before registration becomes ready. Registration creates no Git branch.
+
+Emit `LEANER_REGISTERED` only after the API returns a verified signed receipt with `snap_status: ARMED`: the pinned Netcup environment, exclusive fenced lease, prompt binding, closure detector, and durable publication handler are ready. SHA-256 binds the exact task-prompt artifact and worker assignment; authentication and signatures grant authority.
+
+Keep exactly three microgoal slots, `M1`–`M3`, scoped to the theorem. Use `NOT_NEEDED` explicitly when appropriate. Submit immutable source through the API, with one attempt in flight per lease. Read compiler 1/2 (A/B) through the authenticated status view, with at most the last 15 real lines each. Compiler 2 is diagnostic. Preserve failed candidates and require matching evidence before marking a goal verified.
+
+Active strict/soft work uses API/compiler observation only. Provider notes are delivered through the API; the prompt does not poll GitHub or manually commit, package, or trigger closure. Lean, Lake, and kernel audits execute only on authorized Netcup.
+
+## Finish automatically
+
+Exact work closure triggers the coordinator: freeze source → final Netcup certification → immutable binary/Docker package → database admission → GitHub source/binary/flag readbacks → signed terminal receipt. The coordinator continues if the prompt disconnects.
+
+Strict completion emits `SUCCESS_SNAP`; soft completion emits `SOFT_SNAP` with its exact explicit obligations and separate conditional destination. Conditional/DUMMY output never becomes unconditional supply. Strict publication creates the new suffix branch without moving the working branch; conflicts block publication without overwriting or renaming it.
+
+Database-admitted strict packages may be reused before GitHub publication, with publication pending visible. Reuse verifies compatible certified bytes and dependencies without recompiling them; attachment alone does not prove a new theorem. Report registration, work pass, final certification, database admission, publication, and lease release separately.
+
+For API operations see [API/spec](../../API/spec/README.md); for implementation status see [API/Docker_adapter](../../API/Docker_adapter/README.md). Legacy material is historical reference, not evidence that the new runtime is deployed or runnable.

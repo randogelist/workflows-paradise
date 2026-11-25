@@ -1,0 +1,55 @@
+# Netcup Docker adapter
+
+This directory defines the execution boundary for the proposed
+[joint workflow](../spec/workflow.json). It does not install an adapter, start
+a container, enable admission or establish a verified environment.
+
+## Ownership
+
+The persistent Netcup manager owns job admission, the single queue, resource
+budgets, leases, cancellation and durable receipts. The adapter performs only
+the manager's fixed, authorized container/job operations and reports observed
+results. It cannot select a theorem, change a destination, grant a lease or
+promote a compiler result into proof evidence.
+
+Lean, Lake and kernel checks execute only on authorized Netcup workers.
+The local workspace and root GitHub CI perform static preparation/checks only.
+Unavailable Netcup execution produces a retained candidate and an obstruction;
+there is no local or CI compilation fallback.
+
+## Restricted operations
+
+The internal interface must use typed, allowlisted operations for environment
+inspection, workspace lifecycle, approved job execution, status/output reads
+and exact archive export. Jobs reference immutable manager-approved inputs;
+they do not accept caller-selected shell commands, images, mounts, host paths,
+privileges or compiler flags. Final operation schemas are implementation work.
+
+Use authenticated local transport with verified peer identity. Do not expose
+the Docker socket or an administrator API to GPT or the public network.
+Keep publishing credentials and signing authority outside compiler containers;
+the publisher independently verifies scope and evidence before GitHub writes.
+
+Workers use a pinned image/toolchain, private mutable source/build layers and
+verified shared dependencies mounted read-only. Attaching existing certified
+supply does not rebuild it. One in-flight job per lease and verified global
+CPU/RAM admission apply; eight logical slots do not imply eight available jobs.
+
+Stop/reset must fence callbacks and confirm process termination before reuse.
+Persist request-bound real output and terminal observations outside disposable
+containers. An exit code, healthy container or successful archive export is
+not a final proof certificate.
+
+## Packaging and retained history
+
+Archive jobs preserve the exact certified package bytes and evidence in a
+data-only Docker wrapper. Verify inner members and saved archive hash/size;
+wrapping does not certify a theorem. The manager performs database admission
+and subsequent publication as the durable workflow requires.
+
+The [historical adapter specification](legacy/provider-v1.15/provider/NETCUP_DOCKER_ADAPTER.md)
+is retained with provider commit `311d5609f3b3bc31024cc275308d38d3f58a1209`
+and original tree `733722200b3b8ed815f9e6a82b98f688398216de`.
+That snapshot is reference-only. Existing deployment tooling belongs to an
+original pinned checkout; relocated files are not an activation path, and
+archived root deployment workflows are not active CI.

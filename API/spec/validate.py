@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Static provider checks. Never import a runtime or execute Lean/Docker."""
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+EXPECTED_ROUTES = {
+    ('POST', '/api/v1/reset_target'), ('POST', '/api/v1/feed'),
+    ('GET', '/api/v1/status/{request_id}'), ('POST', '/api/v1/reset_local'),
+    ('POST', '/api/v1/supply_identity'),
+}
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError('duplicate JSON key: ' + key)
+        result[key] = value
+    return result
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=unique_object)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source-tree-json', type=Path,
+                        help='Authoritative GitHub source tree for pre-commit validation')
+    args = parser.parse_args()
+    state = read_json(ROOT / 'CURRENT_STATE.json')
+    policy = read_json(ROOT / 'API/spec/workflow.json')
+    snapshot = read_json(ROOT / 'API/Docker_adapter/legacy/SNAPSHOT.json')
+    legacy = snapshot['snapshot_path']
+    required = ['README.md', 'GPT.txt', 'INDEX-WORTHY.txt', 'VERSION',
+                'PATCH-NOTES.json', 'GPT/spec/README.md', 'GPT/spec/GPT.txt',
+                'API/spec/README.md', 'API/spec/workflow.json',
+                'API/Docker_adapter/README.md', '.github/workflows/validate-provider.yml']
+    for name in required:
+        assert (ROOT / name).is_file(), 'missing: ' + name
+    assert (ROOT / 'VERSION').read_text().strip() == state['provider']['version'] == '2.0.0'
+    assert state['provider']['branch'] == 'main'
+    assert state['runtime']['admission_enabled'] is False
+    assert state['proof_evidence_created'] is False
+    assert state['migration']['downstream_pins_changed'] is False
+    assert all(state['execution'][key] is False for key in
+               ['local_lean', 'local_lake', 'local_kernel_audits', 'github_ci_lean'])
+    assert {p.name for p in ROOT.iterdir() if p.is_dir() and not p.name.startswith('.')} == {'GPT', 'API'}
+    assert len(policy['api']) == 5
+    assert {(r['method'], r['path']) for r in policy['api']} == EXPECTED_ROUTES
+    assert policy['work']['microgoals'] == ['M1', 'M2', 'M3']
+    assert policy['outcomes']['STRICT']['branch_rule'] == 'working_branch + "_unconditional"'
+    assert policy['outcomes']['SOFT']['eligible_store'] == 'CONDITIONAL_ONLY'
+    assert policy['outcomes']['DUMMY']['allowed_tiers'] == ['SOFT']
+    assert 'sorryAx' in policy['work']['proof_policy']
+    phases = set(policy['lifecycle']['phases'])
+    reachable = {'DRAFT'}
+    for start, end, condition in policy['lifecycle']['transitions']:
+        assert start in phases and end in phases and condition
+        assert end != 'COMPLETE' or start == 'PUBLISHING'
+        assert not (start in {'FINALIZING', 'PUBLISHING'} and end in {'CANCELLING', 'ABORTED'})
+    for _ in phases:
+        reachable |= {end for start, end, _ in policy['lifecycle']['transitions'] if start in reachable}
+    assert reachable == phases
+    steps = [s[0] for s in policy['finalization']['steps']]
+    order = ['CLAIM', 'LOCAL_COMMIT', 'CERTIFY', 'PACKAGE', 'DATABASE',
+             'GITHUB_SOURCE', 'GITHUB_BINARY', 'GITHUB_FLAG', 'COMPLETE']
+    assert [steps.index(s) for s in order] == sorted(steps.index(s) for s in order)
+    assert len(steps) == len(set(steps)) and 'GITHUB_REGISTER' not in steps
+    notes = read_json(ROOT / 'PATCH-NOTES.json')['notes']
+    assert len({n['id'] for n in notes}) == len(notes)
+    assert all(n['status'] in {'ACTIVE', 'CLEARED'} for n in notes)
+    assert all(n['cleared_at_utc'] is not None for n in notes if n['status'] == 'CLEARED')
+
+    source_paths = set()
+    if args.source_tree_json:
+        source = read_json(args.source_tree_json)
+        assert source.get('truncated') is False
+        assert source['sha'] in {snapshot['source_tree'], snapshot['source_commit']}
+        children = [e for e in source['tree'] if '/' not in e['path']]
+        children.sort(key=lambda e: e['path'] + ('/' if e['type'] == 'tree' else ''))
+        raw = b''.join((e['mode'].lstrip('0') + ' ' + e['path']).encode() + b'\0' +
+                       bytes.fromhex(e['sha']) for e in children)
+        digest = hashlib.sha1(b'tree ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
+        assert digest == snapshot['source_tree'], 'source tree identity mismatch'
+        assert sum(e['type'] == 'blob' for e in source['tree']) == snapshot['blob_count']
+        source_paths = {e['path'] for e in source['tree']}
+    else:
+        result = subprocess.run(['git', 'ls-tree', 'HEAD', '--', legacy], cwd=ROOT,
+                                check=True, capture_output=True, text=True)
+        fields = result.stdout.strip().split()
+        assert len(fields) == 4 and fields[:3] == ['040000', 'tree', snapshot['source_tree']], \
+            'legacy snapshot must be the exact original tree'
+        assert fields[3] == legacy
+
+    active = [p for p in ROOT.rglob('*') if p.is_file()
+              and not p.relative_to(ROOT).as_posix().startswith(legacy + '/')
+              and '.git' not in p.relative_to(ROOT).parts]
+    for path in active:
+        if path.suffix == '.json':
+            read_json(path)
+        if path.suffix == '.md':
+            for target in re.findall(r'\[[^\]]+\]\(([^)]+)\)', path.read_text()):
+                if '://' in target or target.startswith('#'):
+                    continue
+                candidate = (path.parent / target.split('#')[0]).resolve()
+                relative = candidate.relative_to(ROOT).as_posix()
+                if candidate.exists():
+                    continue
+                assert relative.startswith(legacy + '/') and relative[len(legacy) + 1:] in source_paths, \
+                    f'broken link: {path.relative_to(ROOT)} -> {target}'
+    workflows = list((ROOT / '.github/workflows').glob('*'))
+    assert [p.name for p in workflows] == ['validate-provider.yml']
+    workflow = workflows[0].read_text()
+    assert 'workflow_dispatch:' in workflow and 'python3 API/spec/validate.py' in workflow
+    assert 'persist-credentials: false' in workflow and 'contents: read' in workflow
+    assert not re.search(r'^\s*(push|pull_request|schedule):', workflow, re.M)
+    print('PROVIDER_STATIC_VALIDATION=PASS')
+    print('LAYOUT=GPT/spec,API/spec,API/Docker_adapter')
+    print('PUBLIC_OPERATIONS=5; LEGACY_TREE=VERIFIED; LEAN_EXECUTION=NONE')
+
+
+if __name__ == '__main__':
+    main()

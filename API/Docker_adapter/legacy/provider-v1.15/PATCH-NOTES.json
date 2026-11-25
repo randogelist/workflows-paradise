@@ -1,0 +1,37 @@
+{
+  "schema": "global-patch-notes-v1",
+  "notes": [
+    {
+      "id": "NOTE-0001",
+      "correction": "Resolve 2 construction modes: Bridge construction; Root construction.",
+      "scope": "global",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-25T11:29:00Z",
+      "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0002",
+      "correction": "Endpoint extraction is more like root assembly; theorem construction is bridge assembly where finally we end at root assembly.",
+      "scope": "global",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-25T11:34:22Z",
+      "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0003",
+      "correction": "Widen implication or bridge snap to root snap. On clean compilation of the exact root, automatically use Docker infrastructure to automate the push.",
+      "scope": "global",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-25T11:36:49Z",
+      "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0004",
+      "correction": "Allow a DUMMY-tagged conditional closure test, including the theorem itself as an explicit condition. Exercise architecture without unconditional proof or supply promotion.",
+      "scope": "global",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-25T12:32:00Z",
+      "cleared_at_utc": null
+    }
+  ]
+}

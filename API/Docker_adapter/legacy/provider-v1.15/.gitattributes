@@ -1,0 +1,14 @@
+# Preserve Linux deployment text bytes when archiving from Windows.
+*.sh text eol=lf
+*.py text eol=lf
+*.ps1 text eol=lf
+ops/netcup-manual/** text=auto eol=lf
+ops/netcup-native-api/candidate-v5/** text=auto eol=lf
+templates/LEANER_DEFAULT_433_LIBRARY_PROFILE.json text eol=lf
+schemas/NETCUP_LIBRARY_FINAL_PASS_RECEIPT.schema.json text eol=lf
+schemas/SPINAL_LIBRARY_PACKAGE_MANIFEST.schema.json text eol=lf
+schemas/LEANER_BRANCH_UNCONDITIONAL_FLAG.schema.json text eol=lf
+
+ops/netcup-docker-adapter/** text=auto eol=lf
+
+ops/netcup-mathlib-perf/** text=auto eol=lf

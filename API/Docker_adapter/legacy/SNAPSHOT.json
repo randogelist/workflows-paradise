@@ -1,0 +1,12 @@
+{
+  "schema": "provider-legacy-snapshot-v1",
+  "source_repository": "randogelist/workflows-paradise",
+  "source_commit": "311d5609f3b3bc31024cc275308d38d3f58a1209",
+  "source_tree": "733722200b3b8ed815f9e6a82b98f688398216de",
+  "snapshot_path": "API/Docker_adapter/legacy/provider-v1.15",
+  "blob_count": 295,
+  "mode": "REFERENCE_ONLY",
+  "runnable_from_nested_path": false,
+  "legacy_workflows_active": false,
+  "original_file_bytes_changed": false
+}

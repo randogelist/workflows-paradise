@@ -32,6 +32,54 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-25T12:32:00Z",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0005",
+      "correction": "Use GPT/spec, API/spec and API/Docker_adapter as the current product layout. README is the outline; PATCH-NOTES.json holds behavioral adjustments.",
+      "scope": "SYSTEM_JOINT_NATIVE_V1",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-25T23:33:54.919958Z",
+      "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0006",
+      "correction": "Use exactly five public worker operations: RESET_TARGET, FEED, STATUS, RESET_LOCAL, SUPPLY_IDENTITY. One theorem and exactly three microgoal slots per registration.",
+      "scope": "SYSTEM_JOINT_NATIVE_V1",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-25T23:33:54.919968Z",
+      "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0007",
+      "correction": "ARMED requires a verified branch-bound prompt/Netcup-worker registration. Strict publication creates working_branch + _unconditional after exact success and final certification; preserve the working branch.",
+      "scope": "SYSTEM_JOINT_NATIVE_V1",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-25T23:33:54.919971Z",
+      "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0008",
+      "correction": "Admit certified binaries into the database before GitHub publication. Active A/soft-A observation is API/compiler-only; the manager verifies GitHub readbacks and returns signed evidence.",
+      "scope": "SYSTEM_JOINT_NATIVE_V1",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-25T23:33:54.919972Z",
+      "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0009",
+      "correction": "The database is the sole theorem catalog; publish one mode-specific GitHub evidence flag. Soft and DUMMY outputs cannot become unconditional supply.",
+      "scope": "SYSTEM_JOINT_NATIVE_V1",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-25T23:33:54.919974Z",
+      "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0010",
+      "correction": "Archive previous root operational workflows with their exact source tree. Current root CI validates specifications only; new runtime integration is pending and existing provider pins are not migrated.",
+      "scope": "SYSTEM_JOINT_NATIVE_V1",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-25T23:33:54.919975Z",
+      "cleared_at_utc": null
     }
   ]
 }

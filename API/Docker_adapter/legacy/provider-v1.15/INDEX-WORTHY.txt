@@ -1,0 +1,427 @@
+WORKFLOWS-PARADISE INDEX
+========================
+
+[PROVIDER]
+  repository: randogelist/workflows-paradise
+  canonical branch: main
+  version: 1.15.0
+  status: ACTIVE
+  role: canonical workflow authority
+  mathematical claims: NONE
+
+[EXECUTION-POLICY]
+  local Lean: FORBIDDEN
+  local Lake: FORBIDDEN
+  assistant-side Lean: FORBIDDEN
+  authorized external Lean: NETCUP_ONLY
+  GitHub Actions Lean compilation: FORBIDDEN
+  GitHub Actions role:
+    static validation
+    authenticated Netcup work/final request relay
+    Netcup state and diagnostic retrieval
+    authenticated receipt verification
+    source and binary hash verification
+    unchanged artifact publication
+
+[RELAY-LANES]
+  NETCUP_WORK_RELAY: external mutable work request and diagnostics
+  NETCUP_FINAL_RELAY: external exact-source finalization and receipt retrieval
+  NETCUP_PUBLICATION: verify and publish unchanged final-pass package
+  relay success: infrastructure only; no automatic evidence promotion
+  compiler service: independent persistent Netcup process
+  source-edit pushes: no implicit compilation
+
+[PROVIDER-PIN]
+  required downstream file: WORKFLOW_PROVIDER.json
+  authoritative selector: exact provider commit
+  moving main reference: NOT EVIDENCE
+  refresh command: Sync Main (read exact current provider main; re-infer workflow; no mutation)
+  adoption command: Sync Workflow (explicit exact downstream pin update)
+  provider branch policy: main only
+
+[GLOBAL-PATCH-NOTES]
+  live register: PATCH-NOTES.json @ provider main (observed exact commit)
+  protocol: provider/PATCH_NOTE_PROTOCOL.md
+  commands: Note <correction>, Notes, cnote <note-id>
+  readers: all workers; after Init, registration if supported, before next substantive batch
+  writes: user-authorized, atomic, preserve clearance history
+  limits: behavioral guidance only; no pinned workflow override, goal change or evidence promotion
+
+[MODES]
+  derivation: Discussion, B-Tier, A-Tier
+  collection: Parse / Compile (existing ordered buffer and resume)
+  presentation: Paper Mode / passage-local Paper-mode
+  A-Tier: exclusive accessible Netcup Leaner, verified pin-compatible transport only
+  capacity target: Leaner_01 through Leaner_08; deployment not certified
+  no available reservation: A-Tier unaccessible with actual cause
+  Paper Mode: preprint-style presentation, no evidence or goal change
+  protocol: provider/MODE_PROTOCOL.md
+
+[GLOBAL-LEANER-POOL]
+  occupation: workers/OCCUPATION.json + same-commit README view
+  history: workers/HISTORY.json
+  slots: Leaner_01 through Leaner_08; initial UNREGISTERED, accessibility UNVERIFIED
+  commands: Lean register, Lean status, Lean unregister
+  exclusive worker and bridge reservations; generation-fenced service lease
+  close: certified durable indexed binary -> green signal -> automatic safe unregister
+  protocol: provider/LEANER_POOL_PROTOCOL.md
+  transport: provider/LEANER_TRANSPORT_PROTOCOL.md
+  backend deployment: NOT_VERIFIED
+
+[DISTRIBUTED-SPINE]
+  protocol: provider/DISTRIBUTED_SPINE_PROTOCOL.md
+  exact upstream gitlinks; top-level canonical root/edge/bridge registry
+  dependency-complete module fragments; no byte truncation
+  MACRO joint goal; MESO exclusive bridge; MICRO autonomous preparation
+  reuse compatible certified binary; no duplicate active obligation
+  template: templates/PROJECT_INGESTION.json, templates/PROOF_GRAPH_INDEX.json, templates/SPINE_BINARY_LOCK.json
+
+[PERSISTENT-LEANER-SESSION]
+  protocol: provider/LEANER_SESSION_PROTOCOL.md
+  one persistent isolated Netcup container per exact lease
+  renewable branch-bound CI observer; separate short-control capacity
+  observer window: 210 min; job timeout: 240 min (template defaults)
+  exit: durable authenticated NONE / FINALIZE / ABORT
+  verified current CI timeout: automatic abort, assigned-branch reconciliation, global unregister
+  planned WINDOW_EXPIRED or cancellation without verified timeout: detach only
+  timeout protocol: provider/LEANER_TIMEOUT_PROTOCOL.md
+  timeout CI template: templates/ci/spinal-leaner-timeout.yml
+  unregister: drain -> exact final receipt -> publish/replay -> index -> safe release
+  abort: explicit, preserve candidates, no closure
+  templates: templates/LEANER_SESSION.json, templates/LEANER_SESSION_EXIT.json
+  CI: templates/ci/spinal-leaner-session.yml
+  session adapter/backend/exit enforcement: NOT_VERIFIED
+
+[CONTAINER-TRANSPORT-AND-POLLING]
+  protocol: provider/LEANER_CONTAINER_TRANSPORT_PROTOCOL.md
+  profile: templates/LEANER_CONTAINER_PROFILE.json (uninstantiated candidate)
+  policy: templates/LEANER_POLLING_POLICY.json
+  status: templates/LEANER_CONTAINER_STATUS.json (fixture only)
+  one persistent lightweight work container per exact reservation; independent host manager
+  restricted authenticated Unix socket preferred; current gateway source uses host loopback 19434
+  bidirectional status/heartbeat independent of compiler loop
+  reporting/GPT polling soft default: 300 seconds, adapt earlier or later, no artificial wait
+  terminal events and exit: process promptly; no polling-derived timeout or proof promotion
+  GitHub live check/status requires scoped authorized publisher; immutable result evidence separate
+  deployment: NOT_VERIFIED
+
+[LEANER-MICRO-WORK]
+  base: recorded B-Tier chain + authorized mesoscopic bridge
+  preparation window: up to 3 agent-selected micro-targets
+  source batch size: adaptive; no fixed LOC ceiling; full changed files and coherent multi-file blocks
+  size guidance: 25–100 repair, 100–500 lemma group, 500–2000 related block, larger if verified budget permits; nonbinding
+  one outstanding request; existing gateway max 20 target modules; large source as immutable reference, not inline JSON
+  policy: templates/LEANER_SOURCE_BATCH_POLICY.json; overlay deployment NOT_VERIFIED
+  default in-flight compiler requests: 1 per reservation (separate from window)
+  pending: prepare source, inspect declarations, poll exact request, reconcile
+  conditional preparation: explicit obligations, no promotion
+  protocol: provider/LEANER_MICRO_PROTOCOL.md
+  state template: templates/LEANER_MICRO_STATE.json
+
+[RESPONSE-HEADER]
+  Branch: actual branch or none
+  Target: A-Tier, B-Tier, Discussion or explicit custom target
+
+[OBSERVERS]
+  route discovery + existing evidence/artifact/endpoint/bridge/reach indexing
+  exact evidence references; no proof promotion or compilation
+  unconditional proposition and unconditional implication are distinct
+
+[CENTRAL-CI]
+  repository: randogelist/workflows-paradise, branch: main
+  protocol: provider/CENTRAL_CI_PROTOCOL.md
+  installed workflow: .github/workflows/spinal-publication.yml
+  downstream CI installation: NOT_REQUIRED; governed CI central-only
+  distinguish central run/artifact identity from exact target source identity
+  protocol: provider/CI_PUBLICATION_PROTOCOL.md
+  final receipt -> exact checkout -> safe unpack/hash check -> outer repack
+  -> quarantined artifact -> independent Netcup container replay
+  -> authenticated replay -> final publication + digest record
+  required service/relay deployment: NOT_VERIFIED
+
+[STATUS-LATTICE]
+  SOURCE_CANDIDATE
+    -> NETCUP_WORK_PASS
+    -> TRIGGER_READY
+    -> NETCUP_FINAL_PASS
+    -> CI_PUBLISHED_BINARY
+    -> FROZEN_UNCONDITIONAL
+    -> SPINE_FRAGMENT_VERIFIED
+    -> SPINE_SEALED
+
+[BRANCH-FAMILIES]
+  main
+  observer/...
+  spine/Spine_NNNN/top
+  spine/Spine_NNNN/bottom
+  bridge_assembler/Spine_NNNN/<layer>/<source>-to-<destination>
+  endpoint_recompiler/EPxxxxxx
+  identity_recompiler/IDxxxxxx
+  adapter/<name>
+  seal/Spine_NNNN
+  admission/...
+  archive/...
+
+[BINARY-PROTOCOL]
+  name: SPINAL_COMPOSABLE_BINARY_V1
+  Netcup output:
+    receipt.json
+    receipt.hmac
+    bundle.tar.gz
+  importable payload:
+    canonical .olean modules
+    supporting .ilean modules
+    exact source and audit metadata
+
+[DUMMY-PROVIDER-0000]
+  route: D0 -> D1 -> D2
+  bridges: DE000, DE001
+  bridge status: PROPOSED, PROPOSED
+  chain status: OPEN_CHAIN
+  Netcup work passes: 0
+  Netcup final passes: 0
+  published binaries: 0
+  frozen bridges: 0 / 2
+  sealed: FALSE
+  mathematical claims: NONE
+
+[PRIMARY-DOCUMENTS]
+  README.md
+  GPT.txt
+  WORKFLOW_SPECIFICATION.txt
+  CURRENT_STATE.json
+  CUSTOM_INSTRUCTION_SNIPPET.txt
+
+[SCHEMAS]
+  schemas/WORKFLOW_PROVIDER_PIN.schema.json
+  schemas/PROJECT_STATE.schema.json
+  schemas/BRANCH_STATE.schema.json
+  schemas/NETCUP_FINAL_PASS_RECEIPT.schema.json
+  schemas/FROZEN_MODULE_MANIFEST.schema.json
+  schemas/SEAL_MANIFEST.schema.json
+
+[VALIDATION]
+  workflow: .github/workflows/validate-provider.yml
+  Lean execution: NONE
+  checks:
+    JSON parsing
+    provider version consistency
+    required file presence
+    absence of Lean project files and Lean source
+    dummy fixture consistency
+
+[CENTRAL-CONTROL-DEPLOYMENT]
+  workflow: .github/workflows/netcup-control-relay.yml
+  host implementation: ops/netcup-control/
+  runner: spinal-relay (registration not verified)
+  existing gateway source: port 19434, loopback authenticated
+  target runner transport: restricted Unix socket, not deployed
+  admission default: DISABLED
+  queue: SQLite, 8 logical slots, default 2 execution workers
+  backend / finalizer / replay: implementation and live verification required
+
+[SPINAL-WATCHDOG-V1]
+  authority: independent Netcup manager, not GPT or GitHub job
+  cache-only ordinary dependency policy; missing/unknown preflight blocks launch
+  autonomous request-bound stop on unauthorized rebuild/provisioning/resource breach
+  untrusted log hints are suspected only; verify actual process-tree cleanup
+  retain lease, source and Last-Good; unknown cleanup INTERRUPTED; no auto retry
+  watchdog cancellation is not a CI timeout or proof result
+  protocol: provider/LEANER_WATCHDOG_PROTOCOL.md
+  policy: templates/LEANER_WATCHDOG_POLICY.json
+  deployment: NOT_VERIFIED
+
+[SPINAL-LEANER-JOB-V1]
+  input: exact source/destination interfaces, directional bridge and mapped B-Tier manuscript
+  one assigned bridge; no goal change or additional unresolved premise
+  junction: GPT <-> authenticated project branch <-> workflows-paradise/main <-> designated independent Netcup container
+  work: manuscript cutouts, binary reuse, immutable overlays, matching diagnostics, no routine mathematical source commits
+  observer: exact session/run/attempt/epoch; soft adaptive polling; verified status fallback for unavailable live logs
+  exit: candidate ready -> FINALIZE -> exact candidate source commit -> audited final package
+  fresh Netcup checks: original artifact A replay -> separate clean source rebuild -> clean package B with own receipt -> actual B replay; all authenticated
+  complete: exact unconditional audit + final publication + durable index -> BRIDGE-CLOSED -> safe unregister
+  protocol: provider/LEANER_JOB_PROTOCOL.md
+  fixture: templates/LEANER_JOB.json
+  deployment: NOT_VERIFIED
+
+[SPINAL-CODE-PACKET-V1 / SPINAL-PARALLEL-BRIDGE-V1]
+  JSON file amendments + typed CHECK/BUILD/NATIVE; exact lease/source/plan/cache lock
+  immutable artifact reference; bounded inline JSON only after reviewed implementation
+  original candidate A -> replay A -> clean rebuild -> quarantine B -> replay B -> publish unchanged B
+  measured source-bound build metadata, 30s soft ASCII checkpoint view + sidecar
+  actual dependency DAG, balanced composition tree, verified CPU/RAM admission; target 16 cores not guaranteed
+  no extra leases/requests, no automatic dependency rebuild, no proof from timing or scheduler
+  protocols: provider/LEANER_CODE_PACKET_PROTOCOL.md, provider/LEANER_PARALLEL_BUILD_PROTOCOL.md
+  deployment: NOT_VERIFIED
+
+[SPINAL-LEANER-API-V1]
+  default last 15 captured worker output lines; bounded and redacted
+  validate without execution; revalidate on submit; exact lease/request/epoch/sequence
+  filtered commit Check Run list plus exact check-ID match after scoped publisher deployment; no routine full CI logs
+  full diagnostics on demand; short status relay fallback; soft adaptive 300s
+  protocol: provider/LEANER_API_PROTOCOL.md; deployment NOT_VERIFIED
+
+[SPINAL-NATIVE-API-V1]
+  origin: https://randogelion.xyz; feed POST + status GET; default tail 15
+  implementation: ops/netcup-native-api/; smoke-only; COMPILE refused
+  no deployed compiler adapter, public HTTPS or authenticated client verified
+  native preferred only after adoption and verification; legacy CI publication unchanged
+  protocol: provider/LEANER_NATIVE_API_PROTOCOL.md
+
+[SPINAL-NATIVE-LANES-V1]
+  one HTTPS frontend, two API families, eight logical lane-to-Leaner mappings
+  distinct lane-scoped smoke credentials and request/status namespaces
+  exact live lease/generation/container binding required for real work
+  tail 15, global two-heavy-request default, no deployment or proof claim
+  protocol: provider/LEANER_NATIVE_LANES_PROTOCOL.md; fixture: templates/LEANER_NATIVE_LANE_MAP.json
+
+[SPINAL-THEOREM-REGISTRY-V1]
+  one shared content-addressed Netcup store; canonical definitions, exact theorem/bridge interfaces and certified module closure
+  lookup before reservation/micro work; exact compatibility, scope and evidence; lock dependencies and mount read-only
+  no physical binary slicing, redefinition, shadow, silent rebuild or unknown evidence promotion
+  protocol: provider/THEOREM_REGISTRY_PROTOCOL.md
+  fixtures: templates/THEOREM_REGISTRY_CATALOG.json, templates/THEOREM_REGISTRY_LOCK.json
+  pure dependency resolver candidate; empty catalog; runtime NOT_VERIFIED
+
+[SPINAL-NATIVE-DELIVERY-V1]
+  typed feed operations COMPILE / REGISTRY_QUERY / LOAD_THEOREM / COMMIT; status tail 15
+  one authorized idle workspace library attachment; exact canonical lock and explicit imports
+  trusted Netcup source exporter only for native proof COMMIT; minimal proof delta; non-force CAS and remote readback
+  user-authorized bridge and Spine instantiation; no extra project scaffolding
+  central CI user observation only for native; compile-once direct publication; legacy A/rebuild/B preserved
+  protocol: provider/LEANER_NATIVE_COMMIT_PROTOCOL.md
+  fixtures: templates/LEANER_NATIVE_OPERATIONS.json, templates/LEANER_COMMIT_RECEIPT.json
+  runtime NOT_VERIFIED; frontend smoke-only
+
+[SPINAL-COMPILE-ONCE-V1]
+  historical v1.8 exact native pins; legacy pinned CI rules unchanged
+  one authoritative exact source/build identity; initial proof/type/axiom/serialized object audit
+  no duplicate rebuild or post-upload kernel replay; direct Netcup publication of identical bytes with readback hash/size
+  NETCUP_PUBLISHED_BINARY; durable scoped theorem registry supply; no CI requirement
+  GitHub observation only, native observer timeout no lease mutation
+  protocol: provider/COMPILE_ONCE_PROTOCOL.md; deployment NOT_VERIFIED
+
+[LEANER_LOCKED_IMPLICATION_CONTRACT]
+  normative default for newly explicitly adopted v1.9 native profile NATIVE_LOCKED_AUTO_CLOSE
+  v1.8 and legacy exact pins unchanged; new protocol supersedes old native COMMIT trigger
+  immutable canonical A -> B, designated declaration, allowed axioms, exact lock and authorized delivery scope
+  GPT forward constructive proof development via FEED; detector independently recognizes exact proof
+  automatic close: measured closing rebuild -> 30s safe comments -> matching annotated build/audit -> autopack -> trusted exact branch commit/readback -> direct GitHub binary publication/readback -> durable shared registry -> BRIDGE-CLOSED -> safe release
+  no GPT COMMIT required; no GitHub Actions required; status durable after teardown/reassignment
+  actual proof-source and module bytes unchanged after certification; no .olean padding
+  protocol: provider/LEANER_LOCKED_IMPLICATION_CONTRACT.md
+  fixtures: templates/LEANER_LOCKED_IMPLICATION_CONTRACT.json, templates/LEANER_AUTOCLOSE_RECEIPT.json
+  deployment NOT_VERIFIED; evidence promotion NONE
+
+[SPINAL-NATIVE-API-V3-INGRESS-CANDIDATE]
+  ops/netcup-native-api/candidate-v3/native_v3.py, openapi.json and README.md
+  typed bounded FEED/STATUS, principal/lane, canonical packet/source hash, restricted Unix socket peer checks
+  authoritative manager dispatcher still required; no live compiler, deployment, proof promotion or GPT COMMIT
+
+[LEANER_MINIMAL_API_V1]
+  exact four routes STATUS, FEED, RESET_TARGET, RESET_LOCAL; Lean v4.33.0
+  restore default/target baseline, discard unfinished mutable layers, epoch fencing, closure priority
+  internal theorem supply/commit/publication; no evidence promotion; old exact pins unchanged
+  protocol: provider/LEANER_MINIMAL_API_PROTOCOL.md
+  candidate: ops/netcup-native-api/candidate-v4/; profile: templates/LEANER_DEFAULT_433_PROFILE.json
+
+[LEANER_BINARY_LIBRARY_V1]
+  Lean 4.33.0 core and approved bundled std; own certified binary library; no direct/transitive Mathlib
+  five operations including SUPPLY_IDENTITY; exact authorized ID/version or pinned unique alias
+  verified read-only dependency closure, lock/epoch fencing; no compilation or proof promotion from supply
+  protocol: provider/LEANER_BINARY_LIBRARY_PROTOCOL.md
+  candidate: ops/netcup-native-api/candidate-v5/; profile: templates/LEANER_DEFAULT_433_LIBRARY_PROFILE.json; receipt: templates/LEANER_IDENTITY_SUPPLY_RECEIPT.json
+  deployment NOT_VERIFIED; old pins unchanged
+
+[LEANER_IDENTITY_FINALIZATION]
+  exact assigned implication, autonomous profile/annotate/certify/package/source commit/publish/readback/atomic catalog/close/release
+  no separate proof of B from A -> B; no recompilation of existing certified dependencies
+  protocol: provider/LEANER_IDENTITY_FINALIZATION.md
+  Mathlib-free final receipt: schemas/NETCUP_LIBRARY_FINAL_PASS_RECEIPT.schema.json
+  manifest: schemas/SPINAL_LIBRARY_PACKAGE_MANIFEST.schema.json; fixture: templates/LEANER_IDENTITY_FINALIZATION.json
+  five routes unchanged; deployment NOT_VERIFIED; old pins unchanged
+
+[LEANER_BRANCH_UNCONDITIONAL_FLAG]
+  Netcup-only branch flag after exact certification/publication/index, metadata-only CAS and readback
+  GPT sign 🟢 BRIDGE-CLOSED only after matching authenticated terminal status and independently verified current branch flag
+  default authorized .spinal/UNCONDITIONAL.json; no sign from source commit, logs, or stale flag
+  protocol: provider/LEANER_BRANCH_UNCONDITIONAL_FLAG.md
+  schema: schemas/LEANER_BRANCH_UNCONDITIONAL_FLAG.schema.json; status fixture: templates/LEANER_BRANCH_FLAG_STATUS.json
+  five routes and prior pins unchanged; runtime NOT_VERIFIED
+
+[NETCUP_PATCH_MANAGER]
+  exact immutable event; runner staging; one-use approved SSH; root-owned release only
+  workflow: .github/workflows/netcup-patch-relay.yml
+  protocol: provider/NETCUP_PATCH_MANAGER.md
+  no activation, compiler or proof promotion; runtime NOT_VERIFIED
+
+[NETCUP_MANUAL_DOCKER_ARCHIVES_V1]
+  user-mediated exact revision PowerShell staging; Netcup-only operator installation
+  Lean 4.33.0 official pinned release, inert FROM scratch binary archives
+  five API routes unchanged; actual manager and foundation not verified; admission disabled
+  protocol: provider/NETCUP_MANUAL_DOCKER_ARCHIVES.md; implementation: ops/netcup-manual/
+
+[CI_GPT_WORKER_SIMULATION]
+  real API-only probe/seeded proof observer; dedicated external approved smoke assignment; no CI compiler or proof writer
+  workflow: .github/workflows/netcup-gpt-worker-smoke.yml; client: ops/netcup-gpt-smoke/worker.py
+  Git installed in candidate Leaner image; runtime NOT_VERIFIED
+
+[OPERATOR-STAGING-BYTE-IDENTITY]
+  explicit Git archive LF + committed attributes; manifest and exact Git blob verification before staging
+  reject CRLF/mismatch before install; exact staged readback; runtime NOT_VERIFIED
+
+[NETCUP_ADMIN_BROKER]
+  fixed local root-owned API, exact approved frontend activation only; protected CI caller
+  protocol: provider/NETCUP_ADMIN_BROKER.md; workflow: .github/workflows/netcup-admin-broker.yml
+  no public root shell, no Lean, deployment NOT_VERIFIED
+
+[ADMIN-BROKER-BOOTSTRAP-FIX]
+  accept literal @ in systemd template paths; explicit operator install switch after exact stage verification
+
+[NETCUP_DOCKER_ADAPTER]
+  fixed local Engine control API; approved independent host image build; inert archive smoke SQLite index
+  protocol: provider/NETCUP_DOCKER_ADAPTER.md; workflow: .github/workflows/netcup-docker-adapter.yml
+  no production lease or certified supply admission; runtime NOT_VERIFIED
+
+[LEANER_BRANCH_BOUND_IDENTITY_LOCK]
+  register exact A -> B plus authorized GitHub repository/branch/head/tree, branch reservation before work
+  existing RESET_TARGET assignment digest, materialized contract_sha256 identity-lock, exact recognized work triggers autonomous closing
+  protocol: provider/LEANER_BRANCH_BOUND_IDENTITY_LOCK.md; assignment schema: schemas/LEANER_BRANCH_BOUND_ASSIGNMENT.schema.json; fixture: templates/LEANER_BRANCH_BOUND_ASSIGNMENT.json
+  five routes and old pins unchanged; runtime NOT_VERIFIED
+
+[LEANER_MATHLIB_433_FAST_START]
+  separate opt-in pinned cache profile, G1/G2/G3 measured Netcup startup; CI observer only
+  protocol: provider/LEANER_MATHLIB_433_FAST_START.md; source: ops/netcup-mathlib-perf/
+  default Mathlib-free profile unchanged; no admission or proof evidence
+
+[MATHLIB_PERF_V2_PERMISSION_REPAIR]
+  first build failed before hydration (exit 126); repair directory permissions and isolate observations; no runtime claim
+
+
+[LEANER_CONSTRUCTION_MODES_CANDIDATE]
+  NOTE-0001; BRIDGE(A -> B) | ROOT(R); exact mode-bound assignment and separate terminal scopes
+  protocol: provider/LEANER_CONSTRUCTION_MODES.md; API: ops/netcup-native-api/candidate-v6/
+  five route paths; v6 schemas and distinct IPC; prepared only, manager/runtime NOT_VERIFIED
+  no automatic adoption, proof/evidence promotion or Spine seal
+
+  NOTE-0002: endpoint extraction -> ROOT assembly; theorem construction -> BRIDGE assembly -> ROOT assembly; distinct authorized assignments; no extra route or evidence promotion
+
+[IDENTITY_SNAP_CANDIDATE]
+  NOTE-0003; BRIDGE_SNAP | ROOT_SNAP; one exact audited work snap, durable automatic Netcup finalization and source/Docker asset delivery; actual readback before index/flag/closure
+  v6 STATUS data.snap and closure.docker_archive; five routes unchanged; ops/netcup-construction-snap/; authoritative manager integration and deployment NOT_VERIFIED
+
+[IDENTITY_SNAP_DELIVERY_IMPLEMENTED]
+  persistent journal + v6 manager hooks + signed evidence + expected-head source export + verified Docker archive publication + mode-bound flag + historical status
+  code: ops/netcup-construction-snap/; stage-provider.ps1 -InstallConstructionSnap stages exact isolated release only
+  production compiler/lease/registry/signer integration and activation NOT_VERIFIED; no admission or proof promotion
+
+[LEANER_DUMMY_CONDITIONAL_CLOSURE]
+  NOTE-0004; DUMMY tagged ROOT(H -> R), H may equal R; separate test envelope, branch, flag and ledger; production rejects dummy
+  ops/netcup-construction-dummy/; simulation distinct from actual Netcup conditional closure; no production evidence/admission
+
+[LEANER_DUMMY_END_TO_END]
+  API-only one-FEED observer; remote branch flag before first status poll; actual host audit + full source/flag ancestry and asset byte readback + release; DUMMY_E2E_PASS != simulation or proof
+  provider/LEANER_DUMMY_END_TO_END.md; ops/netcup-dummy-e2e/; dedicated live service 19440 proposed; deployment NOT_VERIFIED
+
+[DUMMY_LIVE_QFB_HOST_SERVICE]
+  ops/netcup-dummy-live/; exact fixed QFB source and observed image; independent one-shot loopback 19440; private test ledger/release; operator staging -InstallDummyLive; live activation and E2E NOT_VERIFIED

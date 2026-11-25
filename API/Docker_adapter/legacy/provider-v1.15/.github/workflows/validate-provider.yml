@@ -1,0 +1,183 @@
+name: "[WORKFLOW-PROVIDER][STATIC-VALIDATION]"
+
+# This repository has no mathematical proof payload. Validation is manual because the
+# current private-repository account cannot allocate a GitHub-hosted runner.
+# The job performs no Lean or Lake command.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: "Validate provider architecture without Lean"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout exact revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          clean: true
+
+      - name: Validate repository policy and state
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path('.')
+          required = [
+              'README.md', 'GPT.txt', 'INDEX-WORTHY.txt', 'VERSION',
+              'CURRENT_STATE.json', 'CUSTOM_INSTRUCTION_SNIPPET.txt',
+              'WORKFLOW_SPECIFICATION.txt', 'PATCH-NOTES.json',
+              'provider/CI_PUBLICATION_PROTOCOL.md',
+              'templates/ci/spinal-publication.yml',
+              'dummy/PROJECT_STATE.json', 'dummy/BRANCH_STATE.json',
+              'dummy/NODES.json', 'dummy/BRIDGES.json', 'dummy/SPINE.json'
+          ]
+          for name in required:
+              assert (root / name).is_file(), f'missing required file: {name}'
+
+          forbidden = list(root.rglob('*.lean'))
+          forbidden += list(root.rglob('lean-toolchain'))
+          forbidden += list(root.rglob('lakefile.lean'))
+          forbidden += list(root.rglob('lakefile.toml'))
+          assert not forbidden, f'Lean project files are forbidden: {forbidden}'
+
+          for path in root.rglob('*.json'):
+              json.loads(path.read_text(encoding='utf-8'))
+
+          version = (root / 'VERSION').read_text(encoding='utf-8').strip()
+          state = json.loads((root / 'CURRENT_STATE.json').read_text(encoding='utf-8'))
+          assert version == state['provider']['version']
+          assert state['provider']['repository'] == 'randogelist/workflows-paradise'
+          assert state['execution_policy']['local_lean'] == 'FORBIDDEN'
+          assert state['execution_policy']['github_actions_lean_compilation'] == 'FORBIDDEN'
+          assert state['execution_policy']['github_job_child_lean_lake_execution'] == 'FORBIDDEN'
+          assert state['execution_policy']['netcup_compiler'] == 'INDEPENDENT_PERSISTENT_SERVICE'
+          assert state['execution_policy']['implicit_compile_on_source_push'] is False
+          assert state['execution_policy']['relay_transport_pass_promotes_evidence'] is False
+          assert set(state['execution_policy']['github_actions_roles']) == {
+              'STATIC_VALIDATION', 'AUTHENTICATED_NETCUP_REQUEST_RELAY',
+              'NETCUP_DIAGNOSTIC_RETRIEVAL', 'RECEIPT_VERIFICATION',
+              'HASH_VERIFICATION', 'ARTIFACT_PUBLICATION'}
+
+          project = json.loads((root / 'dummy/PROJECT_STATE.json').read_text(encoding='utf-8'))
+          branch = json.loads((root / 'dummy/BRANCH_STATE.json').read_text(encoding='utf-8'))
+          nodes = json.loads((root / 'dummy/NODES.json').read_text(encoding='utf-8'))
+          bridges = json.loads((root / 'dummy/BRIDGES.json').read_text(encoding='utf-8'))
+          spine = json.loads((root / 'dummy/SPINE.json').read_text(encoding='utf-8'))
+
+          assert project['project_id'] == 'DUMMY_PROVIDER_0000'
+          assert branch['active_scope'] == project['project_id']
+          assert len(nodes['nodes']) == 3
+          assert len(bridges['bridges']) == 2
+          assert all(item['status'] == 'PROPOSED' for item in bridges['bridges'])
+          assert spine['chain_status'] == 'OPEN_CHAIN'
+          assert spine['sealed'] is False
+
+          ci = state['architecture']['central_ci']
+          assert ci['control_repository'] == 'randogelist/workflows-paradise'
+          assert ci['control_branch'] == 'main'
+          assert ci['project_local_ci_required'] is False
+          assert ci['governed_project_local_ci'] is False
+          assert ci['source_identity_separate'] is True
+          assert ci['artifact_repository'] == ci['control_repository']
+          assert ci['runner_scope'] == 'PROVIDER_ONLY'
+          for key in ('publication_workflow', 'session_workflow', 'exit_workflow',
+                      'timeout_workflow', 'control_workflow'):
+              assert (root / ci[key]).is_file(), key
+          for key in ('publication_workflow', 'session_workflow', 'exit_workflow', 'timeout_workflow'):
+              installed = root / ci[key]
+              mirror = root / 'templates/ci' / installed.name
+              assert installed.read_bytes() == mirror.read_bytes(), key
+              assert "github.repository == 'randogelist/workflows-paradise'" in installed.read_text(), key
+          assert (root / 'provider/CENTRAL_CI_PROTOCOL.md').is_file()
+          assert ci['quarantined_artifact_replay_required'] is True
+          assert ci['replay_host'] == 'INDEPENDENT_NETCUP_SERVICE_ONLY'
+          assert ci['inner_bundle_immutable'] is True
+          assert ci['deployment'] == 'NOT_VERIFIED'
+          assert (root / ci['template']).is_file()
+
+          occupation = json.loads((root / 'workers/OCCUPATION.json').read_text())
+          history = json.loads((root / 'workers/HISTORY.json').read_text())
+          assert occupation['capacity'] == 8
+          assert [s['worker_id'] for s in occupation['slots']] == [f'Leaner_{i:02d}' for i in range(1, 9)]
+          assert occupation['revision'] == len(history['events'])
+          states = {'UNREGISTERED', 'RESERVED_PENDING', 'REGISTERED', 'RELEASE_PENDING'}
+          assert all(s['state'] in states for s in occupation['slots'])
+          assert all((s['state'] == 'UNREGISTERED') == (s['reservation'] is None) for s in occupation['slots'])
+          assert len(set(occupation['active_obligations'])) == len(occupation['active_obligations'])
+          assert state['architecture']['leaner_micro_work']['max_preparation_targets'] == 3
+          for name in ('provider/LEANER_POOL_PROTOCOL.md', 'provider/DISTRIBUTED_SPINE_PROTOCOL.md',
+                       'provider/LEANER_TRANSPORT_PROTOCOL.md', 'templates/PROJECT_INGESTION.json',
+                       'templates/PROOF_GRAPH_INDEX.json', 'templates/SPINE_BINARY_LOCK.json'):
+              assert (root / name).is_file(), f'missing required file: {name}'
+          readme = (root / 'README.md').read_text()
+          assert '<!-- LEANER-OCCUPATION:BEGIN -->' in readme and '<!-- LEANER-OCCUPATION:END -->' in readme
+          import ast
+          for name in ('ops/netcup-control/gateway.py', 'ops/netcup-control/relay-client.py'):
+              ast.parse((root / name).read_text(encoding='utf-8'), filename=name)
+          control = state['architecture']['central_netcup_control']
+          assert control['logical_slots'] == 8 and control['default_admission_enabled'] is False
+          assert control['host_deployment'] == 'NOT_VERIFIED'
+          assert (root / control['workflow']).is_file()
+          config = json.loads((root / 'ops/netcup-control/control.example.json').read_text())
+          assert config['admission_enabled'] is False and not config['allowed_repositories']
+          session = state['architecture']['leaner_sessions']
+          assert session['persistent_container_per_reservation'] is True
+          assert session['container_authority'] == 'INDEPENDENT_NETCUP_SERVICE_ONLY'
+          assert session['observer_window_minutes'] < session['observer_job_timeout_minutes']
+          assert session['observer_runner_label'] != session['short_control_runner_label']
+          assert session['ci_timeout_implies_exit'] is True
+          assert session['timeout_release_requires_safe_reconciliation'] is True
+          assert session['timeout_updates_assigned_project_branch'] is True
+          assert session['timeout_stale_run_mutates'] is False
+          assert session['planned_window_expiry_implies_exit'] is False
+          assert session['ordinary_cancellation_implies_exit'] is False
+          assert (root / session['timeout_workflow_template']).is_file()
+          assert (root / session['timeout_protocol']).is_file()
+          assert session['deployment'] == 'NOT_VERIFIED'
+          assert session['exit_modes'] == ['NONE', 'FINALIZE', 'ABORT']
+          for name in (session['protocol'], session['session_template'],
+                       session['exit_template'], session['workflow_template']):
+              assert (root / name).is_file(), f'missing session file: {name}'
+          assert 'workflow_call:' in (root / ci['publication_workflow']).read_text()
+          assert 'actions/checkout' not in (root / ci['publication_workflow']).read_text()
+          assert '--project-repository' in (root / ci['publication_workflow']).read_text()
+          assert '--control-repository' in (root / ci['publication_workflow']).read_text()
+          assert session['control_repository'] == ci['control_repository']
+          polling = state['architecture']['polling']
+          transport = state['architecture']['container_transport']
+          policy = json.loads((root / transport['polling_policy']).read_text())
+          profile = json.loads((root / transport['profile']).read_text())
+          status = json.loads((root / transport['status_template']).read_text())
+          assert polling['default_seconds'] == policy['default_seconds'] == 300
+          assert polling['policy'] == policy['policy'] == 'SOFT_ADAPTIVE'
+          assert polling['allow_earlier'] and polling['allow_later']
+          assert policy['allow_earlier'] and policy['allow_later']
+          assert not polling['artificial_wait'] and not polling['synchronization_barrier']
+          assert not policy['artificial_wait'] and not policy['mandatory_barrier']
+          assert polling['internal_control_responsive'] and polling['exit_process_promptly']
+          assert polling['terminal_result_persist_immediately']
+          assert not polling['missing_heartbeat_implies_ci_timeout']
+          assert not polling['background_gpt_implied']
+          assert transport['preferred_gateway'] == 'UNIX_SOCKET'
+          assert transport['separate_control_and_compiler_loops']
+          assert not transport['runner_docker_socket']
+          assert profile['template_only'] and not profile['admission_enabled']
+          assert not profile['docker_socket'] and not profile['github_credentials']
+          assert profile['final_image_digest'] is None
+          assert status['fixture_only'] and status['classification_ceiling'] == 'OPERATIONAL_STATUS_ONLY'
+          assert transport['deployment'] == polling['deployment'] == 'NOT_VERIFIED'
+          assert (root / transport['protocol']).is_file()
+          assert session['poll_default_seconds'] == 300
+          assert session['poll_policy'] == 'SOFT_ADAPTIVE'
+          assert '--poll-default-seconds 300 --poll-policy soft' in (root / ci['session_workflow']).read_text()
+          print('PROVIDER_STATIC_VALIDATION=PASS')
+          print(f'PROVIDER_VERSION={version}')
+          print('LEAN_EXECUTION=NONE')
+          PY
