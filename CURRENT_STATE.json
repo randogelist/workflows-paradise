@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "status": "SPECIFICATION_ONLY"
   },
   "specification": "API/spec/workflow.json",
@@ -32,5 +32,15 @@
     "installed_services_changed": false,
     "downstream_pins_changed": false
   },
-  "proof_evidence_created": false
+  "proof_evidence_created": false,
+  "testbase": {
+    "path": "API/spec/testbase",
+    "cases": 100,
+    "source_repository": "leanprover-community/mathlib4",
+    "source_commit": "db584cd6d46c92f209a44c0f1c829460d327499d",
+    "toolchain": "leanprover/lean4:v4.33.0",
+    "classification": "EXEMPLARY_MATHLIB_SOURCE_FIXTURES",
+    "netcup_compilation": "NOT_RUN",
+    "unconditional_supply_admission": false
+  }
 }

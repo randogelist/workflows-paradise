@@ -1,0 +1,58 @@
+# 100 small Lean proof modules
+
+This is an exemplary testbase for source submission, compiler diagnostics and
+future Netcup integration. It contains **100 complete, unchanged Mathlib
+modules**, each with at least one named theorem/lemma and **80–120 nonblank,
+noncomment Lean code lines**. A case may contain several theorem proofs;
+it is not a single extracted 100-line tactic proof. No padding was added.
+
+See [INDEX.md](INDEX.md) for the cases and [manifest.json](manifest.json) for
+exact source hashes, line counts, declaration tokens and direct imports.
+Source-level declaration tokens are not elaborated canonical theorem identities.
+
+## Frozen foundation
+
+- Source: `leanprover-community/mathlib4` at `db584cd6d46c92f209a44c0f1c829460d327499d`.
+- Toolchain: `leanprover/lean4:v4.33.0`.
+- [Upstream dependency lock](upstream/lake-manifest.json) and
+  [toolchain file](upstream/lean-toolchain) are preserved unchanged.
+- The files retain their upstream import paths under `cases/Mathlib/`.
+- [Apache-2.0 license](upstream/LICENSE) and original author/copyright headers
+  are retained. No upstream root NOTICE file exists at this revision.
+
+These files require the compatible full Mathlib import closure, core libraries
+and pinned package dependencies. They are **not self-contained or Mathlib-free**.
+The own-certified-library production profile remains unchanged. The preserved
+lake manifest pins external package revisions; it is not a transitive binary
+hash certificate. Netcup must independently verify the actual cached objects
+and full import closure before use.
+
+## Validation boundary
+
+Local and repository CI validation checks only source bytes, hashes, license
+headers, size bounds, named proof declarations and lexical exclusion of
+`sorry`, `sorryAx`, `admit`, `axiom` and `unsafe` in these source files.
+This is not a transitive axiom audit or a kernel certificate. Dependencies may
+use standard authorized axioms. Upstream provenance is not a new local pass.
+
+No Lean/Lake execution has been performed for this testbase. Every case starts
+as `NOT_RUN`. A trusted Netcup result must record its exact source/environment,
+request and attempt IDs, compiler exit status and actual retained output.
+
+For Netcup execution, the manager should use an isolated workspace with the
+exact pinned, verified Mathlib dependency cache, preserve the original module
+identity, and write outputs outside shared read-only caches. Do not launch
+compilation from GitHub CI or from this local validator. Do not rebuild all of
+Mathlib merely to exercise a selected module. Missing compatible cache blocks
+the run instead of invoking a source fallback.
+
+These are module-compilation fixtures. To exercise theorem-specific registration
+and automatic snap, first resolve and authorize one exact declaration/type and
+its obligations for a case; the fixture alone does not create an ARMED
+registration, final certificate or unconditional supply entry.
+
+Static validation:
+
+```sh
+python3 API/spec/testbase/validate.py
+```

@@ -43,7 +43,7 @@ def main():
                 'API/Docker_adapter/README.md', '.github/workflows/validate-provider.yml']
     for name in required:
         assert (ROOT / name).is_file(), 'missing: ' + name
-    assert (ROOT / 'VERSION').read_text().strip() == state['provider']['version'] == '2.0.0'
+    assert (ROOT / 'VERSION').read_text().strip() == state['provider']['version']
     assert state['provider']['branch'] == 'main'
     assert state['runtime']['admission_enabled'] is False
     assert state['proof_evidence_created'] is False
@@ -120,6 +120,7 @@ def main():
     assert 'workflow_dispatch:' in workflow and 'python3 API/spec/validate.py' in workflow
     assert 'persist-credentials: false' in workflow and 'contents: read' in workflow
     assert not re.search(r'^\s*(push|pull_request|schedule):', workflow, re.M)
+    subprocess.run(['python3', str(ROOT / 'API/spec/testbase/validate.py')], check=True)
     print('PROVIDER_STATIC_VALIDATION=PASS')
     print('LAYOUT=GPT/spec,API/spec,API/Docker_adapter')
     print('PUBLIC_OPERATIONS=5; LEGACY_TREE=VERIFIED; LEAN_EXECUTION=NONE')
