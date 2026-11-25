@@ -1,0 +1,36 @@
+# SPINAL_NATIVE_API_V1
+
+Repository X defines the authenticated mathematical bridge scope.
+workflows-paradise supplies the pinned protocol and global registry.
+Preferred future microscopic transport: direct authenticated HTTPS on
+https://randogelion.xyz using POST /api/v1/feed and GET
+/api/v1/status/{request_id}. The bare status path may offer an optional
+browser console. No routine SSH or GitHub worker after verified deployment.
+The independent Netcup manager alone executes Lean/Lake/kernel audits.
+
+The complete feed operation binds the exact lease/generation, request,
+source inventory, reviewed plan, typed command and immutable code packet.
+Use a single authoritative queue and existing cache-only watchdog.
+Status returns matching stage, sequence, validation and last 15 lines
+of worker output. Unknown output is not PASS. No arbitrary shell.
+
+The initial ops/netcup-native-api implementation is smoke-only, separate
+from the compiler authority, with a dedicated credential and unprivileged
+loopback listener. It checks inert Lean payload bytes/hash and provides
+a synthetic 15-line tail and durable status. Real COMPILE requests refuse
+503; no source staging, worker reservation, or compilation. The reverse
+proxy and authenticated ChatGPT client must be verified. A browser profile
+with explicit user sign-in is a possible initial call path, not direct
+native tool connectivity. No secret in chat.
+
+Native integration requires a versioned reviewed packet adapter into the
+existing fenced queue, actual source and plan verification, trusted output
+capture, per-principal lease authorization and resource control. No fake
+artifact IDs, duplicate queues, or implicit migration/fallback.
+
+All CI, when used, remains central in workflows-paradise/main. Existing
+pinned CI sessions and final artifact certification/replay/publication
+requirements are retained. Native sessions must not invent CI timeout
+events. Adoption of a new pin and transport is explicit. All prior proof
+evidence, goals and cache safety rules preserved. No local Lean fallback.
+Deployment and authenticated external round-trip are NOT_VERIFIED.

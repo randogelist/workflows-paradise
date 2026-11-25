@@ -1,0 +1,9 @@
+# Review-only fragment for existing randogelion.xyz HTTPS site block.
+# Apply reviewed request rate and connection limits before public exposure.
+@spinal_native path /api/v1/feed /api/v1/status /api/v1/status/*
+handle @spinal_native {
+    request_body {
+        max_size 1MB
+    }
+    reverse_proxy 127.0.0.1:19435
+}
