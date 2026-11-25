@@ -1,0 +1,66 @@
+# Leaner micro-target protocol
+
+## Preconditions and scope
+
+A Leaner formalizes a recorded B-Tier derived chain, not an unscoped Lean
+experiment. Recover the canonical endpoints, ordered derivation obligations,
+explicit premises, first unresolved edge, exact interface revisions, assigned
+mesoscopic bridge and project goal. A valid exclusive reservation and
+accessible Netcup service remain mandatory for A-Tier execution.
+
+The project goal is MACRO; the authorized bridge assignment is MESO.
+The agent chooses MICRO autonomously within that MESO. A Leaner may keep a
+rolling preparation window of zero to three distinct micro-targets at a time,
+not three new bridge assignments. Do not duplicate another reservation's work.
+
+## Useful work during compilation
+
+The current immutable in-flight Netcup request is tracked separately from the
+preparation window. The conservative default is at most one outstanding
+compiler request per reservation; preparation does not itself dispatch a job.
+A micro-target may be the next lemma, a source cutout, import/type alignment,
+an explicit adapter, a composition wrapper, or an audit surface.
+
+1. Submit one explicit authorized request with immutable source and dependency
+   pins; retain request ID, run ID when available, exact source/overlay digest
+   and target.
+2. Select up to three useful preparation targets from the recorded B-Tier
+   chain, recording dependencies and intended signatures.
+3. While the request is pending, prepare source and inspect declarations.
+   Between preparation steps, poll the same request via the authorized relay.
+   Avoid idle tight polling or duplicate submissions. Do not modify the
+   submitted payload or its identity while it is running.
+4. On matching result, reconcile diagnostics, Last-Good state and prepared
+   targets. Promote only the evidence level actually supported. On failure,
+   repair the blocked obligation and invalidate or recheck dependent drafts.
+5. Replenish completed or blocked targets within the three-target limit and
+   submit the next admissible fragment through an explicitly authorized request.
+
+When a preparation depends on the pending or unresolved result, label it
+PREPARED_CONDITIONAL or BLOCKED, with the exact missing obligation. It may
+be drafted against an explicit hypothesis, but must not be presented as an
+established derivation, compiled by hiding a premise, or promoted as verified.
+Preserve the B-tier first-obstruction stop rule for actual derivations.
+Static preparation of later material does not close that obstruction.
+
+## State and recovery
+
+For each preparation target retain an ID, exact intended proposition or
+declaration, dependencies, status and candidate reference. Retain the in-flight
+request identity separately, with the last observed state and evidence.
+An unavailable result is not PASS. Reconcile the exact request before
+retrying; do not create duplicate jobs merely because the response is delayed.
+If the active interaction ends, retain the recoverable state and resume
+polling on a later interaction, unless separately authorized automation
+exists. A persistent Netcup job may continue without an active GPT; this
+does not imply GPT is running in the background.
+
+The template at templates/LEANER_MICRO_STATE.json is illustrative, not an
+occupation registry or a live reservation. No mode or target selection
+authorizes compilation, publication or evidence promotion independently of
+the existing request and certification contracts.
+
+Local Lean, Lake and kernel audits remain forbidden. GitHub Actions remain
+transport and publication only. All Lean execution is on the independent
+authorized Netcup service. This protocol defines agent behavior; it does
+not deploy the eight-Leaner pool, overlay transport or a new poller.

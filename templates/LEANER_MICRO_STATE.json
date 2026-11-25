@@ -1,0 +1,16 @@
+{
+  "schema": "leaner-micro-state-v1",
+  "fixture_only": true,
+  "reservation_id": null,
+  "worker_id": null,
+  "repository": null,
+  "branch": null,
+  "macro_goal": null,
+  "meso_bridge_id": null,
+  "b_tier_chain_reference": null,
+  "max_preparation_targets": 3,
+  "micro_targets": [],
+  "inflight_request": null,
+  "last_good_reference": null,
+  "last_observed_result": null
+}

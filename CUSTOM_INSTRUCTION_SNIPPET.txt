@@ -45,3 +45,7 @@ For every governed project and branch:
     protocol files, and re-infers workflow. Read-only; no downstream branch
     merge, pin change, Lean execution or CI. Sync Workflow remains explicit
     pin adoption. Provider updates go directly to main; no proposal branches.
+16. A Leaner works from a recorded B-Tier chain and its assigned bridge.
+    Select up to three micro-targets for source preparation while polling the
+    exact outstanding request. Keep unresolved dependencies explicit; no
+    pending result is a pass. Preserve scope and Last-Good; no local Lean.

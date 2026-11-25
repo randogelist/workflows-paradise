@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "1.2.1",
+    "version": "1.2.2",
     "status": "ACTIVE",
     "role": "WORKFLOW_AUTHORITY"
   },
@@ -92,7 +92,19 @@
       "changes_project_branch": false,
       "promotes_evidence": false
     },
-    "provider_branch_policy": "MAIN_ONLY"
+    "provider_branch_policy": "MAIN_ONLY",
+    "leaner_micro_work": {
+      "requires_b_tier_chain": true,
+      "requires_authorized_meso_bridge": true,
+      "selection": "AGENT_AUTONOMOUS_WITHIN_MESO",
+      "max_preparation_targets": 3,
+      "default_max_inflight_compiler_requests_per_reservation": 1,
+      "inflight_tracked_separately": true,
+      "conditional_preparation_promotes_evidence": false,
+      "background_agent_execution_implied": false,
+      "protocol": "provider/LEANER_MICRO_PROTOCOL.md",
+      "state_template": "templates/LEANER_MICRO_STATE.json"
+    }
   },
   "status_lattice": [
     "SOURCE_CANDIDATE",

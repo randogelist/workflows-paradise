@@ -43,6 +43,10 @@ It cannot substitute a work receipt for final evidence. Both relays are
 distinct from the final publication command. No routine source-edit push
 may implicitly request compilation; explicit scoped requests are required.
 
+## Micro-target preparation during polling
+
+Every Leaner works from a recorded B-Tier derived chain within its assigned mesoscopic bridge. The agent chooses a rolling set of at most three microscopic preparation targets. While one Netcup request is pending, the agent may prepare independent or explicitly dependency-blocked subsequent source fragments, inspect declarations, and plan composition; it polls the exact request between useful preparation steps. No pending result is assumed verified. Preserve immutable submitted source, Last-Good state, exact scope and the first-obstruction rule. See [Leaner micro-target protocol](LEANER_MICRO_PROTOCOL.md).
+
 ## Work pass
 
 A work pass may use warm mutable state and Last-Good caches. It cannot certify closure.

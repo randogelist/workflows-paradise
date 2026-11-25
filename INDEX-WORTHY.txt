@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.2.1
+  version: 1.2.2
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -56,6 +56,15 @@ WORKFLOWS-PARADISE INDEX
   no available reservation: A-Tier unaccessible with actual cause
   Paper Mode: preprint-style presentation, no evidence or goal change
   protocol: provider/MODE_PROTOCOL.md
+
+[LEANER-MICRO-WORK]
+  base: recorded B-Tier chain + authorized mesoscopic bridge
+  preparation window: up to 3 agent-selected micro-targets
+  default in-flight compiler requests: 1 per reservation (separate from window)
+  pending: prepare source, inspect declarations, poll exact request, reconcile
+  conditional preparation: explicit obligations, no promotion
+  protocol: provider/LEANER_MICRO_PROTOCOL.md
+  state template: templates/LEANER_MICRO_STATE.json
 
 [RESPONSE-HEADER]
   Branch: actual branch or none

@@ -44,6 +44,10 @@ does not itself register a worker or call CI. No local Lean, Lake, or kernel
 audit; no GitHub job or child process runs Lean/Lake. Unavailable verification
 retains the candidate and reports obstruction; no evidence promotion.
 
+## A-Tier micro-target scheduling
+
+Every Leaner works from a recorded B-Tier derived chain within its assigned mesoscopic bridge. The agent chooses a rolling set of at most three microscopic preparation targets. While one Netcup request is pending, the agent may prepare independent or explicitly dependency-blocked subsequent source fragments, inspect declarations, and plan composition; it polls the exact request between useful preparation steps. No pending result is assumed verified. Preserve immutable submitted source, Last-Good state, exact scope and the first-obstruction rule. See [Leaner micro-target protocol](LEANER_MICRO_PROTOCOL.md).
+
 ## Parse and Compile
 
 Preserve the established commands and ordered buffer. `parse` saves the

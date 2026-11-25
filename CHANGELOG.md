@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2 — Leaner micro-target preparation window
+
+Requires a recorded B-Tier chain for Leaner work and permits a rolling window of up to three agent-selected preparation targets while an immutable compiler request is pending. Defines polling, conditional draft status and result reconciliation without changing scope, evidence rules or runtime deployment.
+
 ## 1.2.1 — Sync Main correction and single provider branch
 
 Redefines Sync Main as a read-only exact snapshot refresh of the canonical workflow provider for workflow re-inference, distinct from Sync Workflow adoption and downstream integration. Formalizes the user-requested main-only provider branch policy. No evidence, project goals, compiler deployment or downstream pins are changed.

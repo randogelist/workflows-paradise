@@ -10,7 +10,7 @@ It defines the architecture that downstream repositories and branches follow. It
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.2.1` |
+| Provider version | `1.2.2` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |
@@ -103,7 +103,7 @@ with an exact pin:
   "repository": "randogelist/workflows-paradise",
   "branch": "main",
   "commit": "<40-hex-provider-commit>",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "sync_status": "PINNED"
 }
 ```
@@ -164,6 +164,10 @@ ACTIVE_SCOPE := MESO
 ```
 
 Changing a local target does not change the project goal. Initializing, compiling a buffer, updating a micro-step, or synchronizing this provider does not change the project goal.
+
+### Leaner micro-target preparation
+
+Every Leaner works from a recorded B-Tier derived chain within its assigned mesoscopic bridge. The agent chooses a rolling set of at most three microscopic preparation targets. While one Netcup request is pending, the agent may prepare independent or explicitly dependency-blocked subsequent source fragments, inspect declarations, and plan composition; it polls the exact request between useful preparation steps. No pending result is assumed verified. Preserve immutable submitted source, Last-Good state, exact scope and the first-obstruction rule. See [Leaner micro-target protocol](provider/LEANER_MICRO_PROTOCOL.md).
 
 ---
 
