@@ -1099,3 +1099,8 @@ Mathlib cache on Netcup only. G1 fresh Lake, G2 precomputed paths in fresh
 container, G3 resident container. Explicit operator build, CI read-only
 receipt observation. Default Mathlib-free library and existing pins remain
 unchanged; no production admission or proof promotion.
+
+Mathlib performance revision 2: explicit non-root Dockerfile permission
+gates, separate v2 build unit and root-owned non-secret observation
+path /var/lib/spinal-mathlib-observations. The initial permission-failed release remains intact;
+new build/measurements are NOT_VERIFIED.

@@ -73,3 +73,26 @@ are serialized. Cleanup time is excluded from successful fresh-run
 latency samples. A resident exec timeout aborts and cleans up the test
 container instead of measuring overlapping work. A STATIC_CHECK event
 validates syntax only; STATUS reads actual host receipts.
+
+## Revision 2: permission repair and independent observation directory
+
+The first operator-approved run at 0f32b64bd226b0d86aa99b72c4bf867c606960d5
+failed during Docker build before hydration (reported by operator):
+`provision.sh: Permission denied`, exit 126. The tools layer succeeded.
+Keep that failed release, unit and receipt intact. The new Dockerfile
+explicitly precreates root-owned readable/traversable script directories,
+reasserts file and directory modes after COPY, and tests access as
+UID/GID 10000 before hydration and before runtime readiness. The base
+image, compiler, Mathlib/dependency pins and three benchmark generations
+are unchanged. Cache hydration must still pass on Netcup.
+
+The new installer installs a separate spinal-mathlib-perf-v2@REV.service
+and writes only non-secret root-owned status, progress and result receipts
+under /var/lib/spinal-mathlib-observations/REV (0755 directories, 0644 receipts).
+Private logs and existing SPINAL permissions remain unchanged. No ACL
+package, parent permission relaxation, old unit modification or restart.
+The v2 observer checks this dedicated path and validates exact revision
+and result digest; the historical v1 revision retains its old location.
+The root bootstrap checks runner traversal before starting the new job.
+Actual Docker failure hints are fixed sanitized categories, never raw logs.
+No compilation in CI, no local Lean, no source-rebuild fallback.

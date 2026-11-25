@@ -32,7 +32,7 @@ for row in read(pathlib.Path("/root")/(stage.name+".git-tree.txt")).decode("asci
     m=re.fullmatch(r"100(?:644|755) blob ([0-9a-f]{40})\t([A-Za-z0-9_./+@-]+)",row)
     need(m is not None and m.group(2) not in manifest,"INVALID_GIT_TREE")
     manifest[m.group(2)]=m.group(1)
-files=("Dockerfile","profile-lock.json","provision.sh","direct-lean.sh","ProbeNarrow.lean","ProbeFull.lean","run.py","spinal-mathlib-perf@.service")
+files=("Dockerfile","profile-lock.json","provision.sh","direct-lean.sh","ProbeNarrow.lean","ProbeFull.lean","run.py","spinal-mathlib-perf-v2@.service")
 payload={}
 for n in files:
     b=read(stage/prefix/n)
@@ -46,19 +46,26 @@ need(not release.exists() and not release.is_symlink(),"EXISTING_PROFILE_RELEASE
 release.mkdir(mode=0o700)
 for n,b in payload.items(): write(release/n,b)
 state=pathlib.Path("/var/lib/spinal/mathlib-perf")
-directory(state,0o755); os.chmod(state,0o755)
-directory(state/"private",0o700); directory(state/"observations",0o755); os.chmod(state/"observations",0o755)
-directory(state/"private"/rev,0o700); directory(state/"observations"/rev,0o755); os.chmod(state/"observations"/rev,0o755)
-unit=pathlib.Path("/etc/systemd/system/spinal-mathlib-perf@.service")
-if unit.exists() or unit.is_symlink(): need(read(unit)==payload["spinal-mathlib-perf@.service"],"EXISTING_PROFILE_UNIT_CONFLICT")
-else: write(unit,payload["spinal-mathlib-perf@.service"],0o644)
+# Keep private logs behind the existing SPINAL root. Publish only non-secret receipts.
+directory(state,0o755)
+directory(state/"private",0o700); directory(state/"private"/rev,0o700)
+observations=pathlib.Path("/var/lib/spinal-mathlib-observations")
+directory(observations,0o755)
+os.chmod(observations,0o755)
+directory(observations/rev,0o755)
+os.chmod(observations/rev,0o755)
+unit=pathlib.Path("/etc/systemd/system/spinal-mathlib-perf-v2@.service")
+if unit.exists() or unit.is_symlink(): need(read(unit)==payload["spinal-mathlib-perf-v2@.service"],"EXISTING_PROFILE_UNIT_CONFLICT")
+else: write(unit,payload["spinal-mathlib-perf-v2@.service"],0o644)
 print("MATHLIB_PROFILE_RELEASE_APPROVED="+rev)
 PY
 bash -n "$base/provision.sh"
 sh -n "$base/direct-lean.sh"
-systemd-analyze verify /etc/systemd/system/spinal-mathlib-perf@.service
+systemd-analyze verify /etc/systemd/system/spinal-mathlib-perf-v2@.service
 systemctl daemon-reload
-systemctl start --no-block "spinal-mathlib-perf@$rev.service"
+runuser -u spinal-runner -- test -x "/var/lib/spinal-mathlib-observations/$rev"
+echo MATHLIB_OBSERVATION_TRAVERSAL_PASS
+systemctl start --no-block "spinal-mathlib-perf-v2@$rev.service"
 echo MATHLIB_PROFILE_BUILD_REQUEST_ACCEPTED
 echo COMPILER_ADMISSION=DISABLED
 echo PROOF_EVIDENCE=NONE

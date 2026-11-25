@@ -1,0 +1,27 @@
+[Unit]
+Description=SPINAL pinned Mathlib 4.33.0 cache image and startup benchmark v2 (%i)
+After=docker.service
+Requires=docker.service
+ConditionPathExists=/run/docker.sock
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=root
+Group=root
+ExecStart=/usr/bin/python3 -I /opt/spinal/mathlib-perf/releases/%i/run.py %i
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/spinal/mathlib-perf /var/lib/spinal-mathlib-observations /var/lib/spinal/docker-adapter/docker-config
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+TimeoutStartSec=7200
+MemoryMax=2G
+TasksMax=128

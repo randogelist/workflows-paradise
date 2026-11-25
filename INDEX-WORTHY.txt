@@ -393,3 +393,6 @@ WORKFLOWS-PARADISE INDEX
   separate opt-in pinned cache profile, G1/G2/G3 measured Netcup startup; CI observer only
   protocol: provider/LEANER_MATHLIB_433_FAST_START.md; source: ops/netcup-mathlib-perf/
   default Mathlib-free profile unchanged; no admission or proof evidence
+
+[MATHLIB_PERF_V2_PERMISSION_REPAIR]
+  first build failed before hydration (exit 126); repair directory permissions and isolate observations; no runtime claim

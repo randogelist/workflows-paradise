@@ -10,9 +10,12 @@ assert os.getuid()!=0 and os.uname().nodename.split(".")[0]=="v22026073761014778
 if event["mode"]=="STATIC_CHECK":
     print(json.dumps({"status":"MATHLIB_PERF_SOURCE_STATIC_PASS","revision":rev,"proof_evidence":False,"compiler_admission":False}))
     sys.exit(0)
-root=pathlib.Path("/var/lib/spinal/mathlib-perf/observations")/rev
+root=pathlib.Path("/var/lib/spinal-mathlib-observations")/rev
+# Historical installed v1 is never rewritten or inferred to have v2 receipts.
+if rev=="0f32b64bd226b0d86aa99b72c4bf867c606960d5":
+    root=pathlib.Path("/var/lib/spinal/mathlib-perf/observations")/rev
 def read(n):
-    for d in (root,root.parent,root.parent.parent):
+    for d in (root,root.parent):
         s=d.lstat(); assert stat.S_ISDIR(s.st_mode) and s.st_uid==0 and not s.st_mode&0o022
     q=root/n;s=q.lstat();assert stat.S_ISREG(s.st_mode) and s.st_uid==0 and not s.st_mode&0o022 and s.st_size<=2*1024*1024
     return q.read_bytes()
@@ -34,7 +37,7 @@ except OSError as e:
                                "OBSERVATION_IO_ERROR",
                       "proof_evidence":False,"compiler_admission":False},sort_keys=True))
     # Identify the first inaccessible path without opening any private file.
-    for q in (pathlib.Path("/var/lib/spinal"),root.parent.parent,root.parent,root,root/"status.json"):
+    for q in (root.parent.parent,root.parent,root,root/"status.json"):
         try:
             st=q.lstat()
             print(json.dumps({"path":str(q),"uid":st.st_uid,

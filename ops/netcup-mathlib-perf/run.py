@@ -183,9 +183,9 @@ def main():
     need(len(sys.argv)==2 and re.fullmatch(r"[0-9a-f]{40}",sys.argv[1]),"EXACT_REVISION_REQUIRED")
     REV=sys.argv[1]
     release=RELEASES/REV
-    OBS=ROOT/"observations"/REV
+    OBS=Path("/var/lib/spinal-mathlib-observations")/REV
     PRIVATE=ROOT/"private"/REV
-    for p in (release,OBS,PRIVATE,ROOT/"private"): secure_dir(p)
+    for p in (release,OBS.parent,OBS,PRIVATE,ROOT/"private"): secure_dir(p)
     # Retained until process exit, serializes all profile revisions.
     experiment_fd=os.open(ROOT/"private"/"experiment.lock",os.O_RDWR|os.O_CREAT|os.O_NOFOLLOW,0o600)
     st=os.fstat(experiment_fd)
@@ -216,12 +216,33 @@ def main():
     start=time.perf_counter_ns()
     # Build context is the installed, reviewed, fixed file set only.
     with LOG.open("ab") as f:
-        p=subprocess.run(DOCKER+["build","--platform","linux/amd64","--pull=false","--network","default",
+        p=subprocess.run(DOCKER+["build","--progress=plain","--platform","linux/amd64","--pull=false","--network","default",
               "--build-arg","BASE_IMAGE="+lock["base_image_tag"],"--label","org.spinal.perf-revision="+REV,
               "--label","org.spinal.mathlib-commit="+lock["mathlib_commit"],
               "--label","org.spinal.base-image-id="+lock["base_image_id"],
               "--tag",tag,str(release)],env=ENV,stdin=subprocess.DEVNULL,stdout=f,stderr=subprocess.STDOUT,timeout=5400)
-    need(p.returncode==0,"MATHLIB_CACHE_IMAGE_BUILD_FAILED")
+    if p.returncode!=0:
+        # Public diagnostics contain only fixed categories, never raw private logs.
+        with LOG.open("rb") as f:
+            f.seek(max(0,LOG.stat().st_size-131072))
+            tail=f.read().lower()
+        hint="REVIEW_PRIVATE_BUILD_LOG"
+        for marker,category in (
+            (b"provision.sh: permission denied","PROVISION_SCRIPT_PERMISSION_DENIED"),
+            (b"mathlib_root_cache_missing","MATHLIB_ROOT_CACHE_MISSING"),
+            (b"dependency_revision_mismatch","DEPENDENCY_REVISION_MISMATCH"),
+            (b"no space left on device","DOCKER_STORAGE_EXHAUSTED"),
+            (b"could not resolve host","UPSTREAM_DNS_FAILURE"),
+            (b"connection timed out","UPSTREAM_CONNECTION_TIMEOUT"),
+            (b"unexpected_lean_path","UNEXPECTED_LEAN_PATH"),
+        ):
+            if marker in tail:
+                hint=category
+                break
+        status("BLOCKED",obstruction="MATHLIB_CACHE_IMAGE_BUILD_FAILED",
+               failed_stage="HYDRATING_PRECOMPILED_MATHLIB",
+               docker_build_exit_code=p.returncode,build_failure_hint=hint)
+        raise RuntimeError("MATHLIB_CACHE_IMAGE_BUILD_FAILED")
     build_ms=round((time.perf_counter_ns()-start)/1e6,3)
     x=inspect(tag); image=x["Id"]
     labels=x["Config"].get("Labels") or {}
@@ -262,7 +283,7 @@ if __name__=="__main__":
     except Exception as e:
         reason=str(e) if isinstance(e,RuntimeError) else "HOST_BUILD_OR_BENCHMARK_FAILED_RECONCILE"
         if not re.fullmatch(r"[A-Z0-9_]{3,100}",reason): reason="HOST_BUILD_OR_BENCHMARK_FAILED_RECONCILE"
-        if OBS is not None and OBS.is_dir():
+        if OBS is not None and OBS.is_dir() and STAGE!="BLOCKED":
             previous=STAGE
             status("BLOCKED",obstruction=reason,failed_stage=previous)
         print(reason,flush=True)

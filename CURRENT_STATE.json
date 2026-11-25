@@ -792,7 +792,7 @@
       "mathlib_commit": "db584cd6d46c92f209a44c0f1c829460d327499d",
       "base_image_id": "sha256:3fc233b25c67dfe398deec1a216578207735a5c4dbb0b218a53cfe4beb6b0159",
       "operator_switch": "-BuildMathlibProfile",
-      "build_service": "spinal-mathlib-perf@REV.service",
+      "build_service": "spinal-mathlib-perf-v2@REV.service",
       "observer_workflow": ".github/workflows/netcup-mathlib-perf-observe.yml",
       "generations": [
         "G1_LAKE_FRESH",
@@ -809,7 +809,20 @@
       "source_rebuild_fallback": false,
       "compiler_admission": false,
       "deployment": "NOT_VERIFIED",
-      "proof_evidence": false
+      "proof_evidence": false,
+      "observation_root": "/var/lib/spinal-mathlib-observations",
+      "permission_repair": {
+        "previous_revision": "0f32b64bd226b0d86aa99b72c4bf867c606960d5",
+        "previous_obstruction": "PROVISION_SCRIPT_PERMISSION_DENIED_EXIT_126",
+        "previous_observation": "USER_SUPPLIED_NETCUP_LOG",
+        "directory_modes": "0755",
+        "script_modes": "0644",
+        "unprivileged_access_preflight": true,
+        "old_failed_release_preserved": true,
+        "private_spinal_parent_unchanged": true,
+        "acl_required": false,
+        "runtime": "NOT_VERIFIED"
+      }
     }
   },
   "status_lattice": [
