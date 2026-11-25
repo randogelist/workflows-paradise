@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mode-bound certified branch unconditional flag",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "profile",
+    "unconditional_flag",
+    "evidence_status",
+    "project_repository",
+    "assigned_branch",
+    "provider_commit",
+    "closure_id",
+    "trigger_request_id",
+    "trigger_request_sha256",
+    "contract_sha256",
+    "lease_sha256",
+    "generation",
+    "workspace_epoch",
+    "source_commit",
+    "source_tree",
+    "source_inventory_sha256",
+    "canonical_identity_id",
+    "canonical_type_sha256",
+    "target_endpoint_sha256",
+    "foundation_sha256",
+    "environment_lock_sha256",
+    "library_lock_sha256",
+    "axiom_policy_sha256",
+    "final_receipt_sha256",
+    "bundle_sha256",
+    "bundle_bytes",
+    "publication_reference",
+    "publication_readback_receipt_sha256",
+    "registry_index_sha256",
+    "registry_catalog_sha256",
+    "registry_catalog_revision",
+    "construction_mode"
+  ],
+  "properties": {
+    "schema": {
+      "const": "spinal-construction-unconditional-flag-v2"
+    },
+    "profile": {
+      "const": "NATIVE_MODE_BOUND_AUTO_CLOSE"
+    },
+    "unconditional_flag": {
+      "const": true
+    },
+    "evidence_status": {
+      "const": "FROZEN_UNCONDITIONAL"
+    },
+    "bridge_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project_repository": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assigned_branch": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "closure_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "trigger_request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "trigger_request_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "contract_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "lease_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "workspace_epoch": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "source_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "source_tree": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "source_inventory_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "canonical_identity_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "canonical_type_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_endpoint_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "target_endpoint_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "foundation_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "environment_lock_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "library_lock_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "axiom_policy_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "final_receipt_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "bundle_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "bundle_bytes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "publication_reference": {
+      "type": "string",
+      "minLength": 1
+    },
+    "publication_readback_receipt_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "registry_index_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "registry_catalog_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "registry_catalog_revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "construction_mode": {
+      "enum": [
+        "BRIDGE",
+        "ROOT"
+      ]
+    },
+    "root_id": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "construction_mode": {
+          "const": "BRIDGE"
+        }
+      },
+      "required": [
+        "bridge_id",
+        "source_endpoint_sha256"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "root_id"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "properties": {
+        "construction_mode": {
+          "const": "ROOT"
+        }
+      },
+      "required": [
+        "root_id"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "bridge_id"
+            ]
+          },
+          {
+            "required": [
+              "source_endpoint_sha256"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

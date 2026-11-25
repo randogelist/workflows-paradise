@@ -1,0 +1,317 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mode-bound Netcup Mathlib-free library final pass receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "receipt_id",
+    "closure_id",
+    "trigger_request_id",
+    "trigger_request_sha256",
+    "principal_id",
+    "worker_id",
+    "profile",
+    "toolchain",
+    "mathlib_free",
+    "contract_sha256",
+    "lease_sha256",
+    "generation",
+    "workspace_epoch",
+    "provider_commit",
+    "foundation_sha256",
+    "compiler_build_sha256",
+    "environment_lock_sha256",
+    "library_lock_sha256",
+    "canonical_type_sha256",
+    "axiom_policy_sha256",
+    "source_inventory_sha256",
+    "repository",
+    "branch",
+    "source_commit",
+    "source_tree",
+    "remote_source_readback_verified",
+    "declaration",
+    "axioms",
+    "dependency_packages_in_order",
+    "profile_build_receipt_sha256",
+    "profile_timing_sha256",
+    "final_build_receipt_sha256",
+    "final_timing_sha256",
+    "exact_type_audit_sha256",
+    "transitive_axiom_audit_sha256",
+    "serialized_proof_audit_sha256",
+    "full_import_inventory_sha256",
+    "manifest_sha256",
+    "bundle_sha256",
+    "bundle_bytes",
+    "result",
+    "construction_mode"
+  ],
+  "properties": {
+    "schema": {
+      "const": "netcup-construction-final-pass-receipt-v2"
+    },
+    "receipt_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "closure_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "trigger_request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "trigger_request_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "principal_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "worker_id": {
+      "type": "string",
+      "pattern": "^Leaner_0[1-8]$"
+    },
+    "profile": {
+      "const": "NATIVE_MODE_BOUND_AUTO_CLOSE"
+    },
+    "toolchain": {
+      "const": "leanprover/lean4:v4.33.0"
+    },
+    "mathlib_free": {
+      "const": true
+    },
+    "contract_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "lease_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "workspace_epoch": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "provider_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "foundation_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "compiler_build_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "environment_lock_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "library_lock_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "canonical_type_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "axiom_policy_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_inventory_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "repository": {
+      "type": "string",
+      "minLength": 1
+    },
+    "branch": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "source_tree": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "remote_source_readback_verified": {
+      "const": true
+    },
+    "declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonical_id",
+        "qualified_name",
+        "module",
+        "kind",
+        "exact_type_display",
+        "type_sha256",
+        "target_endpoint_sha256",
+        "premise_contract_sha256"
+      ],
+      "properties": {
+        "canonical_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "qualified_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "module": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "UNCONDITIONAL_BRIDGE",
+            "UNCONDITIONAL_THEOREM"
+          ]
+        },
+        "exact_type_display": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_endpoint_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "target_endpoint_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "premise_contract_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "axioms": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "dependency_packages_in_order": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "uniqueItems": true
+    },
+    "profile_build_receipt_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "profile_timing_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "final_build_receipt_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "final_timing_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "exact_type_audit_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "transitive_axiom_audit_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "serialized_proof_audit_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "full_import_inventory_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "bundle_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "bundle_bytes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "result": {
+      "const": "PASS"
+    },
+    "construction_mode": {
+      "enum": [
+        "BRIDGE",
+        "ROOT"
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "construction_mode": {
+          "const": "BRIDGE"
+        },
+        "declaration": {
+          "properties": {
+            "kind": {
+              "const": "UNCONDITIONAL_BRIDGE"
+            }
+          },
+          "required": [
+            "source_endpoint_sha256"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "construction_mode": {
+          "const": "ROOT"
+        },
+        "declaration": {
+          "properties": {
+            "kind": {
+              "const": "UNCONDITIONAL_THEOREM"
+            }
+          },
+          "not": {
+            "required": [
+              "source_endpoint_sha256"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

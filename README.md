@@ -1104,3 +1104,8 @@ Mathlib performance revision 2: explicit non-root Dockerfile permission
 gates, separate v2 build unit and root-owned non-secret observation
 path /var/lib/spinal-mathlib-observations. The initial permission-failed release remains intact;
 new build/measurements are NOT_VERIFIED.
+
+
+## Construction modes (v6 API candidate)
+
+NOTE-0001 requests Bridge and Root construction. See [mode-bound protocol candidate](provider/LEANER_CONSTRUCTION_MODES.md) and [native v6 candidate](ops/netcup-native-api/candidate-v6/README.md). Existing pins and deployed API unchanged; manager and runtime NOT_VERIFIED. No profile release or evidence promotion.

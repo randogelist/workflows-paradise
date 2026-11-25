@@ -396,3 +396,10 @@ WORKFLOWS-PARADISE INDEX
 
 [MATHLIB_PERF_V2_PERMISSION_REPAIR]
   first build failed before hydration (exit 126); repair directory permissions and isolate observations; no runtime claim
+
+
+[LEANER_CONSTRUCTION_MODES_CANDIDATE]
+  NOTE-0001; BRIDGE(A -> B) | ROOT(R); exact mode-bound assignment and separate terminal scopes
+  protocol: provider/LEANER_CONSTRUCTION_MODES.md; API: ops/netcup-native-api/candidate-v6/
+  five route paths; v6 schemas and distinct IPC; prepared only, manager/runtime NOT_VERIFIED
+  no automatic adoption, proof/evidence promotion or Spine seal

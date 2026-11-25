@@ -1,0 +1,322 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mode-bound immutable Leaner target assignment",
+  "description": "Content-addressed registration input; schema validity is not independent manager authorization or mathematical evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "profile",
+    "provider_commit",
+    "worker_id",
+    "authorized_principal",
+    "github_destination",
+    "target_endpoint",
+    "exact_elaborated_type_sha256",
+    "premise_contract_sha256",
+    "allowed_axiom_policy_sha256",
+    "b_tier_derivation_sha256",
+    "layout_contract_sha256",
+    "baseline_source_inventory_sha256",
+    "foundation_sha256",
+    "environment_lock_sha256",
+    "library_baseline_lock_sha256",
+    "authorized_supply_policy_sha256",
+    "toolchain",
+    "mathlib_free_required",
+    "automatic_close",
+    "gpt_commit_required",
+    "annotation_interval_seconds",
+    "construction_mode"
+  ],
+  "properties": {
+    "schema": {
+      "const": "spinal-construction-assignment-v2"
+    },
+    "profile": {
+      "const": "NATIVE_MODE_BOUND_AUTO_CLOSE"
+    },
+    "provider_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "worker_id": {
+      "enum": [
+        "Leaner_01",
+        "Leaner_02",
+        "Leaner_03",
+        "Leaner_04",
+        "Leaner_05",
+        "Leaner_06",
+        "Leaner_07",
+        "Leaner_08"
+      ]
+    },
+    "authorized_principal": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,95}$"
+    },
+    "bridge_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,95}$"
+    },
+    "github_destination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "repository_id",
+        "branch",
+        "expected_branch_head",
+        "baseline_tree",
+        "authorized_proof_paths",
+        "authorized_flag_path",
+        "artifact_destination"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+        },
+        "repository_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "expected_branch_head": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "baseline_tree": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "authorized_proof_paths": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "pattern": "^[A-Za-z0-9_.+@/-]+$"
+          }
+        },
+        "authorized_flag_path": {
+          "const": ".spinal/UNCONDITIONAL.json"
+        },
+        "artifact_destination": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "repository",
+            "release_id",
+            "visibility_scope"
+          ],
+          "properties": {
+            "repository": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+            },
+            "release_id": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            },
+            "visibility_scope": {
+              "enum": [
+                "PUBLIC",
+                "PRIVATE_APPROVED_SCOPE"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "source_endpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "declaration",
+        "canonical_identity_sha256",
+        "dependency_lock_sha256"
+      ],
+      "properties": {
+        "declaration": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "canonical_identity_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "dependency_lock_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "target_endpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "declaration",
+        "canonical_identity_sha256",
+        "dependency_lock_sha256"
+      ],
+      "properties": {
+        "declaration": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "canonical_identity_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "dependency_lock_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "designated_bridge_declaration": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "exact_elaborated_type_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "premise_contract_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "allowed_axiom_policy_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "b_tier_derivation_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "layout_contract_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "baseline_source_inventory_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "foundation_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "environment_lock_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "library_baseline_lock_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "authorized_supply_policy_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "toolchain": {
+      "const": "leanprover/lean4:v4.33.0"
+    },
+    "mathlib_free_required": {
+      "const": true
+    },
+    "automatic_close": {
+      "const": true
+    },
+    "gpt_commit_required": {
+      "const": false
+    },
+    "annotation_interval_seconds": {
+      "const": 30
+    },
+    "construction_mode": {
+      "enum": [
+        "BRIDGE",
+        "ROOT"
+      ]
+    },
+    "root_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,95}$"
+    },
+    "designated_root_declaration": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "construction_mode": {
+          "const": "BRIDGE"
+        }
+      },
+      "required": [
+        "bridge_id",
+        "source_endpoint",
+        "designated_bridge_declaration"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "root_id"
+            ]
+          },
+          {
+            "required": [
+              "designated_root_declaration"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "properties": {
+        "construction_mode": {
+          "const": "ROOT"
+        }
+      },
+      "required": [
+        "root_id",
+        "designated_root_declaration"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "bridge_id"
+            ]
+          },
+          {
+            "required": [
+              "source_endpoint"
+            ]
+          },
+          {
+            "required": [
+              "designated_bridge_declaration"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

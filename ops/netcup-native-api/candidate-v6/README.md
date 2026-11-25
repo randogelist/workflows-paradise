@@ -1,0 +1,3 @@
+# Native v6 construction-mode API candidate
+
+Candidate responding to NOTE-0001; see [protocol](../../../provider/LEANER_CONSTRUCTION_MODES.md). Existing v5 clients and exact pins unchanged. Five route paths; v6 request/status schemas and IPC v4 distinguish BRIDGE from ROOT, with separate candidate loopback 19439 and manager socket. Requested and active construction mode are explicit at reset, current mode on every request/status. Frontend checks shape/correlation, not proof evidence. Manager, assignment provisioner, detector, finalizer, authenticated evidence writer, operator deployment and verification are not supplied. Admission disabled; no fallback to v5 or local/CI Lean. No deployed v6 endpoint claimed.
