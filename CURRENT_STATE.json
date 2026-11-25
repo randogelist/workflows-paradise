@@ -385,7 +385,32 @@
         "certification_profile": "NATIVE_COMPILE_ONCE",
         "publication_authority": "NETCUP_TRUSTED_PUBLISHER"
       },
-      "legacy_ci_publication_unchanged": true
+      "legacy_ci_publication_unchanged": true,
+      "production_ingress_candidate": {
+        "schema": "spinal-native-feed-v3",
+        "path": "ops/netcup-native-api/candidate-v3/native_v3.py",
+        "openapi": "ops/netcup-native-api/candidate-v3/openapi.json",
+        "private_loopback_port": 19436,
+        "manager_socket": "/run/spinal/native-manager.sock",
+        "manager_peer_uid_check": true,
+        "frontend_peer_uid_check": true,
+        "independent_principal_credentials": true,
+        "operations": [
+          "COMPILE",
+          "LOAD_THEOREM",
+          "REGISTRY_QUERY",
+          "STATUS"
+        ],
+        "gpt_commit_required": false,
+        "inline_packet_limit_bytes": 524288,
+        "queue_owner": "AUTHORITATIVE_NETCUP_MANAGER",
+        "frontend_queue": false,
+        "backend_dispatch": "REQUIRED_NOT_IMPLEMENTED",
+        "legacy_smoke_unchanged": true,
+        "admission_enabled": false,
+        "deployment": "NOT_VERIFIED",
+        "evidence_promotion": false
+      }
     },
     "theorem_registry": {
       "protocol": "provider/THEOREM_REGISTRY_PROTOCOL.md",

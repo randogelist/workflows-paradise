@@ -1,0 +1,688 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SPINAL native v3 locked-implication API (candidate)",
+    "version": "3.0.0",
+    "description": "NOT DEPLOYED. Independent Netcup manager must authorize and execute. No GPT COMMIT."
+  },
+  "servers": [
+    {
+      "url": "https://randogelion.xyz"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/api/v1/feed": {
+      "post": {
+        "operationId": "feedLeaner",
+        "summary": "Submit typed request to assigned Leaner or query authorized registry",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Compile"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Load"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Query"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Matching manager-owned status; status is not independently proof evidence.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Matching manager-owned status; status is not independently proof evidence.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected or unavailable."
+          },
+          "401": {
+            "description": "Request rejected or unavailable."
+          },
+          "403": {
+            "description": "Request rejected or unavailable."
+          },
+          "404": {
+            "description": "Request rejected or unavailable."
+          },
+          "409": {
+            "description": "Request rejected or unavailable."
+          },
+          "413": {
+            "description": "Request rejected or unavailable."
+          },
+          "415": {
+            "description": "Request rejected or unavailable."
+          },
+          "429": {
+            "description": "Request rejected or unavailable."
+          },
+          "503": {
+            "description": "Manager unavailable or response unverified; reconcile same request ID."
+          }
+        },
+        "x-openai-isConsequential": true
+      }
+    },
+    "/api/v1/status/{request_id}": {
+      "get": {
+        "operationId": "pollLeaner",
+        "summary": "Read durable manager status and last 15 output lines",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,95}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching manager-owned status; status is not independently proof evidence.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected or unavailable."
+          },
+          "401": {
+            "description": "Request rejected or unavailable."
+          },
+          "403": {
+            "description": "Request rejected or unavailable."
+          },
+          "404": {
+            "description": "Request rejected or unavailable."
+          },
+          "409": {
+            "description": "Request rejected or unavailable."
+          },
+          "413": {
+            "description": "Request rejected or unavailable."
+          },
+          "415": {
+            "description": "Request rejected or unavailable."
+          },
+          "429": {
+            "description": "Request rejected or unavailable."
+          },
+          "503": {
+            "description": "Manager unavailable or response unverified; reconcile same request ID."
+          }
+        },
+        "x-openai-isConsequential": false
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Separate production lane credential, never a root password or smoke key."
+      }
+    },
+    "schemas": {
+      "Compile": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "request_id",
+          "worker_id",
+          "operation",
+          "contract_sha256",
+          "lease_sha256",
+          "generation",
+          "packet_sha256",
+          "packet"
+        ],
+        "properties": {
+          "schema": {
+            "const": "spinal-native-feed-v3"
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,95}$"
+          },
+          "worker_id": {
+            "type": "string",
+            "enum": [
+              "Leaner_01",
+              "Leaner_02",
+              "Leaner_03",
+              "Leaner_04",
+              "Leaner_05",
+              "Leaner_06",
+              "Leaner_07",
+              "Leaner_08"
+            ]
+          },
+          "operation": {
+            "const": "COMPILE"
+          },
+          "contract_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "lease_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "generation": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9223372036854776000
+          },
+          "packet_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "packet": {
+            "$ref": "#/components/schemas/CodePacket"
+          }
+        }
+      },
+      "Load": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "request_id",
+          "worker_id",
+          "operation",
+          "contract_sha256",
+          "lease_sha256",
+          "generation",
+          "expected_source_inventory_sha256",
+          "expected_registry_lock_sha256",
+          "catalog_sha256",
+          "selected_declaration_ids",
+          "expected_environment_lock_sha256"
+        ],
+        "properties": {
+          "schema": {
+            "const": "spinal-native-feed-v3"
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,95}$"
+          },
+          "worker_id": {
+            "type": "string",
+            "enum": [
+              "Leaner_01",
+              "Leaner_02",
+              "Leaner_03",
+              "Leaner_04",
+              "Leaner_05",
+              "Leaner_06",
+              "Leaner_07",
+              "Leaner_08"
+            ]
+          },
+          "operation": {
+            "const": "LOAD_THEOREM"
+          },
+          "contract_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "lease_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "generation": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9223372036854776000
+          },
+          "expected_source_inventory_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "expected_registry_lock_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "catalog_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "selected_declaration_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          "expected_environment_lock_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      },
+      "Query": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "request_id",
+          "worker_id",
+          "operation",
+          "query",
+          "max_results"
+        ],
+        "properties": {
+          "schema": {
+            "const": "spinal-native-feed-v3"
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,95}$"
+          },
+          "worker_id": {
+            "type": "string",
+            "enum": [
+              "Leaner_01",
+              "Leaner_02",
+              "Leaner_03",
+              "Leaner_04",
+              "Leaner_05",
+              "Leaner_06",
+              "Leaner_07",
+              "Leaner_08"
+            ]
+          },
+          "operation": {
+            "const": "REGISTRY_QUERY"
+          },
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "max_results": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        }
+      },
+      "CodePacket": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "request_id",
+          "lease_sha256",
+          "base_inventory_sha256",
+          "resulting_inventory_sha256",
+          "environment_lock_sha256",
+          "toolchain",
+          "dependency_mode",
+          "files",
+          "cmd"
+        ],
+        "properties": {
+          "schema": {
+            "const": "spinal-code-packet-v1"
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,95}$"
+          },
+          "lease_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "base_inventory_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "resulting_inventory_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "environment_lock_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "toolchain": {
+            "type": "string"
+          },
+          "dependency_mode": {
+            "const": "CACHE_ONLY"
+          },
+          "files": {
+            "type": "array",
+            "maxItems": 256,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "action",
+                "prior_sha256",
+                "new_sha256",
+                "code"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "action": {
+                  "enum": [
+                    "add",
+                    "replace",
+                    "delete"
+                  ]
+                },
+                "prior_sha256": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "new_sha256": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "cmd": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "operation",
+              "modules"
+            ],
+            "properties": {
+              "operation": {
+                "enum": [
+                  "CHECK",
+                  "BUILD",
+                  "NATIVE"
+                ]
+              },
+              "modules": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 20,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Status": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "request_id",
+          "worker_id",
+          "operation",
+          "request_sha256",
+          "contract_sha256",
+          "lease_sha256",
+          "generation",
+          "status",
+          "stage",
+          "sequence",
+          "last_output_lines",
+          "release_state",
+          "closure",
+          "data",
+          "observed_at_utc",
+          "total_output_lines",
+          "earlier_lines_omitted"
+        ],
+        "properties": {
+          "schema": {
+            "const": "spinal-native-status-v3"
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,95}$"
+          },
+          "worker_id": {
+            "type": "string",
+            "enum": [
+              "Leaner_01",
+              "Leaner_02",
+              "Leaner_03",
+              "Leaner_04",
+              "Leaner_05",
+              "Leaner_06",
+              "Leaner_07",
+              "Leaner_08"
+            ]
+          },
+          "operation": {
+            "enum": [
+              "COMPILE",
+              "LOAD_THEOREM",
+              "REGISTRY_QUERY"
+            ]
+          },
+          "request_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "contract_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lease_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "generation": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "status": {
+            "enum": [
+              "RECEIVED",
+              "QUEUED",
+              "RUNNING",
+              "NETCUP_WORK_PASS",
+              "WORK_FAILED",
+              "CLOSING",
+              "BRIDGE-CLOSED",
+              "COMPLETE",
+              "FAILED_RETAINED",
+              "BLOCKED",
+              "INTERRUPTED"
+            ]
+          },
+          "stage": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "last_output_lines": {
+            "type": "array",
+            "maxItems": 15,
+            "items": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          "release_state": {
+            "enum": [
+              "NOT_APPLICABLE",
+              "HELD",
+              "RELEASE_PENDING",
+              "RELEASED"
+            ]
+          },
+          "closure": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "source_commit",
+                  "source_tree",
+                  "final_receipt_sha256",
+                  "bundle_sha256",
+                  "bundle_bytes",
+                  "publication_reference",
+                  "registry_index_sha256",
+                  "final_status",
+                  "publication_status",
+                  "bridge_status"
+                ],
+                "properties": {
+                  "source_commit": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{40}$"
+                  },
+                  "source_tree": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{40}$"
+                  },
+                  "final_receipt_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "bundle_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "bundle_bytes": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "publication_reference": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512
+                  },
+                  "registry_index_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "final_status": {
+                    "const": "NETCUP_FINAL_PASS"
+                  },
+                  "publication_status": {
+                    "const": "NETCUP_PUBLISHED_BINARY"
+                  },
+                  "bridge_status": {
+                    "const": "FROZEN_UNCONDITIONAL"
+                  }
+                }
+              }
+            ]
+          },
+          "data": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "observed_at_utc": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Manager observation time in UTC, not client poll time."
+          },
+          "total_output_lines": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "earlier_lines_omitted": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

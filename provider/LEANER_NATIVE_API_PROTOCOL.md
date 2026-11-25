@@ -67,3 +67,12 @@ provider pins remain unchanged.
 
 The same two native route families gain proposed typed LOAD_THEOREM and COMMIT operations. LOAD_THEOREM resolves and attaches exact authorized certified library dependencies; COMMIT delegates the minimal assigned proof-source write and finalization to the trusted Netcup exporter. The current v2 smoke frontend does not accept real operations. No new public endpoint, credential, deployment or certification.
 See LEANER_NATIVE_COMMIT_PROTOCOL.md. Runtime implementation remains pending.
+
+## Native v3 ingress candidate
+
+See ../ops/netcup-native-api/candidate-v3/README.md (repository path:
+ops/netcup-native-api/candidate-v3/README.md). The separate candidate is
+not deployed; it implements typed input and restricted manager IPC, not
+an authoritative queue, compiler adapter or receipt verifier. Legacy
+artifact-only gateway is not a native packet adapter. V1.9 auto-close
+contract governs actual manager integration. No admission or evidence.

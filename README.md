@@ -97,6 +97,20 @@ no automatic transport change or fallback. See
 [deployment candidate](ops/netcup-native-api/README.md).
 
 
+
+## Native API v3 production-ingress candidate
+
+The locked-implication profile now has a typed HTTP/Unix-socket ingress
+candidate at [candidate-v3](ops/netcup-native-api/candidate-v3/README.md). Separate principal/lane
+credentials, bounded canonical code packets and source hashes, mutually
+checked local peer UIDs, COMPILE / LOAD_THEOREM / REGISTRY_QUERY and
+scoped STATUS (including durable closure response) are implemented at the
+transport boundary. The authoritative manager dispatcher/queue integration,
+actual lease and receipt validation, host installation, TLS and external
+round trip remain required. No GPT COMMIT, fake artifact ID, fallback,
+new queue, compiler admission or evidence promotion. Existing smoke
+service and legacy pins are unchanged.
+
 ## Native locked implication and autonomous closing (v1.9.0)
 
 **Frozen name:** `LEANER_LOCKED_IMPLICATION_CONTRACT`. New explicitly

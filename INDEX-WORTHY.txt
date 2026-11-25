@@ -312,3 +312,8 @@ WORKFLOWS-PARADISE INDEX
   protocol: provider/LEANER_LOCKED_IMPLICATION_CONTRACT.md
   fixtures: templates/LEANER_LOCKED_IMPLICATION_CONTRACT.json, templates/LEANER_AUTOCLOSE_RECEIPT.json
   deployment NOT_VERIFIED; evidence promotion NONE
+
+[SPINAL-NATIVE-API-V3-INGRESS-CANDIDATE]
+  ops/netcup-native-api/candidate-v3/native_v3.py, openapi.json and README.md
+  typed bounded FEED/STATUS, principal/lane, canonical packet/source hash, restricted Unix socket peer checks
+  authoritative manager dispatcher still required; no live compiler, deployment, proof promotion or GPT COMMIT
