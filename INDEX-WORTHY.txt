@@ -418,3 +418,7 @@ WORKFLOWS-PARADISE INDEX
 [LEANER_DUMMY_CONDITIONAL_CLOSURE]
   NOTE-0004; DUMMY tagged ROOT(H -> R), H may equal R; separate test envelope, branch, flag and ledger; production rejects dummy
   ops/netcup-construction-dummy/; simulation distinct from actual Netcup conditional closure; no production evidence/admission
+
+[LEANER_DUMMY_END_TO_END]
+  API-only one-FEED observer; remote branch flag before first status poll; actual host audit + full source/flag ancestry and asset byte readback + release; DUMMY_E2E_PASS != simulation or proof
+  provider/LEANER_DUMMY_END_TO_END.md; ops/netcup-dummy-e2e/; dedicated live service 19440 proposed; deployment NOT_VERIFIED

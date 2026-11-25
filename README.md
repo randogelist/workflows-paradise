@@ -1123,3 +1123,7 @@ NOTE-0003: BRIDGE_SNAP | ROOT_SNAP; clean exact audited work match automatically
 ## DUMMY conditional ROOT test
 
 NOTE-0004: allow a theorem itself as an explicit condition in a tagged test assignment. [Dummy protocol](provider/LEANER_DUMMY_CONDITIONAL_CLOSURE.md) and [isolated architecture test](ops/netcup-construction-dummy/README.md). Test-only outputs never enter certified supply; live conditional service remains unverified.
+
+## Live DUMMY end-to-end acceptance harness
+
+[API-only E2E observer](ops/netcup-dummy-e2e/README.md) sends one FEED and observes automatic remote branch delivery before polling terminal status; checks actual container/audit, branch/flag, release asset bytes and lease release. DUMMY_E2E_PASS is observation only. Live dedicated service, approval, cache and release required.

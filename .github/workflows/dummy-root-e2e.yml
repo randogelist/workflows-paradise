@@ -1,0 +1,60 @@
+name: "[DUMMY-ROOT][E2E][API-ONLY]"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ops/netcup-dummy-e2e/events/*.json"
+permissions:
+  contents: read
+jobs:
+  observe:
+    if: github.repository == 'randogelist/workflows-paradise' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: [self-hosted, linux, x64, spinal-relay]
+    timeout-minutes: 20
+    concurrency:
+      group: spinal-dummy-root-e2e
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          clean: true
+      - name: Validate sole immutable event and source syntax
+        id: event
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          [[ "$(hostname -s)" == v2202607376101477840 && "$(id -un)" == spinal-runner && "$(id -u)" != 0 ]]
+          [[ "$BEFORE" =~ ^[a-f0-9]{40}$ ]]
+          mapfile -t diff < <(git diff --name-status --no-renames "$BEFORE" "$GITHUB_SHA")
+          [[ ${#diff[@]} == 1 ]] || exit 1
+          IFS=$'\t' read -r action file <<< "${diff[0]}"
+          [[ "$action" == A && "$file" =~ ^ops/netcup-dummy-e2e/events/[A-Za-z0-9._-]+\.json$ && -f "$file" && ! -L "$file" ]]
+          python3 -I -c 'import ast,pathlib; [ast.parse(p.read_text()) for p in pathlib.Path("ops/netcup-dummy-e2e").glob("*.py")]'
+          mode="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["mode"])' "$file")"
+          [[ "$mode" == PROBE || "$mode" == RUN ]]
+          printf 'mode=%s\nfile=%s\n' "$mode" "$file" >> "$GITHUB_OUTPUT"
+      - name: Unauthenticated read-only probe
+        if: steps.event.outputs.mode == 'PROBE'
+        env:
+          EVENT: ${{ steps.event.outputs.file }}
+        run: python3 -I ops/netcup-dummy-e2e/run_e2e.py "$EVENT" "$RUNNER_TEMP/dummy-e2e-$GITHUB_RUN_ID.json"
+      - name: Observe real approved DUMMY snap
+        if: steps.event.outputs.mode == 'RUN'
+        env:
+          EVENT: ${{ steps.event.outputs.file }}
+          SPINAL_DUMMY_E2E_TOKEN: ${{ secrets.SPINAL_DUMMY_E2E_TOKEN }}
+          SPINAL_DUMMY_E2E_GIT_READ_TOKEN: ${{ secrets.SPINAL_DUMMY_E2E_GIT_READ_TOKEN }}
+        run: python3 -I ops/netcup-dummy-e2e/run_e2e.py "$EVENT" "$RUNNER_TEMP/dummy-e2e-$GITHUB_RUN_ID.json"
+      - name: Preserve observation or obstruction
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dummy-e2e-observation-${{ github.run_id }}
+          path: ${{ runner.temp }}/dummy-e2e-${{ github.run_id }}.json
+          if-no-files-found: warn
+          retention-days: 7

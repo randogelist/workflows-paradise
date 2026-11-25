@@ -7,3 +7,5 @@ DUMMY is a classification tag orthogonal to construction_mode=ROOT, not a new ma
 test_architecture.py runs an isolated simulation with actual v6 packet and snap validators, real SQLite journal and local Git CAS/readback, a synthetic tar/upload and test-only index/flag. No Lean, Lake, Docker, live API, actual remote commit, real registry or proof signing is performed by the test. It tests a stale head rejection, conflicting assignment, tag isolation, freeze, interruption, database reopening, same-closure reconciliation, terminal persistence and release. The terminal status is DUMMY_SIMULATION_COMPLETE, never a live closure.
 
 The actual QFB candidate is on Mathbook/dummy/QFB-root-snap; its source retains the actual proposition and has explicit assumption. Mathlib-enabled Netcup conditional compiler/manager profile is still needed for a live test. Existing production v6 remains Mathlib-free, admission disabled; no provider pin adoption.
+
+The live acceptance observer is separate from this simulation: ../netcup-dummy-e2e/README.md. It does not substitute fixtures for actual compiler or remote delivery evidence.
