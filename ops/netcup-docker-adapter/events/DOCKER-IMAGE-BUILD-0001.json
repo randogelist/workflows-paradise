@@ -1,0 +1,6 @@
+{
+  "schema": "spinal-docker-request-v1",
+  "request_id": "DOCKER-IMAGE-BUILD-0001",
+  "operation": "IMAGE_BUILD",
+  "revision": "7c9b9b3b172319cf42356771d7ddb2086aaef26f"
+}
