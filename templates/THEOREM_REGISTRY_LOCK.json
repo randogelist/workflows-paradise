@@ -1,0 +1,16 @@
+{
+  "schema": "spinal-theorem-registry-lock-v1",
+  "template_only": true,
+  "catalog_sha256": null,
+  "compatibility_sha256": null,
+  "selected_declaration_ids": [],
+  "packages_in_dependency_order": [],
+  "package_manifests": {},
+  "evidence_records": {},
+  "module_inventory": {},
+  "canonical_interfaces": {},
+  "imports": [],
+  "classification": "CANDIDATE_LOCK_ONLY",
+  "requires_independent_receipt_object_and_scope_verification": true,
+  "proof_evidence": false
+}
