@@ -37,7 +37,8 @@ For every governed project and branch:
     B-Tier, Discussion or explicit custom target. Preserve specific collection
     and note response contracts; keep header outside manuscript text.
 13. Observer branches index exact evidence and endpoints without promotion.
-14. Adopting projects install the pinned CI template. Independent Netcup replay
+14. All governed CI runs occur only in workflows-paradise/main. Adopting
+    projects do not install or launch their own Leaner CI. Independent Netcup replay
     of the exact quarantined artifact is required before final publication.
     No GitHub or local Lean/Lake/kernel execution.
 15. Sync Main resolves current workflows-paradise/main to an exact commit,
@@ -66,3 +67,7 @@ For every governed project and branch:
     abort/unregister, records the assigned project branch and releases the
     global registry after fencing. Planned window expiry and ordinary
     cancellation do not unregister. No GitHub or local Lean execution. See provider/LEANER_SESSION_PROTOCOL.md.
+21. Distinguish central CI control commit/run/artifact identity from exact
+    mathematical repository/branch/source and adopted provider pin. All
+    governed session, work, exit, publication and timeout requests use the
+    central repository. Netcup alone operates the compiler containers.

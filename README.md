@@ -22,13 +22,17 @@ Registered: 0 / 8. Verified accessible compiler slots: unknown (deployment not v
 | `Leaner_08` | UNREGISTERED | UNVERIFIED | — | — |
 <!-- LEANER-OCCUPATION:END -->
 
+## Central CI authority
+
+All governed Leaner CI runs, registration/session triggers, work and diagnostic relays, exit, finalization publication, clean Netcup replay coordination and timeout reconciliation are owned by `randogelist/workflows-paradise/main`. A mathematical repository or submodule supplies exact source, interfaces, B-Tier chains, provider pins, assignments and evidence; it does not run or install its own governed Leaner CI. Central CI identity is distinct from project source identity. Artifacts are uploaded in the central repository and indexed against the exact originating project/branch. Independent Netcup service controls persistent compiler containers; CI runners, including Dockerized runners, are transport-only. The central runtime, restricted runner capacity and adapters must be independently verified. See [central orchestration protocol](provider/CENTRAL_CI_PROTOCOL.md).
+
 ## Central Netcup CI deployment
 
 The central provider now contains a restricted [Netcup control relay](.github/workflows/netcup-control-relay.yml) and a prepared independent Netcup control-plane implementation in [ops/netcup-control](ops/netcup-control/README.md). Explicit immutable mailbox events are the fallback for missing direct dispatch. The service uses eight logical slots, fenced leases and a persistent SQLite work queue; its shipped configuration disables admission until a reviewed backend is provisioned. Runner registration, host installation, compiler adapters and final/replay certification are not established by the repository update.
 
 ## Persistent Leaner sessions
 
-Each registered Leaner has one persistent isolated Netcup Docker work container bound to its exact lease, branch, bridge and environment lock. Registration explicitly starts or reattaches its branch-bound CI observation session through the independently managed Netcup service. Normal unregistration requests a durable authenticated FINALIZE exit, drains work, freezes the exact committed source, obtains the final pass, and hands off to binary publication and fresh-container replay. The slot remains reserved until matching indexed unconditional closure and confirmed safe release. Explicit `Lean unregister abort` preserves candidates and releases only after safe reconciliation. A confirmed current CI timeout automatically requests safe timeout unregistration; an ordinary cancellation or planned observation-window expiry only detaches the observer. See [persistent session protocol](provider/LEANER_SESSION_PROTOCOL.md).
+Each registered Leaner has one persistent isolated Netcup Docker work container bound to its exact lease, branch, bridge and environment lock. Registration explicitly starts or reattaches its branch-bound observation session in workflows-paradise/main through the independently managed Netcup service. Normal unregistration requests a durable authenticated FINALIZE exit, drains work, freezes the exact committed source, obtains the final pass, and hands off to binary publication and fresh-container replay. The slot remains reserved until matching indexed unconditional closure and confirmed safe release. Explicit `Lean unregister abort` preserves candidates and releases only after safe reconciliation. A confirmed current CI timeout automatically requests safe timeout unregistration; an ordinary cancellation or planned observation-window expiry only detaches the observer. See [persistent session protocol](provider/LEANER_SESSION_PROTOCOL.md).
 
 ### Automatic timeout unregistration
 
@@ -40,7 +44,7 @@ A confirmed timeout of the current matching Leaner session CI run (or a session-
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.4.1` |
+| Provider version | `1.5.0` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |
@@ -113,7 +117,7 @@ A workflow document never upgrades mathematical evidence by itself.
 | `Sync Workflow` | Compare the downstream provider pin with this repository's current `main`, adopt an explicitly selected provider revision, update the pin and local workflow mirrors, and preserve all mathematics and evidence. |
 | `Reason Sync-Main` | Produce a non-mutating plan for integrating downstream branch material into its local `main`. |
 | `Sync Main` | Resolve current `randogelist/workflows-paradise/main` to one exact commit, read `README.md`, `GPT.txt`, `INDEX-WORTHY.txt`, and the live `PATCH-NOTES.json` at that snapshot, follow relevant provider references and re-infer the workflow. Read-only: no project merge, branch switch, Lean execution, evidence promotion or automatic downstream pin change. |
-| `CI call <trigger-id>` | Publish an authenticated exact-source Netcup final pass. GitHub verifies the receipt and package and publishes the unchanged binary artifact; it does not compile Lean. |
+| `CI call <trigger-id>` | Publish an authenticated exact-source Netcup final pass through central workflows-paradise CI. GitHub verifies the receipt and package and publishes the unchanged binary artifact; it does not compile Lean. |
 | `Note <correction>` | Record one user-authorized minor global behavioral correction in the live patch-note register. |
 | `Notes` | Read and state the currently active patch notes only; no mutation or execution. |
 | `cnote <note-id>` | Mark the selected note `CLEARED` when the user confirms the unwanted behavior has been resolved; preserve history. |
@@ -137,7 +141,7 @@ with an exact pin:
   "repository": "randogelist/workflows-paradise",
   "branch": "main",
   "commit": "<40-hex-provider-commit>",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "sync_status": "PINNED"
 }
 ```
@@ -466,7 +470,7 @@ Its mutable work lane may:
 
 A mutable work pass cannot by itself certify a bridge, endpoint, chain, seal, or witness. Microscopic requests use explicit authorized dispatch or a reviewed request mailbox; no routine source push implicitly compiles. See [work-request and polling contract](provider/LEANER_TRANSPORT_PROTOCOL.md).
 
-The provider repository may relay explicit authenticated infrastructure and work requests to the independently administered Netcup service. It never runs Lean. Downstream projects inherit the transport and finalizer contracts.
+The provider repository exclusively relays authorized governed infrastructure, work, session and publication requests to the independent Netcup service. It never runs Lean. Downstream projects provide source and state, not local CI.
 
 ---
 
@@ -524,7 +528,7 @@ A publication workflow may:
 
 It may not substitute a fresh GitHub compilation for the Netcup final pass.
 
-Each adopting proof project installs the provider-pinned `templates/ci/spinal-publication.yml` as `.github/workflows/spinal-publication.yml` on its reviewed workflow branch. The CI job consumes a completed exact-source Netcup final pass, verifies and safely unpacks it, checks the exact source checkout, repacks only the outer transport envelope, uploads a quarantined candidate, requests the independent Netcup service to replay that actual artifact in a clean exact-compatible container, verifies the authenticated replay receipt, and publishes the unchanged inner binary with replay evidence as the final artifact. No GitHub job, Docker container launched by that job, or child process may invoke Lean/Lake. The independent Netcup service performs all Lean and kernel work. Missing adapters, runner labels, authorization, cache, receipts or replay evidence block publication/closure; no local fallback. See [CI publication protocol](provider/CI_PUBLICATION_PROTOCOL.md).
+The canonical publication workflow is installed once at `workflows-paradise/main:.github/workflows/spinal-publication.yml`; adopting mathematical projects do not install or execute a local copy. The CI job consumes a completed exact-source Netcup final pass, verifies and safely unpacks it, checks the exact source checkout, repacks only the outer transport envelope, uploads a quarantined candidate, requests the independent Netcup service to replay that actual artifact in a clean exact-compatible container, verifies the authenticated replay receipt, and publishes the unchanged inner binary with replay evidence as the final artifact. No GitHub job, Docker container launched by that job, or child process may invoke Lean/Lake. The independent Netcup service performs all Lean and kernel work. Missing adapters, runner labels, authorization, cache, receipts or replay evidence block publication/closure; no local fallback. See [CI publication protocol](provider/CI_PUBLICATION_PROTOCOL.md).
 
 ---
 

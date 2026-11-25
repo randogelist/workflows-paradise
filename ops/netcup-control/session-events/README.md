@@ -1,0 +1,1 @@
+One immutable authorized central START_OR_ATTACH event per explicit request commit. Copy templates/CENTRAL_SESSION_EVENT.json, fill actual exact lease and environment/authorization. Example fixtures must not be dispatched. No secrets. The independently reviewed adapter verifies the event at the exact control revision.

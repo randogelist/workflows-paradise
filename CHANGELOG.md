@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.0 — Centralized CI orchestration
+
+Moves governed session, exit, publication and timeout workflows into workflows-paradise/main alongside its short control relay. Separates CI repository/run identity from source repository/branch/provider pin, centralizes artifacts, and requires scoped cross-project authorization. Project-local Leaner CI is no longer required or used after explicit adoption. Existing downstream histories/pins are preserved; runtime adapters and runner deployment remain unverified.
+
 ## 1.4.1 — Automatic CI timeout unregistration
 
 A verified timeout of the current session-owned Actions run/job automatically initiates safe timeout-abort and unregistration, preserving candidates, recording the assigned bridge branch, and releasing the global registry only after fencing and reconciliation. Planned observer-window expiry and ordinary cancellation without timeout remain detach-only. Adds a separate timeout reconciliation workflow template; backend implementation and live validation are still required.

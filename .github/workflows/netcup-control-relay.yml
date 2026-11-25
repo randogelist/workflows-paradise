@@ -13,7 +13,7 @@ permissions:
   contents: read
 jobs:
   relay:
-    if: github.ref == 'refs/heads/main'
+    if: github.repository == 'randogelist/workflows-paradise' && github.ref == 'refs/heads/main'
     runs-on: [self-hosted, linux, x64, spinal-relay]
     timeout-minutes: 10
     steps:

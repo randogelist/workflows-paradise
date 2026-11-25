@@ -1,6 +1,6 @@
 name: "[WORKFLOW-PROVIDER][STATIC-VALIDATION]"
 
-# This repository is documentation-only. Validation is manual because the
+# This repository has no mathematical proof payload. Validation is manual because the
 # current private-repository account cannot allocate a GitHub-hosted runner.
 # The job performs no Lean or Lake command.
 on:
@@ -79,8 +79,23 @@ jobs:
           assert spine['chain_status'] == 'OPEN_CHAIN'
           assert spine['sealed'] is False
 
-          ci = state['architecture']['downstream_ci']
-          assert ci['required_for_adopting_projects'] is True
+          ci = state['architecture']['central_ci']
+          assert ci['control_repository'] == 'randogelist/workflows-paradise'
+          assert ci['control_branch'] == 'main'
+          assert ci['project_local_ci_required'] is False
+          assert ci['governed_project_local_ci'] is False
+          assert ci['source_identity_separate'] is True
+          assert ci['artifact_repository'] == ci['control_repository']
+          assert ci['runner_scope'] == 'PROVIDER_ONLY'
+          for key in ('publication_workflow', 'session_workflow', 'exit_workflow',
+                      'timeout_workflow', 'control_workflow'):
+              assert (root / ci[key]).is_file(), key
+          for key in ('publication_workflow', 'session_workflow', 'exit_workflow', 'timeout_workflow'):
+              installed = root / ci[key]
+              mirror = root / 'templates/ci' / installed.name
+              assert installed.read_bytes() == mirror.read_bytes(), key
+              assert "github.repository == 'randogelist/workflows-paradise'" in installed.read_text(), key
+          assert (root / 'provider/CENTRAL_CI_PROTOCOL.md').is_file()
           assert ci['quarantined_artifact_replay_required'] is True
           assert ci['replay_host'] == 'INDEPENDENT_NETCUP_SERVICE_ONLY'
           assert ci['inner_bundle_immutable'] is True
@@ -130,7 +145,11 @@ jobs:
           for name in (session['protocol'], session['session_template'],
                        session['exit_template'], session['workflow_template']):
               assert (root / name).is_file(), f'missing session file: {name}'
-          assert 'workflow_call:' in (root / ci['template']).read_text()
+          assert 'workflow_call:' in (root / ci['publication_workflow']).read_text()
+          assert 'actions/checkout' not in (root / ci['publication_workflow']).read_text()
+          assert '--project-repository' in (root / ci['publication_workflow']).read_text()
+          assert '--control-repository' in (root / ci['publication_workflow']).read_text()
+          assert session['control_repository'] == ci['control_repository']
           print('PROVIDER_STATIC_VALIDATION=PASS')
           print(f'PROVIDER_VERSION={version}')
           print('LEAN_EXECUTION=NONE')

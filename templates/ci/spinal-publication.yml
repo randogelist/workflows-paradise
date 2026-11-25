@@ -2,21 +2,41 @@ name: "[SPINAL][BINARY-PUBLICATION][NO-LEAN]"
 on:
   workflow_dispatch:
     inputs:
+      project_repository:
+        description: "Exact authorized mathematical repository"
+        required: true
+        type: string
+      project_branch:
+        description: "Exact assigned mathematical branch"
+        required: true
+        type: string
+      provider_commit:
+        description: "Exact adopted provider commit"
+        required: true
+        type: string
       trigger_id:
         description: "Authorized TRIGGER_READY event"
         required: true
         type: string
       receipt_id:
-        description: "Existing authenticated Netcup final-pass receipt"
+        description: "Authenticated Netcup final-pass receipt"
         required: true
         type: string
       source_commit:
-        description: "Exact 40-hex source commit"
+        description: "Exact mathematical source commit"
         required: true
         type: string
-
   workflow_call:
     inputs:
+      project_repository:
+        required: true
+        type: string
+      project_branch:
+        required: true
+        type: string
+      provider_commit:
+        required: true
+        type: string
       trigger_id:
         required: true
         type: string
@@ -26,53 +46,54 @@ on:
       source_commit:
         required: true
         type: string
-
 permissions:
   contents: read
   actions: read
-
 jobs:
   publish:
+    if: ${{ github.repository == 'randogelist/workflows-paradise' && github.ref == 'refs/heads/main' }}
     runs-on: [self-hosted, linux, x64, spinal-relay]
     timeout-minutes: 180
     env:
+      PROJECT_REPOSITORY: ${{ inputs.project_repository }}
+      PROJECT_BRANCH: ${{ inputs.project_branch }}
+      PROVIDER_COMMIT: ${{ inputs.provider_commit }}
       TRIGGER_ID: ${{ inputs.trigger_id }}
       RECEIPT_ID: ${{ inputs.receipt_id }}
       SOURCE_COMMIT: ${{ inputs.source_commit }}
-      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       RELAY: /opt/spinal/bin/ci-relay
     steps:
-      - name: Validate reviewed workflow context and inputs
+      - name: Verify central context and scope
         id: prepare
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$GITHUB_REF" == "refs/heads/$DEFAULT_BRANCH" ]] || { echo "UNREVIEWED_WORKFLOW_REF"; exit 1; }
-          [[ "$SOURCE_COMMIT" =~ ^[0-9a-f]{40}$ ]] || exit 1
-          [[ "$TRIGGER_ID" =~ ^[A-Za-z0-9._-]{1,128}$ ]] || exit 1
-          [[ "$RECEIPT_ID" =~ ^[A-Za-z0-9._-]{1,128}$ ]] || exit 1
-          [[ -x "$RELAY" ]] || { echo "REVIEWED_RELAY_ADAPTER_UNAVAILABLE"; exit 1; }
-          staging="$(mktemp -d "$RUNNER_TEMP/spinal.XXXXXXXX")"
-          printf 'staging=%s\n' "$staging" >> "$GITHUB_OUTPUT"
-      - name: Checkout exact source as inert data
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: ${{ inputs.source_commit }}
-          path: source
-          persist-credentials: false
-          clean: true
-          fetch-depth: 1
-      - name: Authenticate final pass, unpack, verify and repack
+          [[ "$PROJECT_REPOSITORY" =~ ^randogelist/[A-Za-z0-9._-]{1,100}$ && "$PROJECT_REPOSITORY" != "$GITHUB_REPOSITORY" ]]
+          [[ "$PROJECT_BRANCH" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]{0,240}$ ]]
+          [[ "$PROVIDER_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$SOURCE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$TRIGGER_ID" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{2,127}$ ]]
+          [[ "$RECEIPT_ID" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{2,127}$ ]]
+          [[ -x "$RELAY" && ! -L "$RELAY" && "$(stat -c %u "$RELAY")" == 0 ]] || { echo "REVIEWED_RELAY_UNAVAILABLE"; exit 1; }
+          mode="$(stat -c %a "$RELAY")"
+          (( (8#$mode & 0022) == 0 ))
+          umask 077
+          out="$(mktemp -d "$RUNNER_TEMP/spinal-publication.XXXXXXXX")"
+          printf 'staging=%s\n' "$out" >> "$GITHUB_OUTPUT"
+      - name: Retrieve exact authorized project source as inert data and stage authenticated package
         shell: bash
         env:
           STAGING: ${{ steps.prepare.outputs.staging }}
         run: |
           set -euo pipefail
-          [[ "$(git -C "$GITHUB_WORKSPACE/source" rev-parse HEAD)" == "$SOURCE_COMMIT" ]]
-          "$RELAY" stage --repository "$GITHUB_REPOSITORY" --trigger-id "$TRIGGER_ID" \
-            --receipt-id "$RECEIPT_ID" --source-commit "$SOURCE_COMMIT" \
-            --source-dir "$GITHUB_WORKSPACE/source" --output "$STAGING"
-      - name: Upload quarantined binary candidate
+          "$RELAY" stage --control-repository "$GITHUB_REPOSITORY" --control-commit "$GITHUB_SHA" \
+            --project-repository "$PROJECT_REPOSITORY" --project-branch "$PROJECT_BRANCH" \
+            --provider-commit "$PROVIDER_COMMIT" \
+            --trigger-id "$TRIGGER_ID" --receipt-id "$RECEIPT_ID" \
+            --source-commit "$SOURCE_COMMIT" --run-id "$GITHUB_RUN_ID" \
+            --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --output "$STAGING"
+      - name: Upload quarantined candidate in central repository
         id: candidate
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -81,7 +102,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
-      - name: Relay clean-container replay to independent Netcup service
+      - name: Relay clean-container replay of actual central artifact to Netcup
         shell: bash
         env:
           STAGING: ${{ steps.prepare.outputs.staging }}
@@ -89,13 +110,17 @@ jobs:
           ARTIFACT_DIGEST: ${{ steps.candidate.outputs.artifact-digest }}
         run: |
           set -euo pipefail
-          [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]] || exit 1
+          [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]]
           ARTIFACT_DIGEST="${ARTIFACT_DIGEST#sha256:}"
-          [[ "$ARTIFACT_DIGEST" =~ ^[0-9a-f]{64}$ ]] || exit 1
-          "$RELAY" replay --repository "$GITHUB_REPOSITORY" --trigger-id "$TRIGGER_ID" \
-            --receipt-id "$RECEIPT_ID" --source-commit "$SOURCE_COMMIT" --run-id "$GITHUB_RUN_ID" \
+          [[ "$ARTIFACT_DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          "$RELAY" replay --control-repository "$GITHUB_REPOSITORY" --control-commit "$GITHUB_SHA" \
+            --project-repository "$PROJECT_REPOSITORY" --project-branch "$PROJECT_BRANCH" \
+            --provider-commit "$PROVIDER_COMMIT" \
+            --trigger-id "$TRIGGER_ID" --receipt-id "$RECEIPT_ID" \
+            --source-commit "$SOURCE_COMMIT" --run-id "$GITHUB_RUN_ID" \
+            --run-attempt "$GITHUB_RUN_ATTEMPT" \
             --artifact-id "$ARTIFACT_ID" --artifact-digest "$ARTIFACT_DIGEST" --staging "$STAGING"
-      - name: Publish final unchanged binary and replay evidence
+      - name: Publish unchanged binary and authenticated replay evidence centrally
         id: final
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -104,7 +129,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
           compression-level: 0
-      - name: Verify and index final publication identity
+      - name: Verify and index actual central publication against project source
         shell: bash
         env:
           STAGING: ${{ steps.prepare.outputs.staging }}
@@ -112,9 +137,13 @@ jobs:
           ARTIFACT_DIGEST: ${{ steps.final.outputs.artifact-digest }}
         run: |
           set -euo pipefail
-          [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]] || exit 1
+          [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]]
           ARTIFACT_DIGEST="${ARTIFACT_DIGEST#sha256:}"
-          [[ "$ARTIFACT_DIGEST" =~ ^[0-9a-f]{64}$ ]] || exit 1
-          "$RELAY" record-publication --repository "$GITHUB_REPOSITORY" --trigger-id "$TRIGGER_ID" \
-            --receipt-id "$RECEIPT_ID" --source-commit "$SOURCE_COMMIT" --run-id "$GITHUB_RUN_ID" \
+          [[ "$ARTIFACT_DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          "$RELAY" record-publication --control-repository "$GITHUB_REPOSITORY" --control-commit "$GITHUB_SHA" \
+            --project-repository "$PROJECT_REPOSITORY" --project-branch "$PROJECT_BRANCH" \
+            --provider-commit "$PROVIDER_COMMIT" \
+            --trigger-id "$TRIGGER_ID" --receipt-id "$RECEIPT_ID" \
+            --source-commit "$SOURCE_COMMIT" --run-id "$GITHUB_RUN_ID" \
+            --run-attempt "$GITHUB_RUN_ATTEMPT" \
             --artifact-id "$ARTIFACT_ID" --artifact-digest "$ARTIFACT_DIGEST" --staging "$STAGING"

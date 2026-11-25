@@ -19,9 +19,9 @@ event. The independent Netcup manager starts or reattaches the container.
 Only matching container readiness and a live lease permit REGISTERED/ACTIVE
 work. Failed or ambiguous startup is an obstruction, not a free slot or
 accessible A-Tier. No automatically spawned GPT. The logical session is
-bound to the target bridge branch. CI runs reviewed workflow code from the
-downstream default branch; the assigned branch is exact source data, not an
-authorization to execute arbitrary branch workflows or shell scripts.
+bound to the target bridge branch. CI runs reviewed workflow code only from workflows-paradise/main; the assigned
+project repository and branch are exact source data, not an authorization
+to execute local project workflows or shell scripts.
 
 ## 2. CI observation and compiler control
 
@@ -116,9 +116,9 @@ separate state. Global occupation remains RESERVED_PENDING during acquisition,
 REGISTERED during work/finalization, RELEASE_PENDING during safe teardown,
 then UNREGISTERED only after confirmed fencing and release. Keep history.
 
-Install the pinned templates/ci/spinal-leaner-session.yml and
-templates/ci/spinal-publication.yml as their matching .github/workflows files
-on the reviewed downstream default branch. The session observer requires a
+Use the centrally installed .github/workflows/spinal-leaner-session.yml and
+.github/workflows/spinal-publication.yml on workflows-paradise/main. Never
+copy/install these workflows in mathematical projects. The session observer requires a
 restricted spinal-session runner; control, publication and finish use a
 separate spinal-relay capacity. Enforce runner access outside workflow YAML.
 
@@ -126,18 +126,23 @@ The root-owned, administrator-installed /opt/spinal/bin/session-relay adapter
 and independent Netcup session manager must implement and verify these
 allowlisted operations before admission is enabled:
 
-observe --repository R --session-id S --reservation-id L --generation G
+observe --control-repository R --control-commit W --session-id S
+        --reservation-id L --generation G --project-repository P
+        --project-branch B --provider-commit V --event-id E
         --run-id U --run-attempt A --observe-seconds N --output O
 
 Accept an authorized start/reattach event and matching RESERVED_PENDING or
 REGISTERED lease; reconcile idempotently. Return bounded JSON binding
-repository, session_id, reservation_id, generation and outcome. Allowed
+control_repository, control_commit, project_repository, project_branch,
+provider_commit, event_id, session_id, reservation_id, generation and outcome. Allowed
 outcomes: WINDOW_EXPIRED (retain lease), FINAL_PASS_READY (matching
 trigger_id, receipt_id, source_commit and scoped publication authorization),
 ABORT_READY (safe abort reconciliation ready). Blocked or failed returns
 nonzero. The service authenticates all claims; JSON shape is not authentication.
 
-finish --repository R --session-id S --reservation-id L --generation G
+finish --control-repository R --control-commit W --session-id S
+       --reservation-id L --generation G --project-repository P
+       --project-branch B --provider-commit V --event-id E
        --run-id U --run-attempt A --outcome K --output O
 
 For FINAL_PASS_READY, independently verify the actual published artifact and
@@ -163,3 +168,8 @@ branch from the exact live lease, fence the old Netcup generation, preserve
 candidates, record branch status and safely release the global registry.
 See [timeout protocol](LEANER_TIMEOUT_PROTOCOL.md). A stale run cannot
 unregister a newer observer or lease. Runtime adapter remains required.
+
+Central session start/reattach uses an immutable event under
+ops/netcup-control/session-events/ or dispatch of an existing event ID.
+The adapter checks the authorized reservation and exact project/provider
+pin compatibility, not only the JSON shape. See CENTRAL_CI_PROTOCOL.md.

@@ -1,0 +1,1 @@
+One immutable authorized central FINALIZE or ABORT event per explicit request commit. Copy templates/CENTRAL_EXIT_EVENT.json, fill exact session/lease, sequence, authorization and source/trigger where required. Do not edit prior events. No secrets or proof source. The adapter verifies the exact event independently.

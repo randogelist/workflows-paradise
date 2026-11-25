@@ -5,7 +5,7 @@ the final publication pipeline. GPT prepares source; GitHub Actions
 transports a scoped request; the independent persistent Netcup service
 validates the lease and compiles; the relay retrieves state and diagnostics.
 
-Preferred transport: explicit workflow_dispatch with an immutable request
+Preferred transport: explicit workflow_dispatch in workflows-paradise/main with an immutable request
 or overlay reference. An authorized base commit plus exact content-hashed
 source overlay need not create a Git commit for each micro edit.
 If direct dispatch or overlay transport is not available, use the reviewed
@@ -66,3 +66,7 @@ The long observer never owns the compiler queue. Short work, status and exit req
 A separate completion workflow reconciles confirmed current CI timeouts.
 It must retain the slot if host cleanup or the assigned branch record cannot
 be verified. See LEANER_TIMEOUT_PROTOCOL.md.
+
+## Sole central control plane
+
+Every governed request and observer run is issued in workflows-paradise/main. Project repositories and submodules are not CI launchers. Distinguish the central run/commit identity from the target repository/branch/source tree and exact adopted provider pin. All source retrieval and cross-repository state writes are independently scoped and authorized; artifacts are uploaded centrally. See CENTRAL_CI_PROTOCOL.md.

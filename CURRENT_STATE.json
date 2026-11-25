@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "1.4.1",
+    "version": "1.5.0",
     "status": "ACTIVE",
     "role": "WORKFLOW_AUTHORITY"
   },
@@ -74,15 +74,6 @@
       "evidence_indexing": true,
       "compiles": false,
       "promotes_evidence": false
-    },
-    "downstream_ci": {
-      "template": "templates/ci/spinal-publication.yml",
-      "install_path": ".github/workflows/spinal-publication.yml",
-      "required_for_adopting_projects": true,
-      "quarantined_artifact_replay_required": true,
-      "replay_host": "INDEPENDENT_NETCUP_SERVICE_ONLY",
-      "inner_bundle_immutable": true,
-      "deployment": "NOT_VERIFIED"
     },
     "sync_main": {
       "repository": "randogelist/workflows-paradise",
@@ -174,7 +165,30 @@
       "ordinary_cancellation_implies_exit": false,
       "timeout_workflow_template": "templates/ci/spinal-leaner-timeout.yml",
       "timeout_protocol": "provider/LEANER_TIMEOUT_PROTOCOL.md",
-      "timeout_adapter_deployment": "NOT_VERIFIED"
+      "timeout_adapter_deployment": "NOT_VERIFIED",
+      "control_repository": "randogelist/workflows-paradise",
+      "control_branch": "main",
+      "exit_workflow": ".github/workflows/spinal-leaner-exit.yml"
+    },
+    "central_ci": {
+      "control_repository": "randogelist/workflows-paradise",
+      "control_branch": "main",
+      "project_local_ci_required": false,
+      "governed_project_local_ci": false,
+      "source_identity_separate": true,
+      "artifact_repository": "randogelist/workflows-paradise",
+      "publication_workflow": ".github/workflows/spinal-publication.yml",
+      "session_workflow": ".github/workflows/spinal-leaner-session.yml",
+      "timeout_workflow": ".github/workflows/spinal-leaner-timeout.yml",
+      "exit_workflow": ".github/workflows/spinal-leaner-exit.yml",
+      "control_workflow": ".github/workflows/netcup-control-relay.yml",
+      "template": "templates/ci/spinal-publication.yml",
+      "quarantined_artifact_replay_required": true,
+      "replay_host": "INDEPENDENT_NETCUP_SERVICE_ONLY",
+      "inner_bundle_immutable": true,
+      "runner_scope": "PROVIDER_ONLY",
+      "deployment": "NOT_VERIFIED",
+      "legacy_project_ci_migration": "EXPLICIT_ADOPTION_ONLY"
     }
   },
   "status_lattice": [

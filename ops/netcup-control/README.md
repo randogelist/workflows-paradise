@@ -112,3 +112,18 @@ assigned project branch reconciliation and global unregister. The existing
 controller does not implement this reconciler or the required scoped GitHub
 writer; do not mark workers available on timeout without verified fencing.
 See ../../provider/LEANER_TIMEOUT_PROTOCOL.md.
+
+## Central orchestration (v1.5.0)
+
+All governed runner agents belong exclusively to workflows-paradise. The
+session, exit, publication and timeout workflows are installed centrally;
+project branches and submodules supply source and evidence, not local CI.
+If runner agents are Dockerized, their restricted authenticated connection
+must reach the independent host service; a container's loopback is not the
+host loopback. Do not publish the host gateway port or grant Docker/root
+access. Separate runner-agent containers from Leaner compiler containers.
+The existing loopback gateway and relay require reviewed connectivity and
+runtime validation for containerized runner agents. The session-relay and
+ci-relay adapters must enforce the new distinct control/project identities,
+exact central event authorization and compatible provider pin. No host
+installation or compiler capacity is asserted here.

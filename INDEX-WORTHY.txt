@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.4.1
+  version: 1.5.0
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -110,8 +110,12 @@ WORKFLOWS-PARADISE INDEX
   exact evidence references; no proof promotion or compilation
   unconditional proposition and unconditional implication are distinct
 
-[DOWNSTREAM-CI]
-  template: templates/ci/spinal-publication.yml (exact provider pin)
+[CENTRAL-CI]
+  repository: randogelist/workflows-paradise, branch: main
+  protocol: provider/CENTRAL_CI_PROTOCOL.md
+  installed workflow: .github/workflows/spinal-publication.yml
+  downstream CI installation: NOT_REQUIRED; governed CI central-only
+  distinguish central run/artifact identity from exact target source identity
   protocol: provider/CI_PUBLICATION_PROTOCOL.md
   final receipt -> exact checkout -> safe unpack/hash check -> outer repack
   -> quarantined artifact -> independent Netcup container replay

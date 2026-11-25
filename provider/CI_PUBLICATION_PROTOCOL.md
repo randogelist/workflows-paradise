@@ -1,9 +1,10 @@
-# Downstream CI publication and binary replay
+# Central CI publication and binary replay
 
-Every adopting proof project installs the exact provider-pinned template
-`templates/ci/spinal-publication.yml` at
-`.github/workflows/spinal-publication.yml` on its reviewed default workflow
-branch. The provider contains no mathematical proof payload; reviewed transport and host infrastructure source is allowed.
+All new governed publication runs execute only in
+`randogelist/workflows-paradise/main:.github/workflows/spinal-publication.yml`.
+Mathematical branches supply authorized exact source and proof records, not
+local workflows. The central control commit and project provider pin are
+separately recorded and must be compatible. The provider contains no mathematical proof payload; reviewed transport and host infrastructure source is allowed.
 This template is a deployment contract, not a claim that the required
 transport adapter, runner, finalizer, or replay service is already installed.
 
@@ -15,8 +16,10 @@ canonical theorem/type, accepted transitive axioms, exact Lean toolchain
 (including patch version), dependency manifest, and binary digest.
 Use explicit workflow_dispatch or the explicitly authorized session workflow_call
 handoff, never implicit compilation or publication on a source push. Both entry
-points must satisfy the same exact trigger, source and receipt checks. The workflow definition must be reviewed and run on the
-default branch; check out the exact requested source separately as inert data.
+points must satisfy the same exact trigger, source and receipt checks. The workflow definition must be reviewed and run on provider main; the trusted
+adapter retrieves the exact authorized project source as inert data under
+separate read-only project credentials. The central checkout/token is not the
+proof source and must never be substituted for it.
 Do not run source checkout scripts, Lake configuration, or arbitrary commands.
 The relay runner must be isolated and limited to reviewed authorized projects,
 with no root privileges, Docker socket or compiler invocation capability.
@@ -49,12 +52,12 @@ authenticated operations. It must not launch the Netcup compiler service.
    unexpected entries; enforce size/count bounds and member hashes.
    Repack only the outer transport envelope (GitHub archive/metadata). Retain
    original authenticated inner bundle bytes and receipt unchanged.
-4. Upload a quarantined candidate artifact. Record its repository, run ID,
+4. Upload a quarantined candidate artifact. Record its central control repository, run ID,
    artifact ID and SHA-256 digest. A candidate is not certified or reusable
    as a frozen bridge.
 5. Relay an explicit authenticated replay request to the independently
    managed Netcup service. The service retrieves that exact candidate
-   artifact from GitHub, checks its artifact and inner bundle digests,
+   artifact from workflows-paradise Actions, checks its artifact and inner bundle digests,
    safely unpacks it into a new isolated container with the exact pinned
    Lean 4.33.x (or project's exact other version) and dependency environment.
    No mutable candidate build state, no network dependency drift, no silent
@@ -84,17 +87,32 @@ The template invokes these allowlisted commands, never a shell command supplied
 by a workflow input. Validate arguments again at the service. All stages must
 return nonzero on any discrepancy, with bounded diagnostics and no secrets.
 
-- `stage --repository R --trigger-id T --receipt-id F --source-commit S --source-dir D --output O`:
-  perform steps 1–3, emit O/candidate/ with original final receipt and bundle
-  plus a verified transport manifest. Do not run Lean.
-- `replay --repository R --trigger-id T --receipt-id F --source-commit S --run-id U --artifact-id A --artifact-digest H --staging O`:
-  request/retrieve the independent Netcup replay in steps 5–6, authenticate
-  receipt, and prepare O/final/ containing unchanged bundle and evidence.
-  Fail if any required check or service is missing. Do not invoke Lean.
-- `record-publication --repository R --trigger-id T --receipt-id F --source-commit S --run-id U --artifact-id A --artifact-digest H --staging O`:
-  verify final artifact content and digest, bind replay receipt and tested
-  inner bundle, record durable location and authenticated publication metadata.
-  Must not promote conditional results or close a bridge by itself.
+Each command receives common scope arguments:
+  --control-repository randogelist/workflows-paradise
+  --control-commit W --project-repository P --project-branch B
+  --provider-commit V --trigger-id T --receipt-id F --source-commit S
+  --run-id U --run-attempt A
+
+- `stage [scope] --output O`: authenticate the current authorized publication
+  claim and retrieve the exact project source separately as inert data.
+  Perform steps 1–3 and emit O/candidate/ with the authenticated original
+  receipt and unchanged inner bundle. No source scripts or Lean execution.
+- `replay [scope] --artifact-id A --artifact-digest H --staging O`: ask the
+  independent Netcup service to retrieve the central artifact, verify and
+  independently replay it, authenticate the exact replay receipt and prepare
+  O/final/ with unchanged bundle bytes and evidence.
+- `record-publication [scope] --artifact-id A --artifact-digest H --staging O`:
+  verify actual central final artifact and durable location, bind exact source,
+  receipts and replay, record the publication and its originating project index.
+  Never promote conditional results or close a bridge by itself.
+
+Adapters must enforce explicit source authorization and provider compatibility.
+Resolve source commit/tree and branch from the authorized request, not a
+checkout of workflows-paradise. All artifact locators name the central
+repository; source provenance names the mathematical repository. Use
+separate scoped credentials outside Git/CI payloads and non-force CAS for
+authorized cross-repository evidence writes. A central run success is not
+source-matched evidence.
 
 The service must enforce exclusive worker reservations if applicable, use
 isolated replay resources within the global CPU/RAM budget, and authenticate

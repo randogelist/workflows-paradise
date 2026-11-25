@@ -17,7 +17,7 @@ Suggested downstream layout:
   Bridges/               local exact implication wrappers/proofs
   Spines/                conditional and final composition modules
   Registry/              root, edge, bridge, binary and assignment indices
-  .github/workflows/     exact-provider CI template and reviewed relay config
+  WORKFLOW_PROVIDER.json exact provider pin; all governed CI stays central
 
 Observers perform static evidence indexing and B-Tier route discovery.
 Identify independently useful roots, intermediate interfaces and
@@ -92,3 +92,7 @@ is an implication A -> Z, do not claim Z without an established A.
 The project ingestion manifest and index/lock templates are empty
 starting points; no upstream has been ingested or proof supplied by
 the provider itself.
+
+## Central execution plane
+
+All upstream submodules and parent project branches are source/evidence surfaces only for governed Leaner work. Registration, compiler requests, session exit, artifact replay/publication and timeout release use workflows-paradise/main. Do not copy central workflows to submodules or parent projects. The central artifact location is distinct from each project's exact source provenance. See CENTRAL_CI_PROTOCOL.md.

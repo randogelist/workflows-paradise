@@ -81,8 +81,8 @@ Moves a downstream branch from one exact provider revision to another. It must r
 
 ## Explicit Netcup relay requests
 
-A downstream may implement NETCUP_WORK_RELAY and NETCUP_FINAL_RELAY as scoped
-transport operations. They must not be inferred from `go on`, a source push,
+Only workflows-paradise/main implements NETCUP_WORK_RELAY and
+NETCUP_FINAL_RELAY as governed scoped transport operations. They must not be inferred from `go on`, a source push,
 branch creation, or a connectivity test. They require an exact authorized
 request and the independently managed Netcup service. No Lean/Lake inside
 GitHub jobs; a transport receipt has no proof-evidence promotion. Neither
@@ -90,7 +90,7 @@ operation changes the semantics of `CI call`.
 
 ## `CI call <trigger-id>`
 
-Invokes final publication of an existing authenticated Netcup final pass through the pinned downstream CI template. Verify exact checkout, unpack/hash-check, repack outer envelope, upload quarantined artifact, relay independent Netcup clean-container replay, authenticate replay and publish unchanged inner package with evidence. GitHub never invokes Lean or Lake. See [CI publication protocol](CI_PUBLICATION_PROTOCOL.md).
+Invokes final publication of an existing authenticated Netcup final pass through the centrally installed workflows-paradise publication workflow. Verify exact checkout, unpack/hash-check, repack outer envelope, upload quarantined artifact, relay independent Netcup clean-container replay, authenticate replay and publish unchanged inner package with evidence. GitHub never invokes Lean or Lake. See [CI publication protocol](CI_PUBLICATION_PROTOCOL.md).
 
 ## Global `Note`, `Notes`, `cnote`
 

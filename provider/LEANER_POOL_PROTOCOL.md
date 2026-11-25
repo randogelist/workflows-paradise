@@ -95,3 +95,7 @@ adapter must be implemented and tested before claiming live operation.
 ## Prepared control-plane implementation
 
 The lease and request templates and independent Netcup control-plane candidate are in ../ops/netcup-control/. The initial disabled configuration preserves the existing UNVERIFIED occupation state. Actual backend lease issuance remains a prerequisite.
+
+## Central CI ownership
+
+All session/control/exit/publication/timeout runs occur in workflows-paradise/main. Leases still identify the actual mathematical repository and assigned branch. No project-local governed CI or runner registration. Require central runtime compatibility with the exact adopted pin and scoped source/branch access. The independent Netcup manager controls containers; central runner agents are transport-only. See CENTRAL_CI_PROTOCOL.md.

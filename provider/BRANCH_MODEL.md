@@ -65,6 +65,8 @@ one exact obligation with a global Leaner reservation. The provider remains
 main-only. See [distributed Spine protocol](DISTRIBUTED_SPINE_PROTOCOL.md).
 
 A Leaner session is bound to the exact authorized bridge branch and lease.
-Its CI observer executes a reviewed default-branch workflow; the bridge
-branch is pinned source data, not unreviewed workflow code. See
+Its CI observer executes only in workflows-paradise/main; the bridge branch
+is pinned project source data, not executable workflow code. See
 [session protocol](LEANER_SESSION_PROTOCOL.md).
+
+Project branches and submodules do not register their own governed runners or run governed Leaner CI after adoption of central orchestration. The provider main branch is the only control repository. Scoped operational/evidence writes still target the assigned mathematical branch. See CENTRAL_CI_PROTOCOL.md.

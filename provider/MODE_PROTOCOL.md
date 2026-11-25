@@ -100,3 +100,5 @@ A confirmed current session CI timeout automatically initiates safe timeout
 unregistration and records the assigned bridge branch. Planned window expiry
 or cancellation without verified timeout remains detach-only. See
 [timeout protocol](LEANER_TIMEOUT_PROTOCOL.md).
+
+A-Tier governed work uses only central workflows-paradise CI after adopting the central orchestration protocol. No mathematical repository or submodule launches its own Leaner CI. Central runtime compatibility and independent host readiness remain admission gates.

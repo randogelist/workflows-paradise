@@ -1,0 +1,21 @@
+{
+  "schema": "spinal-central-session-event-v1",
+  "event_id": "SESSION-EXAMPLE",
+  "operation": "START_OR_ATTACH",
+  "session_id": "SESSION-EXAMPLE",
+  "lease": {
+    "worker_id": "Leaner_01",
+    "reservation_id": "RESERVATION-EXAMPLE",
+    "generation": 1,
+    "controller_id": "CONTROLLER-EXAMPLE",
+    "repository": "randogelist/PROJECT",
+    "branch": "bridge_assembler/EXAMPLE",
+    "obligation_key": "0000000000000000000000000000000000000000000000000000000000000000",
+    "b_tier_chain_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "provider_commit": "0000000000000000000000000000000000000000"
+  },
+  "observer_epoch": 1,
+  "environment_lock_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "container_image_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "authorization_reference": null
+}

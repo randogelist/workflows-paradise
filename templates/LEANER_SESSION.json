@@ -23,5 +23,8 @@
   "publication": null,
   "release": null,
   "current_observer_run": null,
-  "timeout_reconciliation": null
+  "timeout_reconciliation": null,
+  "control_repository": "randogelist/workflows-paradise",
+  "control_commit": null,
+  "observer_epoch": 0
 }

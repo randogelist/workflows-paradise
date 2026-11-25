@@ -19,8 +19,8 @@ Bind the event to repository, reviewed workflow identity, run ID, run
 attempt, current session/observer epoch, exact reservation ID and fencing
 generation. Resolve the target project branch from the authorized lease and
 session ledger, not from the event's workflow branch or an arbitrary input.
-The reviewed workflow runs on the default branch, which may differ from
-the assigned bridge branch. Ignore stale, duplicate, unrelated or already
+The reviewed workflow runs in workflows-paradise/main, never in the
+assigned mathematical project branch. Ignore stale, duplicate, unrelated or already
 released runs idempotently. A newer authorized observer or generation
 must not be released by an old timeout.
 
@@ -59,9 +59,8 @@ no BRIDGE-CLOSED signal may be emitted merely from the timeout.
 
 ## Separate completion workflow
 
-Install templates/ci/spinal-leaner-timeout.yml as
-.github/workflows/spinal-leaner-timeout.yml on the reviewed downstream
-default branch. It observes completed runs of the exact named session
+Use the installed .github/workflows/spinal-leaner-timeout.yml only in
+workflows-paradise/main. It observes completed runs of the exact named session
 workflow, including failures/cancellations so an underlying actual timed-out
 job can be checked. It runs on separate restricted spinal-relay capacity,
 never inside the job that timed out. No checkout or untrusted artifact
@@ -69,12 +68,13 @@ execution. It relays only to an administrator-installed reviewed adapter.
 
 The session-relay adapter needs a new fixed operation:
 
-reconcile-timeout --repository R --run-id U --run-attempt A --output O
+reconcile-timeout --control-repository R --control-commit W
+                  --run-id U --run-attempt A --output O
 
 The adapter/service must retrieve authenticated run and job metadata, verify
 the actual timeout, match the current session ledger and fencing generation,
 and perform the above scoped host and GitHub reconciliation. Return a
-bounded nonsecret receipt with run/attempt/repository, outcome, and evidence
+bounded nonsecret receipt with run/attempt/control_repository, outcome, and evidence
 references. Valid outcomes: NO_TIMEOUT, STALE_OR_ALREADY_RELEASED,
 TIMEOUT_UNREGISTERED. RELEASE_PENDING/blocked outcomes return nonzero,
 with preserved state and diagnostics. The service needs reviewed scoped
