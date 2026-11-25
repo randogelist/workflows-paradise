@@ -1,0 +1,7 @@
+{
+  "schema": "spinal-admin-request-v1",
+  "request_id": "ADMIN-API-ACTIVATE-0001",
+  "operation": "APPLY_APPROVED_API",
+  "revision": "4f094cd8f91d2c368ca22d69e093d30efa7f0f59",
+  "expected_active_revision": null
+}
