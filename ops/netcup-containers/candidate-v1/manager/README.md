@@ -62,3 +62,10 @@ termination, durable cancellation ledger or response publisher is deployed.
 See ../../../../provider/LEANER_WATCHDOG_PROTOCOL.md and test_watchdog_policy.py.
 Admission stays disabled. Integrate only after reviewed host-side evidence
 and actual termination controls are available.
+
+## Compact status API candidate (v1.6.5)
+
+status_api.py provides bounded tail-15, code packet validation projection,
+Check Run update payload and checked readback helpers. The host collector,
+authentication, redaction, publisher and gateway integration are pending.
+See ../../../../provider/LEANER_API_PROTOCOL.md and test_status_api.py.

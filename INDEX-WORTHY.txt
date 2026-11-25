@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.6.4
+  version: 1.6.5
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -253,3 +253,10 @@ WORKFLOWS-PARADISE INDEX
   no extra leases/requests, no automatic dependency rebuild, no proof from timing or scheduler
   protocols: provider/LEANER_CODE_PACKET_PROTOCOL.md, provider/LEANER_PARALLEL_BUILD_PROTOCOL.md
   deployment: NOT_VERIFIED
+
+[SPINAL-LEANER-API-V1]
+  default last 15 captured worker output lines; bounded and redacted
+  validate without execution; revalidate on submit; exact lease/request/epoch/sequence
+  direct known Check Run GET after scoped publisher deployment; no routine full CI logs
+  full diagnostics on demand; short status relay fallback; soft adaptive 300s
+  protocol: provider/LEANER_API_PROTOCOL.md; deployment NOT_VERIFIED

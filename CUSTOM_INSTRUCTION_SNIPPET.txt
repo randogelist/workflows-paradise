@@ -118,3 +118,8 @@ For every governed project and branch:
     No extra requests, hidden axioms, mutation of certified source or local
     Lean/Lake/kernel execution. See LEANER_CODE_PACKET_PROTOCOL.md and
     LEANER_PARALLEL_BUILD_PROTOCOL.md. Runtime not verified.
+27. Default Leaner status: last 15 bounded redacted output lines, matching request
+    validation, epoch/sequence and observation time. Prefer direct known Check
+    Run reads after scoped publisher deployment; larger diagnostics on demand.
+    VALIDATE is non-executing; revalidate on SUBMIT. Status is not proof.
+    See provider/LEANER_API_PROTOCOL.md. No local execution or background GPT.

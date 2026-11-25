@@ -63,7 +63,11 @@
     "overlay_deployment": "NOT_VERIFIED",
     "code_packet_reference": null,
     "build_profile_reference": null,
-    "parallel_plan_reference": null
+    "parallel_plan_reference": null,
+    "default_output_tail_lines": 15,
+    "status_check_run_id": null,
+    "status_publisher_app_id": null,
+    "status_api_deployment": "NOT_VERIFIED"
   },
   "completion": {
     "phase": "UNASSIGNED",

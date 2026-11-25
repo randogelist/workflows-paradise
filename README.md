@@ -81,6 +81,17 @@ one request per lease, global limits and proof audits. See
 [parallel bridge protocol](provider/LEANER_PARALLEL_BUILD_PROTOCOL.md).
 Runtime integration and performance measurements remain pending.
 
+## Compact Leaner API
+
+Default status returns the last **15 lines of worker output** plus exact
+request validation, observation time, sequence and truncation metadata.
+Prefer one direct known Check Run read per poll after its scoped publisher
+is deployed. No routine full CI log download or new CI run for every poll.
+Larger diagnostics on demand, short status relay fallback. Non-executing
+VALIDATE and authoritative revalidation on SUBMIT remain distinct from
+proof verification. See [Leaner API protocol](provider/LEANER_API_PROTOCOL.md).
+The live collector, publisher and new validation endpoint are not deployed.
+
 ## Persistent Leaner sessions
 
 Each registered Leaner has one persistent isolated Netcup Docker work container bound to its exact lease, branch, bridge and environment lock. Registration explicitly starts or reattaches its branch-bound observation session in workflows-paradise/main through the independently managed Netcup service. Normal unregistration requests a durable authenticated FINALIZE exit, drains work, freezes the exact committed source, obtains the final pass, and hands off to binary publication and fresh-container replay. The slot remains reserved until matching indexed unconditional closure and confirmed safe release. Explicit `Lean unregister abort` preserves candidates and releases only after safe reconciliation. A confirmed current CI timeout automatically requests safe timeout unregistration; an ordinary cancellation or planned observation-window expiry only detaches the observer. See [persistent session protocol](provider/LEANER_SESSION_PROTOCOL.md).
@@ -99,7 +110,7 @@ A confirmed timeout of the current matching Leaner session CI run (or a session-
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.6.4` |
+| Provider version | `1.6.5` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |
@@ -196,7 +207,7 @@ with an exact pin:
   "repository": "randogelist/workflows-paradise",
   "branch": "main",
   "commit": "<40-hex-provider-commit>",
-  "version": "1.6.4",
+  "version": "1.6.5",
   "sync_status": "PINNED"
 }
 ```

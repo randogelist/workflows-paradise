@@ -206,3 +206,11 @@ Use actual dependency DAG and explicit composition modules to parallelize
 independent segments inside one authorized bridge request. The 16-core
 target is bounded by actual admitted CPU/RAM and global worker limits.
 No performance guarantee, proof claim or source identity change.
+
+## Compact API status
+
+See LEANER_API_PROTOCOL.md. Default last 15 captured worker output lines
+plus matching validation and execution identity. Direct known Check Run
+read after authorized publisher deployment, not routine full CI logs or
+new runs. Larger diagnostics on demand; short result JSON fallback.
+Existing gateway routes and evidence ceilings unchanged; runtime pending.

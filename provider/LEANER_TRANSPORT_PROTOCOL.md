@@ -126,3 +126,11 @@ fields. The independent host stages atomically, validates actual source
 and command scope, and returns sequenced diagnostics. No deployment
 claim or shell RPC. One outstanding request may contain an internal
 reviewed dependency DAG; see LEANER_PARALLEL_BUILD_PROTOCOL.md.
+
+## Compact API status
+
+See LEANER_API_PROTOCOL.md. Default last 15 captured worker output lines
+plus matching validation and execution identity. Direct known Check Run
+read after authorized publisher deployment, not routine full CI logs or
+new runs. Larger diagnostics on demand; short result JSON fallback.
+Existing gateway routes and evidence ceilings unchanged; runtime pending.

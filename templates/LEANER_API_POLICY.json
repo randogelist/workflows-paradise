@@ -1,0 +1,36 @@
+{
+  "schema": "spinal-leaner-api-policy-v1",
+  "control_repository": "randogelist/workflows-paradise",
+  "control_branch": "main",
+  "logical_operations": [
+    "VALIDATE",
+    "SUBMIT",
+    "STATUS",
+    "DIAGNOSTICS",
+    "CANCEL",
+    "FINALIZE"
+  ],
+  "validate_has_no_mutation_or_execution": true,
+  "revalidate_on_submit": true,
+  "validation_stages": [
+    "format_and_hashes",
+    "authorization",
+    "source_and_plan",
+    "preflight"
+  ],
+  "default_output_tail_lines": 15,
+  "partial_line_counts_toward_limit": true,
+  "max_display_utf8_bytes_per_line": 1024,
+  "full_log_default": false,
+  "primary_read_surface": "DEDICATED_CHECK_RUN_GET",
+  "publisher": "SCOPED_CHECKS_WRITE_REQUIRED",
+  "check_per": "SESSION_OBSERVER_EPOCH",
+  "ordinary_poll_new_ci_required_after_deployment": false,
+  "poll_default_seconds": 300,
+  "poll_policy": "SOFT_ADAPTIVE",
+  "prompt_meaningful_and_terminal_changes": true,
+  "fallback": "SHORT_AUTHORIZED_STATUS_RELAY_JSON",
+  "deployment": "NOT_VERIFIED",
+  "admission_enabled": false,
+  "evidence_promotion": false
+}

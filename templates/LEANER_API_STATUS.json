@@ -1,0 +1,26 @@
+{
+  "schema": "spinal-leaner-api-status-v1",
+  "fixture_only": true,
+  "control_repository": "randogelist/workflows-paradise",
+  "binding": null,
+  "sequence": null,
+  "observed_at_utc": null,
+  "request_state": "UNKNOWN",
+  "request_validation": {
+    "format_and_hashes": "UNKNOWN",
+    "authorization": "UNKNOWN",
+    "source_and_plan": "UNKNOWN",
+    "preflight": "UNKNOWN"
+  },
+  "diagnostic_reference": null,
+  "result_reference": null,
+  "watchdog_reason": null,
+  "last_output_lines": [],
+  "tail_limit": 15,
+  "total_observed_lines": null,
+  "earlier_lines_omitted": null,
+  "partial_line_included": false,
+  "output_available": false,
+  "classification_ceiling": "OPERATIONAL_STATUS_ONLY",
+  "proof_evidence": false
+}

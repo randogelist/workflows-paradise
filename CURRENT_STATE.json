@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "1.6.4",
+    "version": "1.6.5",
     "status": "ACTIVE",
     "role": "WORKFLOW_AUTHORITY"
   },
@@ -313,6 +313,19 @@
       "clean_B_replay_required": true,
       "evidence_promotion": false,
       "deployment": "NOT_VERIFIED"
+    },
+    "leaner_api": {
+      "protocol": "provider/LEANER_API_PROTOCOL.md",
+      "policy": "templates/LEANER_API_POLICY.json",
+      "status_template": "templates/LEANER_API_STATUS.json",
+      "default_output_tail_lines": 15,
+      "full_log_default": false,
+      "primary_read_surface": "DEDICATED_CHECK_RUN_GET",
+      "publisher": "SCOPED_CHECKS_WRITE_REQUIRED",
+      "validate_mutates": false,
+      "poll_default_seconds": 300,
+      "deployment": "NOT_VERIFIED",
+      "evidence_promotion": false
     }
   },
   "status_lattice": [
