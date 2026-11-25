@@ -1,5 +1,8 @@
 # SPINAL_NATIVE_API_V1
 
+**Profile scope (v1.8.0):** For newly explicitly adopted native sessions, [COMPILE_ONCE_PROTOCOL.md](COMPILE_ONCE_PROTOCOL.md) is authoritative for certification, publication, observation and release. Earlier CI job, repeated rebuild and replay requirements apply only to legacy pinned CI profiles. All shared source, dependency, scope, proof-audit and safety requirements remain in force. No automatic migration.
+
+
 Repository X defines the authenticated mathematical bridge scope.
 workflows-paradise supplies the pinned protocol and global registry.
 Preferred future microscopic transport: direct authenticated HTTPS on
@@ -28,9 +31,9 @@ existing fenced queue, actual source and plan verification, trusted output
 capture, per-principal lease authorization and resource control. No fake
 artifact IDs, duplicate queues, or implicit migration/fallback.
 
-All CI, when used, remains central in workflows-paradise/main. Existing
-pinned CI sessions and final artifact certification/replay/publication
-requirements are retained. Native sessions must not invent CI timeout
+All CI, when used, remains central in workflows-paradise/main. New native
+jobs require no Actions runs. Existing pinned legacy CI certification,
+replay and publication requirements are retained. Native sessions must not invent CI timeout
 events. Adoption of a new pin and transport is explicit. All prior proof
 evidence, goals and cache safety rules preserved. No local Lean fallback.
 Deployment and authenticated external round-trip are NOT_VERIFIED.

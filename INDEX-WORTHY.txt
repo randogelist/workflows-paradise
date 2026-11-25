@@ -265,7 +265,7 @@ WORKFLOWS-PARADISE INDEX
   origin: https://randogelion.xyz; feed POST + status GET; default tail 15
   implementation: ops/netcup-native-api/; smoke-only; COMPILE refused
   no deployed compiler adapter, public HTTPS or authenticated client verified
-  native preferred only after adoption and verification; CI publication unchanged
+  native preferred only after adoption and verification; legacy CI publication unchanged
   protocol: provider/LEANER_NATIVE_API_PROTOCOL.md
 
 [SPINAL-NATIVE-LANES-V1]
@@ -288,7 +288,7 @@ WORKFLOWS-PARADISE INDEX
   one authorized idle workspace library attachment; exact canonical lock and explicit imports
   trusted Netcup source exporter only for native proof COMMIT; minimal proof delta; non-force CAS and remote readback
   user-authorized bridge and Spine instantiation; no extra project scaffolding
-  central CI user observation plus existing A/rebuild/B certification; source commit is candidate only
+  central CI user observation only for native; compile-once direct publication; legacy A/rebuild/B preserved
   protocol: provider/LEANER_NATIVE_COMMIT_PROTOCOL.md
   fixtures: templates/LEANER_NATIVE_OPERATIONS.json, templates/LEANER_COMMIT_RECEIPT.json
   runtime NOT_VERIFIED; frontend smoke-only

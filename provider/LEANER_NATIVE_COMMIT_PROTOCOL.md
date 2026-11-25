@@ -43,7 +43,7 @@ Existing two endpoint families remain:
 - LOAD_THEOREM (feed): supply existing certified mathematics to the exact
   assigned workspace, not rebuild it.
 - COMMIT (feed): one authorized bridge-delivery transaction, including
-  Netcup-owned minimal source commit and the existing certification handoff.
+  Netcup-owned minimal source commit and native compile-once certification.
 
 REGISTRY_QUERY remains read-only discovery within feed. LOAD_THEOREM is
 the explicit mutating attachment operation, not a second theorem registry.

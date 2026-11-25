@@ -1,5 +1,8 @@
 # Central CI publication and binary replay
 
+**Profile scope (v1.8.0):** For newly explicitly adopted native sessions, [COMPILE_ONCE_PROTOCOL.md](COMPILE_ONCE_PROTOCOL.md) is authoritative for certification, publication, observation and release. Earlier CI job, repeated rebuild and replay requirements apply only to legacy pinned CI profiles. All shared source, dependency, scope, proof-audit and safety requirements remain in force. No automatic migration.
+
+
 All new governed publication runs execute only in
 `randogelist/workflows-paradise/main:.github/workflows/spinal-publication.yml`.
 Mathematical branches supply authorized exact source and proof records, not

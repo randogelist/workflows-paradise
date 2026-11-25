@@ -1,5 +1,8 @@
 # SPINAL_PARALLEL_BRIDGE_V1 / SPINAL_BUILD_PROFILE_V1
 
+**Profile scope (v1.8.0):** For newly explicitly adopted native sessions, [COMPILE_ONCE_PROTOCOL.md](COMPILE_ONCE_PROTOCOL.md) is authoritative for certification, publication, observation and release. Earlier CI job, repeated rebuild and replay requirements apply only to legacy pinned CI profiles. All shared source, dependency, scope, proof-audit and safety requirements remain in force. No automatic migration.
+
+
 ## 1. Fresh artifact reconstruction
 
 For new Leaner closure under v1.6.4, after the exact source checkpoint and

@@ -91,7 +91,7 @@ It refuses compilation, has no gateway/Docker authority and leaves
 admission disabled. A separate approved TLS proxy and authenticated
 ChatGPT client must be verified. Real native work must use the same
 authoritative fenced queue and watchdog, with no fabricated artifact IDs.
-Existing pinned CI sessions and final publication remain unchanged;
+Existing pinned CI sessions and their final publication remain unchanged;
 no automatic transport change or fallback. See
 [native API protocol](provider/LEANER_NATIVE_API_PROTOCOL.md) and
 [deployment candidate](ops/netcup-native-api/README.md).
@@ -121,13 +121,12 @@ the assigned idle workspace, returning the imports and dependency lock.
 COMMIT drains and freezes a ready bridge candidate. A trusted Netcup
 exporter, not GPT's GitHub connector, writes the minimal authorized Lean
 proof delta to the exact assigned branch, verifies remote source identity,
-then invokes the existing finalization/packaging/replay/publication gate.
+then invokes the native compile-once finalization/packaging/direct publication gate (legacy pinned CI retains its prior gate).
 Prefer one complete proof module where valid; preserve all required
 source and exact dependencies. The user authorizes the Spine/bridge
 design and project instantiation. No automatic proof scaffolding,
 documentation rewrite, provider pin or unrelated tree change. CI remains
-a user-visible observer and central certification plane, not the routine
-native transport. See
+a user-visible observer only for native jobs, not an execution or certification prerequisite. See
 [native delivery protocol](provider/LEANER_NATIVE_COMMIT_PROTOCOL.md).
 The new operations and source writer are specified, not deployed; the
 current frontend remains smoke-only.
@@ -473,9 +472,13 @@ A mutable persistent Netcup workspace compiled a candidate and returned diagnost
 
 A clean exact-source finalization compiled and audited one exact Git commit and produced an immutable authenticated receipt and binary package.
 
-### CI-published binary
+### CI-published binary (legacy pinned CI)
 
-For new publications under this revision, GitHub authenticated the Netcup receipt and hashes, obtained matching authenticated Netcup replay of the original candidate and of the clean rebuilt package selected for publication, and published that unchanged selected inner package with rebuild and replay evidence. GitHub did not run Lean. Historical certifications retain their recorded provider version.
+For legacy CI publications under their recorded profile, GitHub authenticated the Netcup receipt and hashes, obtained matching authenticated Netcup replay of the original candidate and of the clean rebuilt package selected for publication, and published that unchanged selected inner package with rebuild and replay evidence. GitHub did not run Lean. Historical certifications retain their recorded provider version.
+
+### Netcup-published binary (native)
+
+The authenticated Netcup final-pass package has been directly published by the trusted Netcup service, actual uploaded bytes verified against its immutable hash and size, and durable location/index recorded. No mandatory CI or duplicate rebuild. See [compile-once protocol](provider/COMPILE_ONCE_PROTOCOL.md).
 
 ### Frozen unconditional bridge
 
@@ -486,7 +489,7 @@ exact signature A_i -> A_(i+1)
 matching canonical endpoint interfaces
 matching source commit and tree
 matching external compilation
-matching authenticated clean-container artifact replay on Netcup
+matching profile-specific certification evidence (legacy authenticated replay or native initial serialized proof audit and exact published byte readback)
 exact theorem type audit
 transitive axiom audit
 no unresolved mathematical premise

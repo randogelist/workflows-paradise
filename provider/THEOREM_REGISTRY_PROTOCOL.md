@@ -1,5 +1,8 @@
 # SPINAL_THEOREM_REGISTRY_V1
 
+**Profile scope (v1.8.0):** For newly explicitly adopted native sessions, [COMPILE_ONCE_PROTOCOL.md](COMPILE_ONCE_PROTOCOL.md) is authoritative for certification, publication, observation and release. Earlier CI job, repeated rebuild and replay requirements apply only to legacy pinned CI profiles. All shared source, dependency, scope, proof-audit and safety requirements remain in force. No automatic migration.
+
+
 ## Shared persistent mathematical supply
 
 The independent Netcup manager maintains one persistent, indexed,
@@ -84,15 +87,17 @@ and whatever final/replay/clean rebuild evidence is required by the
 applicable certification and consuming policy. Unknown is quarantine,
 not automatic promotion. Existing evidence is not silently rewritten.
 
-For new bridges retain the existing exact-source final pass, initial
-artifact A replay, separate clean rebuild, clean artifact B own final
-receipt/replay, unchanged final B publication and durable index contract.
+For newly adopted native bridges require COMPILE_ONCE_PROTOCOL.md:
+one authoritative exact source build, initial serialized proof and
+axiom audit, authenticated final receipt, immutable direct publication
+with verified readback and durable index. Legacy pinned bridges retain
+their A/rebuild/B evidence contract.
 The trusted importer authenticates receipts, validates the source and
 dependency closure, license/access scope and actual archive bytes.
 Safe bounded extraction, reject unsafe members and conflicts, install
 immutable objects atomically, then publish an authenticated catalog
 snapshot and record durable location. New definitions may be indexed
-only after an analogous explicit exact-source/audit/replay certification
+only after an analogous explicit profile-specific exact-source certification
 for their declaration kind; do not label them proved theorems.
 A registry entry does not independently establish bridge closure or
 authorize its Leaner release. Use existing matching closure gate.

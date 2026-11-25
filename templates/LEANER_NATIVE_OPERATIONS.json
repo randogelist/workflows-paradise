@@ -52,8 +52,10 @@
       "allowed_axiom_policy_sha256": null,
       "registry_lock_sha256": null,
       "layout_contract_sha256": null,
-      "side_effect": "NETCUP_OWNED_MINIMAL_SOURCE_COMMIT_AND_FINALIZATION",
-      "live": false
+      "side_effect": "NETCUP_OWNED_MINIMAL_SOURCE_COMMIT_INITIAL_CERTIFICATION_AND_DIRECT_PUBLICATION",
+      "live": false,
+      "certification_profile": "NATIVE_COMPILE_ONCE",
+      "github_actions_required": false
     }
   },
   "smoke_transport_schema": "spinal-native-feed-v2",
