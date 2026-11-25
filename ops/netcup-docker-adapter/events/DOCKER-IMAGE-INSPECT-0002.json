@@ -1,0 +1,5 @@
+{
+  "schema": "spinal-docker-request-v1",
+  "request_id": "DOCKER-IMAGE-INSPECT-0002",
+  "operation": "IMAGE_INSPECT"
+}
