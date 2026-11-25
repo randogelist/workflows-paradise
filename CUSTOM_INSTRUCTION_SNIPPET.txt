@@ -175,3 +175,10 @@ For every governed project and branch:
     layers, preserving certified supply/evidence; local reset retains target,
     target reset clears or binds approved assignment. Epoch fences reset;
     recognized closure has priority. See provider/LEANER_MINIMAL_API_PROTOCOL.md. Runtime NOT_VERIFIED.
+
+35. v1.11 own binary-library foundation: Lean 4.33.0/core and approved
+    bundled libraries, no direct or transitive Mathlib. SUPPLY_IDENTITY
+    attaches exact certified authorized compatible modules read-only,
+    returns imports and lock; no old proof rebuild. Feed/reset use exact
+    library lock and epoch; resets preserve shared objects. See provider/LEANER_BINARY_LIBRARY_PROTOCOL.md.
+    Runtime NOT_VERIFIED; old pins unchanged.

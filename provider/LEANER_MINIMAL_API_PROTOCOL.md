@@ -1,5 +1,7 @@
 # LEANER_MINIMAL_API_V1 — four public operations
 
+**v1.11.0 scope override:** [LEANER_BINARY_LIBRARY_PROTOCOL.md](LEANER_BINARY_LIBRARY_PROTOCOL.md) controls new explicitly adopted native sessions: five routes including SUPPLY_IDENTITY, exact Mathlib-free foundation, library lock and epoch. Prior exact pins remain unchanged.
+
 Normative for newly explicitly adopted provider v1.10.0 native minimal
 sessions. Retain LEANER_LOCKED_IMPLICATION_CONTRACT and autonomous closing
 from v1.9; replace its public operation and reset lifecycle only. Earlier

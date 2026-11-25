@@ -99,7 +99,21 @@ no automatic transport change or fallback. See
 
 
 
-## Native minimal API (v1.10.0)
+
+## Native binary-library API (v1.11.0)
+
+The new native default pins Lean 4.33.0 and our own certified binary
+library, not Mathlib. No direct or transitive Mathlib dependency or mount.
+The fifth public route SUPPLY_IDENTITY attaches exact authorized compatible
+cached identities, e.g. a pinned PNT alias if actually supplied; no old
+proof recompilation. FEED and resets bind the exact library lock. Changed
+attachments advance workspace epoch; resets restore baseline attachments
+and preserve certified objects. No proof promotion from a supply receipt.
+See [binary library protocol](provider/LEANER_BINARY_LIBRARY_PROTOCOL.md) and [v5 candidate](ops/netcup-native-api/candidate-v5/README.md).
+Actual image/loader/manager/registry/HTTPS not verified; admission disabled.
+Existing exact pins unchanged.
+
+## Historical native minimal API (v1.10.0)
 
 Exactly four public operations: STATUS (tail 15), FEED (new code),
 RESET_TARGET (restore default and clear/bind approved target), RESET_LOCAL
@@ -242,7 +256,7 @@ A confirmed timeout of the current matching Leaner session CI run (or a session-
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.10.0` |
+| Provider version | `1.11.0` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |

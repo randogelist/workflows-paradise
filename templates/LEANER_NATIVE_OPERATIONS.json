@@ -89,6 +89,28 @@
     ],
     "registry_and_delivery_internal": true,
     "toolchain": "leanprover/lean4:v4.33.0",
+    "live": false,
+    "applies_to": "V1_10_EXACT_PINS"
+  },
+  "binary_library_v1_11": {
+    "protocol": "provider/LEANER_BINARY_LIBRARY_PROTOCOL.md",
+    "public_routes": [
+      "/api/v1/feed",
+      "/api/v1/status/{request_id}",
+      "/api/v1/reset_target",
+      "/api/v1/reset_local",
+      "/api/v1/supply_identity"
+    ],
+    "operations": [
+      "STATUS",
+      "COMPILE",
+      "RESET_TARGET",
+      "RESET_LOCAL",
+      "SUPPLY_IDENTITY"
+    ],
+    "mathlib_free_required": true,
+    "toolchain": "leanprover/lean4:v4.33.0",
+    "supply_receipt_template": "templates/LEANER_IDENTITY_SUPPLY_RECEIPT.json",
     "live": false
   }
 }

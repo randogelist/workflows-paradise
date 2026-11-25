@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.10.0
+  version: 1.11.0
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -324,3 +324,11 @@ WORKFLOWS-PARADISE INDEX
   internal theorem supply/commit/publication; no evidence promotion; old exact pins unchanged
   protocol: provider/LEANER_MINIMAL_API_PROTOCOL.md
   candidate: ops/netcup-native-api/candidate-v4/; profile: templates/LEANER_DEFAULT_433_PROFILE.json
+
+[LEANER_BINARY_LIBRARY_V1]
+  Lean 4.33.0 core and approved bundled std; own certified binary library; no direct/transitive Mathlib
+  five operations including SUPPLY_IDENTITY; exact authorized ID/version or pinned unique alias
+  verified read-only dependency closure, lock/epoch fencing; no compilation or proof promotion from supply
+  protocol: provider/LEANER_BINARY_LIBRARY_PROTOCOL.md
+  candidate: ops/netcup-native-api/candidate-v5/; profile: templates/LEANER_DEFAULT_433_LIBRARY_PROFILE.json; receipt: templates/LEANER_IDENTITY_SUPPLY_RECEIPT.json
+  deployment NOT_VERIFIED; old pins unchanged
