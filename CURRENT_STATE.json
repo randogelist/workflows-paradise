@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "1.13.0",
+    "version": "1.14.0",
     "status": "ACTIVE",
     "role": "WORKFLOW_AUTHORITY"
   },
@@ -631,6 +631,25 @@
       "root_grant_required": true,
       "root_grant_lifetime_minutes": 45,
       "services_activated": false,
+      "compiler_admission": false,
+      "deployment": "NOT_VERIFIED",
+      "proof_evidence": false
+    },
+    "manual_docker_archives": {
+      "protocol": "provider/NETCUP_MANUAL_DOCKER_ARCHIVES.md",
+      "default_for_explicit_v1_14_adoption": true,
+      "operator_transport": "WINDOWS_POWERSHELL_EXACT_GIT_ARCHIVE_USER_SSH",
+      "stage_script": "ops/netcup-manual/stage-provider.ps1",
+      "loopback_installer": "ops/netcup-manual/install-api-loopback.sh",
+      "leaner_dockerfile": "ops/netcup-manual/Dockerfile.leaner",
+      "toolchain_lock": "ops/netcup-manual/toolchain-lock.json",
+      "archive_dockerfile": "ops/netcup-manual/Dockerfile.binary-archive",
+      "archive_helper": "ops/netcup-manual/archive-binary.sh",
+      "archive_carrier": "INERT_DOCKER_IMAGE_WITH_EXACT_INNER_PACKAGE_AND_RECEIPT",
+      "archive_helper_authenticates_receipt": false,
+      "archive_requires_existing_certification": true,
+      "api_routes_unchanged": true,
+      "old_pins_unchanged": true,
       "compiler_admission": false,
       "deployment": "NOT_VERIFIED",
       "proof_evidence": false

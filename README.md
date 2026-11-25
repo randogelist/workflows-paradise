@@ -31,6 +31,19 @@ All governed Leaner CI runs, registration/session triggers, work and diagnostic 
 Each assigned Leaner has a lightweight persistent Netcup work container with an independently responsive control/heartbeat agent, pinned Lean and optional native outputs, minimal C/build and packaging tools, private candidate storage, and shared immutable caches. The central GitHub relay uses an authenticated restricted gateway; Netcup resolves the designated container from the exact lease/session. The reporting and GPT polling default is **300 seconds, SOFT and adaptive**. Earlier or later polling is allowed; no artificial wait, no mandatory barrier. Internal compiler control, terminal-result persistence and exit processing remain responsive independently of reporting cadence. Container status and GitHub check colors are infrastructure observations, not proof evidence. See [container and polling protocol](provider/LEANER_CONTAINER_TRANSPORT_PROTOCOL.md).
 
 
+
+## User-mediated Docker and API bootstrap (v1.14.0)
+
+Windows PowerShell stages an exact reviewed provider revision through the
+user's own SSH/SCP; administrator executes Netcup-only bootstrap scripts.
+Lean 4.33.0 is pinned to its official release asset digest. The isolated
+v5 API loopback installer does not implement the manager or expose HTTPS.
+Binary archive images use FROM scratch and intact certified package/receipt
+bytes; wrapping is transport, not proof certification. See [manual Docker
+bootstrap](ops/netcup-manual/README.md) and [archive protocol](provider/NETCUP_MANUAL_DOCKER_ARCHIVES.md).
+No CI compilation, automatic privileged patch, evidence promotion or
+admission. Existing exact pins unchanged; runtime NOT_VERIFIED.
+
 ## Netcup infrastructure patch transport
 
 The central [patch relay](.github/workflows/netcup-patch-relay.yml) stages exact revision files on
@@ -292,7 +305,7 @@ A confirmed timeout of the current matching Leaner session CI run (or a session-
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.13.0` |
+| Provider version | `1.14.0` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |

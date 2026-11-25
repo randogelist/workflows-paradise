@@ -197,3 +197,8 @@ For every governed project and branch:
     on matching authenticated terminal status and independently verified
     current branch flag. Missing/stale/mismatched evidence => no sign.
     See provider/LEANER_BRANCH_UNCONDITIONAL_FLAG.md. Earlier exact pins unchanged; runtime NOT_VERIFIED.
+
+38. v1.14 operator deployment: use reviewed exact Git revision through the
+    user's PowerShell and SSH/SCP. Netcup-only explicit bootstrap. Docker
+    archive wraps exact certified package/receipt in a scratch image; no
+    proof from transport. Five routes and old pins unchanged. See provider/NETCUP_MANUAL_DOCKER_ARCHIVES.md.

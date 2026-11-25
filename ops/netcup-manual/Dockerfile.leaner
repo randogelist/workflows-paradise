@@ -1,0 +1,8 @@
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+LABEL org.opencontainers.image.title="SPINAL Leaner 4.33.0"
+ENV PATH="/opt/lean/bin:${PATH}"
+COPY --chown=0:0 toolchain/ /opt/lean/
+WORKDIR /work
+USER 10000:10000
+CMD ["/usr/bin/sleep", "infinity"]

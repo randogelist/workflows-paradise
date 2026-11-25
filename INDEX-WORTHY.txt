@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.13.0
+  version: 1.14.0
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -354,3 +354,9 @@ WORKFLOWS-PARADISE INDEX
   workflow: .github/workflows/netcup-patch-relay.yml
   protocol: provider/NETCUP_PATCH_MANAGER.md
   no activation, compiler or proof promotion; runtime NOT_VERIFIED
+
+[NETCUP_MANUAL_DOCKER_ARCHIVES_V1]
+  user-mediated exact revision PowerShell staging; Netcup-only operator installation
+  Lean 4.33.0 official pinned release, inert FROM scratch binary archives
+  five API routes unchanged; actual manager and foundation not verified; admission disabled
+  protocol: provider/NETCUP_MANUAL_DOCKER_ARCHIVES.md; implementation: ops/netcup-manual/

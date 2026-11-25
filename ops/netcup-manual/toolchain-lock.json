@@ -1,0 +1,14 @@
+{
+  "schema": "spinal-lean-distribution-lock-v1",
+  "toolchain": "leanprover/lean4:v4.33.0",
+  "platform": "linux/amd64",
+  "asset": "lean-4.33.0-linux.tar.zst",
+  "url": "https://github.com/leanprover/lean4/releases/download/v4.33.0/lean-4.33.0-linux.tar.zst",
+  "sha256": "4b3fb03c29a1e0a253fb1d11f9bae3725f19a0dc6fc09b3ea16d2c9df3349e2c",
+  "bytes": 574882764,
+  "source": "https://api.github.com/repos/leanprover/lean4/releases/tags/v4.33.0",
+  "base_image_candidate": "ubuntu:24.04",
+  "base_image_digest": null,
+  "mathlib": false,
+  "admission_enabled": false
+}

@@ -1,0 +1,18 @@
+# Uninstantiated single-lane template; manager owns future actual instances.
+services:
+  leaner:
+    image: ${LEANER_IMAGE:?exact image ID required}
+    pull_policy: never
+    user: "10000:10000"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    cpus: ${LEANER_CPUS:?admitted CPU budget required}
+    mem_limit: ${LEANER_MEMORY:?admitted memory budget required}
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=128m"]
+    volumes:
+      - ${LEANER_WORKSPACE:?manager-owned private workspace required}:/work:rw
+    command: ["/usr/bin/sleep","infinity"]
+    profiles: ["not-admitted"]

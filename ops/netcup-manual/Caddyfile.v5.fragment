@@ -1,0 +1,25 @@
+# Candidate for the reviewed existing HTTPS virtual host, not a standalone config.
+# Do not expose 19438 or replace the existing site. Enable only after manager tests.
+@spinal_v5_mutation {
+    method POST
+    path /api/v1/feed /api/v1/reset_target /api/v1/reset_local /api/v1/supply_identity
+}
+@spinal_v5_status {
+    method GET
+    path_regexp ^/api/v1/status/[A-Za-z0-9][A-Za-z0-9._-]{2,95}$
+}
+handle @spinal_v5_mutation {
+    request_body {
+        max_size 1MB
+    }
+    reverse_proxy 127.0.0.1:19438 {
+        transport http {
+            dial_timeout 3s
+            response_header_timeout 20s
+            max_conns_per_host 16
+        }
+    }
+}
+handle @spinal_v5_status {
+    reverse_proxy 127.0.0.1:19438
+}
