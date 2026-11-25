@@ -68,5 +68,27 @@ case "$operation" in
     check_project
     exec /opt/lean/bin/lake build "$@"
     ;;
+  native)
+    [ "$#" -ge 1 ] && [ "$#" -le 20 ] || fail INVALID_MODULE_COUNT
+    count=$#
+    for module do
+      check_module "$module"
+      set -- "$@" "+$module:leanArts" "+$module:c" "+$module:c.o"
+    done
+    shift "$count"
+    check_toolchain
+    check_project
+    exec /opt/lean/bin/lake build "$@"
+    ;;
+  native-library)
+    [ "$#" -eq 2 ] || fail LIBRARY_FACET_AND_NAME_REQUIRED
+    facet=$1
+    library=$2
+    case "$facet" in static|shared) ;; *) fail INVALID_LIBRARY_FACET ;; esac
+    check_module "$library"
+    check_toolchain
+    check_project
+    exec /opt/lean/bin/lake build "@/$library:$facet"
+    ;;
   *) fail UNKNOWN_OPERATION ;;
 esac

@@ -16,7 +16,7 @@
   "toolchain_inventory_sha256": null,
   "dependency_inventory_sha256": null,
   "environment_lock_sha256": null,
-  "wrapper_sha256": "25e72f045a8b62ab42649208b19d9eb887c3c993d5e22dcd7ca1cf50d56e00b8",
+  "wrapper_sha256": "e4f903fbb19414eee051b4bb99b566f4d4075214e640553a29ccb707882d8326",
   "reference_existing_image_recipe": {
     "repository": "randogelist/Methboke",
     "commit": "fb78468d9a9e3b6586b06b3461d485a4127a37e3",
@@ -25,5 +25,8 @@
     "status": "SOURCE_ONLY_NOT_HOST_IMAGE_VERIFIED"
   },
   "deployment": "NOT_VERIFIED",
-  "admission_enabled": false
+  "admission_enabled": false,
+  "native_packer_sha256": "e81499cc6d452693b9f04172a942dd4383ebb7a6aabc6bfc298e7504d370388a",
+  "native_toolchain_source_commit": "d8b18978322de05a8f3dba51ef03cf5461676c17",
+  "native_packaging": "CANDIDATE_ONLY_NOT_DEPLOYED"
 }
