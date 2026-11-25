@@ -35,6 +35,7 @@ jobs:
           IFS=$'\t' read -r action file <<< "${diff[0]}"
           [[ "$action" == A && "$file" =~ ^ops/netcup-dummy-e2e/events/[A-Za-z0-9._-]+\.json$ && -f "$file" && ! -L "$file" ]]
           python3 -I -c 'import ast,pathlib; [ast.parse(p.read_text()) for p in pathlib.Path("ops/netcup-dummy-e2e").glob("*.py")]'
+          python3 -I ops/netcup-dummy-e2e/test_live_protocol.py
           mode="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["mode"])' "$file")"
           [[ "$mode" == PROBE || "$mode" == RUN ]]
           printf 'mode=%s\nfile=%s\n' "$mode" "$file" >> "$GITHUB_OUTPUT"
