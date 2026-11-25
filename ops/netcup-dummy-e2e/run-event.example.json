@@ -2,6 +2,68 @@
   "schema": "spinal-dummy-e2e-event-v1",
   "event_id": "QFB-DUMMY-E2E-APPROVED-ID",
   "mode": "RUN",
-  "assignment": null,
+  "assignment": {
+    "schema": "spinal-dummy-live-assignment-v1",
+    "execution_tag": "DUMMY",
+    "root": {
+      "schema": "spinal-dummy-root-assignment-v1",
+      "execution_tag": "DUMMY",
+      "construction_mode": "ROOT",
+      "root_id": "QFB_DUMMY",
+      "designated_declaration": "QuasiFeffermanB.QUASI_FEFFERMAN_B_DUMMY",
+      "target_proposition": "QuasiFeffermanB.QuasiFeffermanBStatement",
+      "explicit_premise": "QuasiFeffermanB.QuasiFeffermanBStatement",
+      "expected_type_display": "QuasiFeffermanB.QuasiFeffermanBStatement → QuasiFeffermanB.QuasiFeffermanBStatement",
+      "source_sha256": null,
+      "provider_commit": null,
+      "destination": {
+        "repository": "randogelist/Mathbook",
+        "repository_id": "1471642416",
+        "branch": "dummy/QFB-root-snap",
+        "expected_branch_head": "6957482bd7c043d993017e57e7dcd0d56e1ad314",
+        "baseline_tree": "d86411d2c7c5ff6eaeed6af88d8a30f9b2cc979b",
+        "proof_path": "dummy/delivery/QFB_DUMMY.lean",
+        "flag_path": ".spinal/DUMMY-CLOSURE.json"
+      },
+      "production_registry_admission": false,
+      "proof_evidence": false
+    },
+    "principal_id": null,
+    "worker_id": "Leaner_08",
+    "source": {
+      "repository": "randogelist/Mathbook",
+      "commit": "6957482bd7c043d993017e57e7dcd0d56e1ad314",
+      "path": "dummy/QFB_DUMMY_INPUT.lean",
+      "git_blob_sha": "62b4f25a35613fd260164c8a2c96955b88807201"
+    },
+    "foundation": {
+      "toolchain": "leanprover/lean4:v4.33.0",
+      "mathlib_revision": "db584cd6d46c92f209a44c0f1c829460d327499d",
+      "foundation_sha256": null,
+      "environment_lock_sha256": null,
+      "library_lock_sha256": null,
+      "image_id": null,
+      "compiler_build_sha256": null,
+      "axiom_policy_sha256": null,
+      "exact_conditional_type_sha256": null
+    },
+    "baseline_inventory": null,
+    "old_scope": {
+      "construction_mode": null,
+      "contract_sha256": null,
+      "lease_sha256": null,
+      "generation": null,
+      "workspace_epoch": null,
+      "library_lock_sha256": null
+    },
+    "artifact_destination": {
+      "repository": "randogelist/Mathbook",
+      "repository_id": "1471642416",
+      "release_id": null,
+      "visibility_scope": "PRIVATE_DUMMY_ONLY",
+      "asset_prefix": "dummy-QFB-DUMMY-E2E-APPROVED-ID-"
+    },
+    "module": null
+  },
   "observation_window_seconds": 720
 }

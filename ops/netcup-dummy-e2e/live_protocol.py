@@ -36,7 +36,7 @@ def repository(x):
 
 def validate_plan(a):
     fields(a,("schema","execution_tag","root","principal_id","worker_id",
-              "source","foundation","baseline_inventory","expected_contract_sha256",
+              "source","foundation","baseline_inventory",
               "old_scope","artifact_destination","module"),"LIVE_ASSIGNMENT_FIELDS")
     match(a,{"schema":PROFILE,"execution_tag":TAG,"worker_id":"Leaner_08"},"DUMMY_LANE_ONLY")
     validate_assignment(a["root"])
@@ -67,7 +67,7 @@ def validate_plan(a):
     inv=a["baseline_inventory"]
     need(isinstance(inv,dict) and len(inv)<=256 and d["proof_path"] not in inv
          and all(v6.valid_path(k) and hex64(v) for k,v in inv.items()),"BASELINE_INVENTORY")
-    need(hex64(a["expected_contract_sha256"]) and v6.matches(v6.MODULE,a["module"]),"LOCK_REQUIRED")
+    need(v6.matches(v6.MODULE,a["module"]),"MODULE_LOCK_REQUIRED")
     ad=a["artifact_destination"]
     fields(ad,("repository","repository_id","release_id","visibility_scope","asset_prefix"),"ASSET_DESTINATION_FIELDS")
     need(repository(ad["repository"]) and re.fullmatch(r"[1-9][0-9]*",ad["repository_id"])
@@ -103,12 +103,19 @@ def make_reset(a,event_id):
 
 def active_scope(a,body):
     x=body["data"]["active_workspace"]; old=a["old_scope"]; fd=a["foundation"];d=a["root"]["destination"]
-    match(x,{"assignment_sha256":digest(a),"contract_sha256":a["expected_contract_sha256"],
+    match(x,{"assignment_sha256":digest(a),
              "construction_mode":"ROOT","toolchain":fd["toolchain"],"library_lock_sha256":fd["library_lock_sha256"],
              "source_inventory_sha256":digest(a["baseline_inventory"]),
              "destination":d},"RESET_ASSIGNMENT_MISMATCH")
     need(hex64(x["lease_sha256"]) and all(type(x[k]) is int and x[k]>old[k] for k in
          ("generation","workspace_epoch")),"RESET_FENCE_MISMATCH")
+    # The materialized contract is calculated only after the server allocates
+    # the lease. Do not include its digest inside the assignment it hashes.
+    contract={"schema":"spinal-dummy-live-contract-v1","execution_tag":TAG,
+              "assignment_sha256":digest(a),"construction_mode":"ROOT",
+              "principal_id":a["principal_id"],"worker_id":a["worker_id"],
+              "lease_sha256":x["lease_sha256"],"generation":x["generation"]}
+    need(x["contract_sha256"]==digest(contract),"MATERIALIZED_CONTRACT_DIGEST_MISMATCH")
     return {k:x[k] for k in SCOPE}
 
 def make_feed(a,active,event_id,raw):
