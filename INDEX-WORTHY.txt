@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.9.0
+  version: 1.10.0
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -317,3 +317,10 @@ WORKFLOWS-PARADISE INDEX
   ops/netcup-native-api/candidate-v3/native_v3.py, openapi.json and README.md
   typed bounded FEED/STATUS, principal/lane, canonical packet/source hash, restricted Unix socket peer checks
   authoritative manager dispatcher still required; no live compiler, deployment, proof promotion or GPT COMMIT
+
+[LEANER_MINIMAL_API_V1]
+  exact four routes STATUS, FEED, RESET_TARGET, RESET_LOCAL; Lean v4.33.0
+  restore default/target baseline, discard unfinished mutable layers, epoch fencing, closure priority
+  internal theorem supply/commit/publication; no evidence promotion; old exact pins unchanged
+  protocol: provider/LEANER_MINIMAL_API_PROTOCOL.md
+  candidate: ops/netcup-native-api/candidate-v4/; profile: templates/LEANER_DEFAULT_433_PROFILE.json

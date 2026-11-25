@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "1.9.0",
+    "version": "1.10.0",
     "status": "ACTIVE",
     "role": "WORKFLOW_AUTHORITY"
   },
@@ -409,7 +409,8 @@
         "legacy_smoke_unchanged": true,
         "admission_enabled": false,
         "deployment": "NOT_VERIFIED",
-        "evidence_promotion": false
+        "evidence_promotion": false,
+        "applies_to": "HISTORICAL_V1_9_V3_CANDIDATE"
       }
     },
     "theorem_registry": {
@@ -505,6 +506,34 @@
       "durable_terminal_status_after_release": true,
       "release_state_separate": true,
       "legacy_pins_unchanged": true,
+      "admission_enabled": false,
+      "deployment": "NOT_VERIFIED",
+      "evidence_promotion": false
+    },
+    "native_minimal_api": {
+      "profile": "NATIVE_LOCKED_AUTO_CLOSE",
+      "protocol": "provider/LEANER_MINIMAL_API_PROTOCOL.md",
+      "default_for_explicit_v1_10_adoption": true,
+      "frontend": "ops/netcup-native-api/candidate-v4/native_v4.py",
+      "openapi": "ops/netcup-native-api/candidate-v4/openapi.json",
+      "routes": [
+        "/api/v1/feed",
+        "/api/v1/status/{request_id}",
+        "/api/v1/reset_target",
+        "/api/v1/reset_local"
+      ],
+      "toolchain": "leanprover/lean4:v4.33.0",
+      "default_image_profile": "templates/LEANER_DEFAULT_433_PROFILE.json",
+      "reset_local": "RESTORE_TARGET_BASELINE_CLEAR_MUTABLE_LAYERS_RETAIN_CONTRACT",
+      "reset_target": "RESTORE_DEFAULT_CLEAR_OR_BIND_AUTHORIZED_ASSIGNMENT",
+      "workspace_epoch_fencing": true,
+      "target_generation_advance": true,
+      "closure_priority": true,
+      "registry_and_publication_internal": true,
+      "gpt_commit_required": false,
+      "manager_socket": "/run/spinal/native-manager-v4.sock",
+      "private_loopback_port": 19437,
+      "backend_dispatch": "REQUIRED_NOT_IMPLEMENTED",
       "admission_enabled": false,
       "deployment": "NOT_VERIFIED",
       "evidence_promotion": false

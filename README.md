@@ -98,7 +98,20 @@ no automatic transport change or fallback. See
 
 
 
-## Native API v3 production-ingress candidate
+
+## Native minimal API (v1.10.0)
+
+Exactly four public operations: STATUS (tail 15), FEED (new code),
+RESET_TARGET (restore default and clear/bind approved target), RESET_LOCAL
+(restore existing target baseline and restart compiler if needed). Both
+remove unfinished mutable layers; certified supply and durable evidence
+remain intact. Workspace epoch fences both; target reset advances lease
+generation. Recognized implication closing takes priority. Default image
+pins Lean 4.33.0; actual image and cache digests require verification.
+Registry, load, closure and delivery are internal. See [minimal API](provider/LEANER_MINIMAL_API_PROTOCOL.md)
+and [v4 candidate](ops/netcup-native-api/candidate-v4/README.md). Runtime NOT_VERIFIED; admission disabled.
+
+## Historical native API v3 production-ingress candidate
 
 The locked-implication profile now has a typed HTTP/Unix-socket ingress
 candidate at [candidate-v3](ops/netcup-native-api/candidate-v3/README.md). Separate principal/lane
@@ -229,7 +242,7 @@ A confirmed timeout of the current matching Leaner session CI run (or a session-
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.9.0` |
+| Provider version | `1.10.0` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |

@@ -169,3 +169,9 @@ For every governed project and branch:
     publishes and verifies artifact bytes, indexes and persists
     BRIDGE-CLOSED before safe release. No GPT COMMIT or CI is required.
     Earlier pins unchanged; runtime NOT_VERIFIED. See provider/LEANER_LOCKED_IMPLICATION_CONTRACT.md.
+
+34. v1.10 native minimal frontend: STATUS tail 15, FEED code, RESET_TARGET,
+    RESET_LOCAL only. Lean 4.33.0 exact pin. Reset discards unfinished mutable
+    layers, preserving certified supply/evidence; local reset retains target,
+    target reset clears or binds approved assignment. Epoch fences reset;
+    recognized closure has priority. See provider/LEANER_MINIMAL_API_PROTOCOL.md. Runtime NOT_VERIFIED.

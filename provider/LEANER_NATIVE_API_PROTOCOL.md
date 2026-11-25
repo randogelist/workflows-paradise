@@ -1,5 +1,7 @@
 # SPINAL_NATIVE_API_V1
 
+**v1.10.0 minimal frontend override:** [LEANER_MINIMAL_API_PROTOCOL.md](LEANER_MINIMAL_API_PROTOCOL.md) specifies the four public operations, reset fencing, and Lean 4.33.0 default for new explicitly adopted v1.10 native sessions. Existing exact pins unchanged. Locked autonomous closing remains binding.
+
 **Profile scope (v1.9.0):** For new explicitly adopted NATIVE_LOCKED_AUTO_CLOSE sessions, [LEANER_LOCKED_IMPLICATION_CONTRACT.md](LEANER_LOCKED_IMPLICATION_CONTRACT.md) controls automatic closure, mandatory closing rebuild and measured annotations, source delivery, publication and terminal response. The v1.8.0 NATIVE_COMPILE_ONCE and older LEGACY_CI exact pins retain their original requirements. No automatic migration or evidence promotion.
 
 

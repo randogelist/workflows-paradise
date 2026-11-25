@@ -1,0 +1,31 @@
+[Unit]
+Description=SPINAL native v4 ingress candidate (do not enable without manager)
+After=network.target
+
+[Service]
+User=spinal-native-v4
+Group=spinal-native-v4
+EnvironmentFile=/etc/spinal-native-v4/manager.env
+LoadCredential=principals:/etc/spinal-native-v4/principals.json
+ExecStart=/usr/bin/python3 -I /opt/spinal/native-v4/native_v4.py --principals %d/principals --manager-uid ${MANAGER_UID}
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+MemoryMax=256M
+TasksMax=32
+LimitNOFILE=256
+
+[Install]
+WantedBy=multi-user.target

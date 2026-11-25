@@ -71,5 +71,24 @@
     "receipt_template": "templates/LEANER_AUTOCLOSE_RECEIPT.json",
     "terminal_status_route": "GET /api/v1/status/{request_id}",
     "live": false
+  },
+  "applies_to": "HISTORICAL_NATIVE_PROFILES_V1_8_V1_9",
+  "minimal_v1_10": {
+    "protocol": "provider/LEANER_MINIMAL_API_PROTOCOL.md",
+    "public_routes": [
+      "/api/v1/feed",
+      "/api/v1/status/{request_id}",
+      "/api/v1/reset_target",
+      "/api/v1/reset_local"
+    ],
+    "operations": [
+      "STATUS",
+      "COMPILE",
+      "RESET_TARGET",
+      "RESET_LOCAL"
+    ],
+    "registry_and_delivery_internal": true,
+    "toolchain": "leanprover/lean4:v4.33.0",
+    "live": false
   }
 }
