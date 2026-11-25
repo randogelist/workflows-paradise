@@ -1,0 +1,83 @@
+name: "[NETCUP][NATIVE-API][ONE-TIME-BOOTSTRAP-PREFLIGHT]"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ops/netcup-native-api/deployment-requests/NATIVE-API-BOOTSTRAP-0001.json
+permissions:
+  contents: read
+jobs:
+  preflight:
+    if: github.repository == 'randogelist/workflows-paradise' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: [self-hosted, linux, x64, spinal-relay]
+    timeout-minutes: 3
+    steps:
+      - name: Checkout exact authorized revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+          clean: true
+      - name: Inspect deployment prerequisites without privileges
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(hostname -s)" == v2202607376101477840 ]] || { echo WRONG_HOST; exit 1; }
+          [[ "$(id -u)" != 0 ]] || { echo ROOT_RUNNER_REJECTED; exit 1; }
+          for group in root sudo wheel docker lxd libvirt; do
+            if id -nG | tr ' ' '\n' | grep -Fxq "$group"; then
+              echo PRIVILEGED_RUNNER_REJECTED; exit 1
+            fi
+          done
+          [[ "$(git rev-parse HEAD^)" == 6e563fd5d7b8df9a41ad8b2c16301e8027e478a1 ]] || { echo UNEXPECTED_PARENT; exit 1; }
+          expected=$(printf '%s\n' '.github/workflows/native-api-bootstrap-once.yml' 'ops/netcup-native-api/deployment-requests/NATIVE-API-BOOTSTRAP-0001.json')
+          [[ "$(git diff --name-only HEAD^ HEAD | sort)" == "$expected" ]] || { echo UNEXPECTED_CHANGE_SET; exit 1; }
+          echo "HOST=AUTHORIZED_NETCUP"
+          printf 'RUNNER_USER=%s\n' "$(id -un)"
+          printf 'RUNNER_UID=%s\n' "$(id -u)"
+          python3 -I - <<'PY'
+          import ast, hashlib, json
+          from pathlib import Path
+          root = Path("ops/netcup-native-api")
+          e = json.loads((root/"deployment-requests/NATIVE-API-BOOTSTRAP-0001.json").read_text())
+          assert e == {"schema":"spinal-native-bootstrap-request-v1",
+              "event_id":"NATIVE-API-BOOTSTRAP-0001",
+              "source_revision":"6e563fd5d7b8df9a41ad8b2c16301e8027e478a1",
+              "operation":"READ_ONLY_DEPLOYMENT_PREFLIGHT",
+              "authorized_host":"v2202607376101477840",
+              "compiler_execution":False,"privilege_escalation":False,"proxy_mutation":False}
+          for name in ("native_api.py", "smoke-test.py"):
+              ast.parse((root/name).read_text(encoding="utf-8"),filename=name)
+              print("SOURCE_SHA256",name,hashlib.sha256((root/name).read_bytes()).hexdigest())
+          o=json.loads((root/"openapi.json").read_text())
+          p=json.loads((root/"smoke-packet.json").read_text())
+          assert set(o["paths"])=={"/api/v1/feed","/api/v1/status/{request_id}"}
+          print("SMOKE_EXAMPLE_HASH_MATCH="+str(hashlib.sha256(p["code"].encode()).hexdigest()==p["code_sha256"]).upper())
+          print("STATIC_API_SOURCE=PASS")
+          PY
+          bash -n ops/netcup-native-api/install-native-api.sh
+          echo "INSTALLER_SHELL_SYNTAX=PASS"
+          for svc in spinal-native-api.service spinal-netcup-control.service nginx.service caddy.service apache2.service; do
+            printf '\nSERVICE=%s\n' "$svc"
+            systemctl show "$svc" --property=LoadState,ActiveState,SubState,User --no-pager 2>/dev/null || true
+          done
+          echo "LISTENERS_READ_ONLY"
+          for port in 80 443 19434 19435; do
+            printf 'PORT=%s\n' "$port"
+            ss -H -ltn "sport = :$port" || true
+          done
+          echo "PUBLIC_DNS_IPV4"
+          getent ahostsv4 randogelion.xyz | awk '{print $1}' | sort -u || true
+          echo "HTTPS_STATUS_PROBE"
+          if command -v curl >/dev/null; then
+            curl --noproxy '*' --proto '=https' --connect-timeout 3 --max-time 8 --silent --show-error \
+              --output /dev/null --write-out 'HTTP_STATUS=%{http_code}\n' \
+              https://randogelion.xyz/api/v1/status || echo HTTPS_PROBE_UNAVAILABLE
+          else
+            echo CURL_UNAVAILABLE
+          fi
+          echo "PRIVILEGED_INSTALLER=ADMIN_REQUIRED"
+          echo "DEPLOYMENT=NOT_PERFORMED"
+          echo "COMPILER_ADMISSION=UNCHANGED"
+          echo "LEAN_EXECUTION=NONE"

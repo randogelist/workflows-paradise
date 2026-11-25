@@ -1,0 +1,10 @@
+{
+  "schema": "spinal-native-bootstrap-request-v1",
+  "event_id": "NATIVE-API-BOOTSTRAP-0001",
+  "source_revision": "6e563fd5d7b8df9a41ad8b2c16301e8027e478a1",
+  "operation": "READ_ONLY_DEPLOYMENT_PREFLIGHT",
+  "authorized_host": "v2202607376101477840",
+  "compiler_execution": false,
+  "privilege_escalation": false,
+  "proxy_mutation": false
+}
