@@ -40,3 +40,8 @@ The v6 STATUS response for CLOSING and terminal closure carries data.snap, bound
 ## Delivery implementation
 
 The Netcup-only manager extension now contains a concrete durable journal, signed exact work gate, full manifest/member verification, non-force expected-head source/flag exporter, recoverable Docker wrapper, release-asset publisher and manager-owned v6 status/socket scheduler. The exact audited work, final preparation/seal, registry admission and safe release must originate in independently approved production manager adapters; the idle-only legacy manager does not provide them. The mode-bound flag carries snap/work and Docker publication references. Exact operator staging is available without activation. See ../ops/netcup-construction-snap/README.md. Existing provider pins and evidence unchanged.
+
+
+## DUMMY conditional test classification
+
+NOTE-0004: see [conditional dummy profile](LEANER_DUMMY_CONDITIONAL_CLOSURE.md). ROOT remains the mode; explicit premise may equal target. Separate test envelope, branch, flag and ledger; no production closure or proof promotion. Simulation and live conditional closure are distinct.

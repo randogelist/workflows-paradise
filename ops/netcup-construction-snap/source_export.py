@@ -37,6 +37,7 @@ class SourceExporter:
         self.repo = destination["repository"]
         self.repo_id = destination["repository_id"]
         self.branch = destination["branch"]
+        need(not self.branch.startswith("dummy/"), "DUMMY_FORBIDDEN_IN_PRODUCTION")
         need(re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", self.repo)
              and self.repo.lower() != "randogelist/workflows-paradise",
              "PROOF_DESTINATION_NOT_AUTHORIZED")

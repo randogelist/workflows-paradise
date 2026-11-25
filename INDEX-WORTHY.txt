@@ -414,3 +414,7 @@ WORKFLOWS-PARADISE INDEX
   persistent journal + v6 manager hooks + signed evidence + expected-head source export + verified Docker archive publication + mode-bound flag + historical status
   code: ops/netcup-construction-snap/; stage-provider.ps1 -InstallConstructionSnap stages exact isolated release only
   production compiler/lease/registry/signer integration and activation NOT_VERIFIED; no admission or proof promotion
+
+[LEANER_DUMMY_CONDITIONAL_CLOSURE]
+  NOTE-0004; DUMMY tagged ROOT(H -> R), H may equal R; separate test envelope, branch, flag and ledger; production rejects dummy
+  ops/netcup-construction-dummy/; simulation distinct from actual Netcup conditional closure; no production evidence/admission

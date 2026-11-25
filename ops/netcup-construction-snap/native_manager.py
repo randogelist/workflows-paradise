@@ -80,6 +80,9 @@ class NativeManager:
                      "authorized_principal":envelope["principal_id"],
                      "toolchain":"leanprover/lean4:v4.33.0","mathlib_free_required":True,
                      "automatic_close":True,"gpt_commit_required":False},"WORK_ASSIGNMENT_SCOPE")
+            need("execution_tag" not in a and
+                 not a["github_destination"]["branch"].startswith("dummy/"),
+                 "DUMMY_FORBIDDEN_IN_PRODUCTION")
             path=trusted(REGISTRY/"work-audits"/q["request_sha256"],directory=True)
             w,wh=verified_json(path/"work.json",path/"work.hmac",self.proof_key)
             match(w,{"schema":"spinal-construction-work-audit-v1",

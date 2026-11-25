@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DUMMY conditional ROOT test assignment",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "spinal-dummy-root-assignment-v1"
+    },
+    "execution_tag": {
+      "const": "DUMMY"
+    },
+    "construction_mode": {
+      "const": "ROOT"
+    },
+    "root_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_]{3,96}$"
+    },
+    "designated_declaration": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_proposition": {
+      "type": "string",
+      "minLength": 1
+    },
+    "explicit_premise": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expected_type_display": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "provider_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "destination": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Isolated dummy delivery destination",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+        },
+        "repository_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "branch": {
+          "type": "string",
+          "pattern": "^dummy/[A-Za-z0-9._/-]+$"
+        },
+        "expected_branch_head": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "baseline_tree": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "proof_path": {
+          "type": "string",
+          "pattern": "^dummy/delivery/[A-Za-z0-9_]+\\.lean$"
+        },
+        "flag_path": {
+          "const": ".spinal/DUMMY-CLOSURE.json"
+        }
+      },
+      "required": [
+        "repository",
+        "repository_id",
+        "branch",
+        "expected_branch_head",
+        "baseline_tree",
+        "proof_path",
+        "flag_path"
+      ]
+    },
+    "production_registry_admission": {
+      "const": false
+    },
+    "proof_evidence": {
+      "const": false
+    }
+  },
+  "required": [
+    "schema",
+    "execution_tag",
+    "construction_mode",
+    "root_id",
+    "designated_declaration",
+    "target_proposition",
+    "explicit_premise",
+    "expected_type_display",
+    "source_sha256",
+    "provider_commit",
+    "destination",
+    "production_registry_admission",
+    "proof_evidence"
+  ]
+}

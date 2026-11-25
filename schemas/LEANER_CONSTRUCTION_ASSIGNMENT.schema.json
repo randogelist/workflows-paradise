@@ -85,7 +85,10 @@
         "branch": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 255
+          "maxLength": 255,
+          "not": {
+            "pattern": "^dummy/"
+          }
         },
         "expected_branch_head": {
           "type": "string",

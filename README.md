@@ -1119,3 +1119,7 @@ NOTE-0003: BRIDGE_SNAP | ROOT_SNAP; clean exact audited work match automatically
 ## Construction snap delivery implementation
 
 [Netcup delivery implementation](ops/netcup-construction-snap/README.md): embedded durable journal, signed audit binding, expected-head source exporter, exact package checks, recoverable Docker wrapping, release-asset publication/readback, branch flag and mode-aware status. Operator-only exact release staging is supported. Production compiler/lease backend, trusted signer/registry integration, activation and runtime evidence remain outstanding. Existing exact pins and admission state unchanged.
+
+## DUMMY conditional ROOT test
+
+NOTE-0004: allow a theorem itself as an explicit condition in a tagged test assignment. [Dummy protocol](provider/LEANER_DUMMY_CONDITIONAL_CLOSURE.md) and [isolated architecture test](ops/netcup-construction-dummy/README.md). Test-only outputs never enter certified supply; live conditional service remains unverified.

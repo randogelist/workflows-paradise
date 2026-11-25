@@ -24,6 +24,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-25T11:36:49Z",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0004",
+      "correction": "Allow a DUMMY-tagged conditional closure test, including the theorem itself as an explicit condition. Exercise architecture without unconditional proof or supply promotion.",
+      "scope": "global",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-25T12:32:00Z",
+      "cleared_at_utc": null
     }
   ]
 }

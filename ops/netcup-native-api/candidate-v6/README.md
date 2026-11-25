@@ -7,3 +7,5 @@ NOTE-0002: endpoint extraction uses ROOT assembly; theorem construction uses BRI
 NOTE-0003: mode-aware IDENTITY_SNAP, data.snap on CLOSING and terminal status, closure.docker_archive on terminal status. The independent manager drives automatic source and inert Docker archive publication with verified readback. See ../../../ops/netcup-construction-snap/README.md. No live dispatcher or deployment claimed.
 
 Delivery integration is implemented in ../../../ops/netcup-construction-snap/. CLOSING/terminal snaps recompute the closure digest; terminal branch flag cross-checks archive ID, saved bytes digest and publication readback. The approved backend, signer, actual registry admission, deployment and runtime verification remain required. The existing v5 API is untouched.
+
+NOTE-0004: separate DUMMY test envelope/profile uses the same route shape but is rejected by production v6. See ../../netcup-construction-dummy/README.md. No new public route or live test service asserted.
