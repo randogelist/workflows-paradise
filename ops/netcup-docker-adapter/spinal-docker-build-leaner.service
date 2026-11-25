@@ -2,7 +2,7 @@
 Description=SPINAL approved Netcup Leaner image construction
 After=docker.service
 Requires=docker.service
-ConditionPathIsSocket=/run/docker.sock
+ConditionPathExists=/run/docker.sock
 
 [Service]
 Type=oneshot

@@ -119,3 +119,5 @@ The manager dispatcher, actual Mathlib-free image, certified registry
 objects, loader, autonomous closing and HTTPS/client access remain
 unimplemented or unverified. Admission disabled. No local Lean/Lake
 or kernel execution, CI compiler, deployment or evidence promotion.
+
+The optional isolated performance profile in [LEANER_MATHLIB_433_FAST_START.md](LEANER_MATHLIB_433_FAST_START.md) does not alter this Mathlib-free profile or admit incompatible cached supply.

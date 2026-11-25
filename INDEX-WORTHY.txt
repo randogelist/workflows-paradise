@@ -388,3 +388,8 @@ WORKFLOWS-PARADISE INDEX
   existing RESET_TARGET assignment digest, materialized contract_sha256 identity-lock, exact recognized work triggers autonomous closing
   protocol: provider/LEANER_BRANCH_BOUND_IDENTITY_LOCK.md; assignment schema: schemas/LEANER_BRANCH_BOUND_ASSIGNMENT.schema.json; fixture: templates/LEANER_BRANCH_BOUND_ASSIGNMENT.json
   five routes and old pins unchanged; runtime NOT_VERIFIED
+
+[LEANER_MATHLIB_433_FAST_START]
+  separate opt-in pinned cache profile, G1/G2/G3 measured Netcup startup; CI observer only
+  protocol: provider/LEANER_MATHLIB_433_FAST_START.md; source: ops/netcup-mathlib-perf/
+  default Mathlib-free profile unchanged; no admission or proof evidence

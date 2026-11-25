@@ -84,3 +84,5 @@ GitHub event filtering is orchestration policy, not isolation between
 jobs running under that UID. Keep the repository and runner restricted
 to authorized operators. A root Docker daemon ping is required before
 installing adapter files.
+
+Optional operator-approved Mathlib performance image: [LEANER_MATHLIB_433_FAST_START.md](LEANER_MATHLIB_433_FAST_START.md). The already-installed adapter remains unchanged.

@@ -747,7 +747,19 @@
       "public_docker_listener": false,
       "runner_direct_docker_access": false,
       "deployment": "NOT_VERIFIED",
-      "proof_evidence": false
+      "proof_evidence": false,
+      "observed_image": {
+        "run_id": 45595808829,
+        "revision": "7c9b9b3b172319cf42356771d7ddb2086aaef26f",
+        "image_id": "sha256:3fc233b25c67dfe398deec1a216578207735a5c4dbb0b218a53cfe4beb6b0159",
+        "image_receipt_sha256": "d8eeb0232fecf3f4c438dc007aa7a488e0c3d192926774884c32c4c4b66b11b0",
+        "lean_version": "4.33.0",
+        "git_version": "2.43.0",
+        "status": "IMAGE_READY",
+        "size_bytes": 860288438,
+        "foundation_audit": "NOT_VERIFIED",
+        "compiler_admission": false
+      }
     },
     "branch_bound_identity_lock": {
       "protocol": "provider/LEANER_BRANCH_BOUND_IDENTITY_LOCK.md",
@@ -768,6 +780,33 @@
       "five_routes_unchanged": true,
       "frontend_unchanged": true,
       "manager_provisioning": "REQUIRED_NOT_IMPLEMENTED",
+      "compiler_admission": false,
+      "deployment": "NOT_VERIFIED",
+      "proof_evidence": false
+    },
+    "mathlib_433_fast_start": {
+      "protocol": "provider/LEANER_MATHLIB_433_FAST_START.md",
+      "profile": "LEANER_MATHLIB_433_FAST_START",
+      "source": "ops/netcup-mathlib-perf/",
+      "lock": "ops/netcup-mathlib-perf/profile-lock.json",
+      "mathlib_commit": "db584cd6d46c92f209a44c0f1c829460d327499d",
+      "base_image_id": "sha256:3fc233b25c67dfe398deec1a216578207735a5c4dbb0b218a53cfe4beb6b0159",
+      "operator_switch": "-BuildMathlibProfile",
+      "build_service": "spinal-mathlib-perf@REV.service",
+      "observer_workflow": ".github/workflows/netcup-mathlib-perf-observe.yml",
+      "generations": [
+        "G1_LAKE_FRESH",
+        "G2_DIRECT_FRESH",
+        "G3_DIRECT_RESIDENT"
+      ],
+      "samples_per_case": 5,
+      "import_cases": [
+        "Mathlib.Data.Nat.Basic",
+        "Mathlib"
+      ],
+      "mathlib_free_default_unchanged": true,
+      "ci_compiler": false,
+      "source_rebuild_fallback": false,
       "compiler_admission": false,
       "deployment": "NOT_VERIFIED",
       "proof_evidence": false

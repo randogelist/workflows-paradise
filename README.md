@@ -1090,3 +1090,12 @@ only after matching actual remote member count, exact byte readback,
 expected fresh stage path and SSH success. No capture of Write-Host
 or use of PowerShell's automatic `$Matches` variable is required.
 No stage success or root installation is inferred from a command prompt.
+
+## Optional Mathlib 4.33.0 fast-start performance profile
+
+A separate, pinned [Mathlib image and three-generation benchmark](provider/LEANER_MATHLIB_433_FAST_START.md)
+uses the actual verified Lean/Git base image and upstream precompiled
+Mathlib cache on Netcup only. G1 fresh Lake, G2 precomputed paths in fresh
+container, G3 resident container. Explicit operator build, CI read-only
+receipt observation. Default Mathlib-free library and existing pins remain
+unchanged; no production admission or proof promotion.

@@ -1,0 +1,33 @@
+{
+  "schema": "spinal-mathlib-433-perf-lock-v1",
+  "profile": "LEANER_MATHLIB_433_FAST_START",
+  "platform": "linux/amd64",
+  "toolchain": "leanprover/lean4:v4.33.0",
+  "base_revision": "7c9b9b3b172319cf42356771d7ddb2086aaef26f",
+  "base_image_tag": "spinal/leaner:4.33.0-7c9b9b3b172319cf42356771d7ddb2086aaef26f",
+  "base_image_id": "sha256:3fc233b25c67dfe398deec1a216578207735a5c4dbb0b218a53cfe4beb6b0159",
+  "base_receipt_sha256": "d8eeb0232fecf3f4c438dc007aa7a488e0c3d192926774884c32c4c4b66b11b0",
+  "compiler_sha256": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+  "mathlib_repository": "https://github.com/leanprover-community/mathlib4.git",
+  "mathlib_tag": "v4.33.0",
+  "mathlib_commit": "db584cd6d46c92f209a44c0f1c829460d327499d",
+  "manifest_git_blob": "1a4cd1dbe61cb8ca3779d972a6ffcd415ce50c52",
+  "lean_toolchain_git_blob": "025e59548e48cf71f2744154e2890beefe30a258",
+  "dependencies": {
+    "plausible": "b7eb3304aeae834b12dda98993a37f6a41f6f0bb",
+    "LeanSearchClient": "5f4d51b81cbd3f6b32b156bfad9056621a040404",
+    "importGraph": "16f02aa7642864af59f1ff0e384a015994db9118",
+    "proofwidgets": "4be2e3d5087eeb272cf5a8853b8f9dd025ef5957",
+    "aesop": "3448c0bcc5ce01b2d1546e483ec3620e32df3d0e",
+    "Qq": "92c15be17b7caf78c2ad767ec40f89052d908d81",
+    "batteries": "4488d40d070b9700d4d5a6aa342f0d40c31b2a2d",
+    "Cli": "6130a47896ce867c6a4a55373441e59e565bad0f"
+  },
+  "cache_sources": [
+    "master",
+    "legacy"
+  ],
+  "source_rebuild_fallback": false,
+  "benchmark_samples": 5,
+  "production_admission": false
+}

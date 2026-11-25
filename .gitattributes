@@ -10,3 +10,5 @@ schemas/SPINAL_LIBRARY_PACKAGE_MANIFEST.schema.json text eol=lf
 schemas/LEANER_BRANCH_UNCONDITIONAL_FLAG.schema.json text eol=lf
 
 ops/netcup-docker-adapter/** text=auto eol=lf
+
+ops/netcup-mathlib-perf/** text=auto eol=lf
