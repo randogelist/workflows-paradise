@@ -62,8 +62,9 @@ def valid_path(path):
                     for part in path.split("/")))
 
 def lean_path(path):
-    return valid_path(path) and path.endswith(".lean") and all(
-        not part.startswith(".") for part in path.split("/"))
+    return (valid_path(path) and path.endswith(".lean")
+            and path.split("/")[-1].lower() != "lakefile.lean"
+            and all(not part.startswith(".") for part in path.split("/")))
 
 def verify_inventory(inventory):
     require(isinstance(inventory, dict), "INVALID_INVENTORY")

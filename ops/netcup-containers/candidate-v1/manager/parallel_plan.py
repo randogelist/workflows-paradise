@@ -129,3 +129,49 @@ def estimate(tasks, requested_cores, admitted_cores, memory_bytes):
             "estimated_makespan_ms": time, "schedule": schedule,
             "classification": "ESTIMATE_ONLY",
             "dependency_completeness_verified": False, "proof_evidence": False}
+
+
+def profile_checkpoints(boundaries):
+    """Map elapsed 30s thresholds to caller-verified complete boundaries.
+
+    Input is a sequential baseline trace, not overlapping parallel timings.
+    The caller verifies source identity, boundary completeness, actual elapsed
+    measurement and source byte offsets. Do not insert into certified source.
+    """
+    need(isinstance(boundaries, list) and len(boundaries) <= 100000,
+         "BOUNDARY_COUNT")
+    next_mark, last_end, result = 30000, 0, []
+    for event in boundaries:
+        need(isinstance(event, dict) and set(event) ==
+             {"source_path", "source_sha256", "declaration",
+              "end_byte", "elapsed_end_ms", "segment_id"}, "BOUNDARY_FIELDS")
+        for key in ("source_path", "declaration"):
+            need(isinstance(event[key], str) and event[key]
+                 and len(event[key]) <= 1024, "BOUNDARY_IDENTITY")
+        h = event["source_sha256"]
+        need(isinstance(h, str) and re.fullmatch(r"[0-9a-f]{64}", h),
+             "SOURCE_HASH")
+        end, offset = event["elapsed_end_ms"], event["end_byte"]
+        need(type(end) is int and last_end <= end <= 86400000
+             and type(offset) is int and offset >= 0, "BOUNDARY_ORDER")
+        segment = event["segment_id"]
+        need(isinstance(segment, str) and ID.fullmatch(segment),
+             "SEGMENT_ID")
+        last_end = end
+        if end >= next_mark:
+            last_mark = (end // 30000) * 30000
+            result.append({
+                **event, "first_threshold_ms": next_mark,
+                "last_threshold_ms": last_mark,
+                "threshold_count": (last_mark - next_mark)//30000 + 1,
+                "ascii_comment": (
+                    f"-- SPINAL_PROFILE checkpoint_from={next_mark//1000}s "
+                    f"checkpoint_to={last_mark//1000}s "
+                    f"observed_end_ms={end} segment={segment}"
+                ),
+            })
+            next_mark = last_mark + 30000
+    return {"markers": result, "interval_ms": 30000,
+            "classification": "ANNOTATION_VIEW_ONLY",
+            "requires_verified_source_boundaries": True,
+            "proof_evidence": False}

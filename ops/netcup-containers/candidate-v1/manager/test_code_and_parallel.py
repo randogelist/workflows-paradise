@@ -42,6 +42,8 @@ class PacketTests(unittest.TestCase):
             c.validate_cmd({"operation": "SHELL", "modules": ["Bridge.Part"]})
     def test_path_traversal(self):
         self.assertFalse(c.lean_path("Bridge/../Other.lean"))
+        self.assertFalse(c.lean_path("lakefile.lean"))
+        self.assertFalse(c.lean_path("Nested/lakefile.lean"))
 
 class PlannerTests(unittest.TestCase):
     def test_balanced(self):
@@ -60,6 +62,17 @@ class PlannerTests(unittest.TestCase):
                 for i in range(4)]
         r = p.estimate(rows,16,16,1600)
         self.assertEqual(r["estimated_makespan_ms"],120000)
+    def test_measured_markers(self):
+        base = dict(source_path="Bridge/Part.lean", source_sha256="a"*64,
+                    declaration="Bridge.part", end_byte=100, segment_id="S01")
+        rows = [dict(base, elapsed_end_ms=34200),
+                dict(base, declaration="Bridge.next", end_byte=200,
+                     elapsed_end_ms=95000, segment_id="S02")]
+        marks = p.profile_checkpoints(rows)["markers"]
+        self.assertEqual([m["first_threshold_ms"] for m in marks], [30000,60000])
+        self.assertEqual(marks[1]["last_threshold_ms"],90000)
+        self.assertEqual(marks[1]["threshold_count"],2)
+        self.assertTrue(marks[0]["ascii_comment"].isascii())
     def test_cycle(self):
         with self.assertRaises(ValueError):
             p.estimate([{"id":"A","requires":["B"],"duration_ms":1,"cores":1,"memory_bytes":1},
