@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.0.0
+  version: 1.1.0
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -17,9 +17,19 @@ WORKFLOWS-PARADISE INDEX
   GitHub Actions Lean compilation: FORBIDDEN
   GitHub Actions role:
     static validation
+    authenticated Netcup work/final request relay
+    Netcup state and diagnostic retrieval
     authenticated receipt verification
     source and binary hash verification
     unchanged artifact publication
+
+[RELAY-LANES]
+  NETCUP_WORK_RELAY: external mutable work request and diagnostics
+  NETCUP_FINAL_RELAY: external exact-source finalization and receipt retrieval
+  NETCUP_PUBLICATION: verify and publish unchanged final-pass package
+  relay success: infrastructure only; no automatic evidence promotion
+  compiler service: independent persistent Netcup process
+  source-edit pushes: no implicit compilation
 
 [PROVIDER-PIN]
   required downstream file: WORKFLOW_PROVIDER.json

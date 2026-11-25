@@ -10,7 +10,7 @@ It defines the architecture that downstream repositories and branches follow. It
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.0.0` |
+| Provider version | `1.1.0` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |
@@ -18,7 +18,7 @@ It defines the architecture that downstream repositories and branches follow. It
 | Lean/Lake execution in this repository | `FORBIDDEN` |
 | Assistant-side Lean/Lake execution | `FORBIDDEN` |
 | Authorized Lean execution | `EXTERNAL_NETCUP_ONLY` |
-| GitHub Actions role | `STATIC_VALIDATION + RECEIPT_VERIFICATION + ARTIFACT_PUBLICATION` |
+| GitHub Actions role | `STATIC_VALIDATION + AUTHENTICATED_NETCUP_REQUEST_RELAY + NETCUP_DIAGNOSTIC_RETRIEVAL + RECEIPT_VERIFICATION + HASH_VERIFICATION + ARTIFACT_PUBLICATION` |
 | Binary protocol | `SPINAL_COMPOSABLE_BINARY_V1` |
 | Downstream provider pin | `REQUIRED` |
 | Workflow inheritance | `EXACT_COMMIT_PIN` |
@@ -96,7 +96,7 @@ with an exact pin:
   "repository": "randogelist/workflows-paradise",
   "branch": "main",
   "commit": "<40-hex-provider-commit>",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "sync_status": "PINNED"
 }
 ```
@@ -367,6 +367,31 @@ axiom surface
 
 Netcup is the persistent Lean work machine.
 
+The transport may be direct authenticated access, a restricted SSH tunnel,
+an explicit GitHub Actions relay, or a reviewed private request mailbox.
+In every case an independently managed persistent Netcup service is the
+compiler. A GitHub job may stage an exact authorized request and retrieve
+state/diagnostics, but may not invoke Lean or Lake, directly or through its
+child processes, or act as the compiler service launcher.
+
+A relay must identify the authorized repository/branch, request ID,
+source and overlay digests, exact toolchain and dependency pins, and target.
+It sends only allowlisted operations to a reviewed service; no arbitrary
+commands, privilege escalation, credentials in Git, or untrusted executable
+payloads. The Netcup service enforces these constraints independently.
+Use isolated candidate output, reviewed cache attachment and bounded
+diagnostics. Missing or mismatching dependencies fail closed unless a
+separately authorized Netcup bootstrap is requested. Ordinary work requests
+must not silently update dependencies or rebuild the base.
+
+A work relay can return a pending, failed, or successful external work
+receipt. Its own transport success is infrastructure evidence only.
+A final relay may request exact-source finalization by the independent
+Netcup finalizer and retrieve its authenticated receipt and existing archive.
+It cannot substitute a work receipt for final evidence. Both relays are
+distinct from the final publication command. No routine source-edit push
+may implicitly request compilation; explicit scoped requests are required.
+
 Its mutable work lane may:
 
 - keep warm Lake, Mathlib, and project build state;
@@ -415,7 +440,11 @@ The receipt authenticates the exact compiler result. It is not a claim about a m
 
 ## 12. GitHub publication role
 
-GitHub Actions must not compile Lean under this architecture.
+GitHub Actions must not compile Lean or Lake under this architecture.
+
+Transport-only work and final relays are allowed as described in section 10.
+They neither certify closure nor call the publication workflow automatically.
+`CI call` continues to require an exact authenticated Netcup final pass.
 
 A publication workflow may:
 

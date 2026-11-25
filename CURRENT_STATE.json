@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "status": "ACTIVE",
     "role": "WORKFLOW_AUTHORITY"
   },
@@ -15,9 +15,20 @@
     "github_actions_lean_compilation": "FORBIDDEN",
     "github_actions_roles": [
       "STATIC_VALIDATION",
+      "AUTHENTICATED_NETCUP_REQUEST_RELAY",
+      "NETCUP_DIAGNOSTIC_RETRIEVAL",
       "RECEIPT_VERIFICATION",
       "HASH_VERIFICATION",
       "ARTIFACT_PUBLICATION"
+    ],
+    "netcup_compiler": "INDEPENDENT_PERSISTENT_SERVICE",
+    "github_job_child_lean_lake_execution": "FORBIDDEN",
+    "implicit_compile_on_source_push": false,
+    "relay_transport_pass_promotes_evidence": false,
+    "relay_channels": [
+      "NETCUP_WORK_RELAY",
+      "NETCUP_FINAL_RELAY",
+      "NETCUP_PUBLICATION"
     ]
   },
   "architecture": {

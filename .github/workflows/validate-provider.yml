@@ -54,6 +54,14 @@ jobs:
           assert state['provider']['repository'] == 'randogelist/workflows-paradise'
           assert state['execution_policy']['local_lean'] == 'FORBIDDEN'
           assert state['execution_policy']['github_actions_lean_compilation'] == 'FORBIDDEN'
+          assert state['execution_policy']['github_job_child_lean_lake_execution'] == 'FORBIDDEN'
+          assert state['execution_policy']['netcup_compiler'] == 'INDEPENDENT_PERSISTENT_SERVICE'
+          assert state['execution_policy']['implicit_compile_on_source_push'] is False
+          assert state['execution_policy']['relay_transport_pass_promotes_evidence'] is False
+          assert set(state['execution_policy']['github_actions_roles']) == {
+              'STATIC_VALIDATION', 'AUTHENTICATED_NETCUP_REQUEST_RELAY',
+              'NETCUP_DIAGNOSTIC_RETRIEVAL', 'RECEIPT_VERIFICATION',
+              'HASH_VERIFICATION', 'ARTIFACT_PUBLICATION'}
 
           project = json.loads((root / 'dummy/PROJECT_STATE.json').read_text(encoding='utf-8'))
           branch = json.loads((root / 'dummy/BRANCH_STATE.json').read_text(encoding='utf-8'))

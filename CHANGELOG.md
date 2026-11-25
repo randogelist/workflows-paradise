@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 — Netcup transport-only relay
+
+Adds explicit authenticated work/final request relay and diagnostic retrieval
+through GitHub Actions or a reviewed private mailbox. The persistent Netcup
+compiler remains independently managed. Neither a relay nor a source push
+confers mathematical evidence. No GitHub-job Lean/Lake execution or change to
+the evidence lattice, canonical endpoints, CI call contract or seal rules.
+
 ## 1.0.0 — 2026-11-24
 
 Initial canonical provider release.

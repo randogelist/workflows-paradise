@@ -1,5 +1,5 @@
 DOCUMENT := WORKFLOWS_PARADISE_CANONICAL_PROVIDER_SPECIFICATION
-VERSION := 1.0.0
+VERSION := 1.1.0
 STATUS := ACTIVE
 CANONICAL_REPOSITORY := randogelist/workflows-paradise
 CANONICAL_BRANCH := main
@@ -32,9 +32,12 @@ GITHUB_ACTIONS_LEAN_COMPILATION := FORBIDDEN
 EXTERNAL_UNAVAILABLE := REPORT_OBSTRUCTION + RETAIN_CANDIDATE
   + PRESERVE_LAST_GOOD + NO_LOCAL_FALLBACK.
 
-GITHUB_ACTIONS_ROLE := STATIC_VALIDATION + RECEIPT_AUTHENTICATION
+GITHUB_ACTIONS_ROLE := STATIC_VALIDATION + AUTHENTICATED_NETCUP_REQUEST_RELAY
+  + NETCUP_DIAGNOSTIC_RETRIEVAL + RECEIPT_AUTHENTICATION
   + SOURCE_HASH_VERIFICATION + BINARY_HASH_VERIFICATION
   + UNCHANGED_ARTIFACT_PUBLICATION.
+GITHUB_JOB_DIRECT_OR_CHILD_LEAN_LAKE_EXECUTION := FORBIDDEN.
+NETCUP_COMPILER := INDEPENDENT_PERSISTENT_SERVICE.
 
 2. TARGETS AND SCOPE
 
@@ -128,6 +131,31 @@ permitted axioms. Changing an endpoint type creates a new version.
 
 9. NETCUP WORK LANE
 
+The transport may be direct authenticated access, a restricted SSH tunnel,
+an explicit GitHub Actions relay, or a reviewed private request mailbox.
+In every case an independently managed persistent Netcup service is the
+compiler. A GitHub job may stage an exact authorized request and retrieve
+state/diagnostics, but may not invoke Lean or Lake, directly or through its
+child processes, or act as the compiler service launcher.
+
+A relay must identify the authorized repository/branch, request ID,
+source and overlay digests, exact toolchain and dependency pins, and target.
+It sends only allowlisted operations to a reviewed service; no arbitrary
+commands, privilege escalation, credentials in Git, or untrusted executable
+payloads. The Netcup service enforces these constraints independently.
+Use isolated candidate output, reviewed cache attachment and bounded
+diagnostics. Missing or mismatching dependencies fail closed unless a
+separately authorized Netcup bootstrap is requested. Ordinary work requests
+must not silently update dependencies or rebuild the base.
+
+A work relay can return a pending, failed, or successful external work
+receipt. Its own transport success is infrastructure evidence only.
+A final relay may request exact-source finalization by the independent
+Netcup finalizer and retrieve its authenticated receipt and existing archive.
+It cannot substitute a work receipt for final evidence. Both relays are
+distinct from the final publication command. No routine source-edit push
+may implicitly request compilation; explicit scoped requests are required.
+
 The mutable Netcup work lane may retain warm state, compile changed modules,
 return diagnostics, discard failed candidates, preserve Last-Good, emit
 NETCUP_WORK_PASS, and detect TRIGGER_READY. It may not emit a green signal,
@@ -148,7 +176,9 @@ Final pass objects:
 
 11. GITHUB PUBLICATION
 
-GitHub does not compile Lean. It checks out the exact source revision,
+GitHub does not compile Lean or Lake. Transport and diagnostic retrieval are
+separate from publication. Only CI call with matching final evidence may
+publish a proof binary. It checks out the exact source revision,
 authenticates the receipt, verifies source and bundle hashes, verifies theorem,
 exact type, and axioms, publishes the unchanged Netcup package, and records the
 artifact ID and digest.
