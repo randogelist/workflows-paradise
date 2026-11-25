@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "1.6.2",
+    "version": "1.6.3",
     "status": "ACTIVE",
     "role": "WORKFLOW_AUTHORITY"
   },
@@ -252,6 +252,25 @@
       "automatic_unregister": false,
       "evidence_promotion": false,
       "deployment": "NOT_VERIFIED"
+    },
+    "leaner_job": {
+      "protocol": "provider/LEANER_JOB_PROTOCOL.md",
+      "template": "templates/LEANER_JOB.json",
+      "scope": "ONE_EXACT_DIRECTIONAL_BRIDGE_FROM_MAPPED_B_TIER_MANUSCRIPT",
+      "junction": "AUTHENTICATED_PROJECT_BRANCH",
+      "intermediate_mathematical_commits_required_with_verified_overlay": false,
+      "control_repository": "randogelist/workflows-paradise",
+      "observer": "EXACT_CENTRAL_SESSION_AND_SEQUENCED_STATUS",
+      "live_log_access": "VERIFY_OR_STATUS_FALLBACK",
+      "finalization_requires_exact_candidate_commit": true,
+      "fresh_original_artifact_binary_replay": true,
+      "fresh_separate_clean_source_rebuild": true,
+      "authenticated_rebuild_receipt_required": true,
+      "immutable_original_inner_bundle": true,
+      "completion_requires_unconditional_audit_final_artifact_durable_index": true,
+      "auto_unregister_after_indexed_closure": true,
+      "deployment": "NOT_VERIFIED",
+      "evidence_promotion": false
     }
   },
   "status_lattice": [

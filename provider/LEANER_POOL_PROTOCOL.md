@@ -99,3 +99,8 @@ The lease and request templates and independent Netcup control-plane candidate a
 ## Central CI ownership
 
 All session/control/exit/publication/timeout runs occur in workflows-paradise/main. Leases still identify the actual mathematical repository and assigned branch. No project-local governed CI or runner registration. Require central runtime compatibility with the exact adopted pin and scoped source/branch access. The independent Netcup manager controls containers; central runner agents are transport-only. See CENTRAL_CI_PROTOCOL.md.
+
+
+## Branch-bound Leaner job (v1.6.3)
+
+The Leaner job is defined in LEANER_JOB_PROTOCOL.md: exact source/destination interfaces, mapped B-Tier manuscript, one directional bridge and authenticated branch junction. New job completion under v1.6.3 additionally requires a matching authenticated separate clean source rebuild on Netcup, as well as original artifact replay, exact unconditional audit and durable indexing. A closure candidate exit request does not release the reservation.

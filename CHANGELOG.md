@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.3 — Branch-bound Leaner job and fresh verification
+
+Defines one exact directional bridge formalization job from a mapped B-Tier manuscript, authenticated project branch as the scope junction, commit-light source amendments, designated central CI observer with authenticated status fallback, and candidate exit distinct from certified completion. Requires both original artifact binary/kernel replay and separate authenticated clean source rebuild on Netcup for new job closure, before final publication, indexing and safe unregistration. Adds job protocol and fixture; no existing downstream pin, mathematical goal or historical evidence changes. Runtime integration and receipt implementation remain pending.
+
 ## 1.6.2 — Independent execution watchdog
 
 Requires cache-only ordinary work, verified preflight, independent host observation, automatic request-bound stop on unauthorized dependency rebuilds/provisioning and resource violations, durable diagnostics and safe reconciliation. Watchdog cancellation retains the lease and Last-Good; unknown cleanup stays INTERRUPTED. CI timeout unregistration is unchanged. Adds policy and pure decision candidate; runtime integration and fault-injection verification remain pending.

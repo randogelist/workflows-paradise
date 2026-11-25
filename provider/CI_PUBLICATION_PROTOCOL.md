@@ -152,3 +152,25 @@ observations only. A soft 300-second reporting cadence does not delay
 available terminal results or exit. The independent exact-source finalizer
 and replay remain required for certification, including any native C/Lean
 packaging inventory. See LEANER_CONTAINER_TRANSPORT_PROTOCOL.md.
+
+
+## Additional Leaner-job fresh source rebuild gate (v1.6.3)
+
+For new Leaner-job certifications under this revision, the original artifact
+replay in stage 5 must remain unchanged: verify/import/replay the actual
+quarantined artifact, not a substitute rebuilt binary. Also request a
+separate independent Netcup clean source rebuild of the exact packaged
+bridge and required project-owned module closure, with no mutable worker
+build state, using the verified pinned immutable dependency cache. The
+trusted adapter must retrieve and authenticate a separate rebuild receipt
+binding repository/branch, source commit/tree, artifact ID and digest,
+environment, exact bridge target/type, accepted transitive axioms, fresh
+workspace identity and actual outcome/diagnostics. No hidden extra premise
+or automatic dependency rebuild. Source rebuild must not overwrite or
+replace the original artifact. Require both fresh checks before final
+publication and verify the rebuild receipt again at record-publication
+and session finish. Failure or missing evidence retains the candidate;
+no closure signal. This is an additional required evidence gate under
+v1.6.3, not a retroactive change to prior certifications. The required
+adapter and receipt format are not yet implemented or runtime verified.
+See LEANER_JOB_PROTOCOL.md.

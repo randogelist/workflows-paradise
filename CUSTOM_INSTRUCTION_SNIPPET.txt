@@ -93,3 +93,16 @@ For every governed project and branch:
     Unconfirmed stop stays INTERRUPTED and blocks work. Watchdog cancellation
     retains the lease; verified current CI timeout is a separate release path.
     No implicit bootstrap or proof promotion. See provider/LEANER_WATCHDOG_PROTOCOL.md.
+25. Leaner job: one authorized exact directional bridge between two canonical
+    interfaces, derived from a mapped B-Tier manuscript. The authenticated
+    project branch defines scope; workflows-paradise supplies protocol and
+    designated central CI observation; Netcup alone compiles. Prefer immutable
+    source overlays with no routine mathematical source commits; retrieve
+    matching live diagnostics where accessible or sequenced status snapshots.
+    FINALIZE freezes the exact candidate source and commits it before audit.
+    Under this revision require original artifact binary/kernel replay and a
+    separate clean source rebuild on Netcup, both authenticated and bound to
+    the exact source/artifact/environment. Exact unconditional audit, final
+    artifact and durable binary index precede closure and safe unregister.
+    No extra unresolved premise, goal change, runtime claim or local fallback.
+    See provider/LEANER_JOB_PROTOCOL.md.

@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.6.2
+  version: 1.6.3
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -229,4 +229,17 @@ WORKFLOWS-PARADISE INDEX
   watchdog cancellation is not a CI timeout or proof result
   protocol: provider/LEANER_WATCHDOG_PROTOCOL.md
   policy: templates/LEANER_WATCHDOG_POLICY.json
+  deployment: NOT_VERIFIED
+
+[SPINAL-LEANER-JOB-V1]
+  input: exact source/destination interfaces, directional bridge and mapped B-Tier manuscript
+  one assigned bridge; no goal change or additional unresolved premise
+  junction: GPT <-> authenticated project branch <-> workflows-paradise/main <-> designated independent Netcup container
+  work: manuscript cutouts, binary reuse, immutable overlays, matching diagnostics, no routine mathematical source commits
+  observer: exact session/run/attempt/epoch; soft adaptive polling; verified status fallback for unavailable live logs
+  exit: candidate ready -> FINALIZE -> exact candidate source commit -> audited final package
+  fresh Netcup checks: original artifact binary/kernel replay AND separate clean source rebuild; both authenticated
+  complete: exact unconditional audit + final publication + durable index -> BRIDGE-CLOSED -> safe unregister
+  protocol: provider/LEANER_JOB_PROTOCOL.md
+  fixture: templates/LEANER_JOB.json
   deployment: NOT_VERIFIED

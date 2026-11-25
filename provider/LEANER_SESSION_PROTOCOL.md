@@ -186,3 +186,8 @@ window or 240-minute CI timeout. Missing heartbeat means STALE/obstruction,
 not automatic timeout or release. See LEANER_CONTAINER_TRANSPORT_PROTOCOL.md.
 The new observer CLI flags are a proposed adapter contract; runtime support
 must be verified before admission.
+
+
+## Branch-bound Leaner job (v1.6.3)
+
+See LEANER_JOB_PROTOCOL.md for branch junction, commit-light iteration and the exact job exit condition. FINALIZE means candidate readiness; freeze/commit exact source before certification. Under v1.6.3 fresh verification requires original artifact binary/kernel replay and separate clean source rebuild of packaged bridge modules in isolated Netcup state using pinned caches. Bind the additional authenticated rebuild evidence before publication/finish; no mutable candidate reuse or silent artifact replacement. A CI observer is not a compiler; use matching sequenced status when live logs are unavailable.

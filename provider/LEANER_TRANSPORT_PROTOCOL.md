@@ -110,3 +110,8 @@ without waiting for GPT polling. Persist and reconcile exact cancellation;
 retain the lease and Last-Good. Unknown cleanup is INTERRUPTED. No CI
 job cancellation substitutes for host termination or verified timeout.
 No runtime deployment is implied by the policy.
+
+
+## Branch-bound Leaner job (v1.6.3)
+
+The authenticated project branch is the scope junction, not a project-local CI runner or required micro-commit path. Preserve source inventory and durable candidate/diagnostic history across amendments. The central CI observer is bound to the designated Netcup session and lease; use its accessible logs or authenticated sequenced status snapshots. No promise of currently available live logs or commit-free overlay deployment. See LEANER_JOB_PROTOCOL.md.

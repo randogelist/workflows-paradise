@@ -96,3 +96,8 @@ the provider itself.
 ## Central execution plane
 
 All upstream submodules and parent project branches are source/evidence surfaces only for governed Leaner work. Registration, compiler requests, session exit, artifact replay/publication and timeout release use workflows-paradise/main. Do not copy central workflows to submodules or parent projects. The central artifact location is distinct from each project's exact source provenance. See CENTRAL_CI_PROTOCOL.md.
+
+
+## Branch-bound Leaner job (v1.6.3)
+
+A Leaner job formalizes one mapped directional bridge between exact canonical interfaces. Its successful output is a dependency-complete frozen binary bridge, not proof of either endpoint in isolation or an integrated Spine seal. See LEANER_JOB_PROTOCOL.md. Under v1.6.3 closure requires separate fresh source rebuild and actual binary/kernel replay evidence.

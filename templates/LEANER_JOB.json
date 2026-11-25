@@ -1,0 +1,82 @@
+{
+  "schema": "spinal-leaner-job-v1",
+  "template_only": true,
+  "job_id": null,
+  "goal": {
+    "macro": null,
+    "meso_bridge_id": null,
+    "source_interface": {
+      "reference": null,
+      "version": null,
+      "type_sha256": null
+    },
+    "destination_interface": {
+      "reference": null,
+      "version": null,
+      "type_sha256": null
+    },
+    "bridge_type_sha256": null,
+    "obligation_key": null,
+    "premise_contract_sha256": null,
+    "allowed_axiom_policy_sha256": null
+  },
+  "derivation": {
+    "manuscript_reference": null,
+    "b_tier_chain_sha256": null,
+    "ordered_obligations": [],
+    "dependency_dag_reference": null,
+    "first_unresolved_obligation": null
+  },
+  "junction": {
+    "project_repository": null,
+    "assigned_branch": null,
+    "provider_commit": null,
+    "controller_id": null,
+    "lease_reference": null,
+    "session_id": null,
+    "worker_id": null,
+    "reservation_id": null,
+    "generation": null,
+    "control_repository": "randogelist/workflows-paradise",
+    "control_branch": "main",
+    "container_id": null,
+    "environment_lock_sha256": null,
+    "toolchain": null,
+    "initial_deployment_toolchain": "leanprover/lean4:v4.33.0"
+  },
+  "work": {
+    "source_baseline": null,
+    "candidate_inventory_sha256": null,
+    "last_good_reference": null,
+    "overlay_reference": null,
+    "inflight_request_id": null,
+    "max_inflight": 1,
+    "max_preparation_targets": 3,
+    "poll_seconds": 300,
+    "poll_policy": "SOFT_ADAPTIVE",
+    "observer_run_id": null,
+    "observer_run_attempt": null,
+    "observer_epoch": null,
+    "last_status_sequence": null,
+    "durable_history_reference": null,
+    "intermediate_mathematical_source_commits_required": false,
+    "overlay_deployment": "NOT_VERIFIED"
+  },
+  "completion": {
+    "phase": "UNASSIGNED",
+    "finalize_event": null,
+    "exact_candidate_source_commit": null,
+    "exact_candidate_source_tree": null,
+    "netcup_final_receipt": null,
+    "quarantined_artifact": null,
+    "binary_replay_receipt": null,
+    "clean_source_rebuild_receipt": null,
+    "exact_bridge_audit": null,
+    "final_artifact": null,
+    "durable_binary_index": null,
+    "frozen_unconditional": false,
+    "release_status": null
+  },
+  "deployment": "NOT_VERIFIED",
+  "admission_enabled": false
+}

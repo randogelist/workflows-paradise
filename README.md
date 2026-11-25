@@ -34,6 +34,33 @@ Each assigned Leaner has a lightweight persistent Netcup work container with an 
 
 The central provider now contains a restricted [Netcup control relay](.github/workflows/netcup-control-relay.yml) and a prepared independent Netcup control-plane implementation in [ops/netcup-control](ops/netcup-control/README.md). Explicit immutable mailbox events are the fallback for missing direct dispatch. The service uses eight logical slots, fenced leases and a persistent SQLite work queue; its shipped configuration disables admission until a reviewed backend is provisioned. Runner registration, host installation, compiler adapters and final/replay certification are not established by the repository update.
 
+## Leaner job definition
+
+A Leaner receives two canonical mathematical interfaces and a sufficiently
+mapped B-Tier derivation of one exact directional bridge. Its sole job is
+to supply the unconditional reusable implication, without adding unresolved
+premises or changing the project goal. The authenticated assigned project
+branch is the scope junction between GPT, workflows-paradise/main and the
+designated independent Netcup Docker workspace. GPT assembles manuscript
+cutouts and uses compatible frozen binaries, immutable source amendments
+and matching central CI diagnostics; no intermediate mathematical source
+commits are required with verified overlay transport. A designated CI
+observer supplies matching sequenced status and available logs; GPT uses
+adaptive polling and useful micro-preparation, while the Netcup watchdog
+operates independently. No claim of live log access or background GPT.
+
+At candidate readiness, request authenticated FINALIZE, freeze and commit
+the exact candidate source, finalize/audit on Netcup, wrap and upload the
+dependency-complete bridge package. A fresh Netcup verification stage must
+check both the actual original artifact through binary/kernel replay and
+a separate clean rebuild of the exact packaged source against pinned
+dependencies. Preserve the original inner package. New closure under this
+revision requires both authenticated checks, exact unconditional audit,
+final publication and durable index, then safe unregistration. A mere
+recompile or exit flag is not unconditional closure. See
+[Leaner job protocol](provider/LEANER_JOB_PROTOCOL.md) and
+[template](templates/LEANER_JOB.json). Runtime adapters remain unverified.
+
 ## Persistent Leaner sessions
 
 Each registered Leaner has one persistent isolated Netcup Docker work container bound to its exact lease, branch, bridge and environment lock. Registration explicitly starts or reattaches its branch-bound observation session in workflows-paradise/main through the independently managed Netcup service. Normal unregistration requests a durable authenticated FINALIZE exit, drains work, freezes the exact committed source, obtains the final pass, and hands off to binary publication and fresh-container replay. The slot remains reserved until matching indexed unconditional closure and confirmed safe release. Explicit `Lean unregister abort` preserves candidates and releases only after safe reconciliation. A confirmed current CI timeout automatically requests safe timeout unregistration; an ordinary cancellation or planned observation-window expiry only detaches the observer. See [persistent session protocol](provider/LEANER_SESSION_PROTOCOL.md).
@@ -52,7 +79,7 @@ A confirmed timeout of the current matching Leaner session CI run (or a session-
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.6.2` |
+| Provider version | `1.6.3` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |
@@ -149,7 +176,7 @@ with an exact pin:
   "repository": "randogelist/workflows-paradise",
   "branch": "main",
   "commit": "<40-hex-provider-commit>",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "sync_status": "PINNED"
 }
 ```

@@ -116,3 +116,8 @@ blocked obligation, shrink the next repair batch as useful, and reconcile
 dependent drafts. No partial result silently certifies the whole batch.
 See templates/LEANER_SOURCE_BATCH_POLICY.json (provider policy and
 nonbinding sizing examples, not a live runtime configuration).
+
+
+## Branch-bound Leaner job (v1.6.3)
+
+The Leaner formalization job consumes the mapped B-Tier manuscript for the one assigned directional bridge. Use relevant cutouts and compatible binary supplies. Prefer immutable source amendments in the persistent workspace, without routine mathematical source commits when verified overlay transport is available. Observe the exact central session/run and matching request; use status snapshots if live logs are unavailable. Candidate readiness is distinct from certified completion. See LEANER_JOB_PROTOCOL.md.
