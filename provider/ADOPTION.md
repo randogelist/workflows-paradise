@@ -9,3 +9,5 @@
 7. Use `Sync Workflow` for later provider upgrades.
 
 A downstream branch is not governed until it reports a valid exact provider pin.
+
+After adopting a version with the patch-note protocol, read the active live `PATCH-NOTES.json` register at Init and before substantive work as defined in `provider/PATCH_NOTE_PROTOCOL.md`. Live notes never replace the exact provider pin.

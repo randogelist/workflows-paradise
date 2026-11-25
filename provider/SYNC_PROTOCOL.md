@@ -28,3 +28,7 @@ A provider release updates:
 9. targeted re-audit only when an applicable evidence rule changed.
 
 A downstream branch may remain on an older provider revision. Its state must report that exact revision rather than pretending to follow current `main`.
+
+## Live patch notes
+
+Routine user-authorized Note and cnote updates change only the live PATCH-NOTES.json register, not VERSION or downstream pins. These operational notes may not override an exact pinned provider revision. Changes to the protocol itself remain versioned releases.

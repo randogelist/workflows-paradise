@@ -10,7 +10,7 @@ It defines the architecture that downstream repositories and branches follow. It
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.1.0` |
+| Provider version | `1.1.1` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |
@@ -76,6 +76,9 @@ A workflow document never upgrades mathematical evidence by itself.
 | `Reason Sync-Main` | Produce a non-mutating plan for integrating downstream branch material into its local `main`. |
 | `Sync Main` | Integrate selected downstream material into its local `main`, followed by the required re-audits. |
 | `CI call <trigger-id>` | Publish an authenticated exact-source Netcup final pass. GitHub verifies the receipt and package and publishes the unchanged binary artifact; it does not compile Lean. |
+| `Note <correction>` | Record one user-authorized minor global behavioral correction in the live patch-note register. |
+| `Notes` | Read and state the currently active patch notes only; no mutation or execution. |
+| `cnote <note-id>` | Mark the selected note `CLEARED` when the user confirms the unwanted behavior has been resolved; preserve history. |
 | `BRANCH-AUTHENTICATED` | Single-use authorization for one exact branch, base revision, role, scope, endpoints, target, and merge destination. |
 
 ---
@@ -96,7 +99,7 @@ with an exact pin:
   "repository": "randogelist/workflows-paradise",
   "branch": "main",
   "commit": "<40-hex-provider-commit>",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "sync_status": "PINNED"
 }
 ```
@@ -123,6 +126,10 @@ A governed branch initializes in this order:
 ```
 
 Unknown evidence is never treated as a pass.
+
+### Global patch notes (live operational state)
+
+All GPT workers may read the live [global patch-note register](PATCH-NOTES.json) from provider `main`. Read active notes after `Init`, on `Lean register` (when supported), and before the next substantive work batch. Record the observed commit; follow compatible minor behavioral corrections only. Live notes do not replace the exact pinned workflow, change goals, authorize new actions or promote proof evidence. See [Patch-note protocol](provider/PATCH_NOTE_PROTOCOL.md).
 
 ---
 

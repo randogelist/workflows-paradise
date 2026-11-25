@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.1.0
+  version: 1.1.1
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -36,6 +36,14 @@ WORKFLOWS-PARADISE INDEX
   authoritative selector: exact provider commit
   moving main reference: NOT EVIDENCE
   sync command: Sync Workflow
+
+[GLOBAL-PATCH-NOTES]
+  live register: PATCH-NOTES.json @ provider main (observed exact commit)
+  protocol: provider/PATCH_NOTE_PROTOCOL.md
+  commands: Note <correction>, Notes, cnote <note-id>
+  readers: all workers; after Init, registration if supported, before next substantive batch
+  writes: user-authorized, atomic, preserve clearance history
+  limits: behavioral guidance only; no pinned workflow override, goal change or evidence promotion
 
 [STATUS-LATTICE]
   SOURCE_CANDIDATE

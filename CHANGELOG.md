@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 — Global live patch notes
+
+Adds the user-controlled `Note`, `Notes` and `cnote` commands and a global live register readable by all workers. Minor operational corrections and clearances preserve history, exact provider pins, goals, and evidence. No change to compiler or certification rules.
+
 ## 1.1.0 — Netcup transport-only relay
 
 Adds explicit authenticated work/final request relay and diagnostic retrieval
