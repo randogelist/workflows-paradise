@@ -10,7 +10,7 @@ It defines the architecture that downstream repositories and branches follow. It
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.1.2` |
+| Provider version | `1.2.0` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |
@@ -103,7 +103,7 @@ with an exact pin:
   "repository": "randogelist/workflows-paradise",
   "branch": "main",
   "commit": "<40-hex-provider-commit>",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "sync_status": "PINNED"
 }
 ```
@@ -130,6 +130,10 @@ A governed branch initializes in this order:
 ```
 
 Unknown evidence is never treated as a pass.
+
+### Default response format
+
+Default response header: `Branch: <actual branch or none>` followed by `Target: <A-Tier | B-Tier | Discussion | explicit custom target>`. Report actual resolved state; do not invent branch names or imply authentication. For an unavailable requested A-Tier, state the obstruction after the header. Pure Parse acknowledgments, Notes listings and manuscript content retain their specific formats; when presenting a paper passage, the header is outside the manuscript.
 
 ### Work and presentation modes
 
@@ -229,7 +233,7 @@ main
 ### Branch rules
 
 - `main` presents architecture, registries, frozen interfaces, integrated status, and released artifacts. It must not contain active unfinished bridge research payloads.
-- Observer branches perform B-tier route discovery only.
+- Observer branches may perform B-tier route discovery and read-only evidence collection/indexing. Use `observer/global/artifact-index`, `observer/global/endpoint-index`, `observer/global/bridge-index`, `observer/global/reach` or an existing route-specific observer branch. Index exact source revisions, theorem/interface identifiers, axiom records, authenticated receipts, published artifact IDs/digests, replay evidence where required, dependency locks and reach. Separate unconditional endpoints (proof of the proposition) from unconditional bridges (proof of an implication); conditional or unknown claims stay separate. Observation may update its own indices with authorization but may not compile, certify, publish proof binaries, reserve a Leaner, mutate frozen sources or change goals. Existing valid historical evidence retains its recorded provider version; new promotions must satisfy the active pin.
 - Spine branches define canonical nodes, endpoint interfaces, exact adjacent signatures, and conditional composition.
 - A Bridge Assembler branch proves exactly one signature: `A_i -> A_(i+1)`.
 - An adapter branch proves an explicit conversion between canonical endpoint families.
@@ -276,7 +280,7 @@ A clean exact-source finalization compiled and audited one exact Git commit and 
 
 ### CI-published binary
 
-GitHub authenticated the Netcup receipt, verified exact source and binary hashes, and published the unchanged package as an artifact. GitHub did not run Lean.
+For new publications under this revision, GitHub authenticated the Netcup receipt and hashes, obtained a matching authenticated Netcup replay of the quarantined artifact, and published the unchanged inner package with replay evidence. GitHub did not run Lean. Historical certifications retain their recorded provider version.
 
 ### Frozen unconditional bridge
 
@@ -287,6 +291,7 @@ exact signature A_i -> A_(i+1)
 matching canonical endpoint interfaces
 matching source commit and tree
 matching external compilation
+matching authenticated clean-container artifact replay on Netcup
 exact theorem type audit
 transitive axiom audit
 no unresolved mathematical premise
@@ -470,10 +475,14 @@ A publication workflow may:
 5. authenticate the receipt;
 6. verify theorem name, exact type, and axiom record;
 7. verify every bundle member and the complete archive digest;
-8. publish the unchanged Netcup package as an Actions artifact or durable release object;
-9. attach a commit status pointing to the publication.
+8. safely unpack and verify the package, then repack its outer transport envelope without modifying the authenticated inner bundle;
+9. upload a quarantined candidate artifact and relay an explicit independent Netcup clean-container replay of that exact artifact;
+10. verify the authenticated replay receipt; publish the unchanged inner bundle and replay evidence as the final artifact and record its digest and location;
+11. attach a commit status pointing to the publication when authorized.
 
 It may not substitute a fresh GitHub compilation for the Netcup final pass.
+
+Each adopting proof project installs the provider-pinned `templates/ci/spinal-publication.yml` as `.github/workflows/spinal-publication.yml` on its reviewed workflow branch. The CI job consumes a completed exact-source Netcup final pass, verifies and safely unpacks it, checks the exact source checkout, repacks only the outer transport envelope, uploads a quarantined candidate, requests the independent Netcup service to replay that actual artifact in a clean exact-compatible container, verifies the authenticated replay receipt, and publishes the unchanged inner binary with replay evidence as the final artifact. No GitHub job, Docker container launched by that job, or child process may invoke Lean/Lake. The independent Netcup service performs all Lean and kernel work. Missing adapters, runner labels, authorization, cache, receipts or replay evidence block publication/closure; no local fallback. See [CI publication protocol](provider/CI_PUBLICATION_PROTOCOL.md).
 
 ---
 
@@ -659,6 +668,7 @@ provider/
   STATUS_MODEL.md
   SYNC_PROTOCOL.md
   NETCUP_BINARY_PROTOCOL.md
+  CI_PUBLICATION_PROTOCOL.md
 
 schemas/
   WORKFLOW_PROVIDER_PIN.schema.json
@@ -675,6 +685,7 @@ templates/
   NETCUP_WORK_REQUEST.json
   FROZEN_MODULE_MANIFEST.json
   SEAL_MANIFEST.json
+  ci/spinal-publication.yml
 
 dummy/
   README.md

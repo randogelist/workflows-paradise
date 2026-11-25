@@ -34,7 +34,9 @@ Presents the project, canonical registries, frozen interfaces, released binaries
 
 ### Observer
 
-B-tier route discovery. It may propose nodes, edges, endpoints, tools, branches, and estimates. It cannot claim external proof closure.
+Observer branches may perform B-tier route discovery and read-only evidence collection/indexing. Use `observer/global/artifact-index`, `observer/global/endpoint-index`, `observer/global/bridge-index`, `observer/global/reach` or an existing route-specific observer branch. Index exact source revisions, theorem/interface identifiers, axiom records, authenticated receipts, published artifact IDs/digests, replay evidence where required, dependency locks and reach. Separate unconditional endpoints (proof of the proposition) from unconditional bridges (proof of an implication); conditional or unknown claims stay separate. Observation may update its own indices with authorization but may not compile, certify, publish proof binaries, reserve a Leaner, mutate frozen sources or change goals. Existing valid historical evidence retains its recorded provider version; new promotions must satisfy the active pin.
+
+Observers may propose nodes, edges, tools and estimates, and must label those as candidates.
 
 ### Spine
 

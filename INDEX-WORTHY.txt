@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.1.2
+  version: 1.2.0
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -54,6 +54,23 @@ WORKFLOWS-PARADISE INDEX
   no available reservation: A-Tier unaccessible with actual cause
   Paper Mode: preprint-style presentation, no evidence or goal change
   protocol: provider/MODE_PROTOCOL.md
+
+[RESPONSE-HEADER]
+  Branch: actual branch or none
+  Target: A-Tier, B-Tier, Discussion or explicit custom target
+
+[OBSERVERS]
+  route discovery + existing evidence/artifact/endpoint/bridge/reach indexing
+  exact evidence references; no proof promotion or compilation
+  unconditional proposition and unconditional implication are distinct
+
+[DOWNSTREAM-CI]
+  template: templates/ci/spinal-publication.yml (exact provider pin)
+  protocol: provider/CI_PUBLICATION_PROTOCOL.md
+  final receipt -> exact checkout -> safe unpack/hash check -> outer repack
+  -> quarantined artifact -> independent Netcup container replay
+  -> authenticated replay -> final publication + digest record
+  required service/relay deployment: NOT_VERIFIED
 
 [STATUS-LATTICE]
   SOURCE_CANDIDATE

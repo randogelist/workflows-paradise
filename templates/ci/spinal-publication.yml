@@ -1,0 +1,108 @@
+name: "[SPINAL][BINARY-PUBLICATION][NO-LEAN]"
+on:
+  workflow_dispatch:
+    inputs:
+      trigger_id:
+        description: "Authorized TRIGGER_READY event"
+        required: true
+        type: string
+      receipt_id:
+        description: "Existing authenticated Netcup final-pass receipt"
+        required: true
+        type: string
+      source_commit:
+        description: "Exact 40-hex source commit"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  publish:
+    runs-on: [self-hosted, linux, x64, spinal-relay]
+    timeout-minutes: 180
+    env:
+      TRIGGER_ID: ${{ inputs.trigger_id }}
+      RECEIPT_ID: ${{ inputs.receipt_id }}
+      SOURCE_COMMIT: ${{ inputs.source_commit }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      RELAY: /opt/spinal/bin/ci-relay
+    steps:
+      - name: Validate reviewed workflow context and inputs
+        id: prepare
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == "refs/heads/$DEFAULT_BRANCH" ]] || { echo "UNREVIEWED_WORKFLOW_REF"; exit 1; }
+          [[ "$SOURCE_COMMIT" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          [[ "$TRIGGER_ID" =~ ^[A-Za-z0-9._-]{1,128}$ ]] || exit 1
+          [[ "$RECEIPT_ID" =~ ^[A-Za-z0-9._-]{1,128}$ ]] || exit 1
+          [[ -x "$RELAY" ]] || { echo "REVIEWED_RELAY_ADAPTER_UNAVAILABLE"; exit 1; }
+          staging="$(mktemp -d "$RUNNER_TEMP/spinal.XXXXXXXX")"
+          printf 'staging=%s\n' "$staging" >> "$GITHUB_OUTPUT"
+      - name: Checkout exact source as inert data
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.source_commit }}
+          path: source
+          persist-credentials: false
+          clean: true
+          fetch-depth: 1
+      - name: Authenticate final pass, unpack, verify and repack
+        shell: bash
+        env:
+          STAGING: ${{ steps.prepare.outputs.staging }}
+        run: |
+          set -euo pipefail
+          [[ "$(git -C "$GITHUB_WORKSPACE/source" rev-parse HEAD)" == "$SOURCE_COMMIT" ]]
+          "$RELAY" stage --repository "$GITHUB_REPOSITORY" --trigger-id "$TRIGGER_ID" \
+            --receipt-id "$RECEIPT_ID" --source-commit "$SOURCE_COMMIT" \
+            --source-dir "$GITHUB_WORKSPACE/source" --output "$STAGING"
+      - name: Upload quarantined binary candidate
+        id: candidate
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: spinal-candidate-${{ inputs.receipt_id }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.prepare.outputs.staging }}/candidate/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Relay clean-container replay to independent Netcup service
+        shell: bash
+        env:
+          STAGING: ${{ steps.prepare.outputs.staging }}
+          ARTIFACT_ID: ${{ steps.candidate.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.candidate.outputs.artifact-digest }}
+        run: |
+          set -euo pipefail
+          [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]] || exit 1
+          ARTIFACT_DIGEST="${ARTIFACT_DIGEST#sha256:}"
+          [[ "$ARTIFACT_DIGEST" =~ ^[0-9a-f]{64}$ ]] || exit 1
+          "$RELAY" replay --repository "$GITHUB_REPOSITORY" --trigger-id "$TRIGGER_ID" \
+            --receipt-id "$RECEIPT_ID" --source-commit "$SOURCE_COMMIT" --run-id "$GITHUB_RUN_ID" \
+            --artifact-id "$ARTIFACT_ID" --artifact-digest "$ARTIFACT_DIGEST" --staging "$STAGING"
+      - name: Publish final unchanged binary and replay evidence
+        id: final
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: spinal-final-${{ inputs.receipt_id }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.prepare.outputs.staging }}/final/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+      - name: Verify and index final publication identity
+        shell: bash
+        env:
+          STAGING: ${{ steps.prepare.outputs.staging }}
+          ARTIFACT_ID: ${{ steps.final.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.final.outputs.artifact-digest }}
+        run: |
+          set -euo pipefail
+          [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]] || exit 1
+          ARTIFACT_DIGEST="${ARTIFACT_DIGEST#sha256:}"
+          [[ "$ARTIFACT_DIGEST" =~ ^[0-9a-f]{64}$ ]] || exit 1
+          "$RELAY" record-publication --repository "$GITHUB_REPOSITORY" --trigger-id "$TRIGGER_ID" \
+            --receipt-id "$RECEIPT_ID" --source-commit "$SOURCE_COMMIT" --run-id "$GITHUB_RUN_ID" \
+            --artifact-id "$ARTIFACT_ID" --artifact-digest "$ARTIFACT_DIGEST" --staging "$STAGING"

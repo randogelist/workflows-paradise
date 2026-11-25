@@ -32,7 +32,9 @@ jobs:
           required = [
               'README.md', 'GPT.txt', 'INDEX-WORTHY.txt', 'VERSION',
               'CURRENT_STATE.json', 'CUSTOM_INSTRUCTION_SNIPPET.txt',
-              'WORKFLOW_SPECIFICATION.txt',
+              'WORKFLOW_SPECIFICATION.txt', 'PATCH-NOTES.json',
+              'provider/CI_PUBLICATION_PROTOCOL.md',
+              'templates/ci/spinal-publication.yml',
               'dummy/PROJECT_STATE.json', 'dummy/BRANCH_STATE.json',
               'dummy/NODES.json', 'dummy/BRIDGES.json', 'dummy/SPINE.json'
           ]
@@ -76,6 +78,14 @@ jobs:
           assert all(item['status'] == 'PROPOSED' for item in bridges['bridges'])
           assert spine['chain_status'] == 'OPEN_CHAIN'
           assert spine['sealed'] is False
+
+          ci = state['architecture']['downstream_ci']
+          assert ci['required_for_adopting_projects'] is True
+          assert ci['quarantined_artifact_replay_required'] is True
+          assert ci['replay_host'] == 'INDEPENDENT_NETCUP_SERVICE_ONLY'
+          assert ci['inner_bundle_immutable'] is True
+          assert ci['deployment'] == 'NOT_VERIFIED'
+          assert (root / ci['template']).is_file()
 
           print('PROVIDER_STATIC_VALIDATION=PASS')
           print(f'PROVIDER_VERSION={version}')

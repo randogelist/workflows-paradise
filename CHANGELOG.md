@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0 — Response header, observer indices, shared CI publication
+
+Defines Branch/Target response headers, broadens observer branches to exact evidence indexing, and establishes a pinned downstream CI template with quarantined binary upload, independent Netcup container replay and final unchanged binary publication. New frozen bridge promotions require matching replay evidence. Existing certifications keep their original provider versions. Runtime relay, worker pool and replay deployment remain unverified.
+
 ## 1.1.2 — Derivation and presentation modes
 
 Formalizes Discussion, B-Tier, A-Tier admission via an exclusive accessible Netcup Leaner, and Paper Mode (including passage-local annotations). Preserves Parse/Compile and evidence/goal boundaries. Specifies the eight-slot target without claiming deployment.

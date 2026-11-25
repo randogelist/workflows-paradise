@@ -22,11 +22,11 @@ A clean exact-source Netcup finalization compiled and audited the exact commit a
 
 ### `CI_PUBLISHED_BINARY`
 
-GitHub verified the receipt, source hashes, and binary hashes, then published the unchanged Netcup package.
+For new publications under this provider revision: GitHub verified final receipt, source and binary hashes; a quarantined artifact passed matching authenticated independent Netcup clean-container replay; the unchanged inner package and replay evidence were published as the final artifact, whose identity and digest were recorded. A quarantined upload alone is not this status.
 
 ### `FROZEN_UNCONDITIONAL`
 
-An exact bridge has a matching published package, exact type, canonical endpoints, accepted axiom surface, and no unresolved mathematical premise.
+An exact bridge has a matching published package, authenticated Netcup artifact replay, exact type, canonical endpoints, accepted axiom surface, and no unresolved mathematical premise. Historical evidence retains the exact provider version under which it was certified; do not silently reclassify it as having new replay evidence.
 
 ### `SPINE_FRAGMENT_VERIFIED`
 

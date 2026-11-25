@@ -32,3 +32,5 @@ A downstream branch may remain on an older provider revision. Its state must rep
 ## Live patch notes
 
 Routine user-authorized Note and cnote updates change only the live PATCH-NOTES.json register, not VERSION or downstream pins. These operational notes may not override an exact pinned provider revision. Changes to the protocol itself remain versioned releases.
+
+For adoption of the downstream CI publication contract, install or update the provider-pinned template, report missing relay/replay infrastructure, and preserve older certification records with their original provider versions. New promotions must meet the new active pin; do not backfill replay evidence from a workflow version change.
