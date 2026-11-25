@@ -1,5 +1,7 @@
 # SPINAL_THEOREM_REGISTRY_V1
 
+**v1.12.0 extension:** [LEANER_IDENTITY_FINALIZATION.md](LEANER_IDENTITY_FINALIZATION.md) specifies the Mathlib-free closing evidence and atomic library admission for new explicitly adopted native sessions. Existing exact pins and five-route v5 API remain unchanged.
+
 **v1.11.0 scope override:** [LEANER_BINARY_LIBRARY_PROTOCOL.md](LEANER_BINARY_LIBRARY_PROTOCOL.md) controls new explicitly adopted native sessions: five routes including SUPPLY_IDENTITY, exact Mathlib-free foundation, library lock and epoch. Prior exact pins remain unchanged.
 
 **Profile scope (v1.8.0):** For newly explicitly adopted native sessions, [COMPILE_ONCE_PROTOCOL.md](COMPILE_ONCE_PROTOCOL.md) is authoritative for certification, publication, observation and release. Earlier CI job, repeated rebuild and replay requirements apply only to legacy pinned CI profiles. All shared source, dependency, scope, proof-audit and safety requirements remain in force. No automatic migration.

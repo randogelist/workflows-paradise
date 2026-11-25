@@ -100,6 +100,20 @@ no automatic transport change or fallback. See
 
 
 
+
+## Autonomous identity finalization (v1.12.0)
+
+On recognition of the exact locked implication, Netcup automatically
+freezes the candidate, profiles new modules, inserts measured 30-second
+comments, certifies the exact annotated binary closure, pairs source and
+binary, commits assigned source, publishes/verifies immutable bytes and
+atomically admits the exact certified implication into our shared
+Mathlib-free library. The closing receipt remains available after
+release; proof of A -> B does not prove B alone. Existing five API routes
+and old exact pins are unchanged. New Mathlib-free evidence schemas do
+not alter historical receipts. See [identity finalization](provider/LEANER_IDENTITY_FINALIZATION.md).
+Runtime NOT_VERIFIED; admission disabled.
+
 ## Native binary-library API (v1.11.0)
 
 The new native default pins Lean 4.33.0 and our own certified binary
@@ -256,7 +270,7 @@ A confirmed timeout of the current matching Leaner session CI run (or a session-
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.11.0` |
+| Provider version | `1.12.0` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |

@@ -1,5 +1,7 @@
 # LEANER_BINARY_LIBRARY_V1 — native mathematical supply
 
+**v1.12.0 extension:** [LEANER_IDENTITY_FINALIZATION.md](LEANER_IDENTITY_FINALIZATION.md) specifies the Mathlib-free closing evidence and atomic library admission for new explicitly adopted native sessions. Existing exact pins and five-route v5 API remain unchanged.
+
 Normative for newly explicitly adopted provider v1.11.0 native sessions.
 Retain the locked implication and autonomous closing from v1.9 and the
 reset rules from v1.10 except for the explicit new supply route and

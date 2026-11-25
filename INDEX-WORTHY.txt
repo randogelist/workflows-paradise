@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.11.0
+  version: 1.12.0
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -332,3 +332,11 @@ WORKFLOWS-PARADISE INDEX
   protocol: provider/LEANER_BINARY_LIBRARY_PROTOCOL.md
   candidate: ops/netcup-native-api/candidate-v5/; profile: templates/LEANER_DEFAULT_433_LIBRARY_PROFILE.json; receipt: templates/LEANER_IDENTITY_SUPPLY_RECEIPT.json
   deployment NOT_VERIFIED; old pins unchanged
+
+[LEANER_IDENTITY_FINALIZATION]
+  exact assigned implication, autonomous profile/annotate/certify/package/source commit/publish/readback/atomic catalog/close/release
+  no separate proof of B from A -> B; no recompilation of existing certified dependencies
+  protocol: provider/LEANER_IDENTITY_FINALIZATION.md
+  Mathlib-free final receipt: schemas/NETCUP_LIBRARY_FINAL_PASS_RECEIPT.schema.json
+  manifest: schemas/SPINAL_LIBRARY_PACKAGE_MANIFEST.schema.json; fixture: templates/LEANER_IDENTITY_FINALIZATION.json
+  five routes unchanged; deployment NOT_VERIFIED; old pins unchanged

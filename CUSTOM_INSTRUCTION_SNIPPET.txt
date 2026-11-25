@@ -182,3 +182,11 @@ For every governed project and branch:
     returns imports and lock; no old proof rebuild. Feed/reset use exact
     library lock and epoch; resets preserve shared objects. See provider/LEANER_BINARY_LIBRARY_PROTOCOL.md.
     Runtime NOT_VERIFIED; old pins unchanged.
+
+36. v1.12 native identity finalization: exact locked implication triggers
+    autonomous closing. Certify new annotated source and intact binary,
+    commit/readback assigned branch, publish/readback bytes and admit
+    exact identity atomically into the Mathlib-free registry. Only then
+    persist BRIDGE-CLOSED and safely release. No GPT commit or extra API.
+    A -> B is not proof of B. See provider/LEANER_IDENTITY_FINALIZATION.md. Old pins unchanged;
+    runtime NOT_VERIFIED.
