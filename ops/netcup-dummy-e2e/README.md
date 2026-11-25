@@ -20,3 +20,5 @@ The separate proposed live DUMMY API uses the existing five paths, a live assign
 PROBE event is harmless and needs no secret. RUN example deliberately uninstantiated. An explicit new immutable event under events/ is the only relay trigger. GitHub workflow invokes API/readback observer, not Docker/Lean. Existing production API/profile/pins unchanged. A small Mathlib-free dummy may be selected first; QFB case requires the approved Mathlib-enabled cache. No live service or assignment is implied by a repository commit.
 
 The assigned contract hash is derived only after lease allocation from the canonical `spinal-dummy-live-contract-v1` record (tag, assignment digest, mode, principal, lane, lease and generation). The client recomputes it; no self-referential hash is placed in the assignment.
+
+Observation JSON is retained in the job log and job summary. Actions artifact upload is optional because its storage quota can block; the actual published dummy release assets remain mandatory for E2E acceptance.

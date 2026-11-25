@@ -51,8 +51,22 @@ jobs:
           SPINAL_DUMMY_E2E_TOKEN: ${{ secrets.SPINAL_DUMMY_E2E_TOKEN }}
           SPINAL_DUMMY_E2E_GIT_READ_TOKEN: ${{ secrets.SPINAL_DUMMY_E2E_GIT_READ_TOKEN }}
         run: python3 -I ops/netcup-dummy-e2e/run_e2e.py "$EVENT" "$RUNNER_TEMP/dummy-e2e-$GITHUB_RUN_ID.json"
-      - name: Preserve observation or obstruction
+      - name: Retain observation in job summary
         if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          file="$RUNNER_TEMP/dummy-e2e-$GITHUB_RUN_ID.json"
+          if [[ -f "$file" ]]; then
+            printf '### DUMMY E2E observation\n\n    ' >> "$GITHUB_STEP_SUMMARY"
+            cat "$file" >> "$GITHUB_STEP_SUMMARY"
+            printf '\n' >> "$GITHUB_STEP_SUMMARY"
+          else
+            printf 'No observation receipt produced; inspect the validation log.\n' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Optional observation artifact
+        if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: dummy-e2e-observation-${{ github.run_id }}

@@ -34,7 +34,7 @@ def safe_json(raw):
         return result
     return json.loads(raw.decode("utf-8","strict"),object_pairs_hook=pairs)
 
-def http(host,port,method,path,token=None,body=None,tls=False):
+def http_json(host,port,method,path,token=None,body=None,tls=False):
     cls=http.client.HTTPSConnection if tls else http.client.HTTPConnection
     conn=cls(host,port,timeout=20)
     headers={"User-Agent":"spinal-dummy-e2e","Accept":"application/json"}
@@ -49,10 +49,10 @@ def http(host,port,method,path,token=None,body=None,tls=False):
     finally:conn.close()
 
 def api(method,path,token=None,body=None):
-    return http("127.0.0.1",DUMMY_PORT,method,path,token,body)
+    return http_json("127.0.0.1",DUMMY_PORT,method,path,token,body)
 
 def git_get(repo,path,token):
-    code,row=http("api.github.com",443,"GET","/repos/"+repo+path,token,tls=True)
+    code,row=http_json("api.github.com",443,"GET","/repos/"+repo+path,token,tls=True)
     need(code==200,"GITHUB_READBACK_HTTP_"+str(code))
     return row
 
@@ -231,7 +231,7 @@ def probe():
     result={}
     for label,port in (("dummy",DUMMY_PORT),("production_v6",19439)):
         try:
-            code,_=http("127.0.0.1",port,"GET","/api/v1/status/DUMMY-E2E-PROBE")
+            code,_=http_json("127.0.0.1",port,"GET","/api/v1/status/DUMMY-E2E-PROBE")
             result[label]={"http_status":code,"auth_gate_observed":code==401}
         except (OSError,http.client.HTTPException,ValueError,Blocked) as exc:
             result[label]={"status":"UNAVAILABLE","error_class":type(exc).__name__}
