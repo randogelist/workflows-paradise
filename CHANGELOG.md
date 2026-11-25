@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 — Sync Main correction and single provider branch
+
+Redefines Sync Main as a read-only exact snapshot refresh of the canonical workflow provider for workflow re-inference, distinct from Sync Workflow adoption and downstream integration. Formalizes the user-requested main-only provider branch policy. No evidence, project goals, compiler deployment or downstream pins are changed.
+
 ## 1.2.0 — Response header, observer indices, shared CI publication
 
 Defines Branch/Target response headers, broadens observer branches to exact evidence indexing, and establishes a pinned downstream CI template with quarantined binary upload, independent Netcup container replay and final unchanged binary publication. New frozen bridge promotions require matching replay evidence. Existing certifications keep their original provider versions. Runtime relay, worker pool and replay deployment remain unverified.

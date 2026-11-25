@@ -10,7 +10,7 @@ It defines the architecture that downstream repositories and branches follow. It
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.2.0` |
+| Provider version | `1.2.1` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |
@@ -78,7 +78,7 @@ A workflow document never upgrades mathematical evidence by itself.
 | `go on` | Continue the current work neutrally. It does not mean compile, create a branch, publish a binary, or change the project goal. |
 | `Sync Workflow` | Compare the downstream provider pin with this repository's current `main`, adopt an explicitly selected provider revision, update the pin and local workflow mirrors, and preserve all mathematics and evidence. |
 | `Reason Sync-Main` | Produce a non-mutating plan for integrating downstream branch material into its local `main`. |
-| `Sync Main` | Integrate selected downstream material into its local `main`, followed by the required re-audits. |
+| `Sync Main` | Resolve current `randogelist/workflows-paradise/main` to one exact commit, read `README.md`, `GPT.txt`, `INDEX-WORTHY.txt`, and the live `PATCH-NOTES.json` at that snapshot, follow relevant provider references and re-infer the workflow. Read-only: no project merge, branch switch, Lean execution, evidence promotion or automatic downstream pin change. |
 | `CI call <trigger-id>` | Publish an authenticated exact-source Netcup final pass. GitHub verifies the receipt and package and publishes the unchanged binary artifact; it does not compile Lean. |
 | `Note <correction>` | Record one user-authorized minor global behavioral correction in the live patch-note register. |
 | `Notes` | Read and state the currently active patch notes only; no mutation or execution. |
@@ -103,7 +103,7 @@ with an exact pin:
   "repository": "randogelist/workflows-paradise",
   "branch": "main",
   "commit": "<40-hex-provider-commit>",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "sync_status": "PINNED"
 }
 ```
@@ -587,13 +587,9 @@ archived
 
 ## 16. Workflow synchronization
 
-Provider changes are developed on proposal branches such as:
+The provider uses only `main`. User-authorized provider changes are reviewed and committed atomically, directly to `main` with a non-force update and version increment. Do not create provider proposal branches. This does not restrict downstream project branch families.
 
-```text
-proposal/v1.1.0/<topic>
-```
-
-After review, selected changes merge into provider `main` and increment `VERSION`.
+`Sync Main` refreshes the latest canonical provider snapshot for re-inference, without changing the downstream pin. See [synchronization protocol](provider/SYNC_PROTOCOL.md).
 
 Downstream `Sync Workflow` then:
 

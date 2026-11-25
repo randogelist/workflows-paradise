@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.2.0
+  version: 1.2.1
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -35,7 +35,9 @@ WORKFLOWS-PARADISE INDEX
   required downstream file: WORKFLOW_PROVIDER.json
   authoritative selector: exact provider commit
   moving main reference: NOT EVIDENCE
-  sync command: Sync Workflow
+  refresh command: Sync Main (read exact current provider main; re-infer workflow; no mutation)
+  adoption command: Sync Workflow (explicit exact downstream pin update)
+  provider branch policy: main only
 
 [GLOBAL-PATCH-NOTES]
   live register: PATCH-NOTES.json @ provider main (observed exact commit)

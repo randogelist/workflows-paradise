@@ -1,5 +1,5 @@
 DOCUMENT := WORKFLOWS_PARADISE_CANONICAL_PROVIDER_SPECIFICATION
-VERSION := 1.2.0
+VERSION := 1.2.1
 STATUS := ACTIVE
 CANONICAL_REPOSITORY := randogelist/workflows-paradise
 CANONICAL_BRANCH := main
@@ -70,6 +70,20 @@ COMMAND("compile") := PROCESS_BUFFER_WITHIN_ACTIVE_SCOPE
 COMMAND("compile branch") := RECONSTRUCT_ACCESSIBLE_BRANCH
   + NO_LEAN_EXECUTION + NO_GIT_MUTATION + NO_GOAL_CHANGE.
 COMMAND("go on") := CONTINUE_CURRENT_WORK + NEUTRAL.
+COMMAND("Sync Main") :=
+  RESOLVE randogelist/workflows-paradise/main TO EXACT_COMMIT
+  -> READ {README.md,GPT.txt,INDEX-WORTHY.txt,PATCH-NOTES.json}@SAME_COMMIT
+  -> READ_RELEVANT_PROVIDER_PROTOCOLS
+  -> REINFER_CURRENT_WORKFLOW
+  -> REPORT_VERSION_COMMIT_CHANGES_AND_CONFLICTS
+  -> PRESERVE_ACTIVE_PROJECT_BRANCH_TARGET_GOAL_EVIDENCE_AND_PIN
+  -> NO_GIT_MUTATION + NO_LEAN_EXECUTION + NO_CI.
+COMMAND("Sync main") := COMMAND("Sync Main").
+SYNC_MAIN_UNAVAILABLE := REPORT_OBSTRUCTION + NO_ASSUMED_REFRESH.
+SYNC_MAIN != SYNC_WORKFLOW != DOWNSTREAM_BRANCH_INTEGRATION.
+PROVIDER_MAIN_REFRESH != ADOPTION_OF_NEW_PIN.
+PROVIDER_BRANCH_POLICY := MAIN_ONLY + ATOMIC_NON_FORCE_UPDATES.
+
 COMMAND("Sync Workflow") := DIFF_PROVIDER_REVISIONS + REPORT_CONFLICTS
   + UPDATE_EXACT_PIN + PRESERVE_MATHEMATICS + PRESERVE_EVIDENCE.
 COMMAND("CI call", EVENT_ID) := REQUIRE TRIGGER_READY
@@ -263,7 +277,9 @@ mirror. Any failure blocks promotion and does not authorize local Lean fallback.
 
 20. WORKFLOW SYNCHRONIZATION
 
-Provider changes merge to provider main with a version increment. Downstream
+User-authorized provider changes commit directly to main, without proposal
+branches, with a version increment. Sync Main reads the current exact provider
+main snapshot to re-infer workflow without mutation. Downstream
 Sync Workflow selects an exact new provider commit, reports semantic conflicts,
 updates the pin and mirrors, preserves theorem source and evidence, and requests
 re-audit only where an applicable evidence rule changed.

@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "status": "ACTIVE",
     "role": "WORKFLOW_AUTHORITY"
   },
@@ -83,7 +83,16 @@
       "replay_host": "INDEPENDENT_NETCUP_SERVICE_ONLY",
       "inner_bundle_immutable": true,
       "deployment": "NOT_VERIFIED"
-    }
+    },
+    "sync_main": {
+      "repository": "randogelist/workflows-paradise",
+      "branch": "main",
+      "mode": "READ_ONLY_EXACT_SNAPSHOT_REINFERENCE",
+      "changes_downstream_pin": false,
+      "changes_project_branch": false,
+      "promotes_evidence": false
+    },
+    "provider_branch_policy": "MAIN_ONLY"
   },
   "status_lattice": [
     "SOURCE_CANDIDATE",

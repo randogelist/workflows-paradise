@@ -2,15 +2,7 @@
 
 ## Provider repository
 
-The provider repository uses:
-
-```text
-main
-proposal/vX.Y.Z/<topic>
-archive/proposal/...
-```
-
-`main` is canonical. Provider proposals change workflow architecture only. They contain no downstream theorem payload.
+The provider repository uses only `main`. User-authorized workflow updates are reviewed and committed directly and atomically to `main`, with an exact expected parent and no force push. Do not create provider proposal branches. The provider contains no downstream theorem payload. Historical already-merged branches may be removed separately; this policy does not itself delete refs.
 
 ## Downstream repositories
 

@@ -40,3 +40,8 @@ For every governed project and branch:
 14. Adopting projects install the pinned CI template. Independent Netcup replay
     of the exact quarantined artifact is required before final publication.
     No GitHub or local Lean/Lake/kernel execution.
+15. Sync Main resolves current workflows-paradise/main to an exact commit,
+    reads README.md, GPT.txt, INDEX-WORTHY.txt, PATCH-NOTES.json and relevant
+    protocol files, and re-infers workflow. Read-only; no downstream branch
+    merge, pin change, Lean execution or CI. Sync Workflow remains explicit
+    pin adoption. Provider updates go directly to main; no proposal branches.

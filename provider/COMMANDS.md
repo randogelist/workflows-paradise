@@ -49,6 +49,32 @@ The only command that replaces the project goal.
 
 Continues the present task neutrally. It does not imply compilation, branch creation, goal change, or publication.
 
+## `Sync Main` — refresh canonical workflow
+
+`Sync Main` (also `Sync main`) always targets
+`https://github.com/randogelist/workflows-paradise`, branch `main`,
+regardless of the active downstream project or branch. It is a read-only
+checkout in the sense of fetching a coherent exact Git snapshot; no local
+clone is required if the GitHub connector can retrieve the files.
+
+1. Resolve provider main to its exact current commit.
+2. Read README.md, GPT.txt, INDEX-WORTHY.txt and PATCH-NOTES.json at that
+   same commit, plus relevant referenced protocol files.
+3. Re-infer current workflow commands, modes, constraints and active notes;
+   report the provider version, observed commit, and material changes.
+4. Preserve the active downstream branch, goal, local target, proof evidence,
+   and exact adopted provider pin. If current main differs from that pin,
+   report the difference and any conflicts. Compatible live notes remain
+   applicable under the existing notes protocol; changing the adopted
+   normative workflow revision requires the separate Sync Workflow command.
+5. If the provider or required files cannot be retrieved, report obstruction.
+   Do not substitute remembered content as a fresh checkout.
+
+This command never merges project branches, mutates Git, runs Lean/Lake,
+reserves a worker, or calls CI. The existing `Reason Sync-Main` command
+retains its older non-mutating downstream integration planning meaning;
+execution of downstream integration requires a separate explicit instruction.
+
 ## `Sync Workflow`
 
 Moves a downstream branch from one exact provider revision to another. It must report semantic changes before updating the pin. It must not alter theorem content merely because the provider changed.
