@@ -65,7 +65,10 @@ alternative preserving candidates and requiring confirmed safe abort without
 proof promotion. Reconcile jobs and container state, fence and release the
 matching service lease, record history, then atomically clear ownership.
 A failed release remains pending, not free. Identical retries are idempotent.
-CI cancellation or timeout is not an exit. See LEANER_SESSION_PROTOCOL.md.
+A verified current session CI timeout initiates automatic timeout-abort and
+safe unregistration, including a record on the assigned bridge branch.
+Cancellation without verified timeout and planned observer-window expiry do not.
+See LEANER_SESSION_PROTOCOL.md and LEANER_TIMEOUT_PROTOCOL.md.
 
 ## Bridge completion
 

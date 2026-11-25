@@ -28,7 +28,11 @@ The central provider now contains a restricted [Netcup control relay](.github/wo
 
 ## Persistent Leaner sessions
 
-Each registered Leaner has one persistent isolated Netcup Docker work container bound to its exact lease, branch, bridge and environment lock. Registration explicitly starts or reattaches its branch-bound CI observation session through the independently managed Netcup service. Normal unregistration requests a durable authenticated FINALIZE exit, drains work, freezes the exact committed source, obtains the final pass, and hands off to binary publication and fresh-container replay. The slot remains reserved until matching indexed unconditional closure and confirmed safe release. Explicit `Lean unregister abort` preserves candidates and releases only after safe reconciliation. A timed-out or cancelled CI observer does not end the container or reservation. See [persistent session protocol](provider/LEANER_SESSION_PROTOCOL.md).
+Each registered Leaner has one persistent isolated Netcup Docker work container bound to its exact lease, branch, bridge and environment lock. Registration explicitly starts or reattaches its branch-bound CI observation session through the independently managed Netcup service. Normal unregistration requests a durable authenticated FINALIZE exit, drains work, freezes the exact committed source, obtains the final pass, and hands off to binary publication and fresh-container replay. The slot remains reserved until matching indexed unconditional closure and confirmed safe release. Explicit `Lean unregister abort` preserves candidates and releases only after safe reconciliation. A confirmed current CI timeout automatically requests safe timeout unregistration; an ordinary cancellation or planned observation-window expiry only detaches the observer. See [persistent session protocol](provider/LEANER_SESSION_PROTOCOL.md).
+
+### Automatic timeout unregistration
+
+A confirmed timeout of the current matching Leaner session CI run (or a session-owned job within it) automatically initiates safe unregistration, without a closure signal. Fence the old Netcup generation, reconcile jobs, preserve candidate and Last-Good data, record the timeout/release on the assigned project branch, then atomically release the global occupation registry and README. Unconfirmed cleanup or branch write keeps the slot RELEASE_PENDING. Planned WINDOW_EXPIRED and ordinary cancellation without verified timeout only detach the observer. See [timeout protocol](provider/LEANER_TIMEOUT_PROTOCOL.md).
 
 ## Formal current state
 
@@ -36,7 +40,7 @@ Each registered Leaner has one persistent isolated Netcup Docker work container 
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.4.0` |
+| Provider version | `1.4.1` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |
@@ -133,7 +137,7 @@ with an exact pin:
   "repository": "randogelist/workflows-paradise",
   "branch": "main",
   "commit": "<40-hex-provider-commit>",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "sync_status": "PINNED"
 }
 ```

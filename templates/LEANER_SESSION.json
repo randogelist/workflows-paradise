@@ -21,5 +21,7 @@
   "inflight_request_id": null,
   "finalization": null,
   "publication": null,
-  "release": null
+  "release": null,
+  "current_observer_run": null,
+  "timeout_reconciliation": null
 }

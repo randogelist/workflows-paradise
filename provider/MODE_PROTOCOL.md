@@ -95,3 +95,8 @@ A-Tier also requires the matching persistent container/session to be ready. An
 unavailable session is not an accessible compiler. CI observer renewal or
 detachment does not change reservation or evidence. Normal unregister finalizes;
 explicit abort preserves candidates. See [session protocol](LEANER_SESSION_PROTOCOL.md).
+
+A confirmed current session CI timeout automatically initiates safe timeout
+unregistration and records the assigned bridge branch. Planned window expiry
+or cancellation without verified timeout remains detach-only. See
+[timeout protocol](LEANER_TIMEOUT_PROTOCOL.md).

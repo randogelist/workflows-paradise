@@ -116,6 +116,8 @@ reports occupation, session and accessibility without mutation.
 `Lean unregister` requests FINALIZE unless already certified, retains
 ownership during exact finalization, publication/replay and indexing, then
 safely releases. `Lean unregister abort` is explicit safe abort without
-closure, preserving candidates. CI cancellation or timeout is not exit.
+closure, preserving candidates. A verified current session CI timeout
+automatically requests safe abort/unregistration and branch reconciliation;
+ordinary cancellation without timeout or planned window expiry does not.
 See [Leaner pool protocol](LEANER_POOL_PROTOCOL.md) and
 [persistent session protocol](LEANER_SESSION_PROTOCOL.md).

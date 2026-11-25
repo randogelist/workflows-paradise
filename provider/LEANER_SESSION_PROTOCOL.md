@@ -37,9 +37,11 @@ Keep the Netcup session/container lifetime independent of CI run lifetime.
 The observer template uses a 240-minute job timeout and a 210-minute
 observation window as conservative defaults. An expired observer returns
 WINDOW_EXPIRED; a subsequent authorized run attaches to the same container,
-reservation and generation. Timeout, cancellation, disconnection or expired
-observer is not FINALIZE, ABORT, unregistration, proof closure or permission
-to reassign. Automatic renewal requires a reviewed authorized dispatcher;
+reservation and generation. A verified timeout of the current session run or one of its session-owned
+jobs initiates automatic safe ABORT/unregistration per LEANER_TIMEOUT_PROTOCOL.md.
+Ordinary cancellation without timeout, disconnection or planned window expiry
+only detaches the observer. No event alone establishes proof closure or safe
+permission to reassign. Automatic renewal requires a reviewed authorized dispatcher;
 this release does not provide one.
 
 Use separate restricted runner capacity for short control/status/exit and
@@ -70,8 +72,9 @@ candidate and lease. Never release solely because the exit flag was set.
 Lean unregister abort is the distinct explicit ABORT path: preserve candidates
 and Last-Good, stop or reconcile active jobs, verify the old generation is
 fenced and the container cannot execute further work, then release safely.
-No green proof signal. Failed release remains RELEASE_PENDING; timeout or
-cancellation never substitutes for ABORT.
+No green proof signal. Failed release remains RELEASE_PENDING. A verified
+current CI timeout authorizes the automatic timeout-abort path defined in
+LEANER_TIMEOUT_PROTOCOL.md; cancellation without such evidence does not.
 
 ## 4. Finalization, packaging and replay
 
@@ -150,3 +153,13 @@ launch. The previous central control gateway does not implement these new
 session/exit/finalization operations. The templates are prepared configuration,
 not proof of deployment. No live session manager, adapter, automatic renewal,
 runner capacity, finalizer or replay pass is asserted by this release.
+
+## 7. Timeout reconciliation
+
+Install the pinned timeout workflow alongside the session and publication
+workflows. A separate trusted completion observer must independently verify
+the current run/attempt and a genuine GitHub timeout, resolve the assigned
+branch from the exact live lease, fence the old Netcup generation, preserve
+candidates, record branch status and safely release the global registry.
+See [timeout protocol](LEANER_TIMEOUT_PROTOCOL.md). A stale run cannot
+unregister a newer observer or lease. Runtime adapter remains required.

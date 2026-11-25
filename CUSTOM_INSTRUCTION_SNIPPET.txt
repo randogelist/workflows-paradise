@@ -62,5 +62,7 @@ For every governed project and branch:
 20. A registered Leaner owns one persistent isolated Netcup container and
     renewable branch-bound CI observer. Durable authenticated FINALIZE/ABORT
     controls exit. Normal unregister finalizes, replays, publishes and indexes
-    before safe release. Timeout/cancellation is not exit. No GitHub or local
-    Lean execution. See provider/LEANER_SESSION_PROTOCOL.md.
+    before safe release. Verified current CI timeout initiates automatic safe
+    abort/unregister, records the assigned project branch and releases the
+    global registry after fencing. Planned window expiry and ordinary
+    cancellation do not unregister. No GitHub or local Lean execution. See provider/LEANER_SESSION_PROTOCOL.md.

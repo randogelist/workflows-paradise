@@ -123,3 +123,8 @@ not produce competing certifications. The session finish operation independently
 verifies actual publication, replay, unconditional closure, durable location and
 index before safe release. Job success alone is insufficient. See
 LEANER_SESSION_PROTOCOL.md.
+
+A verified timeout in a current session-owned publication/finish job is also
+covered by LEANER_TIMEOUT_PROTOCOL.md. Preserve existing valid evidence and
+candidate artifacts; timeout never promotes proof status. Reconcile publication
+claims and fence the old lease before automatic branch/global unregistration.

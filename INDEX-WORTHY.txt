@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.4.0
+  version: 1.4.1
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -81,7 +81,11 @@ WORKFLOWS-PARADISE INDEX
   one persistent isolated Netcup container per exact lease
   renewable branch-bound CI observer; separate short-control capacity
   observer window: 210 min; job timeout: 240 min (template defaults)
-  exit: durable authenticated NONE / FINALIZE / ABORT; timeout is not exit
+  exit: durable authenticated NONE / FINALIZE / ABORT
+  verified current CI timeout: automatic abort, assigned-branch reconciliation, global unregister
+  planned WINDOW_EXPIRED or cancellation without verified timeout: detach only
+  timeout protocol: provider/LEANER_TIMEOUT_PROTOCOL.md
+  timeout CI template: templates/ci/spinal-leaner-timeout.yml
   unregister: drain -> exact final receipt -> publish/replay -> index -> safe release
   abort: explicit, preserve candidates, no closure
   templates: templates/LEANER_SESSION.json, templates/LEANER_SESSION_EXIT.json

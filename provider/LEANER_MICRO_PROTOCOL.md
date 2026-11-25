@@ -69,5 +69,6 @@ See the global [Leaner pool](LEANER_POOL_PROTOCOL.md) and [work-request transpor
 
 Within a persistent session, reject new micro work after an authenticated
 FINALIZE or ABORT trigger. Drain/reconcile the exact outstanding request and
-retain candidates on observer timeout/disconnect. See
+retain candidates on observer timeout/disconnect. A verified current CI
+timeout initiates safe timeout-abort/unregistration; see LEANER_TIMEOUT_PROTOCOL.md. See
 [session protocol](LEANER_SESSION_PROTOCOL.md).

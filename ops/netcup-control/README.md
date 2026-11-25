@@ -104,3 +104,11 @@ Do not enable admission from YAML alone. The renewable observer uses separate
 runner capacity from short control/publication jobs. All compiler execution
 and container management remain in the independent Netcup service, not in
 GitHub job processes or their children.
+
+## Timeout release extension (v1.4.1)
+
+A confirmed current session timeout initiates safe abort, candidate retention,
+assigned project branch reconciliation and global unregister. The existing
+controller does not implement this reconciler or the required scoped GitHub
+writer; do not mark workers available on timeout without verified fencing.
+See ../../provider/LEANER_TIMEOUT_PROTOCOL.md.

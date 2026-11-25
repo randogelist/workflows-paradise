@@ -117,7 +117,14 @@ jobs:
           assert session['container_authority'] == 'INDEPENDENT_NETCUP_SERVICE_ONLY'
           assert session['observer_window_minutes'] < session['observer_job_timeout_minutes']
           assert session['observer_runner_label'] != session['short_control_runner_label']
-          assert session['ci_timeout_implies_exit'] is False
+          assert session['ci_timeout_implies_exit'] is True
+          assert session['timeout_release_requires_safe_reconciliation'] is True
+          assert session['timeout_updates_assigned_project_branch'] is True
+          assert session['timeout_stale_run_mutates'] is False
+          assert session['planned_window_expiry_implies_exit'] is False
+          assert session['ordinary_cancellation_implies_exit'] is False
+          assert (root / session['timeout_workflow_template']).is_file()
+          assert (root / session['timeout_protocol']).is_file()
           assert session['deployment'] == 'NOT_VERIFIED'
           assert session['exit_modes'] == ['NONE', 'FINALIZE', 'ABORT']
           for name in (session['protocol'], session['session_template'],

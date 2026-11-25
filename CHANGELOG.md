@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1 — Automatic CI timeout unregistration
+
+A verified timeout of the current session-owned Actions run/job automatically initiates safe timeout-abort and unregistration, preserving candidates, recording the assigned bridge branch, and releasing the global registry only after fencing and reconciliation. Planned observer-window expiry and ordinary cancellation without timeout remain detach-only. Adds a separate timeout reconciliation workflow template; backend implementation and live validation are still required.
+
 ## 1.4.0 — Persistent Leaner container sessions and exit handoff
 
 Defines one persistent isolated Netcup Docker workspace per exact reservation, renewable branch-bound CI observation, authenticated durable FINALIZE/ABORT triggers, normal unregister as finalize-and-certify, explicit safe abort, and a reusable publication handoff after exact final-pass evidence. Adds session and exit templates and downstream session CI. No runtime deployment or proof evidence is asserted.

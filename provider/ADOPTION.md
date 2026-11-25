@@ -26,3 +26,8 @@ matching reusable publication workflow on the reviewed default branch.
 Verify the independent Netcup manager, reviewed session-relay adapter,
 separate observer/control runner capacity and exit/release enforcement before
 admitting work. A template is not proof of deployment.
+
+Install the pinned [timeout reconciliation workflow](../templates/ci/spinal-leaner-timeout.yml)
+on the reviewed downstream default branch. Verify the independent timeout
+reconciler, current-run fencing, scoped GitHub branch writes and global
+registry CAS before enabling automatic timeout release.

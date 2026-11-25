@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "1.4.0",
+    "version": "1.4.1",
     "status": "ACTIVE",
     "role": "WORKFLOW_AUTHORITY"
   },
@@ -162,10 +162,19 @@
       ],
       "normal_unregister": "FINALIZE_THEN_MATCHING_INDEXED_CLOSURE_AND_SAFE_RELEASE",
       "explicit_abort_requires_safe_reconciliation": true,
-      "ci_timeout_implies_exit": false,
+      "ci_timeout_implies_exit": true,
       "publication_handoff": "EXPLICIT_AUTHORIZED_SESSION_WORKFLOW_CALL",
       "deployment": "NOT_VERIFIED",
-      "adapter": "REQUIRED_NOT_IMPLEMENTED"
+      "adapter": "REQUIRED_NOT_IMPLEMENTED",
+      "timeout_exit_mode": "VERIFIED_CURRENT_TIMEOUT_ABORT",
+      "timeout_release_requires_safe_reconciliation": true,
+      "timeout_updates_assigned_project_branch": true,
+      "timeout_stale_run_mutates": false,
+      "planned_window_expiry_implies_exit": false,
+      "ordinary_cancellation_implies_exit": false,
+      "timeout_workflow_template": "templates/ci/spinal-leaner-timeout.yml",
+      "timeout_protocol": "provider/LEANER_TIMEOUT_PROTOCOL.md",
+      "timeout_adapter_deployment": "NOT_VERIFIED"
     }
   },
   "status_lattice": [
