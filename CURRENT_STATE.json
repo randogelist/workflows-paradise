@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "2.0.1",
+    "version": "2.0.2",
     "status": "SPECIFICATION_ONLY"
   },
   "specification": "API/spec/workflow.json",
@@ -41,6 +41,12 @@
     "toolchain": "leanprover/lean4:v4.33.0",
     "classification": "EXEMPLARY_MATHLIB_SOURCE_FIXTURES",
     "netcup_compilation": "NOT_RUN",
-    "unconditional_supply_admission": false
+    "unconditional_supply_admission": false,
+    "snap_contracts": {
+      "count": 100,
+      "initial_status": "UNARMED",
+      "actual_registrations": 0,
+      "completed": 0
+    }
   }
 }

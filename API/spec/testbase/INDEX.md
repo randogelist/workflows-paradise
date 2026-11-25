@@ -1,6 +1,6 @@
 # Testbase index
 
-100 complete source modules; 9,538 Lean code lines; mean 95.38. All executions: `NOT_RUN`.
+100 complete source modules; 9,538 Lean code lines; mean 95.38. All executions: `NOT_RUN`. Each case has an `UNARMED` [SUCCESS_SNAP contract](snap-contract.json).
 
 Code lines exclude blank lines and comments. Declaration counts are lexical source counts, not kernel audit results.
 

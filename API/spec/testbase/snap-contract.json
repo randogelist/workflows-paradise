@@ -1,0 +1,81 @@
+{
+  "schema": "testbase-success-snap-blueprint-v1",
+  "version": "1.0.0",
+  "template_only": true,
+  "intended_terminal_event": "SUCCESS_SNAP",
+  "initial_status": "UNARMED",
+  "construction": "ROOT",
+  "tier": "STRICT",
+  "required_test_profile": "PRODUCTION_NON_DUMMY",
+  "scope": "One designated theorem inside one exact source module. Other declarations are not automatically admitted as separate results.",
+  "policy_ref": "../workflow.json",
+  "binding_rules": [
+    "source_path/source_sha256 must exactly match the referenced manifest case",
+    "template_sha256 authenticates the exact blueprint bytes, not a proof or API credential",
+    "fixture_contract_id identifies a template, never a live registration_id"
+  ],
+  "foundation": {
+    "profile": "SEPARATE_PINNED_MATHLIB_TEST_PROFILE",
+    "source_commit": "db584cd6d46c92f209a44c0f1c829460d327499d",
+    "toolchain": "leanprover/lean4:v4.33.0",
+    "verified_image_digest": null,
+    "verified_dependency_lock_digest": null
+  },
+  "target_to_resolve": {
+    "qualified_declaration": null,
+    "elaborated_type_digest": null,
+    "canonical_interface_versions": null,
+    "approved_axiom_policy_digest": null,
+    "external_obligations": []
+  },
+  "registration_to_resolve": {
+    "adopted_provider_pin": null,
+    "authorization_ref": null,
+    "principal_id": null,
+    "prompt_session_id": null,
+    "prompt_artifact_digest": null,
+    "worker_instance_id": null,
+    "lease_id": null,
+    "lease_generation": null,
+    "workspace_epoch": null,
+    "registration_id": null
+  },
+  "publication_to_resolve": {
+    "repository": null,
+    "working_branch": null,
+    "base_head": null,
+    "base_tree": null,
+    "publication_branch": null,
+    "artifact_destination": null,
+    "visibility": null,
+    "authorization_ref": null
+  },
+  "branch_rule": "publication_branch = working_branch + \"_unconditional\". Each case requires its own authorized working branch and exclusive output reservation; suggested names are uncreated candidates only.",
+  "armed_requires": [
+    "exact named theorem/type and all assignment fields resolved",
+    "compatible Netcup image and complete cached Mathlib/dependency closure verified",
+    "authorized live fenced worker and signed prompt-worker registration",
+    "working branch/base verified and output ref absent/authorized/reserved",
+    "durable exact-target detector and finalization handler installed and read back"
+  ],
+  "trigger_requires": [
+    "ARMED/current registration and exact current source/attempt/fences",
+    "trusted exact theorem/type/axiom/import work audit on Netcup",
+    "atomic snap claim with immutable signed trigger and durable outbox"
+  ],
+  "terminal_requires": [
+    "NETCUP_FINAL_PASS for the exact designated theorem and final source/binary lineage",
+    "verified intact source/binary/Docker package and database admission",
+    "new frozen _unconditional branch and published binary actual readbacks",
+    "authenticated mode-specific flag and durable signed terminal receipt"
+  ],
+  "receipt_defaults": {
+    "registration": null,
+    "trigger": null,
+    "final_certificate": null,
+    "database_admission": null,
+    "publication_readback": null,
+    "terminal": null
+  },
+  "runtime_results": "Store actual runs and receipts separately from these immutable source-fixture blueprints. A module build or this template never fabricates a snap."
+}

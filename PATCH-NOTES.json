@@ -80,6 +80,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-25T23:33:54.919975Z",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0011",
+      "correction": "Each of the 100 exemplary proof modules has a separate SUCCESS_SNAP contract blueprint, initially UNARMED. Resolve one exact theorem, authorized branch/environment and live worker before registration; only matching final certification and publication receipts establish SUCCESS_SNAP. Fixture identifiers and module compilation alone are not closure evidence.",
+      "scope": "API_TESTBASE",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-25T23:52:44.333754Z",
+      "cleared_at_utc": null
     }
   ]
 }

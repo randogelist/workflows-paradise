@@ -22,7 +22,7 @@ Lean, Lake and kernel audits execute only on authorized Netcup. The prompt obser
 
 ## Status
 
-Provider layout **2.0.1**; joint runtime **not implemented or verified**. This repository change deploys nothing, changes no downstream pin and creates no proof evidence. [CURRENT_STATE.json](CURRENT_STATE.json) records that boundary.
+Provider layout **2.0.2**; joint runtime **not implemented or verified**. This repository change deploys nothing, changes no downstream pin and creates no proof evidence. [CURRENT_STATE.json](CURRENT_STATE.json) records that boundary.
 
 The complete former tree is retained byte-for-byte in [the legacy snapshot](API/Docker_adapter/legacy/README.md). Old operational workflows are archived rather than activated against moved paths. Existing exact provider commits remain available. Root CI performs static specification validation only.
 

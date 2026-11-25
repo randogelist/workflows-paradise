@@ -10,6 +10,27 @@ See [INDEX.md](INDEX.md) for the cases and [manifest.json](manifest.json) for
 exact source hashes, line counts, declaration tokens and direct imports.
 Source-level declaration tokens are not elaborated canonical theorem identities.
 
+## One SUCCESS_SNAP contract per case
+
+Every case now references its own `CASEnnn-SUCCESS_SNAP` fixture contract and
+the shared [snap blueprint](snap-contract.json). All 100 start **UNARMED**;
+there are no live registrations, triggers, certificates or completion receipts.
+
+Before arming, the coordinator must resolve exactly one qualified theorem and
+its elaborated type inside the module, authorize the branch/environment, and
+bind a live Netcup worker. The source declaration tokens are candidates, not
+formal target identities. A complete module build alone is not `SUCCESS_SNAP`.
+
+Each contract proposes distinct `testbase/CASEnnn` and
+`testbase/CASEnnn_unconditional` branch names. These are uncreated suggestions:
+the actual working branch/base and absent output reservation must be verified.
+All cases cannot silently publish to one shared `main_unconditional` branch.
+
+Successful execution follows the existing API policy: exact work snap, final
+Netcup certificate, database admission, GitHub source/binary/flag readbacks,
+and the signed terminal receipt. Only the designated theorem is admitted.
+Actual run state remains separate from these immutable fixture templates.
+
 ## Frozen foundation
 
 - Source: `leanprover-community/mathlib4` at `db584cd6d46c92f209a44c0f1c829460d327499d`.

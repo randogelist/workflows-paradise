@@ -26,6 +26,20 @@ def main():
     assert manifest['source']['toolchain'] == 'leanprover/lean4:v4.33.0'
     cases = manifest['cases']
     assert len(cases) == 100
+    template_bytes = (ROOT / 'snap-contract.json').read_bytes()
+    template = json.loads(template_bytes, object_pairs_hook=no_duplicates)
+    template_sha = hashlib.sha256(template_bytes).hexdigest()
+    assert template['template_only'] is True
+    assert template['initial_status'] == 'UNARMED'
+    assert template['intended_terminal_event'] == 'SUCCESS_SNAP'
+    assert template['tier'] == 'STRICT' and template['construction'] == 'ROOT'
+    assert template['required_test_profile'] == 'PRODUCTION_NON_DUMMY'
+    assert all(value is None for value in template['receipt_defaults'].values())
+    assert manifest['snap_contracts']['template_sha256'] == template_sha
+    assert manifest['snap_contracts']['count'] == 100
+    assert all(manifest['snap_contracts'][key] == 0 for key in ['actual_registrations', 'triggered', 'completed'])
+    assert len({c['snap_contract']['fixture_contract_id'] for c in cases}) == 100
+    assert len({c['snap_contract']['suggested_publication_branch'] for c in cases}) == 100
     assert [c['id'] for c in cases] == [f'CASE{i:03}' for i in range(1, 101)]
     assert len({c['source_path'] for c in cases}) == len(cases)
     assert len({c['sha256'] for c in cases}) == len(cases)
@@ -51,6 +65,14 @@ def main():
         assert case['source_url'] == f'https://github.com/leanprover-community/mathlib4/blob/{SOURCE_COMMIT}/{case["source_path"]}'
         assert case['execution_status'] == 'NOT_RUN'
         assert case['certificate'] is None
+        snap = case['snap_contract']
+        assert snap['fixture_contract_id'] == case['id'] + '-SUCCESS_SNAP'
+        assert snap['template'] == 'snap-contract.json' and snap['template_sha256'] == template_sha
+        assert snap['source_path'] == case['source_path'] and snap['source_sha256'] == case['sha256']
+        assert snap['intended_terminal_event'] == 'SUCCESS_SNAP' and snap['initial_status'] == 'UNARMED'
+        assert all(snap[key] is None for key in ['target_binding', 'registration_id', 'trigger_receipt', 'terminal_receipt'])
+        assert snap['suggested_publication_branch'] == snap['suggested_working_branch'] + '_unconditional'
+        assert snap['branches_created'] is False
         counts.append(actual['code_lines'])
     for item in manifest['upstream_files']:
         data = (ROOT / item['path']).read_bytes()
@@ -63,6 +85,7 @@ def main():
     assert manifest['classification'] == 'EXEMPLARY_SOURCE_FIXTURES_NOT_CERTIFIED_SUPPLY'
     print(f'TESTBASE_STATIC_VALIDATION=PASS; CASES=100; CODE_LINES={min(counts)}..{max(counts)}')
     print('LEAN_EXECUTION=NONE; NETCUP_COMPILATION=NOT_RUN')
+    print('SNAP_CONTRACTS=100; INITIAL_STATE=UNARMED; ACTUAL_SUCCESS_SNAPS=0')
 
 
 if __name__ == '__main__':

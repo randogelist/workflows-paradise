@@ -1,6 +1,6 @@
 {
   "schema": "lean-proof-testbase-v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "classification": "EXEMPLARY_SOURCE_FIXTURES_NOT_CERTIFIED_SUPPLY",
   "source": {
     "repository": "leanprover-community/mathlib4",
@@ -108,7 +108,23 @@
       "git_blob_sha": "d59c692627c51154fd0cc0385027611a1392e412",
       "bytes": 5278,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE001-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Algebra/Algebra/Subalgebra/Directed.lean",
+        "source_sha256": "0352c7dc9cab45e3fd18040d7e55121f5081064fae842e43b1a99177b310c8ca",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE001",
+        "suggested_publication_branch": "testbase/CASE001_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE002",
@@ -148,7 +164,23 @@
       "git_blob_sha": "ce147eefed87c6022868c0bfa2043ac008d4f15c",
       "bytes": 5099,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE002-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Algebra/Group/WithOne/Basic.lean",
+        "source_sha256": "647e58de4742cabeb4b67570f113e6403996baa749dcd68807829e9592bcd33f",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE002",
+        "suggested_publication_branch": "testbase/CASE002_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE003",
@@ -197,7 +229,23 @@
       "git_blob_sha": "dcb4842d21fb51ecfd9deef866822ed87fbeb8b7",
       "bytes": 5287,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE003-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Algebra/GroupWithZero/Submonoid/Pointwise.lean",
+        "source_sha256": "0f8accb4195b19f6e870b14cedc4cf737502e0d4a36b6d317df544f76d0c9259",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE003",
+        "suggested_publication_branch": "testbase/CASE003_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE004",
@@ -244,7 +292,23 @@
       "git_blob_sha": "e173af2f72b7cd607eb18990d901b71aeba28875",
       "bytes": 5225,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE004-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Algebra/IsPrimePow.lean",
+        "source_sha256": "eee4f605b68891e1d969f23817950372442f75d176dcb120b3fc55b404164146",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE004",
+        "suggested_publication_branch": "testbase/CASE004_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE005",
@@ -287,7 +351,23 @@
       "git_blob_sha": "2c2b74ecbaee7670d865ca6923fa108050bd641a",
       "bytes": 5301,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE005-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Algebra/Module/Submodule/Basic.lean",
+        "source_sha256": "e97ac89c508de8db3e1621b7fea258a7ca59f6896d31f20618b7b31233241303",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE005",
+        "suggested_publication_branch": "testbase/CASE005_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE006",
@@ -322,7 +402,23 @@
       "git_blob_sha": "e09bbc4544fd08bac0d40448e3240160ee25bca4",
       "bytes": 5286,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE006-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Algebra/Order/Module/Field.lean",
+        "source_sha256": "39055b9338b7b186c0d64249288d2c34ac1191dde95466669da3b0b58972200e",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE006",
+        "suggested_publication_branch": "testbase/CASE006_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE007",
@@ -363,7 +459,23 @@
       "git_blob_sha": "598d87cf069618e95c672762a7a15afe1c7d3870",
       "bytes": 5256,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE007-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Algebra/Order/Monoid/Lex.lean",
+        "source_sha256": "9f66d68ca4b4557f012a43bf407ec5f0513d73602a8be38046790f16d356acf5",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE007",
+        "suggested_publication_branch": "testbase/CASE007_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE008",
@@ -392,7 +504,23 @@
       "git_blob_sha": "cfec073db45c76db42b7acd3fe4d196f1693dca4",
       "bytes": 6496,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE008-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Analysis/Calculus/TaylorIntegral.lean",
+        "source_sha256": "bf75027e584ea602f9f82e3e349f7269e16e7164e3c034c45401fdac942b5322",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE008",
+        "suggested_publication_branch": "testbase/CASE008_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE009",
@@ -425,7 +553,23 @@
       "git_blob_sha": "bbedde98d9180b5d2e858a196f1e994f0f214244",
       "bytes": 6472,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE009-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Analysis/Complex/UpperHalfPlane/ProperAction.lean",
+        "source_sha256": "c3d0791f9db858661a876c9d24aa0ade52c60faf1f9241f27968fa1c4f8ca18d",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE009",
+        "suggested_publication_branch": "testbase/CASE009_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE010",
@@ -466,7 +610,23 @@
       "git_blob_sha": "7bc693a2ddb34c8e1235ee26037d5d25b457216d",
       "bytes": 6521,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE010-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Analysis/InnerProductSpace/GramMatrix.lean",
+        "source_sha256": "826ba2ae90ed32f889a027a40adfeb80f615c5ef55d9cb795ff5ebf8a1fd223a",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE010",
+        "suggested_publication_branch": "testbase/CASE010_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE011",
@@ -508,7 +668,23 @@
       "git_blob_sha": "926a3377f845b432bb5db17d4e3190b11eac0500",
       "bytes": 6528,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE011-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Analysis/InnerProductSpace/Projection/Reflection.lean",
+        "source_sha256": "b59a6f6a7cd79373caa4e5bb0f6d04ed7e3ed005821bccc586836ee083746368",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE011",
+        "suggested_publication_branch": "testbase/CASE011_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE012",
@@ -545,7 +721,23 @@
       "git_blob_sha": "45b7a67aea8a7666edaca631edf342a9f9cece79",
       "bytes": 6537,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE012-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Analysis/Normed/Module/Ball/Homeomorph.lean",
+        "source_sha256": "ad3cdb8080130236e30ae414ebaea40d73c04924f3fd3c356934a41745b8f586",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE012",
+        "suggested_publication_branch": "testbase/CASE012_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE013",
@@ -586,7 +778,23 @@
       "git_blob_sha": "8d293a1df05f109cabfe15e9148bad08297f1b66",
       "bytes": 6509,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE013-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Analysis/SpecialFunctions/Trigonometric/Chebyshev/Orthogonality.lean",
+        "source_sha256": "357b295555732d9203f7ddcd9c13f0c1e6149a5d1e7ef76da7f49858b7d16e93",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE013",
+        "suggested_publication_branch": "testbase/CASE013_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE014",
@@ -623,7 +831,23 @@
       "git_blob_sha": "008686765ff4b46a22f702e5758ec44b66532a2f",
       "bytes": 4926,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE014-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Combinatorics/Graph/Simple.lean",
+        "source_sha256": "f22b76fdc84014755873d9abe9f0d28df93b25bcfc978cbfe3333cb6780390ca",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE014",
+        "suggested_publication_branch": "testbase/CASE014_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE015",
@@ -649,7 +873,23 @@
       "git_blob_sha": "063ffb6f43e8881518a20bc5369bf0bc3ba2b9f7",
       "bytes": 5278,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE015-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Combinatorics/Quiver/Arborescence.lean",
+        "source_sha256": "67cf4c2b462a1ab0b9f7797ab97cddf4e3769345149bca47cee4b9d5cf733d40",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE015",
+        "suggested_publication_branch": "testbase/CASE015_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE016",
@@ -688,7 +928,23 @@
       "git_blob_sha": "1c16c88849526e1d0ce17b05274cac94a127688c",
       "bytes": 5043,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE016-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Combinatorics/SimpleGraph/Cayley.lean",
+        "source_sha256": "ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE016",
+        "suggested_publication_branch": "testbase/CASE016_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE017",
@@ -731,7 +987,23 @@
       "git_blob_sha": "f943d166f869dcead7b6a26d802e9772a852fc10",
       "bytes": 5424,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE017-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Combinatorics/SimpleGraph/Girth.lean",
+        "source_sha256": "12467b4a57b53a1a9eb72a0b706d372fac5efb5f1b7c5653af9ef0d1fd6ce60e",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE017",
+        "suggested_publication_branch": "testbase/CASE017_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE018",
@@ -771,7 +1043,23 @@
       "git_blob_sha": "0dff8250fe62947f1be0086357509fbdb8c078fd",
       "bytes": 5452,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE018-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Combinatorics/SimpleGraph/Hasse.lean",
+        "source_sha256": "ff8591720b870f024c61df0abe8e9499da2466b9a07db0fe6a6a212cdbff65a4",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE018",
+        "suggested_publication_branch": "testbase/CASE018_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE019",
@@ -804,7 +1092,23 @@
       "git_blob_sha": "4067af84dc30131bc437cffe1b601235c142d3e1",
       "bytes": 4916,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE019-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Data/Finset/SMulAntidiagonal.lean",
+        "source_sha256": "8e0c46324d60474a3cf61c252575628882e61646e1feb4e93ffa47506153589c",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE019",
+        "suggested_publication_branch": "testbase/CASE019_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE020",
@@ -843,7 +1147,23 @@
       "git_blob_sha": "2554f50ab5598beb6ffea78d388dd7955d80aae4",
       "bytes": 4958,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE020-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Data/Finset/Update.lean",
+        "source_sha256": "46822fdae447714baeb89309dacb0075a8d0983e55d537e0d7a9cea5a07082e3",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE020",
+        "suggested_publication_branch": "testbase/CASE020_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE021",
@@ -875,7 +1195,23 @@
       "git_blob_sha": "04b3dd0aec1e1192fbe18bd140efdef8f05cf9f8",
       "bytes": 5062,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE021-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Data/LawfulXor/Basic.lean",
+        "source_sha256": "c8f7459f7c49637ab979e05a1e13c2bbdaf448dfd2b521082b13cc63335574c2",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE021",
+        "suggested_publication_branch": "testbase/CASE021_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE022",
@@ -917,7 +1253,23 @@
       "git_blob_sha": "3a852001ce64da2f29058089a33ac38e464b75a0",
       "bytes": 4835,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE022-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Data/List/InsertIdx.lean",
+        "source_sha256": "695ff3b327095e789583bc3b6b4ee84309cb167e8911c07223c05c82213048c2",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE022",
+        "suggested_publication_branch": "testbase/CASE022_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE023",
@@ -957,7 +1309,23 @@
       "git_blob_sha": "59d9ea7e995ea75e61489c73e344240122b94659",
       "bytes": 5072,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE023-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Data/List/OffDiag.lean",
+        "source_sha256": "cb215b549c34f7e8969baa64312302fd6362d8acb26c136ef057ff844cdcd82e",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE023",
+        "suggested_publication_branch": "testbase/CASE023_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE024",
@@ -1012,7 +1380,23 @@
       "git_blob_sha": "6e0e55b225761cc0112e2b1c8d1d394ef867bfec",
       "bytes": 4894,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE024-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Data/Nat/Sqrt.lean",
+        "source_sha256": "3ba3c0be75f7d9c912f8f74e24710d1ce771e692b79dd4cbb0dd6bf638ae1414",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE024",
+        "suggested_publication_branch": "testbase/CASE024_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE025",
@@ -1044,7 +1428,23 @@
       "git_blob_sha": "b9647ef1ba5803a2965927d07c9c446da4825c00",
       "bytes": 4841,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE025-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Data/Sigma/Interval.lean",
+        "source_sha256": "e1cbdd923801c8308302d9bf86183b7e13ab4b2fb964f4273d6e309fa8cd3aa3",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE025",
+        "suggested_publication_branch": "testbase/CASE025_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE026",
@@ -1079,7 +1479,23 @@
       "git_blob_sha": "4f959a1440eb3218aa59d7a2151e4d22abccf51a",
       "bytes": 5622,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE026-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Dynamics/Ergodic/Extreme.lean",
+        "source_sha256": "5252581a03c05b29d2c6b097493100e8b021df5941541f10a645d410d9cd2563",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE026",
+        "suggested_publication_branch": "testbase/CASE026_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE027",
@@ -1126,7 +1542,23 @@
       "git_blob_sha": "e773c68226840b352cde1abc2613187e45542076",
       "bytes": 6531,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE027-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Dynamics/PeriodicPts/Lemmas.lean",
+        "source_sha256": "d7743ebc410d9ee31a12263ae8d894bf6aecd1d52cd1a367eccb2f5de9ab8de8",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE027",
+        "suggested_publication_branch": "testbase/CASE027_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE028",
@@ -1163,7 +1595,23 @@
       "git_blob_sha": "4452a93e0c88f38e98ce6498c4d174480f6ed477",
       "bytes": 5684,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE028-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Dynamics/TopologicalEntropy/DynamicalEntourage.lean",
+        "source_sha256": "f9caad4137e62dd1a98e45973346233849e13295c6911e992c173727123d3b0e",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE028",
+        "suggested_publication_branch": "testbase/CASE028_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE029",
@@ -1194,7 +1642,23 @@
       "git_blob_sha": "dfc8954599d3c34346ea0432b60cd0a481387a6d",
       "bytes": 6121,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE029-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/FieldTheory/Galois/GaloisClosure.lean",
+        "source_sha256": "71e302c15381534f2c117fad08da69cc85d1bb841d92132ee803a0314bfa0fbf",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE029",
+        "suggested_publication_branch": "testbase/CASE029_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE030",
@@ -1224,7 +1688,23 @@
       "git_blob_sha": "af8f0b3d109f295e5608cf99db8ce0811b3121df",
       "bytes": 6622,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE030-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/FieldTheory/Galois/NormalBasis.lean",
+        "source_sha256": "beae537a1c0518b3907dcef38187db1ca72630d9e858cc904fa1e02ba8fabc10",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE030",
+        "suggested_publication_branch": "testbase/CASE030_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE031",
@@ -1271,7 +1751,23 @@
       "git_blob_sha": "fecdb84e631c4edd6b3ebb39e812bb44ad03e25d",
       "bytes": 7695,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE031-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/FieldTheory/IntermediateField/Algebraic.lean",
+        "source_sha256": "3ea0bd132eb95c21d970b0f8e6f9589b871bfb30a1d3f141c3d4403f9131d640",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE031",
+        "suggested_publication_branch": "testbase/CASE031_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE032",
@@ -1302,7 +1798,23 @@
       "git_blob_sha": "759c2623759ad7683c8df7e1e0adfee80fa64880",
       "bytes": 6008,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE032-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/FieldTheory/Isaacs.lean",
+        "source_sha256": "910352a89dca6511bd08809e892faf54dcc3f5ca245d2c62ef5123ad364de068",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE032",
+        "suggested_publication_branch": "testbase/CASE032_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE033",
@@ -1336,7 +1848,23 @@
       "git_blob_sha": "bf11ed5b9a7fbd5337e10b6d95e1614d5edc0d32",
       "bytes": 5781,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE033-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/FieldTheory/KummerPolynomial.lean",
+        "source_sha256": "1d849feaf875a760a5c9b96ef7e2f3638d4bad896e13f73dd519745ae08a2cc5",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE033",
+        "suggested_publication_branch": "testbase/CASE033_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE034",
@@ -1371,7 +1899,23 @@
       "git_blob_sha": "9218ee979a52ede79fe0c2b8ef6a537208ff7ba3",
       "bytes": 4578,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE034-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/FieldTheory/RatFunc/Degree.lean",
+        "source_sha256": "7741a69f599f54a111a37aefa41cf02a274c7d9ed5baa5c286149e6208c3938e",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE034",
+        "suggested_publication_branch": "testbase/CASE034_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE035",
@@ -1401,7 +1945,23 @@
       "git_blob_sha": "9c3a1ae9760af4d8ce1b1a053b2e79e0abb9d15d",
       "bytes": 6699,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE035-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Geometry/Convex/ConvexSpace/AffineSpace.lean",
+        "source_sha256": "54e0411a5e6d909547e78f2e39f77c31107ff6e79eb31b9ff0e551d7897723db",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE035",
+        "suggested_publication_branch": "testbase/CASE035_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE036",
@@ -1442,7 +2002,23 @@
       "git_blob_sha": "bfd6a3e149822613b59817637cdf7bf7068026a7",
       "bytes": 6799,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE036-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Geometry/Convex/ConvexSpace/Module.lean",
+        "source_sha256": "afa3939c9256cebed290ad0642c59f89ca461a88f8b08a32dd944299b77400d6",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE036",
+        "suggested_publication_branch": "testbase/CASE036_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE037",
@@ -1478,7 +2054,23 @@
       "git_blob_sha": "3b5f2fe1b20afb129ffb7477007b6b8f05524dec",
       "bytes": 6519,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE037-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Torsion.lean",
+        "source_sha256": "0dc7954b82d2b19f83a16049573fb2b78fac25593d017e90c8592c61a4516a75",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE037",
+        "suggested_publication_branch": "testbase/CASE037_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE038",
@@ -1510,7 +2102,23 @@
       "git_blob_sha": "cbf721d805019f3bc2912c0b5236304fdae6ff45",
       "bytes": 6314,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE038-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Geometry/Manifold/WhitneyEmbedding.lean",
+        "source_sha256": "89e605d06617a99711c657a73bafd90f62269e60c442ebdbc7f141029d7075bd",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE038",
+        "suggested_publication_branch": "testbase/CASE038_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE039",
@@ -1544,7 +2152,23 @@
       "git_blob_sha": "56de0c50a9679709d914e4926046aa35c4ccae8d",
       "bytes": 5460,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE039-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Geometry/Polygon/Basic.lean",
+        "source_sha256": "88c666c6d936856962069aacdb5158224b504be63ef88b462fdb4de48e42b813",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE039",
+        "suggested_publication_branch": "testbase/CASE039_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE040",
@@ -1581,7 +2205,23 @@
       "git_blob_sha": "c013865e9182861b389b2e8c696a91eec294b082",
       "bytes": 6507,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE040-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Geometry/RingedSpace/LocallyRingedSpace/ResidueField.lean",
+        "source_sha256": "7bba843b2df2fac4c201a2af3ad184d7505db6c5f64fb33de113e2a6fb9150e0",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE040",
+        "suggested_publication_branch": "testbase/CASE040_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE041",
@@ -1621,7 +2261,23 @@
       "git_blob_sha": "0f01d857a79159a66da7457b59f22fd129075525",
       "bytes": 5898,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE041-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/GroupTheory/Congruence/BigOperators.lean",
+        "source_sha256": "d97e2a25200be4b4a172f838953a4231358a36be008b96b066fcee74db63f946",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE041",
+        "suggested_publication_branch": "testbase/CASE041_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE042",
@@ -1651,7 +2307,23 @@
       "git_blob_sha": "1376102a5278006834a5fd357e2bd50bbb684065",
       "bytes": 5329,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE042-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/GroupTheory/FiniteIndexNormalSubgroup.lean",
+        "source_sha256": "86bd6545d5012cfa53441541f23df2eac6f0f9d4977bb82fcb8e5b4feae14dac",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE042",
+        "suggested_publication_branch": "testbase/CASE042_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE043",
@@ -1689,7 +2361,23 @@
       "git_blob_sha": "8e51a7e4d149b1a283b147c45820132a2c2bd092",
       "bytes": 5303,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE043-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/GroupTheory/IsPerfect.lean",
+        "source_sha256": "a477eb8a1f63fcb7855dd94fd59a22a6dad6ee76d45986e67db2f2a3345ea1ed",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE043",
+        "suggested_publication_branch": "testbase/CASE043_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE044",
@@ -1715,7 +2403,23 @@
       "git_blob_sha": "6b4e5db14cb67a990f6b47adacdd94e4293a4da3",
       "bytes": 4716,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE044-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/GroupTheory/MonoidLocalization/Order.lean",
+        "source_sha256": "e6f3d8de9ea09b58b1769457b051062a3946e7480dd5eb2144076d7e22f90d53",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE044",
+        "suggested_publication_branch": "testbase/CASE044_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE045",
@@ -1742,7 +2446,23 @@
       "git_blob_sha": "7d3158643c5ff5041766dde1b6d93e3737460d40",
       "bytes": 4778,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE045-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/GroupTheory/Perm/Closure.lean",
+        "source_sha256": "b45994a5e2ebaf169f9bb4da13ecfdb3c7506586dcd786c69650b9a72484fd00",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE045",
+        "suggested_publication_branch": "testbase/CASE045_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE046",
@@ -1767,7 +2487,23 @@
       "git_blob_sha": "47dbae0922b5827afc7fb9346359c3706d4b53f8",
       "bytes": 4280,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE046-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/GroupTheory/Perm/Cycle/PossibleTypes.lean",
+        "source_sha256": "7e6a855910983e3e2209c84b5f2852d23fea865c398065c443775c6d0346fc28",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE046",
+        "suggested_publication_branch": "testbase/CASE046_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE047",
@@ -1803,7 +2539,23 @@
       "git_blob_sha": "c194efbfb6bc2f45de8ef90dfd1fcac032379fad",
       "bytes": 5051,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE047-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/GroupTheory/Subgroup/Center.lean",
+        "source_sha256": "1963fd4817a44eca0b338f0a90aa5fc7a5ef30e51e97ffa059156503a3e75f57",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE047",
+        "suggested_publication_branch": "testbase/CASE047_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE048",
@@ -1838,7 +2590,23 @@
       "git_blob_sha": "93f45d0b96623609ec36026409474951224b3428",
       "bytes": 7302,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE048-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/InformationTheory/Coding/KraftMcMillan.lean",
+        "source_sha256": "e8b8f4d1039e5b5be26a56a42655fb1dfc9f63459a876390f1641f4010ab3410",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE048",
+        "suggested_publication_branch": "testbase/CASE048_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE049",
@@ -1888,7 +2656,23 @@
       "git_blob_sha": "4f0487fc8c7be975f87f1e8a04933683d325afac",
       "bytes": 8088,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE049-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/InformationTheory/KullbackLeibler/KLFun.lean",
+        "source_sha256": "7d9a9b8e78891e411d9b77e684dd6267e619b8995f6ff2ef3de27951a1143c2e",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE049",
+        "suggested_publication_branch": "testbase/CASE049_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE050",
@@ -1921,7 +2705,23 @@
       "git_blob_sha": "9375d138441363453c0986bdbb108e12629508ce",
       "bytes": 5142,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE050-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/LinearAlgebra/Dual/BaseChange.lean",
+        "source_sha256": "41a52f449870e9b038656395d3a0724dd2df6226409b355e29cd7d7965f7b25a",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE050",
+        "suggested_publication_branch": "testbase/CASE050_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE051",
@@ -1950,7 +2750,23 @@
       "git_blob_sha": "d29b5634ded7bb00e2e390b88d1e86ebf832ab36",
       "bytes": 5137,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE051-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/LinearAlgebra/ExteriorPower/Pairing.lean",
+        "source_sha256": "bb1d05c688ffda3af3b32e0b3b1244aaff5d4fe980f8dd40d7dba61859a03f1e",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE051",
+        "suggested_publication_branch": "testbase/CASE051_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE052",
@@ -1983,7 +2799,23 @@
       "git_blob_sha": "987a5336156c21d534573c452dbc347d2d311ad0",
       "bytes": 5130,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE052-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/LinearAlgebra/GeneralLinearGroup/Basic.lean",
+        "source_sha256": "ece65a078c81c6beecd00147c38aa3cee0a5b0aeead92fa149ead6de8c8236e3",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE052",
+        "suggested_publication_branch": "testbase/CASE052_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE053",
@@ -2034,7 +2866,23 @@
       "git_blob_sha": "3c6823b92e9a65a9859566dde5bf81539779c16b",
       "bytes": 5302,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE053-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/LinearAlgebra/Matrix/Integer.lean",
+        "source_sha256": "09cbd2e8597d8747b49bc986c007af2e33fa049ec4b2b2a1d26618f8d2c37e09",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE053",
+        "suggested_publication_branch": "testbase/CASE053_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE054",
@@ -2067,7 +2915,23 @@
       "git_blob_sha": "66e92dd580e37e49d913ca4bc2b754a6c4e54607",
       "bytes": 5214,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE054-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/LinearAlgebra/Projectivization/Cardinality.lean",
+        "source_sha256": "12d9fe1964de4a6b2b889695c59744577c7724978ab6230d38e921abe289306b",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE054",
+        "suggested_publication_branch": "testbase/CASE054_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE055",
@@ -2107,7 +2971,23 @@
       "git_blob_sha": "04305fad07961942057ccaf3f71f84f7ecbd8526",
       "bytes": 5159,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE055-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/LinearAlgebra/Projectivization/Constructions.lean",
+        "source_sha256": "0218537eadb2c6778283f156221bd7f082fadf878852b0089a96686c1aa3ea7a",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE055",
+        "suggested_publication_branch": "testbase/CASE055_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE056",
@@ -2138,7 +3018,23 @@
       "git_blob_sha": "d1a9e16241f2050002e1afb275487d5b275f6dbf",
       "bytes": 5190,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE056-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/LinearAlgebra/Quotient/Pi.lean",
+        "source_sha256": "d9da9d2d65eac42d61ebce4b4577b5669368330273cdd4a7310214763fb8a4ce",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE056",
+        "suggested_publication_branch": "testbase/CASE056_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE057",
@@ -2169,7 +3065,23 @@
       "git_blob_sha": "22d95ff0d6ced9bec9bd51d9c8c3962e7b8c3f8b",
       "bytes": 6147,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE057-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Logic/Embedding/Set.lean",
+        "source_sha256": "cb6af7cae19be113875300d2287ca7a70fbd00c55b555f8a8f2b48f420698d86",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE057",
+        "suggested_publication_branch": "testbase/CASE057_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE058",
@@ -2211,7 +3123,23 @@
       "git_blob_sha": "8553b11f0666408d8df6510fe396053714f32551",
       "bytes": 5029,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE058-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Logic/Equiv/Fin/Rotate.lean",
+        "source_sha256": "354555bdd208fc6a9044eea247b830159606ebadb5250d566dad0fab83200746",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE058",
+        "suggested_publication_branch": "testbase/CASE058_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE059",
@@ -2243,7 +3171,23 @@
       "git_blob_sha": "4c6e52c845a4883805118cd732d02efcb38e96ba",
       "bytes": 6148,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE059-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Logic/Equiv/List.lean",
+        "source_sha256": "185d80609dc7dddccca620e5dcf929a2b73746a8d1ad27e2d96c92b062f7e26d",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE059",
+        "suggested_publication_branch": "testbase/CASE059_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE060",
@@ -2298,7 +3242,23 @@
       "git_blob_sha": "cbc8ac01ed972ca7af0ffc96f94a520a401674cb",
       "bytes": 4869,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE060-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Logic/IsEmpty/Basic.lean",
+        "source_sha256": "40b3fe35a4f6ee6eaf5570fa9a5773e90967e90bbd65a7f661f7a527d47b82ae",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE060",
+        "suggested_publication_branch": "testbase/CASE060_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE061",
@@ -2343,7 +3303,23 @@
       "git_blob_sha": "84389a535001b9182a8281be6e57b0b247ca8e40",
       "bytes": 5649,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE061-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Logic/Nonempty.lean",
+        "source_sha256": "a9e40f416b5612a106a36fb6c0a78d07067f20b8841a83b12daff491e546c502",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE061",
+        "suggested_publication_branch": "testbase/CASE061_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE062",
@@ -2375,7 +3351,23 @@
       "git_blob_sha": "43cf1543342bf09bebbb964e38cbbe880587e309",
       "bytes": 4493,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE062-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Logic/Small/Set.lean",
+        "source_sha256": "ae611894908d0f4f07b26ebf76f30bb53115606e5533da79a608070414d19e52",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE062",
+        "suggested_publication_branch": "testbase/CASE062_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE063",
@@ -2410,7 +3402,23 @@
       "git_blob_sha": "f448461779196c2e0e155f4041c226f07276a8ea",
       "bytes": 6571,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE063-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/MeasureTheory/Constructions/Projective.lean",
+        "source_sha256": "66856bdf7b8886a14602e2798d16f2f59d4bf1f9f0a664c72fcc920e59def801",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE063",
+        "suggested_publication_branch": "testbase/CASE063_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE064",
@@ -2438,7 +3446,23 @@
       "git_blob_sha": "9ac2976d854fc54e3325a328fcec8350769da46c",
       "bytes": 6762,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE064-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/MeasureTheory/Group/ModularCharacter.lean",
+        "source_sha256": "e4b8882f8aee1504f8b262bc378adc2cf25b4a584d64cde95271574da4f55f5b",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE064",
+        "suggested_publication_branch": "testbase/CASE064_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE065",
@@ -2470,7 +3494,23 @@
       "git_blob_sha": "72e288c01584369837bb178dbc7136a1ecad3069",
       "bytes": 6723,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE065-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/MeasureTheory/Integral/CircleTransform.lean",
+        "source_sha256": "9f9a45c03423c62d4cf8cc22f5abcf3b2c3459526bdcdcc55ab1fff258a7d665",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE065",
+        "suggested_publication_branch": "testbase/CASE065_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE066",
@@ -2518,7 +3558,23 @@
       "git_blob_sha": "564050c6820771c1dd018ecebbfc83eb22c95369",
       "bytes": 6268,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE066-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/MeasureTheory/Measure/AEDisjoint.lean",
+        "source_sha256": "8e83ac1c55bca9ff9040fc4f5070cff66020f1e9b2dcb0e0484e6ba0f64daa24",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE066",
+        "suggested_publication_branch": "testbase/CASE066_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE067",
@@ -2555,7 +3611,23 @@
       "git_blob_sha": "dcb1b3059aec46ff7e2134805288ce30d30dac5f",
       "bytes": 6239,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE067-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/MeasureTheory/Measure/Sub.lean",
+        "source_sha256": "3ea9e04f50fcc41cffbb11da5946f355ba0b356d6c3ebb209de71f7fbab9254d",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE067",
+        "suggested_publication_branch": "testbase/CASE067_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE068",
@@ -2585,7 +3657,23 @@
       "git_blob_sha": "fda22f4abeec32550dc1709e289b96bdc10a45c9",
       "bytes": 5239,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE068-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/MeasureTheory/Measure/Typeclasses/ZeroOne.lean",
+        "source_sha256": "0506add639f18803692407249ab00b1a6ca5e3bc24425a0bfc73be5d8c47f95c",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE068",
+        "suggested_publication_branch": "testbase/CASE068_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE069",
@@ -2621,7 +3709,23 @@
       "git_blob_sha": "11b80ad358269d5e5968607a2edab5b4c943e6e0",
       "bytes": 5285,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE069-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/NumberTheory/ModularForms/LevelOne/Basic.lean",
+        "source_sha256": "cad9a7862f91444697baddef4733480a8ccb90c690968e550641649db342f6db",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE069",
+        "suggested_publication_branch": "testbase/CASE069_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE070",
@@ -2663,7 +3767,23 @@
       "git_blob_sha": "13d2e93325c19c09639e40378ba2d2f119c93415",
       "bytes": 5061,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE070-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Order/Category/Lat.lean",
+        "source_sha256": "15079fbf6a3c21930ce978c653c3688a7c42c620b7c3ff54ea16c165aecea03f",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE070",
+        "suggested_publication_branch": "testbase/CASE070_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE071",
@@ -2693,7 +3813,23 @@
       "git_blob_sha": "b61468902f18fcdcf5fe828221cf35e794f73b3b",
       "bytes": 5042,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE071-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Order/Category/Semilat.lean",
+        "source_sha256": "99d96fe87bcfd70bdee3e501855e4e6b710b6da09978d3105bdf3e89c85c10fc",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE071",
+        "suggested_publication_branch": "testbase/CASE071_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE072",
@@ -2730,7 +3866,23 @@
       "git_blob_sha": "cb45944cb31856c69e77fdf88c5b2b25467ca916",
       "bytes": 4809,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE072-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Order/Filter/FilterProduct.lean",
+        "source_sha256": "9469d6c761e733a7faa65666520b39f66d2536ff4bd66837fb62ede6f54de7df",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE072",
+        "suggested_publication_branch": "testbase/CASE072_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE073",
@@ -2762,7 +3914,23 @@
       "git_blob_sha": "92ba67c5c05dda962dace8dfffc86b3a3c329edd",
       "bytes": 5166,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE073-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Order/Hom/Order.lean",
+        "source_sha256": "8089e9bbcb1a48e8e29fbebba778eeb4b97519d0a41b768086dd5d1224f6551a",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE073",
+        "suggested_publication_branch": "testbase/CASE073_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE074",
@@ -2816,7 +3984,23 @@
       "git_blob_sha": "c6c37786685f7d455d75e34eb1d10ce6d6da65bc",
       "bytes": 5187,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE074-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Order/Interval/Set/WithBotTop.lean",
+        "source_sha256": "e4ef93798b59efab06b8afa7f485fca13d4047d65d77c88c97e80ba4486f8f74",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE074",
+        "suggested_publication_branch": "testbase/CASE074_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE075",
@@ -2871,7 +4055,23 @@
       "git_blob_sha": "4e12f31ceed2adf27db3763b8097cd523191c06f",
       "bytes": 5107,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE075-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Order/MinMax.lean",
+        "source_sha256": "3fca3e17cc6358b25a171dcbc3255684f144cd5625517b16cd7a57e5e59efa3c",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE075",
+        "suggested_publication_branch": "testbase/CASE075_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE076",
@@ -2906,7 +4106,23 @@
       "git_blob_sha": "04cc8de4a49590b61aef966c89ff69f4ef15e4fe",
       "bytes": 5834,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE076-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Probability/Distributions/Beta.lean",
+        "source_sha256": "1fbb6953d1598f1c7f097a69a6a886a64d3ea0d0362c2a06059fffb54653abc4",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE076",
+        "suggested_publication_branch": "testbase/CASE076_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE077",
@@ -2943,7 +4159,23 @@
       "git_blob_sha": "e1e44fae312943db84fa167cfa263e7b0b6ff352",
       "bytes": 6252,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE077-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Probability/Distributions/Gamma.lean",
+        "source_sha256": "ac9c245c4531a55f0812334bdb32253cc3066adf3fadb1d097317b8c1c01e3c8",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE077",
+        "suggested_publication_branch": "testbase/CASE077_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE078",
@@ -2986,7 +4218,23 @@
       "git_blob_sha": "55cfc2bf51df6bc7731c6bf1c48c04c4d3286d30",
       "bytes": 6596,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE078-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Probability/Distributions/Gaussian/IsGaussianProcess/Basic.lean",
+        "source_sha256": "6cd65d763bba1a6d63230f9474c8c5dfa51f82b1b92a93cd1932d996813b5575",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE078",
+        "suggested_publication_branch": "testbase/CASE078_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE079",
@@ -3016,7 +4264,23 @@
       "git_blob_sha": "b8e1bfc27491132b03a78ddf617a3bad539f8e74",
       "bytes": 6849,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE079-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Probability/Kernel/Composition/Lemmas.lean",
+        "source_sha256": "477e2653c0f0c3fc2e090f0c3b88c03327e85a53d669c33a749cbd35b1e8d496",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE079",
+        "suggested_publication_branch": "testbase/CASE079_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE080",
@@ -3046,7 +4310,23 @@
       "git_blob_sha": "e9846b9dd52e9a449ded854747bf4ff5c10d8e90",
       "bytes": 5895,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE080-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Probability/Kernel/Representation.lean",
+        "source_sha256": "3b2db1b3ecf358cd1f01e61db78e8614e8fb97c1696432c91f160ce17ea69e25",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE080",
+        "suggested_publication_branch": "testbase/CASE080_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE081",
@@ -3083,7 +4363,23 @@
       "git_blob_sha": "8f5a575179566e784e64c59967190fab29ba9458",
       "bytes": 6579,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE081-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Probability/Process/PartitionFiltration.lean",
+        "source_sha256": "648590de3677204e2663e28dfd23ca7d3c95d5038812487858ee3b86a2ae0efd",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE081",
+        "suggested_publication_branch": "testbase/CASE081_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE082",
@@ -3119,7 +4415,23 @@
       "git_blob_sha": "33415485cbe7b0d0f8e0ac0449707876b26d9c00",
       "bytes": 5226,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE082-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/RingTheory/GradedAlgebra/Homogeneous/Subsemiring.lean",
+        "source_sha256": "2100f3c82c76564ae8057c07245ea01d7aae51e54fe1a9056d95a5f102af43c3",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE082",
+        "suggested_publication_branch": "testbase/CASE082_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE083",
@@ -3162,7 +4474,23 @@
       "git_blob_sha": "c19bef639068a28f78af7bd9307dda333a447f78",
       "bytes": 5056,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE083-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/RingTheory/Ideal/Prime.lean",
+        "source_sha256": "de7f7ef6c6a270be5db482f356a457a943324d2414b30615e2671eca6ac94f7b",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE083",
+        "suggested_publication_branch": "testbase/CASE083_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE084",
@@ -3203,7 +4531,23 @@
       "git_blob_sha": "70b5c0f44591f35c095d87c5b7bdb50815532e30",
       "bytes": 5314,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE084-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/RingTheory/Polynomial/Opposites.lean",
+        "source_sha256": "5fbb837a5d44bb5d83153c27810a8db85ff64a71fe17a3a462e25733f267f5aa",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE084",
+        "suggested_publication_branch": "testbase/CASE084_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE085",
@@ -3243,7 +4587,23 @@
       "git_blob_sha": "591114a63e9ff78906995c84ef25eec332be3b21",
       "bytes": 5301,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE085-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/RingTheory/Polynomial/Wronskian.lean",
+        "source_sha256": "b1e2c805fa0879d3adf32484a5e61746fa239dc6d0878cbab50ef1df4d41819a",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE085",
+        "suggested_publication_branch": "testbase/CASE085_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE086",
@@ -3281,7 +4641,23 @@
       "git_blob_sha": "0d8177217f01c192d572314907057b7a18fa476e",
       "bytes": 5304,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE086-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/RingTheory/RingHom/OpenImmersion.lean",
+        "source_sha256": "31641a7b42c9b3b932971b9e2cde121116150d7632a858181df601f2a6636336",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE086",
+        "suggested_publication_branch": "testbase/CASE086_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE087",
@@ -3313,7 +4689,23 @@
       "git_blob_sha": "6d345c2ab16b792063cc878e2eb69c208957a453",
       "bytes": 5090,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE087-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/RingTheory/TensorProduct/IsBaseChangeFree.lean",
+        "source_sha256": "2ac8fa665c3365ee37608314edfc67ca1fe648d64b2eac844da3617c81ac6483",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE087",
+        "suggested_publication_branch": "testbase/CASE087_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE088",
@@ -3345,7 +4737,23 @@
       "git_blob_sha": "5daf1eb35bec28e427afb06a90d745bf6a340d27",
       "bytes": 5222,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE088-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/RingTheory/WittVector/Complete.lean",
+        "source_sha256": "fe7c89dc3934f8e0ed296972d4588dbb30e9b2cd6560eac6c77dcd29b3968f36",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE088",
+        "suggested_publication_branch": "testbase/CASE088_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE089",
@@ -3402,7 +4810,23 @@
       "git_blob_sha": "5194f2f24604c74ba38a6c604b05e72a2d291ced",
       "bytes": 4732,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE089-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/SetTheory/Cardinal/Continuum.lean",
+        "source_sha256": "36d7df54657ccbdd2a7521076449322e2e6c9899414e9d716ff92f098bdc5298",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE089",
+        "suggested_publication_branch": "testbase/CASE089_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE090",
@@ -3436,7 +4860,23 @@
       "git_blob_sha": "5becbf7e87ac787c20f97bfe2219d3ed7efa4bc0",
       "bytes": 5541,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE090-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/SetTheory/Cardinal/Divisibility.lean",
+        "source_sha256": "7747503b8b72b08da4faa44e8bde562333937f371b30486aadc589125c784cf5",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE090",
+        "suggested_publication_branch": "testbase/CASE090_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE091",
@@ -3476,7 +4916,23 @@
       "git_blob_sha": "c4573e383d440550cda55cc9f7d765ba00a81cf3",
       "bytes": 4667,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE091-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/SetTheory/Cardinal/Free.lean",
+        "source_sha256": "f2a66bdccdec789c239da17203e2b07ced0f35d264cc0fb10abbfb178b2db08a",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE091",
+        "suggested_publication_branch": "testbase/CASE091_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE092",
@@ -3506,7 +4962,23 @@
       "git_blob_sha": "b723fe84f29f69101e16e7c1841387b97a6e7ced",
       "bytes": 6352,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE092-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/SetTheory/Cardinal/SchroederBernstein.lean",
+        "source_sha256": "94b80b5ff4b7af13fa0fcfedb49aec9b474aac4d8a5b2192a0870eaa88a20d40",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE092",
+        "suggested_publication_branch": "testbase/CASE092_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE093",
@@ -3548,7 +5020,23 @@
       "git_blob_sha": "e1235d74f92012caade39008768f20fae4dcb6fb",
       "bytes": 5907,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE093-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/SetTheory/Ordinal/Enum.lean",
+        "source_sha256": "f6cf789b90ef749f359a89e2d1fe3990d4c0f08f7feb7a7fd5ba64d2a208a4d0",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE093",
+        "suggested_publication_branch": "testbase/CASE093_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE094",
@@ -3594,7 +5082,23 @@
       "git_blob_sha": "f73eb3413548a450a6932fc69901048a0c0f9363",
       "bytes": 5726,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE094-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/SetTheory/ZFC/VonNeumann.lean",
+        "source_sha256": "4aa7c46c8dc82e474e50cb1cbe2911acb384c20d45df39fc5371582c34411807",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE094",
+        "suggested_publication_branch": "testbase/CASE094_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE095",
@@ -3648,7 +5152,23 @@
       "git_blob_sha": "6eca3456925d07c9fd996ec179b59c813eed075a",
       "bytes": 6606,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE095-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Topology/Clopen.lean",
+        "source_sha256": "512eafbb38666970bdc61e9f573ab08e6dba3d3e897d0988299359a8d31cc4a1",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE095",
+        "suggested_publication_branch": "testbase/CASE095_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE096",
@@ -3680,7 +5200,23 @@
       "git_blob_sha": "332dda5cceed50328eb63561d1348a37fe6982bc",
       "bytes": 6409,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE096-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Topology/ContinuousMap/Interval.lean",
+        "source_sha256": "e2e0e6824ac0f23dea9939b56d7cebd3e9f2c2dfc97787e9d94ed768f80ab0dd",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE096",
+        "suggested_publication_branch": "testbase/CASE096_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE097",
@@ -3710,7 +5246,23 @@
       "git_blob_sha": "10b5efea88d2e84fee6fefaf7f08f8e5258958b2",
       "bytes": 5335,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE097-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Topology/Instances/Complex.lean",
+        "source_sha256": "8e34712e63bccd45a13593534fd1f140c7c1b17ea65727a22ea575851632bece",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE097",
+        "suggested_publication_branch": "testbase/CASE097_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE098",
@@ -3740,7 +5292,23 @@
       "git_blob_sha": "0b9977d47176eb860b395b20c82d4c3c2d52719d",
       "bytes": 6597,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE098-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Topology/MetricSpace/CantorScheme.lean",
+        "source_sha256": "7289f86e7da71a8ed6dfbfbec8c3cd0627903e46301b37b8923987cf176f216c",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE098",
+        "suggested_publication_branch": "testbase/CASE098_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE099",
@@ -3780,7 +5348,23 @@
       "git_blob_sha": "6a6ba5751878f705a01c07bb0c4520cb12a156f5",
       "bytes": 6622,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE099-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Topology/MetricSpace/Ultra/Basic.lean",
+        "source_sha256": "e3f13f4601f5719dc486c6afa41c989e26108293625024664d7b66a1659d10a3",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE099",
+        "suggested_publication_branch": "testbase/CASE099_unconditional",
+        "branches_created": false
+      }
     },
     {
       "id": "CASE100",
@@ -3828,7 +5412,33 @@
       "git_blob_sha": "10496886887f6857df73d67347d5d915e99da678",
       "bytes": 6508,
       "execution_status": "NOT_RUN",
-      "certificate": null
+      "certificate": null,
+      "snap_contract": {
+        "fixture_contract_id": "CASE100-SUCCESS_SNAP",
+        "template": "snap-contract.json",
+        "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+        "source_path": "Mathlib/Topology/Order/LeftRight.lean",
+        "source_sha256": "a65d151d1f5803cd486b50ea30e93d7b42b8612cc54d96b56bfe3426006aff11",
+        "intended_terminal_event": "SUCCESS_SNAP",
+        "initial_status": "UNARMED",
+        "target_binding": null,
+        "registration_id": null,
+        "trigger_receipt": null,
+        "terminal_receipt": null,
+        "suggested_working_branch": "testbase/CASE100",
+        "suggested_publication_branch": "testbase/CASE100_unconditional",
+        "branches_created": false
+      }
     }
-  ]
+  ],
+  "snap_contracts": {
+    "count": 100,
+    "template": "snap-contract.json",
+    "template_sha256": "336af75124a3048c442279c32e1cb2da8b265d89c9b2ea72c4d7a654d3cd7d33",
+    "initial_status": "UNARMED",
+    "actual_registrations": 0,
+    "triggered": 0,
+    "completed": 0,
+    "source_declaration_tokens_are_candidates_only": true
+  }
 }
