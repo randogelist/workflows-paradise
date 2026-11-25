@@ -44,3 +44,15 @@ identity and rejects CR in Bash scripts before writing a fresh stage.
 The extracted bytes are read back against the same manifest. Do not
 normalize an already hash-verified stage in place or reuse a failed
 stage. No server installation is implied by staging.
+
+### Administrator bootstrap path fix
+
+Systemd template unit filenames contain `@`, which the original archive
+path allowlist rejected. Both the Windows Git tree parser and Netcup
+blob verifier, and the broker approval manifest parser, now accept this
+literal character within otherwise restricted relative paths. The
+`-InstallAdminBroker` switch performs a root-authorized installation
+only after matching actual remote member count, exact byte readback,
+expected fresh stage path and SSH success. No capture of Write-Host
+or use of PowerShell's automatic `$Matches` variable is required.
+No stage success or root installation is inferred from a command prompt.

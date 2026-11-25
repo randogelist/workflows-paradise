@@ -59,3 +59,9 @@ deployment and service smoke verification remain outstanding.
 The service permits AF_NETLINK for fixed listener inspection with ss;
 network connections remain restricted to local Unix/loopback. The
 installer validates the actual systemd units before socket activation.
+
+The operator may explicitly invoke stage-provider.ps1 -Revision REV
+-InstallAdminBroker. This is a user-mediated root authorization for
+the fixed broker bootstrap after verified fresh staging; not a general
+remote shell grant. Template unit paths with @ are valid. Runtime
+receipt must still be observed before administrative calls.

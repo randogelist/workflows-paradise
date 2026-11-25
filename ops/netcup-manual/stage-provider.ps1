@@ -1,7 +1,8 @@
 # Execute on Windows, never on the compiler host or CI.
 param(
     [Parameter(Mandatory=$true)][ValidatePattern('^[0-9a-f]{40}$')][string]$Revision,
-    [string]$Server = 'v2202607376101477840.nicesrv.de'
+    [string]$Server = 'v2202607376101477840.nicesrv.de',
+    [switch]$InstallAdminBroker
 )
 $ErrorActionPreference = 'Stop'
 if ($Server -ne 'v2202607376101477840.nicesrv.de') { throw 'WRONG_SERVER' }
@@ -24,7 +25,7 @@ $paths = @('ops/netcup-manual','ops/netcup-admin-broker','ops/netcup-native-api/
 $rows = @(& git -C $repo ls-tree --full-tree -r $Revision -- $paths)
 if ($LASTEXITCODE -ne 0 -or $rows.Count -eq 0) { throw 'TREE_UNAVAILABLE' }
 foreach ($row in $rows) {
-    if ($row -notmatch '^100(644|755) blob [0-9a-f]{40}\t[A-Za-z0-9_./+-]+$') { throw 'NONREGULAR_OR_UNSUPPORTED_SOURCE_PATH' }
+    if ($row -notmatch '^100(644|755) blob [0-9a-f]{40}\t[A-Za-z0-9_./+@-]+$') { throw 'NONREGULAR_OR_UNSUPPORTED_SOURCE_PATH' }
 }
 
 $nonce = [guid]::NewGuid().ToString('N')
@@ -77,7 +78,7 @@ verify_transfer(manifest, manifest_hash)
 expected = {}
 directories = set()
 for line in manifest.read_bytes().decode("ascii", "strict").splitlines():
-    m = re.fullmatch(r"(100644|100755) blob ([0-9a-f]{40})\t([A-Za-z0-9_./+-]+)", line)
+    m = re.fullmatch(r"(100644|100755) blob ([0-9a-f]{40})\t([A-Za-z0-9_./+@-]+)", line)
     require(m is not None, "INVALID_GIT_TREE_ROW")
     mode, oid, name = m.groups()
     p = PurePosixPath(name)
@@ -155,13 +156,38 @@ try {
     # Base64 preserves verifier text across Windows native argument handling.
     $encoded = [Convert]::ToBase64String($utf8.GetBytes($verifier))
     $remoteCommand = "printf '%s' '$encoded' | base64 -d | python3 -I - '$remoteTar' '$remoteManifest' '$sha' '$treeSha' '$remoteDir'"
-    & ssh -o StrictHostKeyChecking=yes $hostUser $remoteCommand
-    if ($LASTEXITCODE -ne 0) { throw 'REMOTE_STAGING_FAILED' }
-    Write-Host "On Netcup, review the files and execute:"
-    Write-Host "cd '$remoteDir'"
-    Write-Host "bash -n ops/netcup-manual/install-api-loopback.sh && bash -n ops/netcup-manual/build-leaner.sh && bash -n ops/netcup-manual/archive-binary.sh"
-    Write-Host "bash ops/netcup-manual/install-api-loopback.sh '$Revision'"
-    Write-Host "bash ops/netcup-manual/build-leaner.sh '$Revision'"
+    # Capture actual remote stdout once. Do not scrape Write-Host or $Matches.
+    $stageLines = @(& ssh -o StrictHostKeyChecking=yes $hostUser $remoteCommand)
+    $stageExit = $LASTEXITCODE
+    foreach ($line in $stageLines) { Write-Host "$line" }
+    if ($stageExit -ne 0) { throw "REMOTE_STAGING_FAILED_EXIT_$stageExit" }
+    $verified = @($stageLines | Where-Object { "$_" -ceq 'STAGED_GIT_BLOB_READBACK=PASS' })
+    $stagePaths = @($stageLines | Where-Object { "$_" -clike 'STAGED=*' })
+    $verifiedCounts = @($stageLines | Where-Object { "$_" -ceq ("EXACT_GIT_BLOBS_VERIFIED=" + $rows.Count) })
+    if ($verified.Count -ne 1 -or $verifiedCounts.Count -ne 1 -or
+        $stagePaths.Count -ne 1 -or "$($stagePaths[0])" -cne "STAGED=$remoteDir") {
+        throw 'VERIFIED_STAGE_NOT_FOUND'
+    }
+
+    if ($InstallAdminBroker) {
+        # Explicit operator-authorized root bootstrap, only after exact
+        # byte verification. This does not activate Lean or the public API.
+        $installCommand = "cd '$remoteDir' && bash -n ops/netcup-admin-broker/install.sh && bash ops/netcup-admin-broker/install.sh '$Revision'"
+        Write-Host "INSTALLING_APPROVED_ADMIN_BROKER=$Revision"
+        & ssh -t -o StrictHostKeyChecking=yes $hostUser $installCommand
+        $installExit = $LASTEXITCODE
+        if ($installExit -ne 0) { throw "ADMIN_BROKER_INSTALL_FAILED_EXIT_$installExit" }
+        Write-Host 'ADMIN_BROKER_INSTALL_COMMAND_COMPLETED'
+    } else {
+        Write-Host "On Netcup, review the files and execute:"
+    }
+    if (-not $InstallAdminBroker) {
+        Write-Host "cd '$remoteDir'"
+        Write-Host "bash -n ops/netcup-manual/install-api-loopback.sh && bash -n ops/netcup-manual/build-leaner.sh && bash -n ops/netcup-manual/archive-binary.sh"
+        Write-Host "bash ops/netcup-manual/install-api-loopback.sh '$Revision'"
+        Write-Host "bash ops/netcup-manual/build-leaner.sh '$Revision'"
+    }
+    Write-Output "STAGED=$remoteDir"
     Write-Host 'No Lean or Docker operation was executed by Windows.'
 } finally {
     foreach ($file in @($tar,$manifest)) {

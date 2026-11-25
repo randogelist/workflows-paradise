@@ -160,7 +160,7 @@ def approve(rev,stage):
     directory(stage)
     expected={}
     for line in read(Path("/root")/(stage.name+".git-tree.txt")).decode("ascii","strict").splitlines():
-        m=re.fullmatch(r"100(?:644|755) blob ([0-9a-f]{40})\t([A-Za-z0-9_./+-]+)",line)
+        m=re.fullmatch(r"100(?:644|755) blob ([0-9a-f]{40})\t([A-Za-z0-9_./+@-]+)",line)
         need(m is not None and m.group(2) not in expected,"INVALID_GIT_TREE")
         expected[m.group(2)]=m.group(1)
     payload={}

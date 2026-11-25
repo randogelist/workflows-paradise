@@ -374,3 +374,6 @@ WORKFLOWS-PARADISE INDEX
   fixed local root-owned API, exact approved frontend activation only; protected CI caller
   protocol: provider/NETCUP_ADMIN_BROKER.md; workflow: .github/workflows/netcup-admin-broker.yml
   no public root shell, no Lean, deployment NOT_VERIFIED
+
+[ADMIN-BROKER-BOOTSTRAP-FIX]
+  accept literal @ in systemd template paths; explicit operator install switch after exact stage verification

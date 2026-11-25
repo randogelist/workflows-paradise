@@ -700,6 +700,13 @@
         "syntax_validation": "PASS",
         "result": "ADMIN_BROKER_UNAVAILABLE_OR_RESPONSE_UNVERIFIED",
         "proof_evidence": false
+      },
+      "bootstrap_path_fix": {
+        "allow_systemd_template_at_sign": true,
+        "explicit_install_switch": "-InstallAdminBroker",
+        "requires_exact_remote_stage_receipt": true,
+        "operator_root_authorized": true,
+        "deployment": "NOT_VERIFIED"
       }
     }
   },
