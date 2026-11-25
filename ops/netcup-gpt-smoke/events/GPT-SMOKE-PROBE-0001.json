@@ -1,0 +1,5 @@
+{
+  "schema": "spinal-gpt-smoke-event-v1",
+  "event_id": "GPT-SMOKE-PROBE-0001",
+  "mode": "PROBE"
+}
