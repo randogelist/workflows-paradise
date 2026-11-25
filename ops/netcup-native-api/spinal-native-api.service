@@ -1,5 +1,5 @@
 [Unit]
-Description=SPINAL native API transport smoke
+Description=SPINAL native eight-lane API transport smoke
 After=network.target
 
 [Service]
@@ -7,7 +7,7 @@ User=spinal-native
 Group=spinal-native
 StateDirectory=spinal-native-api
 WorkingDirectory=/var/lib/spinal-native-api
-LoadCredential=smoke_key:/etc/spinal-native-api/smoke.key
+LoadCredential=lane_keys:/etc/spinal-native-api/lane-keys.json
 ExecStart=/usr/bin/python3 -I /opt/spinal/native-api/native_api.py --state /var/lib/spinal-native-api --credentials %d
 Restart=on-failure
 RestartSec=5
@@ -25,7 +25,7 @@ RestrictAddressFamilies=AF_INET AF_UNIX
 IPAddressDeny=any
 IPAddressAllow=localhost
 MemoryMax=128M
-TasksMax=24
+TasksMax=32
 LimitNOFILE=256
 
 [Install]

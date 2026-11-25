@@ -27,13 +27,28 @@ done
 install -d -m 0755 -o root -g root /opt/spinal/native-api
 install -d -m 0700 -o root -g root /etc/spinal-native-api
 install -m 0644 -o root -g root "$base/native_api.py" /opt/spinal/native-api/native_api.py
-if [[ ! -e /etc/spinal-native-api/smoke.key && ! -L /etc/spinal-native-api/smoke.key ]]; then
-  umask 077
-  python3 -I -c 'import secrets; print(secrets.token_urlsafe(32))' > /etc/spinal-native-api/smoke.key
-fi
-[[ -f /etc/spinal-native-api/smoke.key && ! -L /etc/spinal-native-api/smoke.key ]] || exit 1
-chown root:root /etc/spinal-native-api/smoke.key
-chmod 0600 /etc/spinal-native-api/smoke.key
+# Separate credentials; retain the v1 smoke key and ledger unchanged.
+python3 -I - <<'PY'
+import json, os, secrets, stat
+from pathlib import Path
+p=Path("/etc/spinal-native-api/lane-keys.json")
+keys={f"Leaner_{i:02d}":secrets.token_urlsafe(32) for i in range(1,9)}
+try:
+    fd=os.open(p,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
+except FileExistsError:
+    st=p.lstat()
+    if not stat.S_ISREG(st.st_mode) or st.st_uid!=0 or st.st_mode & 0o077:
+        raise SystemExit("UNSAFE_LANE_KEY_FILE")
+    old=json.loads(p.read_text())
+    if set(old)!=set(keys) or len(set(old.values()))!=8 or not all(isinstance(v,str) and len(v)==43 for v in old.values()):
+        raise SystemExit("INVALID_EXISTING_LANE_KEYS")
+else:
+    with os.fdopen(fd,"w") as f:
+        json.dump(keys,f)
+        f.flush()
+        os.fsync(f.fileno())
+print("LANE_SMOKE_KEYS=8; SECRETS_NOT_PRINTED")
+PY
 install -m 0644 -o root -g root "$base/spinal-native-api.service" /etc/systemd/system/spinal-native-api.service
 systemctl daemon-reload
 systemctl enable spinal-native-api.service
@@ -48,4 +63,4 @@ echo "Existing HTTPS service (inspect only):"
 ss -ltnp 'sport = :443' || true
 echo "NATIVE_API_LOOPBACK_TEST_COMPLETE; COMPILER_ADMISSION=DISABLED"
 echo "No reverse proxy configuration was changed."
-echo "Never paste /etc/spinal-native-api/smoke.key into chat or Git."
+echo "Never paste /etc/spinal-native-api/lane-keys.json into chat or Git."
