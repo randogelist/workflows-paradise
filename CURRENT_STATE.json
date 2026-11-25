@@ -615,6 +615,25 @@
       "admission_enabled": false,
       "deployment": "NOT_VERIFIED",
       "evidence_promotion": false
+    },
+    "netcup_patch_manager": {
+      "protocol": "provider/NETCUP_PATCH_MANAGER.md",
+      "workflow": ".github/workflows/netcup-patch-relay.yml",
+      "script": "ops/netcup-patch-manager/patch.py",
+      "event_dir": "ops/netcup-patch-manager/events/",
+      "runner": "spinal-relay",
+      "operations": [
+        "STAGE_NATIVE_V5",
+        "APPLY_APPROVED_NATIVE_V5"
+      ],
+      "transport": "EXACT_REVISION_SELF_HOSTED_CI_AND_ONE_SHOT_LOOPBACK_SSH",
+      "root_release_directory": "/opt/spinal/native-v5/releases/",
+      "root_grant_required": true,
+      "root_grant_lifetime_minutes": 45,
+      "services_activated": false,
+      "compiler_admission": false,
+      "deployment": "NOT_VERIFIED",
+      "proof_evidence": false
     }
   },
   "status_lattice": [

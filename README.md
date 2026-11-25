@@ -30,6 +30,15 @@ All governed Leaner CI runs, registration/session triggers, work and diagnostic 
 
 Each assigned Leaner has a lightweight persistent Netcup work container with an independently responsive control/heartbeat agent, pinned Lean and optional native outputs, minimal C/build and packaging tools, private candidate storage, and shared immutable caches. The central GitHub relay uses an authenticated restricted gateway; Netcup resolves the designated container from the exact lease/session. The reporting and GPT polling default is **300 seconds, SOFT and adaptive**. Earlier or later polling is allowed; no artificial wait, no mandatory barrier. Internal compiler control, terminal-result persistence and exit processing remain responsive independently of reporting cadence. Container status and GitHub check colors are infrastructure observations, not proof evidence. See [container and polling protocol](provider/LEANER_CONTAINER_TRANSPORT_PROTOCOL.md).
 
+
+## Netcup infrastructure patch transport
+
+The central [patch relay](.github/workflows/netcup-patch-relay.yml) stages exact revision files on
+Netcup and can install a root-owned v5 release via a one-use administrator-
+authorized forced SSH command. Explicit immutable events only; no root
+password, arbitrary shell, service activation or CI Lean. See
+[NETCUP_PATCH_MANAGER](provider/NETCUP_PATCH_MANAGER.md). Runtime NOT_VERIFIED.
+
 ## Central Netcup CI deployment
 
 The central provider now contains a restricted [Netcup control relay](.github/workflows/netcup-control-relay.yml) and a prepared independent Netcup control-plane implementation in [ops/netcup-control](ops/netcup-control/README.md). Explicit immutable mailbox events are the fallback for missing direct dispatch. The service uses eight logical slots, fenced leases and a persistent SQLite work queue; its shipped configuration disables admission until a reviewed backend is provisioned. Runner registration, host installation, compiler adapters and final/replay certification are not established by the repository update.

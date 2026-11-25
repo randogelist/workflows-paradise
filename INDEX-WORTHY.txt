@@ -348,3 +348,9 @@ WORKFLOWS-PARADISE INDEX
   protocol: provider/LEANER_BRANCH_UNCONDITIONAL_FLAG.md
   schema: schemas/LEANER_BRANCH_UNCONDITIONAL_FLAG.schema.json; status fixture: templates/LEANER_BRANCH_FLAG_STATUS.json
   five routes and prior pins unchanged; runtime NOT_VERIFIED
+
+[NETCUP_PATCH_MANAGER]
+  exact immutable event; runner staging; one-use approved SSH; root-owned release only
+  workflow: .github/workflows/netcup-patch-relay.yml
+  protocol: provider/NETCUP_PATCH_MANAGER.md
+  no activation, compiler or proof promotion; runtime NOT_VERIFIED
