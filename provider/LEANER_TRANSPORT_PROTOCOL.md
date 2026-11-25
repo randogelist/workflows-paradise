@@ -83,3 +83,20 @@ preferred restricted Unix socket transport is a target, not a claim about the
 existing loopback gateway. Five-minute polling is soft, not a hard clock,
 compiler timeout, CI timeout or proof-evidence gate. Preserve responsiveness
 for control and exit and do not require a new commit for each status update.
+
+## Large source overlays
+
+Use adaptive batch sizing as defined in LEANER_MICRO_PROTOCOL.md and
+../templates/LEANER_SOURCE_BATCH_POLICY.json. No fixed source line-count
+ceiling. Larger whole-file/multi-file changes remain within one exact lease,
+bridge and immutable request. The existing gateway has a 1 MiB control JSON
+limit and 20 explicit target-module limit; transport large code by reference
+to an exact committed tree or reviewed immutable overlay, not oversized
+inline JSON. ZIP amendment is copy-on-write: bind the previous source
+inventory, exact lease/generation, explicit add/replace/delete operations,
+member hashes and resulting inventory. Never mutate a submitted archive or
+an in-flight workspace. Enforce verified archive/expanded/member/disk quotas,
+safe paths and exact source reconciliation before compilation. Artifact
+amendments create new immutable identities. ZIP overlay application and its
+quotas are NOT deployed by this policy revision. No additional compiler
+requests, cache relaxation or evidence promotion are authorized.

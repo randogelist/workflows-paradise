@@ -16,5 +16,7 @@
   "poll_default_seconds": 300,
   "poll_policy": "SOFT_ADAPTIVE",
   "last_status_sequence": null,
-  "last_observed_at_utc": null
+  "last_observed_at_utc": null,
+  "source_batch_policy": "templates/LEANER_SOURCE_BATCH_POLICY.json",
+  "batch_metrics": null
 }

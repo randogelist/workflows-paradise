@@ -48,7 +48,7 @@ A confirmed timeout of the current matching Leaner session CI run (or a session-
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.6.0` |
+| Provider version | `1.6.1` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |
@@ -145,7 +145,7 @@ with an exact pin:
   "repository": "randogelist/workflows-paradise",
   "branch": "main",
   "commit": "<40-hex-provider-commit>",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "sync_status": "PINNED"
 }
 ```
@@ -213,7 +213,7 @@ A governed proof project may pin N upstream Git submodules and define a top-leve
 
 ### Leaner micro-target preparation
 
-Every Leaner works from a recorded B-Tier derived chain within its assigned mesoscopic bridge. The agent chooses a rolling set of at most three microscopic preparation targets. While one Netcup request is pending, the agent may prepare independent or explicitly dependency-blocked subsequent source fragments, inspect declarations, and plan composition; it polls the exact request using a soft five-minute default, earlier or later as useful between preparation steps. No pending result is assumed verified. Preserve immutable submitted source, Last-Good state, exact scope and the first-obstruction rule. See [Leaner micro-target protocol](provider/LEANER_MICRO_PROTOCOL.md).
+Every Leaner works from a recorded B-Tier derived chain within its assigned mesoscopic bridge. The agent chooses a rolling set of at most three microscopic preparation targets. While one Netcup request is pending, the agent may prepare independent or explicitly dependency-blocked subsequent source fragments, inspect declarations, and plan composition; it polls the exact request using a soft five-minute default, earlier or later as useful between preparation steps. No pending result is assumed verified. Preserve immutable submitted source, Last-Good state, exact scope and the first-obstruction rule. See [Leaner micro-target protocol](provider/LEANER_MICRO_PROTOCOL.md). Source batches have no fixed line-count ceiling: coherent hundreds or thousands of lines and whole changed files are permitted within the exact bridge, verified resource limits and immutable request/overlay contract. The three preparation targets, one outstanding request and existing module-target cap are unchanged.
 
 ---
 
@@ -465,7 +465,7 @@ may implicitly request compilation; explicit scoped requests are required.
 Its mutable work lane may:
 
 - keep warm Lake, Mathlib, and project build state;
-- receive small source batches;
+- receive adaptively sized coherent source batches, including full-file and multi-file source overlays;
 - compile changed modules;
 - return diagnostics directly;
 - preserve Last-Good state;

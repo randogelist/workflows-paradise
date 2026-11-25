@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "1.6.0",
+    "version": "1.6.1",
     "status": "ACTIVE",
     "role": "WORKFLOW_AUTHORITY"
   },
@@ -94,7 +94,11 @@
       "conditional_preparation_promotes_evidence": false,
       "background_agent_execution_implied": false,
       "protocol": "provider/LEANER_MICRO_PROTOCOL.md",
-      "state_template": "templates/LEANER_MICRO_STATE.json"
+      "state_template": "templates/LEANER_MICRO_STATE.json",
+      "source_batch_policy": "templates/LEANER_SOURCE_BATCH_POLICY.json",
+      "source_batch_line_hard_limit": null,
+      "source_batch_selection": "ADAPTIVE_COHERENT_WITHIN_MESO",
+      "large_source_by_immutable_reference": true
     },
     "leaner_pool": {
       "capacity": 8,

@@ -79,3 +79,40 @@ The GPT polling cadence is adaptive, not a mandatory interval or an implied
 background agent. Retain the request ID and latest observed sequence across
 turns. Consume terminal results whenever accessible; do not assume a result
 exists solely because five minutes elapsed. See LEANER_CONTAINER_TRANSPORT_PROTOCOL.md.
+
+## Adaptive source batch sizing
+
+The 25–100-line range is a repair heuristic, not an admission ceiling.
+A single explicit work request may carry a complete coherent lemma group,
+whole changed Lean files, or a larger multi-file source block (hundreds
+or thousands of lines) within its authorized mesoscopic bridge and recorded
+B-Tier chain. Choose size according to dependency coherence, expected
+diagnostics, reusable objects and measured resource cost, not a fixed LOC
+threshold. Larger batches do not expand the mathematical goal, admit a new
+bridge, conceal an unresolved premise, or authorize extra compiler requests.
+
+Suggested nonbinding sizes: 25–100 lines for focused repairs; 100–500 for
+coherent lemma groups; 500–2,000 for larger related blocks; more than 2,000
+when coherent and within the verified runtime budget. No universal hard
+line-count cap. These ranges are guidance, not a guarantee of capacity.
+
+Keep at most one outstanding compiler request per reservation and up to
+three preparation targets. The existing gateway permits at most 20 explicit
+target modules per work request and limits control JSON to 1,048,576 bytes.
+Source length is independent of either limit. Carry large source in an
+exact committed tree or a reviewed immutable hash-bound overlay referenced
+by the request; do not embed arbitrary large source archives in control
+JSON. Use separate authorized requests if the target-module cap or verified
+resource/transport limit is exceeded. The ZIP overlay path is a target
+contract, not a deployed capability. Set and verify archive compressed and
+expanded byte, member-count, per-file and disk quotas before enabling it.
+Do not relax source/path/hash checks, CPU/RAM/timeout limits or immutable
+dependency caches to accommodate larger batches.
+
+Track changed lines/files, target modules, source bytes, archive bytes when
+applicable, compile duration, first error and exact result classification.
+On failure retain the submitted source and Last-Good, isolate the first
+blocked obligation, shrink the next repair batch as useful, and reconcile
+dependent drafts. No partial result silently certifies the whole batch.
+See templates/LEANER_SOURCE_BATCH_POLICY.json (provider policy and
+nonbinding sizing examples, not a live runtime configuration).

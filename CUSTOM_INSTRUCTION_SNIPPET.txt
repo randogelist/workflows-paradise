@@ -78,3 +78,10 @@ For every governed project and branch:
     process exit without waiting for a poll boundary. Missing heartbeat is
     stale/obstruction, not CI timeout or proof. No implicit background GPT.
     See provider/LEANER_CONTAINER_TRANSPORT_PROTOCOL.md.
+23. Source batch size is adaptive within the recorded B-Tier chain and exact
+    assigned bridge. No fixed line-count ceiling. Coherent whole-file and
+    multi-file changes, including hundreds or thousands of lines, are allowed
+    within verified byte/module/resource quotas. Retain one outstanding request
+    and up to three preparation targets. Use immutable source or reviewed
+    hash-bound overlays. No implicit compile, evidence promotion or local fallback.
+    See provider/LEANER_MICRO_PROTOCOL.md and templates/LEANER_SOURCE_BATCH_POLICY.json.

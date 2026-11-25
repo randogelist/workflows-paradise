@@ -1,0 +1,52 @@
+{
+  "schema": "leaner-source-batch-policy-v1",
+  "line_count_hard_limit": null,
+  "selection": "ADAPTIVE_AGENT_WITHIN_AUTHORIZED_MESO_AND_DERIVED_CHAIN",
+  "suggested_line_bands": [
+    {
+      "min": 25,
+      "max": 100,
+      "use": "FOCUSED_REPAIR"
+    },
+    {
+      "min": 100,
+      "max": 500,
+      "use": "COHERENT_LEMMA_GROUP"
+    },
+    {
+      "min": 500,
+      "max": 2000,
+      "use": "MULTI_LEMMA_OR_MODULE_BLOCK"
+    },
+    {
+      "min": 2000,
+      "max": null,
+      "use": "LARGER_COHERENT_BLOCK_WHEN_RESOURCE_BUDGET_PERMITS"
+    }
+  ],
+  "line_bands_binding": false,
+  "full_source_file_replacements_allowed": true,
+  "multi_file_overlay_allowed": true,
+  "dependency_complete_source_batch_allowed": true,
+  "default_max_inflight_per_lease": 1,
+  "max_preparation_targets": 3,
+  "current_gateway_max_target_modules": 20,
+  "current_gateway_json_byte_limit": 1048576,
+  "payload_mode": "IMMUTABLE_HASH_BOUND_SOURCE_COMMIT_OR_REVIEWED_OVERLAY_REFERENCE",
+  "large_payload_inline_in_control_json": false,
+  "archive_quotas": "ADMIN_REVIEWED_COMPRESSED_EXPANDED_MEMBER_AND_DISK_LIMITS_REQUIRED_BEFORE_LIVE_OVERLAY_ADMISSION",
+  "respect_cpu_ram_timeout_and_disk": true,
+  "large_batch_failure_policy": "RETAIN_LAST_GOOD_AND_ISOLATE_FIRST_BLOCKED_OBLIGATION",
+  "telemetry": [
+    "changed_lines",
+    "changed_files",
+    "target_modules",
+    "source_bytes",
+    "archive_bytes_if_applicable",
+    "elapsed_compile_seconds",
+    "first_error",
+    "result_classification"
+  ],
+  "overlay_transport_deployment": "NOT_VERIFIED",
+  "evidence_promotion": false
+}

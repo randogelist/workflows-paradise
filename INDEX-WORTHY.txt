@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.6.0
+  version: 1.6.1
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -108,6 +108,10 @@ WORKFLOWS-PARADISE INDEX
 [LEANER-MICRO-WORK]
   base: recorded B-Tier chain + authorized mesoscopic bridge
   preparation window: up to 3 agent-selected micro-targets
+  source batch size: adaptive; no fixed LOC ceiling; full changed files and coherent multi-file blocks
+  size guidance: 25–100 repair, 100–500 lemma group, 500–2000 related block, larger if verified budget permits; nonbinding
+  one outstanding request; existing gateway max 20 target modules; large source as immutable reference, not inline JSON
+  policy: templates/LEANER_SOURCE_BATCH_POLICY.json; overlay deployment NOT_VERIFIED
   default in-flight compiler requests: 1 per reservation (separate from window)
   pending: prepare source, inspect declarations, poll exact request, reconcile
   conditional preparation: explicit obligations, no promotion

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.1 — Adaptive larger Lean source batches
+
+Makes line-count bands nonbinding repair and preparation heuristics. Allows coherent full-file and multi-file source submissions of hundreds or thousands of lines, subject to the exact bridge, verified transport and resource limits. Keeps one outstanding request, three preparation targets, existing gateway limits, immutable source identity, Last-Good and evidence ceilings. Adds a source-batch policy template and metrics. ZIP overlay runtime remains unverified. Existing project pins are unchanged until explicit adoption.
+
 ## 1.6.0 — Lightweight container transport and adaptive polling
 
 Defines the persistent Netcup container profile, native C/Lean packaging inventory, restricted gateway and per-reservation routing, independent control/heartbeat and compiler loops, central periodic status reporting and immutable terminal results. Sets a soft 300-second default for container reporting, Netcup/GitHub status collection and active GPT polling; earlier/later polling is allowed, with responsive internal control and exit processing. No mandatory wait, heartbeat-derived timeout, or evidence promotion. Runtime deployment remains unverified.
