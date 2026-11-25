@@ -1,0 +1,62 @@
+name: "[NETCUP][NATIVE-API][ONE-SHOT-SSH-DEPLOY]"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ops/netcup-native-api/ssh-deployment-events/*.json"
+permissions:
+  contents: read
+jobs:
+  deploy:
+    if: github.repository == 'randogelist/workflows-paradise' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: [self-hosted, linux, x64, spinal-relay]
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          clean: true
+      - name: Submit sole administrator-approved SSH command
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          [[ "$(hostname -s)" == v2202607376101477840 && "$(id -un)" == spinal-runner && "$(id -u)" != 0 ]] || exit 1
+          for g in root sudo wheel docker lxd libvirt; do
+            if id -nG | tr ' ' '\n' | grep -Fxq "$g"; then exit 1; fi
+          done
+          [[ "$BEFORE" =~ ^[a-f0-9]{40}$ ]] || exit 1
+          mapfile -t diff < <(git diff --name-status "$BEFORE" "$GITHUB_SHA")
+          [[ "${#diff[@]}" == 1 ]] || exit 1
+          IFS=$'\t' read -r action file <<< "${diff[0]}"
+          [[ "$action" == A && "$file" =~ ^ops/netcup-native-api/ssh-deployment-events/[A-Za-z0-9._-]+\.json$ && -f "$file" && ! -L "$file" ]] || exit 1
+          rev="$(python3 -I - "$file" <<'PY'
+          import json,re,sys
+          from pathlib import Path
+          p=Path(sys.argv[1])
+          e=json.loads(p.read_text())
+          assert set(e)=={"schema","event_id","approved_revision","operation"}
+          assert e["schema"]=="spinal-native-ssh-deployment-event-v1"
+          assert e["event_id"]==p.stem
+          assert e["operation"]=="INSTALL_NATIVE_SMOKE_HTTPS"
+          assert re.fullmatch("[a-f0-9]{40}",e["approved_revision"])
+          print(e["approved_revision"])
+          PY
+          )"
+          [[ "$rev" =~ ^[a-f0-9]{40}$ ]] || exit 1
+          git merge-base --is-ancestor "$rev" "$GITHUB_SHA"
+          client="/var/lib/spinal-native-deploy/$rev/client"
+          [[ -f "$client/id_ed25519" && ! -L "$client/id_ed25519" && -r "$client/id_ed25519" ]] ||
+            { echo ADMIN_ONE_SHOT_AUTHORIZATION_NOT_AVAILABLE; exit 1; }
+          [[ -f "$client/known_hosts" && ! -L "$client/known_hosts" && "$(stat -c %u "$client/known_hosts")" == 0 ]] || exit 1
+          echo "REQUESTED_APPROVED_REVISION=$rev"
+          ssh -n -F /dev/null -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o IdentitiesOnly=yes -o UserKnownHostsFile="$client/known_hosts" \
+            -o GlobalKnownHostsFile=/dev/null -o HostKeyAlgorithms=ssh-ed25519 \
+            -o RequestTTY=no -o ClearAllForwardings=yes -o ConnectTimeout=5 \
+            -o ServerAliveInterval=15 -o ServerAliveCountMax=3 \
+            -i "$client/id_ed25519" root@127.0.0.1 "spinal-native-deploy-v1 $rev"
+          echo "SSH_DEPLOYMENT_REQUEST_COMPLETED; LEAN_EXECUTION=NONE"

@@ -186,7 +186,22 @@ class Server(ThreadingHTTPServer):
     def __init__(self, auth, store):
         self.auth, self.store = auth, store
         self.slots = threading.BoundedSemaphore(16)
+        self.rate_lock = threading.Lock()
+        self.rate = [128.0, time.monotonic()]
+        self.lane_rates = {lane: [24.0, time.monotonic()] for lane in LANES}
         super().__init__(("127.0.0.1", PORT), Handler)
+    def admit_request(self, lane=None):
+        """Bound smoke API admission; not a network-level DDoS guarantee."""
+        with self.rate_lock:
+            now = time.monotonic()
+            bucket = self.rate if lane is None else self.lane_rates[lane]
+            capacity, rate = (128.0, 24.0) if lane is None else (24.0, 4.0)
+            bucket[0] = min(capacity, bucket[0] + rate * (now - bucket[1]))
+            bucket[1] = now
+            if bucket[0] < 1:
+                return False
+            bucket[0] -= 1
+            return True
     def get_request(self):
         sock, address = super().get_request()
         sock.settimeout(10)
@@ -328,6 +343,9 @@ class Handler(BaseHTTPRequestHandler):
         return raw
     def do_GET(self):
         try:
+            need(self.server.admit_request(), "API_RATE_LIMIT", 429)
+            rate_lane = self.authenticated_lane()
+            need(rate_lane is None or self.server.admit_request(rate_lane), "LANE_RATE_LIMIT", 429)
             if self.path == STATUS:
                 if self.browser():
                     return self.page(200, self.form())
@@ -356,6 +374,9 @@ class Handler(BaseHTTPRequestHandler):
             self.error(503, "SERVICE_UNAVAILABLE")
     def do_POST(self):
         try:
+            need(self.server.admit_request(), "API_RATE_LIMIT", 429)
+            rate_lane = self.authenticated_lane()
+            need(rate_lane is None or self.server.admit_request(rate_lane), "LANE_RATE_LIMIT", 429)
             need(self.path == FEED, "UNKNOWN_ROUTE", 404)
             kind = self.headers.get_content_type()
             if kind == "application/json":

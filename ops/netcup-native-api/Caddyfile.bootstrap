@@ -1,0 +1,44 @@
+# Dedicated smoke frontend; do not replace an unrelated site's config.
+{
+    admin off
+    servers {
+        timeouts {
+            read_header 5s
+            read_body 20s
+            write 30s
+            idle 30s
+        }
+        max_header_size 16KB
+    }
+}
+randogelion.xyz {
+    @feed {
+        method POST
+        path /api/v1/feed
+    }
+    @status {
+        method GET
+        path /api/v1/status /api/v1/status/*
+    }
+    handle @feed {
+        reverse_proxy 127.0.0.1:19435 {
+            transport http {
+                dial_timeout 3s
+                response_header_timeout 20s
+                max_conns_per_host 16
+            }
+        }
+    }
+    handle @status {
+        reverse_proxy 127.0.0.1:19435 {
+            transport http {
+                dial_timeout 3s
+                response_header_timeout 20s
+                max_conns_per_host 16
+            }
+        }
+    }
+    handle {
+        respond "Not found" 404
+    }
+}

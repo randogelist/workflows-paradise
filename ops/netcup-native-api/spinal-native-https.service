@@ -1,0 +1,32 @@
+[Unit]
+Description=SPINAL native smoke HTTPS frontend
+After=network-online.target spinal-native-api.service
+Wants=network-online.target
+Requires=spinal-native-api.service
+
+[Service]
+User=caddy
+Group=caddy
+StateDirectory=spinal-native-https
+Environment=XDG_DATA_HOME=/var/lib/spinal-native-https/data
+Environment=XDG_CONFIG_HOME=/var/lib/spinal-native-https/config
+ExecStart=/usr/bin/caddy run --config /etc/spinal-native-https/Caddyfile --adapter caddyfile
+Restart=on-failure
+RestartSec=5
+UMask=0077
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+LimitNOFILE=1024
+MemoryMax=256M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target
