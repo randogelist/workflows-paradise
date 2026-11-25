@@ -26,3 +26,21 @@ jobs:
           set -euo pipefail
           [[ "$(hostname -s)" == v2202607376101477840 && "$(id -un)" == spinal-runner && "$(id -u)" != 0 ]]
           python3 -I ops/netcup-construction-dummy/test_architecture.py
+      - name: Observe v6 loopback ingress without credentials (read only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I - <<'PY'
+          import http.client,json
+          c=http.client.HTTPConnection("127.0.0.1",19439,timeout=4)
+          try:
+              c.request("GET","/api/v1/status/DUMMY-PROBE-0001")
+              r=c.getresponse()
+              r.read(4096)
+              result={"status":"AUTH_GATE_OBSERVED" if r.status==401 else "UNEXPECTED_HTTP_STATUS","http_status":r.status}
+          except (OSError,http.client.HTTPException) as e:
+              result={"status":"V6_LOOPBACK_UNAVAILABLE","error_class":type(e).__name__}
+          finally:
+              c.close()
+          print(json.dumps({**result,"execution_tag":"DUMMY","authenticated":False,"compiler_admission_verified":False,"proof_evidence":False},sort_keys=True))
+          PY
