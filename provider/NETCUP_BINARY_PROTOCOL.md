@@ -81,3 +81,7 @@ Existing frozen bridges can be reused through explicit adapters. Adapters must r
 ## Downstream publication and replay
 
 Each adopting proof project installs the provider-pinned `templates/ci/spinal-publication.yml` as `.github/workflows/spinal-publication.yml` on its reviewed workflow branch. The CI job consumes a completed exact-source Netcup final pass, verifies and safely unpacks it, checks the exact source checkout, repacks only the outer transport envelope, uploads a quarantined candidate, requests the independent Netcup service to replay that actual artifact in a clean exact-compatible container, verifies the authenticated replay receipt, and publishes the unchanged inner binary with replay evidence as the final artifact. No GitHub job, Docker container launched by that job, or child process may invoke Lean/Lake. The independent Netcup service performs all Lean and kernel work. Missing adapters, runner labels, authorization, cache, receipts or replay evidence block publication/closure; no local fallback. See [CI publication protocol](CI_PUBLICATION_PROTOCOL.md).
+
+## Distributed binary instantiation
+
+See [distributed Spine protocol](DISTRIBUTED_SPINE_PROTOCOL.md) and [Leaner work-request transport](LEANER_TRANSPORT_PROTOCOL.md). A truncated binary is a dependency-complete module subset. Resolve exact locks, verify, safely unpack independent objects in parallel, import and build only new composition modules on Netcup. Share immutable caches and reject path/hash conflicts. No silent recompilation during replay.

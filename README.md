@@ -4,13 +4,31 @@
 
 It defines the architecture that downstream repositories and branches follow. It does **not** contain a mathematical proof payload and it does **not** compile Lean. Its `main` branch is the workflow source of truth; consumer branches pin an exact provider commit before using the protocol.
 
+<!-- LEANER-OCCUPATION:BEGIN -->
+## Global Leaner occupation
+
+Source: [workers/OCCUPATION.json](workers/OCCUPATION.json). Registry revision: 0.
+Registered: 0 / 8. Verified accessible compiler slots: unknown (deployment not verified).
+
+| Leaner | Reservation | Compiler availability | Project | Bridge |
+|---|---|---|---|---|
+| `Leaner_01` | UNREGISTERED | UNVERIFIED | — | — |
+| `Leaner_02` | UNREGISTERED | UNVERIFIED | — | — |
+| `Leaner_03` | UNREGISTERED | UNVERIFIED | — | — |
+| `Leaner_04` | UNREGISTERED | UNVERIFIED | — | — |
+| `Leaner_05` | UNREGISTERED | UNVERIFIED | — | — |
+| `Leaner_06` | UNREGISTERED | UNVERIFIED | — | — |
+| `Leaner_07` | UNREGISTERED | UNVERIFIED | — | — |
+| `Leaner_08` | UNREGISTERED | UNVERIFIED | — | — |
+<!-- LEANER-OCCUPATION:END -->
+
 ## Formal current state
 
 | Field | Value |
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.2.2` |
+| Provider version | `1.3.0` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |
@@ -67,6 +85,9 @@ A workflow document never upgrades mathematical evidence by itself.
 | `local target <T>` | Set the downstream branch-local target without changing its project goal. |
 | `Discussion` | Select exploratory derivation mode. |
 | `B-Tier` | Select the existing structured derivation and first-obstruction mode. |
+| `Lean register` | Reserve one verified accessible Leaner for one authorized, distinct B-Tier bridge obligation; atomically update the global occupation registry and README. |
+| `Lean status` | Read global occupation and separately report verified backend accessibility. |
+| `Lean unregister` | Safely release the matching owned reservation and record its history. |
 | `A-Tier` | Select formal Lean work only with an exclusively reserved, accessible Netcup Leaner via the GitHub relay; report `A-Tier unaccessible` if admission is blocked. |
 | `Paper Mode` / `Paper-mode` | Present subsequent or selected derivations in preprint-ready form, preserving mathematical and evidence status. |
 | `parse` | Enter ordered collection mode. Record input only; do not execute repository, proof, compiler, or publication actions. |
@@ -103,7 +124,7 @@ with an exact pin:
   "repository": "randogelist/workflows-paradise",
   "branch": "main",
   "commit": "<40-hex-provider-commit>",
-  "version": "1.2.2",
+  "version": "1.3.0",
   "sync_status": "PINNED"
 }
 ```
@@ -137,7 +158,7 @@ Default response header: `Branch: <actual branch or none>` followed by `Target: 
 
 ### Work and presentation modes
 
-Discussion and B-Tier retain the established derivation behavior; Parse and Compile retain the existing ordered buffer and resume semantics. A-Tier uses a valid exclusive Netcup Leaner reservation via the GitHub relay. If all eight slots are occupied by other sessions, report `A-Tier unaccessible`; unknown or unavailable infrastructure is a separate obstruction, not proof of full occupancy. Paper Mode is a preprint-style presentation overlay; a `Paper-mode` comment on a passage applies locally to that passage. See [Mode protocol](provider/MODE_PROTOCOL.md). The eight-slot service and occupation registry are prerequisites, not deployed by this specification.
+Discussion and B-Tier retain the established derivation behavior; Parse and Compile retain the existing ordered buffer and resume semantics. A-Tier uses a valid exclusive Netcup Leaner reservation via the GitHub relay. If all eight slots are occupied by other sessions, report `A-Tier unaccessible`; unknown or unavailable infrastructure is a separate obstruction, not proof of full occupancy. Paper Mode is a preprint-style presentation overlay; a `Paper-mode` comment on a passage applies locally to that passage. See [Mode protocol](provider/MODE_PROTOCOL.md). The global occupation register is initialized but the eight-slot Netcup backend, service leases and registration enforcement remain unverified.
 
 ### Global patch notes (live operational state)
 
@@ -164,6 +185,10 @@ ACTIVE_SCOPE := MESO
 ```
 
 Changing a local target does not change the project goal. Initializing, compiling a buffer, updating a micro-step, or synchronizing this provider does not change the project goal.
+
+### Distributed Spine and repository ingestion
+
+A governed proof project may pin N upstream Git submodules and define a top-level Spine over their exact canonical interfaces. Observers index supplied roots, endpoints, directed bridges and dependency-complete binary fragments; the scheduler assigns only distinct unresolved, authorized bridge obligations to the global pool of up to eight Leaners. MACRO is the fixed user goal, MESO is one authorized bridge per worker, MICRO is autonomously selected (up to three preparation targets while one request is pending). A compatible already-certified bridge is reused, not reproved. See [distributed Spine and ingestion protocol](provider/DISTRIBUTED_SPINE_PROTOCOL.md) and [Leaner pool protocol](provider/LEANER_POOL_PROTOCOL.md).
 
 ### Leaner micro-target preparation
 
@@ -305,7 +330,7 @@ immutable receipt and digest
 
 ### Sealed Spine
 
-A Spine is sealed only when all required bridges are frozen and the integrated composition imports those exact frozen packages and passes a final root audit.
+A Spine is sealed only when all required bridges are frozen and the integrated composition imports those exact frozen packages and passes a final root audit. After an individual bridge meets the complete unconditional closure contract and its durable binary index is recorded, signal closure and automatically release its matching Leaner reservation. A release failure is recorded separately; no slot is reassigned until safely released.
 
 ---
 
@@ -426,7 +451,7 @@ Its mutable work lane may:
 - discard failed candidate state;
 - mark a candidate `TRIGGER_READY`.
 
-A mutable work pass cannot by itself certify a bridge, endpoint, chain, seal, or witness.
+A mutable work pass cannot by itself certify a bridge, endpoint, chain, seal, or witness. Microscopic requests use explicit authorized dispatch or a reviewed request mailbox; no routine source push implicitly compiles. See [work-request and polling contract](provider/LEANER_TRANSPORT_PROTOCOL.md).
 
 The provider repository does not invoke Netcup and does not run Lean. Downstream projects implement the transport and finalizer specified here.
 

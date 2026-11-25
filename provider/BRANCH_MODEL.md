@@ -55,3 +55,11 @@ Pins exact frozen bridge packages, compiles integrated composition externally, a
 ### Admission
 
 Certifies entry into an already sealed Spine. Admission search must not mutate the sealed Spine or frozen bridge packages.
+
+## Top-level submodule projects
+
+A project may pin multiple upstream repositories as submodules and construct
+its Spine in the parent repository. Observer branches index exact roots,
+edges, bridges, binary evidence and reach; bridge assembler branches own
+one exact obligation with a global Leaner reservation. The provider remains
+main-only. See [distributed Spine protocol](DISTRIBUTED_SPINE_PROTOCOL.md).

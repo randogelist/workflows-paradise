@@ -100,3 +100,12 @@ isolated replay resources within the global CPU/RAM budget, and authenticate
 requests and receipts. Prior frozen evidence is retained under its original
 provider pin; the new replay gate applies to new promotions under this
 provider. No version change alone establishes new evidence.
+
+## Matching Leaner completion
+
+After complete FROZEN_UNCONDITIONAL evidence and durable binary indexing,
+record the existing BRIDGE-CLOSED signal and automatically initiate safe
+release of the exact owning reservation per LEANER_POOL_PROTOCOL.md.
+Do not unregister on work pass, final pass alone, quarantined upload, or
+transport success. Failed release is RELEASE_PENDING, not a free slot.
+The publication template alone does not implement this service operation.

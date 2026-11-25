@@ -105,3 +105,13 @@ All GPT workers may read the live [global patch-note register](../PATCH-NOTES.js
 ## Default response header
 
 Default response header: `Branch: <actual branch or none>` followed by `Target: <A-Tier | B-Tier | Discussion | explicit custom target>`. Report actual resolved state; do not invent branch names or imply authentication. For an unavailable requested A-Tier, state the obstruction after the header. Pure Parse acknowledgments, Notes listings and manuscript content retain their specific formats; when presenting a paper passage, the header is outside the manuscript.
+
+## Global Leaner commands
+
+`Lean register` requires an authorized recorded B-Tier bridge, checks the
+live global occupation, compatible binaries and duplicate obligations, and
+reserves a matching accessible backend lease. `Lean status` reports live
+occupation and accessibility separately without mutation. `Lean unregister`
+releases the owned matching lease after active-request reconciliation.
+Automatic safe unregister follows complete indexed unconditional closure.
+See [Leaner pool protocol](LEANER_POOL_PROTOCOL.md).

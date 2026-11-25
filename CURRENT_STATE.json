@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "1.2.2",
+    "version": "1.3.0",
     "status": "ACTIVE",
     "role": "WORKFLOW_AUTHORITY"
   },
@@ -104,6 +104,30 @@
       "background_agent_execution_implied": false,
       "protocol": "provider/LEANER_MICRO_PROTOCOL.md",
       "state_template": "templates/LEANER_MICRO_STATE.json"
+    },
+    "leaner_pool": {
+      "capacity": 8,
+      "occupation": "workers/OCCUPATION.json",
+      "history": "workers/HISTORY.json",
+      "occupation_view": "README.md",
+      "deployment": "NOT_VERIFIED",
+      "exclusive_obligation": true,
+      "lease_fencing_required": true,
+      "auto_unregister_on_indexed_unconditional_closure": true
+    },
+    "distributed_spine": {
+      "upstream_submodules": "EXACT_GITLINKS",
+      "root_edge_bridge_index": true,
+      "dependency_complete_binary_fragments": true,
+      "duplicate_active_obligations": false,
+      "top_level_integrated_seal_required": true
+    },
+    "leaner_transport": {
+      "preferred": "EXPLICIT_DISPATCH_OR_IMMUTABLE_OVERLAY",
+      "fallback": "REVIEWED_EXPLICIT_REQUEST_MAILBOX",
+      "durable_queue_authority": "NETCUP",
+      "direct_dispatch_deployment": "NOT_VERIFIED",
+      "lease_enforcement": "NOT_VERIFIED"
     }
   },
   "status_lattice": [

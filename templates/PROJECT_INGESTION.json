@@ -1,0 +1,11 @@
+{
+  "schema": "spinal-project-ingestion-v1",
+  "template_only": true,
+  "project_repository": null,
+  "project_goal": null,
+  "provider_pin": null,
+  "upstreams": [],
+  "environment_locks": [],
+  "license_obstructions": [],
+  "status": "PROPOSED"
+}

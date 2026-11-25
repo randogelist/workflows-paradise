@@ -1,0 +1,66 @@
+{
+  "schema": "leaner-occupation-v1",
+  "capacity": 8,
+  "revision": 0,
+  "backend_deployment": "NOT_VERIFIED",
+  "slots": [
+    {
+      "worker_id": "Leaner_01",
+      "state": "UNREGISTERED",
+      "backend_availability": "UNVERIFIED",
+      "generation": 0,
+      "reservation": null
+    },
+    {
+      "worker_id": "Leaner_02",
+      "state": "UNREGISTERED",
+      "backend_availability": "UNVERIFIED",
+      "generation": 0,
+      "reservation": null
+    },
+    {
+      "worker_id": "Leaner_03",
+      "state": "UNREGISTERED",
+      "backend_availability": "UNVERIFIED",
+      "generation": 0,
+      "reservation": null
+    },
+    {
+      "worker_id": "Leaner_04",
+      "state": "UNREGISTERED",
+      "backend_availability": "UNVERIFIED",
+      "generation": 0,
+      "reservation": null
+    },
+    {
+      "worker_id": "Leaner_05",
+      "state": "UNREGISTERED",
+      "backend_availability": "UNVERIFIED",
+      "generation": 0,
+      "reservation": null
+    },
+    {
+      "worker_id": "Leaner_06",
+      "state": "UNREGISTERED",
+      "backend_availability": "UNVERIFIED",
+      "generation": 0,
+      "reservation": null
+    },
+    {
+      "worker_id": "Leaner_07",
+      "state": "UNREGISTERED",
+      "backend_availability": "UNVERIFIED",
+      "generation": 0,
+      "reservation": null
+    },
+    {
+      "worker_id": "Leaner_08",
+      "state": "UNREGISTERED",
+      "backend_availability": "UNVERIFIED",
+      "generation": 0,
+      "reservation": null
+    }
+  ],
+  "active_obligations": [],
+  "last_event": null
+}

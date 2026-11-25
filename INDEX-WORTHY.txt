@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.2.2
+  version: 1.3.0
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -56,6 +56,25 @@ WORKFLOWS-PARADISE INDEX
   no available reservation: A-Tier unaccessible with actual cause
   Paper Mode: preprint-style presentation, no evidence or goal change
   protocol: provider/MODE_PROTOCOL.md
+
+[GLOBAL-LEANER-POOL]
+  occupation: workers/OCCUPATION.json + same-commit README view
+  history: workers/HISTORY.json
+  slots: Leaner_01 through Leaner_08; initial UNREGISTERED, accessibility UNVERIFIED
+  commands: Lean register, Lean status, Lean unregister
+  exclusive worker and bridge reservations; generation-fenced service lease
+  close: certified durable indexed binary -> green signal -> automatic safe unregister
+  protocol: provider/LEANER_POOL_PROTOCOL.md
+  transport: provider/LEANER_TRANSPORT_PROTOCOL.md
+  backend deployment: NOT_VERIFIED
+
+[DISTRIBUTED-SPINE]
+  protocol: provider/DISTRIBUTED_SPINE_PROTOCOL.md
+  exact upstream gitlinks; top-level canonical root/edge/bridge registry
+  dependency-complete module fragments; no byte truncation
+  MACRO joint goal; MESO exclusive bridge; MICRO autonomous preparation
+  reuse compatible certified binary; no duplicate active obligation
+  template: templates/PROJECT_INGESTION.json, templates/PROOF_GRAPH_INDEX.json, templates/SPINE_BINARY_LOCK.json
 
 [LEANER-MICRO-WORK]
   base: recorded B-Tier chain + authorized mesoscopic bridge

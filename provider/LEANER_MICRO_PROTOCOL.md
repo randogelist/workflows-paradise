@@ -64,3 +64,5 @@ Local Lean, Lake and kernel audits remain forbidden. GitHub Actions remain
 transport and publication only. All Lean execution is on the independent
 authorized Netcup service. This protocol defines agent behavior; it does
 not deploy the eight-Leaner pool, overlay transport or a new poller.
+
+See the global [Leaner pool](LEANER_POOL_PROTOCOL.md) and [work-request transport](LEANER_TRANSPORT_PROTOCOL.md) contracts for ownership, polling and automatic safe release. The preparation state is not an occupation registry.

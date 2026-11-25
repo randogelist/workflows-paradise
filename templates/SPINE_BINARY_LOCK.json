@@ -1,0 +1,15 @@
+{
+  "schema": "spinal-binary-lock-v1",
+  "template_only": true,
+  "spine_id": null,
+  "source_root_interface": null,
+  "target_root_interface": null,
+  "exact_toolchain": null,
+  "environment_lock": null,
+  "ordered_bridge_digests": [],
+  "dependency_objects": [],
+  "adapter_objects": [],
+  "required_receipts": [],
+  "integrated_seal": null,
+  "status": "OPEN_CHAIN"
+}

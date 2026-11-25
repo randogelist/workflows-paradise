@@ -1,0 +1,14 @@
+{
+  "schema": "spinal-proof-graph-index-v1",
+  "template_only": true,
+  "root_identities": [],
+  "edge_interfaces": [],
+  "unconditional_endpoints": [],
+  "directed_bridges": [],
+  "conditional_candidates": [],
+  "binary_fragments": [],
+  "adapters": [],
+  "dependency_edges": [],
+  "assignment_references": [],
+  "obstructions": []
+}

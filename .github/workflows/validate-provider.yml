@@ -87,6 +87,22 @@ jobs:
           assert ci['deployment'] == 'NOT_VERIFIED'
           assert (root / ci['template']).is_file()
 
+          occupation = json.loads((root / 'workers/OCCUPATION.json').read_text())
+          history = json.loads((root / 'workers/HISTORY.json').read_text())
+          assert occupation['capacity'] == 8
+          assert [s['worker_id'] for s in occupation['slots']] == [f'Leaner_{i:02d}' for i in range(1, 9)]
+          assert occupation['revision'] == len(history['events'])
+          states = {'UNREGISTERED', 'RESERVED_PENDING', 'REGISTERED', 'RELEASE_PENDING'}
+          assert all(s['state'] in states for s in occupation['slots'])
+          assert all((s['state'] == 'UNREGISTERED') == (s['reservation'] is None) for s in occupation['slots'])
+          assert len(set(occupation['active_obligations'])) == len(occupation['active_obligations'])
+          assert state['architecture']['leaner_micro_work']['max_preparation_targets'] == 3
+          for name in ('provider/LEANER_POOL_PROTOCOL.md', 'provider/DISTRIBUTED_SPINE_PROTOCOL.md',
+                       'provider/LEANER_TRANSPORT_PROTOCOL.md', 'templates/PROJECT_INGESTION.json',
+                       'templates/PROOF_GRAPH_INDEX.json', 'templates/SPINE_BINARY_LOCK.json'):
+              assert (root / name).is_file(), f'missing required file: {name}'
+          readme = (root / 'README.md').read_text()
+          assert '<!-- LEANER-OCCUPATION:BEGIN -->' in readme and '<!-- LEANER-OCCUPATION:END -->' in readme
           print('PROVIDER_STATIC_VALIDATION=PASS')
           print(f'PROVIDER_VERSION={version}')
           print('LEAN_EXECUTION=NONE')

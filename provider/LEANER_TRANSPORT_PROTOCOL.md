@@ -1,0 +1,55 @@
+# Leaner work-request and polling contract
+
+The normal microscopic work loop uses the authenticated work relay, not
+the final publication pipeline. GPT prepares source; GitHub Actions
+transports a scoped request; the independent persistent Netcup service
+validates the lease and compiles; the relay retrieves state and diagnostics.
+
+Preferred transport: explicit workflow_dispatch with an immutable request
+or overlay reference. An authorized base commit plus exact content-hashed
+source overlay need not create a Git commit for each micro edit.
+If direct dispatch or overlay transport is not available, use the reviewed
+explicit request-file mailbox/commit route, not implicit compilation on
+ordinary source pushes. Never claim a dispatch occurred if the connector
+cannot submit it. Finalization always pins a clean exact Git commit and
+requires a separate authenticated final receipt before CI call.
+
+Each request binds unique request ID, worker ID, reservation ID,
+fencing generation, controller, repository, branch, obligation key,
+base/source commit and tree, source/overlay digest, exact Lean toolchain,
+Lake manifest/dependency lock, target modules, and audit surface. Store
+request identity and results durably. Duplicate ID with same payload is
+idempotent; differing payload is rejected. Validate the actual source
+and dependency closure, not only request labels. No arbitrary shell
+commands, secrets in Git, or source-executed relay scripts.
+
+Netcup owns the durable queue and dependency scheduling, not a lossy
+shared GitHub concurrency group. Isolated worker workspaces attach
+shared immutable content-addressed caches. Serialize cache mutations
+or use private staging plus atomic verified publication. No routine
+lake update, dependency drift, or reinstallation for each request.
+The service enforces CPU/RAM/disk limits, cancellation, timeout and
+restart reconciliation, with request IDs and Last-Good preserved.
+Parallel artifact verification/extraction is dependency-aware and
+resource bounded; do not promise eight simultaneous heavy builds.
+
+The GitHub relay polls the exact Netcup job and retrieves bounded logs,
+result, and hashes. GPT polls the exact GitHub run/request during active
+interactions, using the up-to-three micro-target window between polls.
+A receipt or terminal state must match the submitted identity. Preserve
+request/run IDs across turns; if a result is unavailable, report
+obstruction and reconcile before retry. Do not imply continuous GPT
+background polling. Netcup may continue running its own persistent job.
+
+At bridge readiness request exact-source finalization through the
+authorized final relay. CI call consumes that authenticated final pass:
+checkout, retrieve, verify, unpack, repack outer envelope, quarantine
+upload, independent clean Netcup container replay, final publication
+and evidence index. Only matching unconditional closure triggers
+automatic unregistration. GitHub jobs never invoke Lean/Lake/kernel
+audits, directly or through child processes or containers. No local fallback.
+
+This is a target contract. Existing single-worker endpoint code and
+GitHub transport are not upgraded by publishing this file. Direct
+workflow dispatch, overlay transport, lease enforcement and final/replay
+adapters require operational verification.

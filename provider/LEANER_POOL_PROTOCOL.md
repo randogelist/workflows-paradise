@@ -1,0 +1,86 @@
+# Global Leaner pool protocol
+
+## Scope and capacity
+
+Eight exclusive logical slots, Leaner_01 through Leaner_08, serve all
+governed repositories. The independent Netcup service alone owns compiler
+execution. A Leaner is one GPT-controlled reservation on an isolated
+Netcup workspace, not a GitHub runner label and not an automatically
+spawned GPT. Up to eight simultaneous reservations are intended. The
+service must enforce a global CPU, RAM, disk and Lake process budget;
+eight reservations do not guarantee eight concurrent heavy compilations.
+
+The live register is workers/OCCUPATION.json at workflows-paradise/main.
+README.md's delimited occupation table is a generated view of that same
+revision. The initial register has eight UNREGISTERED slots and backend
+availability UNVERIFIED. It establishes neither free accessible compilers
+nor deployed workers.
+
+## Commands and exact ownership
+
+Lean register reads live patch notes, the exact occupation revision,
+the active project's pin, and an authorized B-Tier chain and MESO bridge.
+Look up compatible certified artifacts first. If one is available, reuse
+it rather than reserve duplicate proof work. Check all active obligation
+keys globally before claiming a slot. The session must have a stable,
+recoverable nonsecret controller ID. Do not invent an authenticated
+session ID. If the required ID, registry, or backend lease is unavailable,
+report an obstruction; do not claim successful registration.
+
+The registry mutation and README view must commit together, directly to
+main with a non-force compare-and-swap against the exact parent. Retry
+only after rereading and reevaluating conflicts. Do not overwrite other
+workers' reservations or unrelated provider/patch-note changes. Operational
+updates do not increment provider VERSION or change downstream pins.
+Retain an append-only event history as part of the same atomic commit.
+
+To prevent cross-system races, use a durable reservation state machine:
+UNREGISTERED -> RESERVED_PENDING -> REGISTERED -> RELEASE_PENDING ->
+UNREGISTERED. A pending reservation holds the slot and obligation key
+but authorizes no compiler work. The independent Netcup service must
+issue and verify the matching exclusive lease/fencing generation before
+REGISTERED is recorded. Confirm the service lease and registry state
+before each request; credentials remain outside Git. Every request,
+result, cancel and release is bound to the reservation ID, generation,
+controller ID, project, branch and exact obligation. Reconcile ambiguous
+outcomes idempotently. A stale generation may not write or publish.
+Expiry or a crash is not automatic permission to reuse a worker: first
+fence the old lease, terminate or account for its jobs, preserve Last-Good
+and reconcile the registry. Failure to confirm release leaves
+RELEASE_PENDING and prevents reassignment.
+
+Lean status is read-only. Report actual observed reservations and
+backend accessibility separately, plus the observed registry commit.
+All occupied by others gives A-Tier unaccessible / ALL_LEANERS_OCCUPIED.
+Unknown capacity, unavailable service, or no authenticated lease is a
+distinct obstruction. An existing valid own reservation is usable even
+when all other slots are occupied.
+
+Lean unregister may release only the caller's reservation or a separately
+authorized administrative release. Reconcile active requests first;
+never abandon a running compiler into a newly allocated workspace.
+Release the matching service lease, record history, then atomically
+clear occupation and obligation ownership. A failed release remains
+pending, not free. Repeated identical release is idempotent.
+
+## Bridge completion
+
+A worker owns exactly one authorized MESO bridge and chooses up to three
+micro preparation targets from the B-Tier derivation. Default one
+outstanding compiler request per reservation. Check notes before work.
+
+Only when the exact final receipt, published artifact, authenticated
+clean-container replay, exact type, allowed transitive axioms, canonical
+interfaces and no unresolved premise satisfy FROZEN_UNCONDITIONAL,
+record the matching binary in the project/global index. The binary must
+have a verified retained location under the publication policy.
+Emit the existing green BRIDGE-CLOSED signal and automatically initiate
+unregistration for the matching reservation only. The evidence record
+is durable and does not depend on releasing the worker. Report any
+release failure as RELEASE_PENDING; never claim it free. A failed or
+pending proof verification retains the candidate and reservation.
+All bridges frozen does not seal a Spine.
+
+The registry files establish the data contract and an initial state.
+The Netcup lease API, enforcement, parallel workers, dispatch and release
+adapter must be implemented and tested before claiming live operation.

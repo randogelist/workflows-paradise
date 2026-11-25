@@ -33,9 +33,10 @@ to local execution. If the registry, assigned compiler or transport is
 unavailable, also report A-Tier unaccessible with the actual obstruction;
 unknown capacity is not full or free. If a slot is free but no reservation
 is held, require `Lean register` before executing. Do not infer a reservation
-from a GitHub runner label. Registration, lease enforcement, and the pool
-service require implementation and live verification; this mode contract
-does not deploy them.
+from a GitHub runner label. The global occupation register and command contract are defined in
+[Leaner pool protocol](LEANER_POOL_PROTOCOL.md). The registry is initialized;
+lease enforcement and the pool service require implementation and live
+verification. UNREGISTERED is not proof of accessibility.
 
 A-Tier work uses explicit authorized Netcup requests and matching toolchain,
 dependency, source and interface pins. Work passes, final passes, published

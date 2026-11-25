@@ -49,3 +49,10 @@ For every governed project and branch:
     Select up to three micro-targets for source preparation while polling the
     exact outstanding request. Keep unresolved dependencies explicit; no
     pending result is a pass. Preserve scope and Last-Good; no local Lean.
+17. For A-Tier read live workers/OCCUPATION.json and patch notes. Lean register
+    requires an exclusive verified backend lease and distinct authorized
+    B-Tier bridge. No accessible lease means A-Tier unaccessible. Lean status
+    is read-only; Lean unregister reconciles and releases the matching lease.
+18. Index compatible existing root/edge/bridge binaries before assigning work.
+    Pin upstream gitlinks; import dependency-complete binary fragments and
+    compose the top-level Spine. Auto-release only after full indexed closure.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0 — Consolidated distributed Spine and Leaner lifecycle
+
+Adds the eight-slot global occupation register and same-commit README view, exclusive bridge reservations and lease fencing, explicit register/status/unregister commands, automatic safe release after indexed unconditional closure, pinned upstream ingestion, binary fragment indexing, top-level composition and the work-request/polling contract. Preserves the three-micro-target window, exact provider pins, Netcup-only execution and replay certification. Runtime deployment remains unverified.
+
 ## 1.2.2 — Leaner micro-target preparation window
 
 Requires a recorded B-Tier chain for Leaner work and permits a rolling window of up to three agent-selected preparation targets while an immutable compiler request is pending. Defines polling, conditional draft status and result reconciliation without changing scope, evidence rules or runtime deployment.
