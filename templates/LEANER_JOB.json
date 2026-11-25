@@ -69,7 +69,10 @@
     "default_output_tail_lines": 15,
     "status_check_run_id": null,
     "status_publisher_app_id": null,
-    "status_api_deployment": "NOT_VERIFIED"
+    "status_api_deployment": "NOT_VERIFIED",
+    "theorem_registry_catalog_sha256": null,
+    "theorem_registry_lock_sha256": null,
+    "canonical_supply_refs": []
   },
   "completion": {
     "phase": "UNASSIGNED",

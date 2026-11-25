@@ -107,3 +107,16 @@ outputs and ABI/link dependency metadata with the dependency-complete Lean
 module closure. All members are manifest-bound and hash-verified; preserve
 the existing immutable inner bundle and independent finalizer/replay contract.
 Native output is not proof evidence. See LEANER_CONTAINER_TRANSPORT_PROTOCOL.md.
+
+## Shared theorem registry (v1.7.2)
+
+See THEOREM_REGISTRY_PROTOCOL.md. All Leaners share the proposed persistent
+Netcup catalog and immutable verified object store. Reuse exact canonical
+interfaces and dependency-complete compatible modules before new work.
+Resolve scoped locks, verify actual artifacts and attach only authorized
+read-only closure; no hidden premises, byte slicing, redefinition or
+source fallback. Future read-only registry queries use the existing
+native feed family, not new endpoints. The pure metadata resolver and
+empty catalog do not constitute runtime deployment or mathematical supply.
+Final certification, global resource limits, lane fencing and prior
+provider pins remain unchanged.

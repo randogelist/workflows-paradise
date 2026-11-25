@@ -135,3 +135,10 @@ For every governed project and branch:
     No cross-lane routing or status reads, implicit failover, extra queues,
     or assumption that eight communications imply eight heavy builds.
     Tail 15; global resource limits unchanged. See LEANER_NATIVE_LANES_PROTOCOL.md.
+30. Shared Netcup theorem registry: discover compatible certified canonical
+    definitions, function spaces, theorem and bridge modules before new work.
+    Resolve exact IDs, verified environment and transitive authorized package
+    locks; mount only verified immutable closure read-only. No redefinition,
+    binary slicing, implicit adapter, hidden premise or source fallback.
+    Catalog metadata is not proof; existing final publication and evidence
+    gates remain binding. See provider/THEOREM_REGISTRY_PROTOCOL.md.

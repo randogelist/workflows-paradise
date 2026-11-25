@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "1.7.1",
+    "version": "1.7.2",
     "status": "ACTIVE",
     "role": "WORKFLOW_AUTHORITY"
   },
@@ -352,6 +352,28 @@
       "auth_scope": "DISTINCT_LANE_SMOKE_ONLY_KEYS",
       "actual_container_routing": "NOT_VERIFIED",
       "max_heavy_requests_default": 2
+    },
+    "theorem_registry": {
+      "protocol": "provider/THEOREM_REGISTRY_PROTOCOL.md",
+      "catalog_template": "templates/THEOREM_REGISTRY_CATALOG.json",
+      "lock_template": "templates/THEOREM_REGISTRY_LOCK.json",
+      "resolver": "ops/netcup-theorem-registry/candidate-v1/resolve.py",
+      "proposed_host_root": "/var/lib/spinal-theorem-registry",
+      "shared_worker_slots": 8,
+      "canonical_definitions": true,
+      "declaration_index": true,
+      "dependency_complete_binary_units": true,
+      "content_addressed": true,
+      "lookup_before_reservation_and_micro": true,
+      "requires_verified_compatibility_and_scope": true,
+      "attach_read_only": true,
+      "physical_slicing": false,
+      "query_transport": "FUTURE_TYPED_NATIVE_FEED",
+      "new_public_endpoints": 0,
+      "certified_entries_admitted_by_revision": 0,
+      "existing_final_certification_required": true,
+      "deployment": "NOT_VERIFIED",
+      "evidence_promotion": false
     }
   },
   "status_lattice": [

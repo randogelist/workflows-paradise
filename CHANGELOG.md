@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.2 — Shared Netcup theorem registry candidate
+
+Defines one indexed content-addressed supply store for eight Leaners, canonical definition and exact theorem/bridge discovery, authenticated dependency-complete binary locks and scoped read-only cache attachment. Adds empty catalog/lock fixtures and a pure conservative dependency resolver with test fixtures. Future read-only registry queries retain two native route families. No actual ingestion, registry service, backend admission, new evidence or downstream pin changes.
+
 ## 1.7.1 — Eight-lane native frontend candidate
 
 Maps eight logical incoming lanes to the existing Leaner slots. Adds distinct lane smoke credentials, v2 payload worker scope, isolated request/status namespaces, eight-card browser console and concurrent/cross-lane loopback smoke tests. Preserves v1 credential/data on disk but requires explicit v2 client adoption. Actual leases, Docker routing, public HTTPS and authenticated client remain unverified; compiler admission disabled. No registry, goal, final publication or historical proof change.

@@ -223,3 +223,16 @@ authenticated client and runtime verification. Existing GitHub-bound
 sessions remain pinned and unchanged. Native smoke-only candidate does
 not reserve or compile. No independent duplicate queue, implicit fallback
 or change to final artifact publication/replay requirements.
+
+## Shared theorem registry (v1.7.2)
+
+See THEOREM_REGISTRY_PROTOCOL.md. All Leaners share the proposed persistent
+Netcup catalog and immutable verified object store. Reuse exact canonical
+interfaces and dependency-complete compatible modules before new work.
+Resolve scoped locks, verify actual artifacts and attach only authorized
+read-only closure; no hidden premises, byte slicing, redefinition or
+source fallback. Future read-only registry queries use the existing
+native feed family, not new endpoints. The pure metadata resolver and
+empty catalog do not constitute runtime deployment or mathematical supply.
+Final certification, global resource limits, lane fencing and prior
+provider pins remain unchanged.

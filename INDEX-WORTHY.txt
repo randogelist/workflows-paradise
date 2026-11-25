@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.7.1
+  version: 1.7.2
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -274,3 +274,11 @@ WORKFLOWS-PARADISE INDEX
   exact live lease/generation/container binding required for real work
   tail 15, global two-heavy-request default, no deployment or proof claim
   protocol: provider/LEANER_NATIVE_LANES_PROTOCOL.md; fixture: templates/LEANER_NATIVE_LANE_MAP.json
+
+[SPINAL-THEOREM-REGISTRY-V1]
+  one shared content-addressed Netcup store; canonical definitions, exact theorem/bridge interfaces and certified module closure
+  lookup before reservation/micro work; exact compatibility, scope and evidence; lock dependencies and mount read-only
+  no physical binary slicing, redefinition, shadow, silent rebuild or unknown evidence promotion
+  protocol: provider/THEOREM_REGISTRY_PROTOCOL.md
+  fixtures: templates/THEOREM_REGISTRY_CATALOG.json, templates/THEOREM_REGISTRY_LOCK.json
+  pure dependency resolver candidate; empty catalog; runtime NOT_VERIFIED

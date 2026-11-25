@@ -96,6 +96,24 @@ no automatic transport change or fallback. See
 [native API protocol](provider/LEANER_NATIVE_API_PROTOCOL.md) and
 [deployment candidate](ops/netcup-native-api/README.md).
 
+## Shared Netcup theorem registry
+
+All eight Leaners reuse one persistent content-addressed supply store on
+Netcup. Index canonical definitions/function spaces, exact theorem and
+bridge types, module names, compatible verified binary closure, receipts,
+provenance and measured profiles. Definitions are not theorem proofs;
+conditional/unknown evidence is not certified supply. Query before
+reservation and microscopic development; select exact canonical IDs and
+compatibility, resolve an authenticated dependency lock and mount only
+authorized verified objects read-only. Do not redefine function spaces,
+silently equate incompatible interfaces, slice .olean bytes, shadow
+imports or rebuild pinned dependencies. Existing certification and
+publication gates remain binding. The native feed may later support
+read-only registry queries without extra public routes. See
+[theorem registry protocol](provider/THEOREM_REGISTRY_PROTOCOL.md).
+Empty catalog and pure resolver candidate prepared; no live registry,
+certified entries or host deployment asserted.
+
 ## Eight incoming native lanes
 
 One HTTPS frontend multiplexes lanes 01–08 to the existing logical
@@ -139,7 +157,7 @@ A confirmed timeout of the current matching Leaner session CI run (or a session-
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.7.1` |
+| Provider version | `1.7.2` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |
@@ -236,7 +254,7 @@ with an exact pin:
   "repository": "randogelist/workflows-paradise",
   "branch": "main",
   "commit": "<40-hex-provider-commit>",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "sync_status": "PINNED"
 }
 ```

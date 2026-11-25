@@ -113,3 +113,16 @@ with complete lineage before job closure. Prior v1.6.3 gate is refined,
 not retroactively changed. Timing metadata and 30-second source views
 are scheduling hints only. No runtime deployment or evidence promotion.
 See LEANER_CODE_PACKET_PROTOCOL.md and LEANER_PARALLEL_BUILD_PROTOCOL.md.
+
+## Shared theorem registry (v1.7.2)
+
+See THEOREM_REGISTRY_PROTOCOL.md. All Leaners share the proposed persistent
+Netcup catalog and immutable verified object store. Reuse exact canonical
+interfaces and dependency-complete compatible modules before new work.
+Resolve scoped locks, verify actual artifacts and attach only authorized
+read-only closure; no hidden premises, byte slicing, redefinition or
+source fallback. Future read-only registry queries use the existing
+native feed family, not new endpoints. The pure metadata resolver and
+empty catalog do not constitute runtime deployment or mathematical supply.
+Final certification, global resource limits, lane fencing and prior
+provider pins remain unchanged.
