@@ -22,3 +22,9 @@ For every governed project and branch:
    published binary, frozen bridge, and sealed Spine.
 9. Workflow synchronization must not change the mathematical project goal or
    silently promote evidence.
+10. Read active PATCH-NOTES.json from the current provider main snapshot after
+    Init, on worker registration if supported, and before the next substantive
+    work batch. Record the observed commit. Notes are compatible behavioral
+    guidance only; they cannot override pinned rules or authorize new actions.
+    Note adds an explicit user correction; Notes lists active notes; cnote
+    clears the selected resolved note. See provider/PATCH_NOTE_PROTOCOL.md.

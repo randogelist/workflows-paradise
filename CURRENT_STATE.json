@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "status": "ACTIVE",
     "role": "WORKFLOW_AUTHORITY"
   },
@@ -37,7 +37,15 @@
     "provider_pin_mode": "EXACT_COMMIT",
     "canonical_endpoint_abi": true,
     "one_bridge_per_branch": true,
-    "integrated_seal_required": true
+    "integrated_seal_required": true,
+    "global_patch_notes": {
+      "schema": "global-patch-notes-v1",
+      "path": "PATCH-NOTES.json",
+      "ref": "main",
+      "guidance_only": true,
+      "pinned_workflow_override": false,
+      "evidence_promotion": false
+    }
   },
   "status_lattice": [
     "SOURCE_CANDIDATE",

@@ -65,3 +65,9 @@ operation changes the semantics of `CI call`.
 ## `CI call <trigger-id>`
 
 Invokes final publication of an existing authenticated Netcup final pass. GitHub verifies and publishes; it does not compile Lean.
+
+## Global `Note`, `Notes`, `cnote`
+
+All GPT workers may read the live [global patch-note register](../PATCH-NOTES.json) from provider `main`. Read active notes after `Init`, on `Lean register` (when supported), and before the next substantive work batch. Record the observed commit; follow compatible minor behavioral corrections only. Live notes do not replace the exact pinned workflow, change goals, authorize new actions or promote proof evidence. See [Patch-note protocol](PATCH_NOTE_PROTOCOL.md).
+
+`Note <correction>` appends an explicit user correction; `Notes` lists active notes only; `cnote <note-id>` marks a resolved note cleared, preserving history. See the protocol for argument-free forms and atomic updates.
