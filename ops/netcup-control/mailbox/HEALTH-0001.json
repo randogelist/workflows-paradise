@@ -1,0 +1,6 @@
+{
+  "schema": "spinal-control-request-v1",
+  "event_id": "HEALTH-0001",
+  "operation": "health",
+  "payload": {}
+}

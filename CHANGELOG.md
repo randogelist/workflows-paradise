@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 — Central Netcup control implementation candidate
+
+Adds explicit mailbox/dispatch CI relay, independent loopback controller source, durable queue and fenced lease control, administrator-only installation and disabled-by-default configuration. Initial health event requests infrastructure evidence only. No live worker, backend, finalizer, replay or publication is asserted.
+
 ## 1.3.0 — Consolidated distributed Spine and Leaner lifecycle
 
 Adds the eight-slot global occupation register and same-commit README view, exclusive bridge reservations and lease fencing, explicit register/status/unregister commands, automatic safe release after indexed unconditional closure, pinned upstream ingestion, binary fragment indexing, top-level composition and the work-request/polling contract. Preserves the three-micro-target window, exact provider pins, Netcup-only execution and replay certification. Runtime deployment remains unverified.

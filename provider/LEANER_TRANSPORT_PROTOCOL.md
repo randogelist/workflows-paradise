@@ -53,3 +53,7 @@ This is a target contract. Existing single-worker endpoint code and
 GitHub transport are not upgraded by publishing this file. Direct
 workflow dispatch, overlay transport, lease enforcement and final/replay
 adapters require operational verification.
+
+## Central relay implementation candidate
+
+The central provider now contains a restricted [Netcup control relay](../.github/workflows/netcup-control-relay.yml) and a prepared independent Netcup control-plane implementation in [ops/netcup-control](../ops/netcup-control/README.md). Explicit immutable mailbox events are the fallback for missing direct dispatch. The service uses eight logical slots, fenced leases and a persistent SQLite work queue; its shipped configuration disables admission until a reviewed backend is provisioned. Runner registration, host installation, compiler adapters and final/replay certification are not established by the repository update.

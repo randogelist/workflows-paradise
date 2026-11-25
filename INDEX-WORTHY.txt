@@ -4,7 +4,7 @@ WORKFLOWS-PARADISE INDEX
 [PROVIDER]
   repository: randogelist/workflows-paradise
   canonical branch: main
-  version: 1.3.0
+  version: 1.3.1
   status: ACTIVE
   role: canonical workflow authority
   mathematical claims: NONE
@@ -172,3 +172,12 @@ WORKFLOWS-PARADISE INDEX
     required file presence
     absence of Lean project files and Lean source
     dummy fixture consistency
+
+[CENTRAL-CONTROL-DEPLOYMENT]
+  workflow: .github/workflows/netcup-control-relay.yml
+  host implementation: ops/netcup-control/
+  runner: spinal-relay (registration not verified)
+  port: 19434, loopback authenticated
+  admission default: DISABLED
+  queue: SQLite, 8 logical slots, default 2 execution workers
+  backend / finalizer / replay: implementation and live verification required

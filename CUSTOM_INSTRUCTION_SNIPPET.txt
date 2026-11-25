@@ -56,3 +56,6 @@ For every governed project and branch:
 18. Index compatible existing root/edge/bridge binaries before assigning work.
     Pin upstream gitlinks; import dependency-complete binary fragments and
     compose the top-level Spine. Auto-release only after full indexed closure.
+19. Central control relay: explicit mailbox event or dispatch, restricted
+    spinal-relay runner, independently installed Netcup control service.
+    Admission defaults disabled; do not claim live accessibility from code.

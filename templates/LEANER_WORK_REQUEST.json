@@ -1,0 +1,27 @@
+{
+  "schema": "spinal-work-request-v1",
+  "request_id": "WORK-EXAMPLE",
+  "lease": {
+    "worker_id": "Leaner_01",
+    "reservation_id": "RESERVATION-EXAMPLE",
+    "generation": 1,
+    "controller_id": "CONTROLLER-EXAMPLE",
+    "repository": "randogelist/PROJECT",
+    "branch": "bridge_assembler/EXAMPLE",
+    "obligation_key": "0000000000000000000000000000000000000000000000000000000000000000",
+    "b_tier_chain_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "provider_commit": "0000000000000000000000000000000000000000"
+  },
+  "source_commit": "0000000000000000000000000000000000000000",
+  "source_tree": "0000000000000000000000000000000000000000",
+  "source_inventory_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "overlay_sha256": null,
+  "overlay_ref": null,
+  "environment_lock_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "toolchain": "leanprover/lean4:v4.33.1",
+  "plan_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "target_modules": [
+    "Project.Bridge"
+  ],
+  "audit_surface_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+}

@@ -22,13 +22,17 @@ Registered: 0 / 8. Verified accessible compiler slots: unknown (deployment not v
 | `Leaner_08` | UNREGISTERED | UNVERIFIED | — | — |
 <!-- LEANER-OCCUPATION:END -->
 
+## Central Netcup CI deployment
+
+The central provider now contains a restricted [Netcup control relay](.github/workflows/netcup-control-relay.yml) and a prepared independent Netcup control-plane implementation in [ops/netcup-control](ops/netcup-control/README.md). Explicit immutable mailbox events are the fallback for missing direct dispatch. The service uses eight logical slots, fenced leases and a persistent SQLite work queue; its shipped configuration disables admission until a reviewed backend is provisioned. Runner registration, host installation, compiler adapters and final/replay certification are not established by the repository update.
+
 ## Formal current state
 
 | Field | Value |
 |---|---|
 | Provider repository | `randogelist/workflows-paradise` |
 | Canonical provider branch | `main` |
-| Provider version | `1.3.0` |
+| Provider version | `1.3.1` |
 | Provider status | `ACTIVE` |
 | Repository role | `WORKFLOW_AUTHORITY` |
 | Mathematical project | `NONE` |
@@ -124,7 +128,7 @@ with an exact pin:
   "repository": "randogelist/workflows-paradise",
   "branch": "main",
   "commit": "<40-hex-provider-commit>",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "sync_status": "PINNED"
 }
 ```
@@ -453,7 +457,7 @@ Its mutable work lane may:
 
 A mutable work pass cannot by itself certify a bridge, endpoint, chain, seal, or witness. Microscopic requests use explicit authorized dispatch or a reviewed request mailbox; no routine source push implicitly compiles. See [work-request and polling contract](provider/LEANER_TRANSPORT_PROTOCOL.md).
 
-The provider repository does not invoke Netcup and does not run Lean. Downstream projects implement the transport and finalizer specified here.
+The provider repository may relay explicit authenticated infrastructure and work requests to the independently administered Netcup service. It never runs Lean. Downstream projects inherit the transport and finalizer contracts.
 
 ---
 

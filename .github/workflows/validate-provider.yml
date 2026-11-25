@@ -103,6 +103,15 @@ jobs:
               assert (root / name).is_file(), f'missing required file: {name}'
           readme = (root / 'README.md').read_text()
           assert '<!-- LEANER-OCCUPATION:BEGIN -->' in readme and '<!-- LEANER-OCCUPATION:END -->' in readme
+          import ast
+          for name in ('ops/netcup-control/gateway.py', 'ops/netcup-control/relay-client.py'):
+              ast.parse((root / name).read_text(encoding='utf-8'), filename=name)
+          control = state['architecture']['central_netcup_control']
+          assert control['logical_slots'] == 8 and control['default_admission_enabled'] is False
+          assert control['host_deployment'] == 'NOT_VERIFIED'
+          assert (root / control['workflow']).is_file()
+          config = json.loads((root / 'ops/netcup-control/control.example.json').read_text())
+          assert config['admission_enabled'] is False and not config['allowed_repositories']
           print('PROVIDER_STATIC_VALIDATION=PASS')
           print(f'PROVIDER_VERSION={version}')
           print('LEAN_EXECUTION=NONE')

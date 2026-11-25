@@ -1,0 +1,27 @@
+[Unit]
+Description=SPINAL Netcup control plane (independent, no compiler in CI)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=spinal-control
+Group=spinal-control
+StateDirectory=spinal-netcup-control
+WorkingDirectory=/var/lib/spinal-netcup-control
+LoadCredential=relay_token:/etc/spinal-netcup/relay.token
+LoadCredential=github_token:/etc/spinal-netcup/github-read.token
+ExecStart=/usr/bin/python3 -I /opt/spinal/netcup-control/gateway.py --config /etc/spinal-netcup/control.json --state /var/lib/spinal-netcup-control --credentials %d
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

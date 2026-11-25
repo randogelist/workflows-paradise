@@ -84,3 +84,7 @@ All bridges frozen does not seal a Spine.
 The registry files establish the data contract and an initial state.
 The Netcup lease API, enforcement, parallel workers, dispatch and release
 adapter must be implemented and tested before claiming live operation.
+
+## Prepared control-plane implementation
+
+The lease and request templates and independent Netcup control-plane candidate are in ../ops/netcup-control/. The initial disabled configuration preserves the existing UNVERIFIED occupation state. Actual backend lease issuance remains a prerequisite.

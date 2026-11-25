@@ -3,7 +3,7 @@
 Every adopting proof project installs the exact provider-pinned template
 `templates/ci/spinal-publication.yml` at
 `.github/workflows/spinal-publication.yml` on its reviewed default workflow
-branch. The provider repository itself remains documentation-only.
+branch. The provider contains no mathematical proof payload; reviewed transport and host infrastructure source is allowed.
 This template is a deployment contract, not a claim that the required
 transport adapter, runner, finalizer, or replay service is already installed.
 
@@ -109,3 +109,5 @@ release of the exact owning reservation per LEANER_POOL_PROTOCOL.md.
 Do not unregister on work pass, final pass alone, quarantined upload, or
 transport success. Failed release is RELEASE_PENDING, not a free slot.
 The publication template alone does not implement this service operation.
+
+The central work-control relay is separate from this publication workflow. It does not implement the finalizer, replay checker, or ci-relay publication adapter. No central control response may be substituted for those receipts.

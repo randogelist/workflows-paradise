@@ -1,0 +1,88 @@
+name: "[NETCUP][CONTROL-RELAY][NO-LEAN]"
+on:
+  workflow_dispatch:
+    inputs:
+      event_id:
+        description: "Existing immutable mailbox event ID"
+        required: true
+        type: string
+  push:
+    branches: [main]
+    paths: ["ops/netcup-control/mailbox/*.json"]
+permissions:
+  contents: read
+jobs:
+  relay:
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, x64, spinal-relay]
+    timeout-minutes: 10
+    steps:
+      - name: Checkout reviewed provider revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          clean: true
+      - name: Static inspection of provider relay source
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I - <<'PY'
+          import ast
+          import json
+          from pathlib import Path
+          for name in ("gateway.py", "relay-client.py"):
+              p = Path("ops/netcup-control") / name
+              ast.parse(p.read_text(encoding="utf-8"), filename=str(p))
+          config = json.loads(Path("ops/netcup-control/control.example.json").read_text())
+          assert config["admission_enabled"] is False
+          assert not config["allowed_repositories"]
+          print("CONTROL_SOURCE_STATIC_VALIDATION=PASS; LEAN_EXECUTION=NONE")
+          PY
+      - name: Resolve exact explicit mailbox request
+        id: request
+        shell: bash
+        env:
+          EVENT_KIND: ${{ github.event_name }}
+          EVENT_ID: ${{ inputs.event_id }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == refs/heads/main ]] || exit 1
+          if [[ "$EVENT_KIND" == workflow_dispatch ]]; then
+            [[ "$EVENT_ID" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{2,127}$ ]] || exit 1
+            request="ops/netcup-control/mailbox/$EVENT_ID.json"
+          else
+            [[ "$BEFORE" =~ ^[0-9a-f]{40}$ ]] || exit 1
+            mapfile -t changed < <(git diff --name-status "$BEFORE" "$GITHUB_SHA" -- ops/netcup-control/mailbox/)
+            [[ ${#changed[@]} == 1 ]] || { echo "REQUIRE_ONE_NEW_MAILBOX_EVENT"; exit 1; }
+            IFS=$'\t' read -r status request <<< "${changed[0]}"
+            [[ "$status" == A ]] || { echo "MAILBOX_EVENTS_IMMUTABLE"; exit 1; }
+          fi
+          [[ "$request" =~ ^ops/netcup-control/mailbox/[A-Za-z0-9][A-Za-z0-9._-]{2,127}\.json$ ]] || exit 1
+          [[ -f "$request" && ! -L "$request" ]] || exit 1
+          printf 'path=%s\n' "$request" >> "$GITHUB_OUTPUT"
+      - name: Relay one explicit operation without waiting for Lean
+        shell: bash
+        env:
+          REQUEST: ${{ steps.request.outputs.path }}
+        run: |
+          set -euo pipefail
+          [[ "$(hostname -s)" == v2202607376101477840 ]] || { echo "WRONG_HOST"; exit 1; }
+          [[ -x /opt/spinal/bin/control-relay && ! -L /opt/spinal/bin/control-relay ]] || { echo "ADMIN_RELAY_NOT_INSTALLED"; exit 1; }
+          [[ "$(stat -c %u /opt/spinal/bin/control-relay)" == 0 ]] || exit 1
+          mode="$(stat -c %a /opt/spinal/bin/control-relay)"
+          (( (8#$mode & 0022) == 0 )) || exit 1
+          umask 077
+          out="$RUNNER_TEMP/spinal-relay-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir "$out"
+          /opt/spinal/bin/control-relay --request "$REQUEST" --output "$out"
+      - name: Preserve infrastructure result
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: spinal-control-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/spinal-relay-${{ github.run_id }}-${{ github.run_attempt }}/result.json
+          if-no-files-found: warn
+          retention-days: 7

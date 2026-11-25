@@ -1,0 +1,9 @@
+{
+  "schema": "spinal-netcup-control-config-v1",
+  "admission_enabled": false,
+  "allowed_repositories": [],
+  "backend_adapter": null,
+  "backend_adapter_sha256": null,
+  "max_parallel_work": 2,
+  "work_timeout_seconds": 7200
+}
