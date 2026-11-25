@@ -1,0 +1,30 @@
+{
+  "schema": "spinal-container-image-lock-v1",
+  "candidate_only": true,
+  "profile": "SPINAL_CONTAINER_V1",
+  "toolchain_candidates": [
+    "leanprover/lean4:v4.33.0",
+    "leanprover/lean4:v4.33.1"
+  ],
+  "selected_toolchain": null,
+  "base_image_reference": null,
+  "base_image_manifest_digest": null,
+  "base_image_config_id": null,
+  "final_image_config_id": null,
+  "platform": "linux/amd64",
+  "native_abi": null,
+  "os_package_lock_sha256": null,
+  "toolchain_inventory_sha256": null,
+  "dependency_inventory_sha256": null,
+  "environment_lock_sha256": null,
+  "wrapper_sha256": "fb78f6e5d58fe758d1e0989f437b40b8e7b559750f00db6d53e88728ab567753",
+  "reference_existing_image_recipe": {
+    "repository": "randogelist/Methboke",
+    "commit": "fb78468d9a9e3b6586b06b3461d485a4127a37e3",
+    "path": "Material/ci/Dockerfile",
+    "toolchain": "leanprover/lean4:v4.33.0",
+    "status": "SOURCE_ONLY_NOT_HOST_IMAGE_VERIFIED"
+  },
+  "deployment": "NOT_VERIFIED",
+  "admission_enabled": false
+}
