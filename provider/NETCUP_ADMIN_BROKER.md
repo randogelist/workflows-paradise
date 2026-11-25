@@ -65,3 +65,7 @@ The operator may explicitly invoke stage-provider.ps1 -Revision REV
 the fixed broker bootstrap after verified fresh staging; not a general
 remote shell grant. Template unit paths with @ are valid. Runtime
 receipt must still be observed before administrative calls.
+
+A separately operator-installed Docker extension is described in
+[NETCUP_DOCKER_ADAPTER.md](NETCUP_DOCKER_ADAPTER.md). The original
+broker and its approved API activation remain intact.

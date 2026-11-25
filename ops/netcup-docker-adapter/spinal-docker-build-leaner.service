@@ -1,0 +1,30 @@
+[Unit]
+Description=SPINAL approved Netcup Leaner image construction
+After=docker.service
+Requires=docker.service
+ConditionPathIsSocket=/run/docker.sock
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=root
+Group=root
+Environment=DOCKER_HOST=unix:///run/docker.sock
+Environment=DOCKER_CONFIG=/var/lib/spinal/docker-adapter/docker-config
+Environment=HOME=/var/lib/spinal/docker-adapter
+ExecStart=/usr/bin/bash /opt/spinal/docker-adapter/releases/@REVISION@/ops/netcup-manual/build-leaner.sh @REVISION@
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/spinal/manual-bootstrap /var/lib/spinal/docker-adapter
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+TimeoutStartSec=1800
+MemoryMax=2G
+TasksMax=128

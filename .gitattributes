@@ -8,3 +8,5 @@ templates/LEANER_DEFAULT_433_LIBRARY_PROFILE.json text eol=lf
 schemas/NETCUP_LIBRARY_FINAL_PASS_RECEIPT.schema.json text eol=lf
 schemas/SPINAL_LIBRARY_PACKAGE_MANIFEST.schema.json text eol=lf
 schemas/LEANER_BRANCH_UNCONDITIONAL_FLAG.schema.json text eol=lf
+
+ops/netcup-docker-adapter/** text=auto eol=lf

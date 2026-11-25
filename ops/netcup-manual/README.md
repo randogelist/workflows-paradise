@@ -56,3 +56,6 @@ only after matching actual remote member count, exact byte readback,
 expected fresh stage path and SSH success. No capture of Write-Host
 or use of PowerShell's automatic `$Matches` variable is required.
 No stage success or root installation is inferred from a command prompt.
+
+For the Docker adapter, explicitly use the -InstallDockerAdapter switch.
+Do not rerun the existing admin-broker or native-API installers.

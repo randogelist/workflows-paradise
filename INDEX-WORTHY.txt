@@ -377,3 +377,8 @@ WORKFLOWS-PARADISE INDEX
 
 [ADMIN-BROKER-BOOTSTRAP-FIX]
   accept literal @ in systemd template paths; explicit operator install switch after exact stage verification
+
+[NETCUP_DOCKER_ADAPTER]
+  fixed local Engine control API; approved independent host image build; inert archive smoke SQLite index
+  protocol: provider/NETCUP_DOCKER_ADAPTER.md; workflow: .github/workflows/netcup-docker-adapter.yml
+  no production lease or certified supply admission; runtime NOT_VERIFIED

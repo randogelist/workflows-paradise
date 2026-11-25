@@ -7,7 +7,8 @@ export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 [[ $# == 1 && "$1" =~ ^[0-9a-f]{40}$ ]] || { echo EXACT_REVISION_REQUIRED; exit 1; }
 rev="$1"
 base="$(cd "$(dirname "$0")" && pwd)"
-[[ "$base" == /root/spinal-manual/spinal-"$rev"-*/ops/netcup-manual ]] || { echo REVIEWED_STAGE_REQUIRED; exit 1; }
+[[ "$base" == /root/spinal-manual/spinal-"$rev"-*/ops/netcup-manual || "$base" == "/opt/spinal/docker-adapter/releases/$rev/ops/netcup-manual" ]] || { echo REVIEWED_STAGE_REQUIRED; exit 1; }
+[[ ! -e /run/spinal/native-manager-v5.sock && ! -L /run/spinal/native-manager-v5.sock ]] || { echo ACTIVE_MANAGER_REVIEW_REQUIRED; exit 1; }
 [[ "$(uname -m)" == x86_64 ]] || { echo PLATFORM_MISMATCH; exit 1; }
 for x in docker curl tar zstd python3 sha256sum flock; do command -v "$x" >/dev/null || { echo "MISSING_TOOL=$x"; exit 1; }; done
 docker info >/dev/null

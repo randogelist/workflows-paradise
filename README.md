@@ -68,6 +68,17 @@ normalize an already hash-verified stage in place or reuse a failed
 stage. No server installation is implied by staging.
 
 
+
+## Netcup Docker adapter
+
+The [local Docker control API](provider/NETCUP_DOCKER_ADAPTER.md) extends the administrator
+transport with eight fixed operations and a private transport-smoke
+SQLite/archive store. Initial image build is an independent approved
+Netcup systemd job, not CI compilation. No public Docker socket,
+unrestricted root commands, proof admission or production leases.
+Operator installation and actual Engine/image/round-trip verification
+are required.
+
 ## Local administrator broker
 
 A root-owned [NETCUP_ADMIN_BROKER](provider/NETCUP_ADMIN_BROKER.md) accepts only authenticated

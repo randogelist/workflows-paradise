@@ -2,9 +2,11 @@
 param(
     [Parameter(Mandatory=$true)][ValidatePattern('^[0-9a-f]{40}$')][string]$Revision,
     [string]$Server = 'v2202607376101477840.nicesrv.de',
-    [switch]$InstallAdminBroker
+    [switch]$InstallAdminBroker,
+    [switch]$InstallDockerAdapter
 )
 $ErrorActionPreference = 'Stop'
+if ($InstallAdminBroker -and $InstallDockerAdapter) { throw 'SELECT_ONE_INSTALL_MODE' }
 if ($Server -ne 'v2202607376101477840.nicesrv.de') { throw 'WRONG_SERVER' }
 foreach ($cmd in 'git','ssh','scp') {
     Get-Command $cmd -ErrorAction Stop | Out-Null
@@ -17,7 +19,7 @@ if ($LASTEXITCODE -ne 0) { throw 'FETCH_FAILED' }
 & git -C $repo merge-base --is-ancestor $Revision refs/remotes/origin/main
 if ($LASTEXITCODE -ne 0) { throw 'REVISION_NOT_ON_MAIN' }
 
-$paths = @('ops/netcup-manual','ops/netcup-admin-broker','ops/netcup-native-api/candidate-v5',
+$paths = @('ops/netcup-manual','ops/netcup-admin-broker','ops/netcup-docker-adapter','ops/netcup-native-api/candidate-v5',
            'templates/LEANER_DEFAULT_433_LIBRARY_PROFILE.json',
            'schemas/NETCUP_LIBRARY_FINAL_PASS_RECEIPT.schema.json',
            'schemas/SPINAL_LIBRARY_PACKAGE_MANIFEST.schema.json',
@@ -178,10 +180,17 @@ try {
         $installExit = $LASTEXITCODE
         if ($installExit -ne 0) { throw "ADMIN_BROKER_INSTALL_FAILED_EXIT_$installExit" }
         Write-Host 'ADMIN_BROKER_INSTALL_COMMAND_COMPLETED'
+    } elseif ($InstallDockerAdapter) {
+        $installCommand = "cd '$remoteDir' && bash -n ops/netcup-docker-adapter/install.sh && bash ops/netcup-docker-adapter/install.sh '$Revision'"
+        Write-Host "INSTALLING_APPROVED_DOCKER_ADAPTER=$Revision"
+        & ssh -t -o StrictHostKeyChecking=yes $hostUser $installCommand
+        $installExit = $LASTEXITCODE
+        if ($installExit -ne 0) { throw "DOCKER_ADAPTER_INSTALL_FAILED_EXIT_$installExit" }
+        Write-Host 'DOCKER_ADAPTER_INSTALL_COMMAND_COMPLETED'
     } else {
         Write-Host "On Netcup, review the files and execute:"
     }
-    if (-not $InstallAdminBroker) {
+    if (-not $InstallAdminBroker -and -not $InstallDockerAdapter) {
         Write-Host "cd '$remoteDir'"
         Write-Host "bash -n ops/netcup-manual/install-api-loopback.sh && bash -n ops/netcup-manual/build-leaner.sh && bash -n ops/netcup-manual/archive-binary.sh"
         Write-Host "bash ops/netcup-manual/install-api-loopback.sh '$Revision'"

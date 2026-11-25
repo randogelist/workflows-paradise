@@ -707,7 +707,47 @@
         "requires_exact_remote_stage_receipt": true,
         "operator_root_authorized": true,
         "deployment": "NOT_VERIFIED"
+      },
+      "observed_activation": {
+        "revision": "4f094cd8f91d2c368ca22d69e093d30efa7f0f59",
+        "run_id": 45593250622,
+        "approval_sha256": "88348dbef45df92d489b2fdcd496e75243379b73c4cc60e4831be62056a00844",
+        "status": "API_RELEASE_ACTIVATED_LOOPBACK",
+        "auth_probe": [
+          401,
+          503
+        ],
+        "proof_evidence": false
       }
+    },
+    "netcup_docker_adapter": {
+      "protocol": "provider/NETCUP_DOCKER_ADAPTER.md",
+      "source": "ops/netcup-docker-adapter/adapter.py",
+      "installer": "ops/netcup-docker-adapter/install.sh",
+      "workflow": ".github/workflows/netcup-docker-adapter.yml",
+      "transport": "ROOT_OWNED_LOCAL_UNIX_API_WITH_RUNNER_PEER_UID",
+      "socket": "/run/spinal-docker-adapter/control.sock",
+      "engine_socket": "/run/docker.sock",
+      "operations": [
+        "DOCKER_STATUS",
+        "IMAGE_BUILD",
+        "IMAGE_INSPECT",
+        "CONTAINER_CREATE",
+        "CONTAINER_STOP",
+        "ARCHIVE_SMOKE",
+        "ARCHIVE_LIST",
+        "ARCHIVE_GET"
+      ],
+      "build_unit": "spinal-docker-build-leaner.service",
+      "archive_index": "/var/lib/spinal/docker-adapter/archives.sqlite3",
+      "archive_classification": "TRANSPORT_SMOKE_ONLY",
+      "proof_supply_integration": false,
+      "production_leases": false,
+      "compiler_admission": false,
+      "public_docker_listener": false,
+      "runner_direct_docker_access": false,
+      "deployment": "NOT_VERIFIED",
+      "proof_evidence": false
     }
   },
   "status_lattice": [
