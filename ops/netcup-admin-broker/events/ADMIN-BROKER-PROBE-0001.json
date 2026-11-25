@@ -1,0 +1,5 @@
+{
+  "schema": "spinal-admin-request-v1",
+  "request_id": "ADMIN-BROKER-PROBE-0001",
+  "operation": "STATUS"
+}
