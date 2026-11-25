@@ -1,0 +1,29 @@
+name: "[CONSTRUCTION-SNAP][STATIC-ONLY]"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ops/netcup-construction-snap/**"
+      - "ops/netcup-native-api/candidate-v6/**"
+      - "schemas/*CONSTRUCTION*.schema.json"
+      - ".github/workflows/construction-snap-static.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  static:
+    if: github.repository == 'randogelist/workflows-paradise' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, x64, spinal-relay]
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          clean: true
+      - name: Inspect syntax and schema shape only
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(hostname -s)" == v2202607376101477840 && "$(id -un)" == spinal-runner && "$(id -u)" != 0 ]]
+          python3 -I ops/netcup-construction-snap/static_validate.py .

@@ -5,3 +5,5 @@ Candidate responding to NOTE-0001; see [protocol](../../../provider/LEANER_CONST
 NOTE-0002: endpoint extraction uses ROOT assembly; theorem construction uses BRIDGE assembly followed by a separately authorized final ROOT assembly. No third mode, new route or automatic transition. Extracted source/interface alone is not ROOT-CLOSED.
 
 NOTE-0003: mode-aware IDENTITY_SNAP, data.snap on CLOSING and terminal status, closure.docker_archive on terminal status. The independent manager drives automatic source and inert Docker archive publication with verified readback. See ../../../ops/netcup-construction-snap/README.md. No live dispatcher or deployment claimed.
+
+Delivery integration is implemented in ../../../ops/netcup-construction-snap/. CLOSING/terminal snaps recompute the closure digest; terminal branch flag cross-checks archive ID, saved bytes digest and publication readback. The approved backend, signer, actual registry admission, deployment and runtime verification remain required. The existing v5 API is untouched.

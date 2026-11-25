@@ -3,7 +3,7 @@
   "info": {
     "title": "SPINAL native v6 — construction-mode API candidate",
     "version": "6.0.0",
-    "description": "Five routes; immutable BRIDGE or ROOT assignment; Lean 4.33.0 Mathlib-free profile. Candidate only; manager and deployment NOT_VERIFIED. Exact audited snap auto-finalization and Docker archive publication required; transport contract only."
+    "description": "Five routes; immutable BRIDGE or ROOT assignment; Lean 4.33.0 Mathlib-free profile. Durable snap journal, automatic source and Docker delivery implemented; production audit/lease backend integration and host deployment NOT_VERIFIED."
   },
   "security": [
     {
@@ -756,7 +756,7 @@
               "object",
               "null"
             ],
-            "description": "For IDENTITY_SUPPLIED, manager returns canonical ID/version, declaration kind/name, bounded human-readable Lean type and exact type digest, import modules, package/catalog/foundation and receipt digests, mathlib_free=true, compiler_launched=false, previous/active library lock, source inventory and active workspace epoch. Reset receipts include restored library lock. RESET_COMPLETE includes active_workspace.construction_mode. Terminal closure includes mode-bound branch_flag; client verifies matching actual evidence. CLOSING and terminal states carry the original request-bound BRIDGE_SNAP or ROOT_SNAP; terminal closure also carries verified Docker archive publication metadata."
+            "description": "For IDENTITY_SUPPLIED, manager returns canonical ID/version, declaration kind/name, bounded human-readable Lean type and exact type digest, import modules, package/catalog/foundation and receipt digests, mathlib_free=true, compiler_launched=false, previous/active library lock, source inventory and active workspace epoch. Reset receipts include restored library lock. RESET_COMPLETE includes active_workspace.construction_mode. Terminal closure includes mode-bound branch_flag; client verifies matching actual evidence. CLOSING and terminal states carry the original request-bound BRIDGE_SNAP or ROOT_SNAP; terminal closure also carries verified Docker archive publication metadata. The terminal branch flag binds closure_id, Docker archive and exact archive publication readback. Retained CLOSING can expose a bounded obstruction code; it never implies closure."
           },
           "observed_at_utc": {
             "type": "string",
@@ -1448,6 +1448,22 @@
               "BRIDGE",
               "ROOT"
             ]
+          },
+          "closure_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "archive_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "docker_save_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "docker_publication_readback_receipt_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
           }
         },
         "required": [
@@ -1464,7 +1480,11 @@
           "unconditional_flag",
           "evidence_status",
           "remote_readback_verified",
-          "construction_mode"
+          "construction_mode",
+          "closure_id",
+          "archive_id",
+          "docker_save_sha256",
+          "docker_publication_readback_receipt_sha256"
         ]
       },
       "ActiveWorkspace": {

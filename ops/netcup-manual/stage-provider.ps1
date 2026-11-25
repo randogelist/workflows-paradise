@@ -4,10 +4,11 @@ param(
     [string]$Server = 'v2202607376101477840.nicesrv.de',
     [switch]$InstallAdminBroker,
     [switch]$InstallDockerAdapter,
-    [switch]$BuildMathlibProfile
+    [switch]$BuildMathlibProfile,
+    [switch]$InstallConstructionSnap
 )
 $ErrorActionPreference = 'Stop'
-$modeCount = [int][bool]$InstallAdminBroker + [int][bool]$InstallDockerAdapter + [int][bool]$BuildMathlibProfile
+$modeCount = [int][bool]$InstallAdminBroker + [int][bool]$InstallDockerAdapter + [int][bool]$BuildMathlibProfile + [int][bool]$InstallConstructionSnap
 if ($modeCount -gt 1) { throw 'SELECT_ONE_INSTALL_MODE' }
 if ($Server -ne 'v2202607376101477840.nicesrv.de') { throw 'WRONG_SERVER' }
 foreach ($cmd in 'git','ssh','scp') {
@@ -26,6 +27,17 @@ $paths = @('ops/netcup-manual','ops/netcup-admin-broker','ops/netcup-docker-adap
            'schemas/NETCUP_LIBRARY_FINAL_PASS_RECEIPT.schema.json',
            'schemas/SPINAL_LIBRARY_PACKAGE_MANIFEST.schema.json',
            'schemas/LEANER_BRANCH_UNCONDITIONAL_FLAG.schema.json')
+if ($InstallConstructionSnap) {
+    $paths += @('ops/netcup-construction-snap','ops/netcup-native-api/candidate-v6',
+                'schemas/LEANER_CONSTRUCTION_ASSIGNMENT.schema.json',
+                'schemas/LEANER_CONSTRUCTION_UNCONDITIONAL_FLAG.schema.json',
+                'schemas/NETCUP_CONSTRUCTION_WORK_AUDIT.schema.json',
+                'schemas/NETCUP_CONSTRUCTION_PREPARED.schema.json',
+                'schemas/NETCUP_CONSTRUCTION_FINAL_PASS_RECEIPT.schema.json',
+                'schemas/NETCUP_CONSTRUCTION_REGISTRY_ADMISSION.schema.json',
+                'schemas/NETCUP_CONSTRUCTION_RELEASE.schema.json',
+                'schemas/SPINAL_CONSTRUCTION_PACKAGE_MANIFEST.schema.json')
+}
 $rows = @(& git -C $repo ls-tree --full-tree -r $Revision -- $paths)
 if ($LASTEXITCODE -ne 0 -or $rows.Count -eq 0) { throw 'TREE_UNAVAILABLE' }
 foreach ($row in $rows) {
@@ -189,6 +201,12 @@ try {
         $installExit = $LASTEXITCODE
         if ($installExit -ne 0) { throw "DOCKER_ADAPTER_INSTALL_FAILED_EXIT_$installExit" }
         Write-Host 'DOCKER_ADAPTER_INSTALL_COMMAND_COMPLETED'
+    } elseif ($InstallConstructionSnap) {
+        $installCommand = "cd '$remoteDir' && bash -n ops/netcup-construction-snap/install-stage.sh && bash ops/netcup-construction-snap/install-stage.sh '$Revision'"
+        Write-Host "STAGING_APPROVED_CONSTRUCTION_RELEASE=$Revision"
+        & ssh -t -o StrictHostKeyChecking=yes $hostUser $installCommand
+        if ($LASTEXITCODE -ne 0) { throw 'CONSTRUCTION_RELEASE_STAGE_FAILED' }
+        Write-Host 'CONSTRUCTION_RELEASE_STAGE_COMMAND_COMPLETED'
     } elseif ($BuildMathlibProfile) {
         $installCommand = "cd '$remoteDir' && bash -n ops/netcup-mathlib-perf/install.sh && bash ops/netcup-mathlib-perf/install.sh '$Revision'"
         Write-Host "STARTING_APPROVED_MATHLIB_PROFILE_BUILD=$Revision"
@@ -199,7 +217,7 @@ try {
     } else {
         Write-Host "On Netcup, review the files and execute:"
     }
-    if (-not $InstallAdminBroker -and -not $InstallDockerAdapter -and -not $BuildMathlibProfile) {
+    if (-not $InstallAdminBroker -and -not $InstallDockerAdapter -and -not $BuildMathlibProfile -and -not $InstallConstructionSnap) {
         Write-Host "cd '$remoteDir'"
         Write-Host "bash -n ops/netcup-manual/install-api-loopback.sh && bash -n ops/netcup-manual/build-leaner.sh && bash -n ops/netcup-manual/archive-binary.sh"
         Write-Host "bash ops/netcup-manual/install-api-loopback.sh '$Revision'"

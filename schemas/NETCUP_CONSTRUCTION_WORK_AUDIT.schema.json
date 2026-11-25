@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Authenticated construction work audit",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "spinal-construction-work-audit-v1"
+    },
+    "construction_mode": {
+      "enum": [
+        "BRIDGE",
+        "ROOT"
+      ]
+    },
+    "contract_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "lease_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "workspace_epoch": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "trigger_request_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,95}$"
+    },
+    "trigger_request_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "worker_id": {
+      "enum": [
+        "Leaner_01",
+        "Leaner_02",
+        "Leaner_03",
+        "Leaner_04",
+        "Leaner_05",
+        "Leaner_06",
+        "Leaner_07",
+        "Leaner_08"
+      ]
+    },
+    "principal_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider_commit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "assignment_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "library_lock_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "environment_lock_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "foundation_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "candidate_inventory_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "clean_compile": {
+      "const": true
+    },
+    "result": {
+      "enum": [
+        "MATCH",
+        "NONMATCH"
+      ]
+    },
+    "exact_type_match": {
+      "type": "boolean"
+    },
+    "kernel_checked": {
+      "const": true
+    },
+    "transitive_axioms_accepted": {
+      "const": true
+    },
+    "imports_verified": {
+      "const": true
+    },
+    "no_unresolved_premises": {
+      "const": true
+    },
+    "serialized_proof_verified": {
+      "const": true
+    },
+    "exact_type_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "axiom_policy_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "designated_declaration": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    }
+  },
+  "required": [
+    "schema",
+    "construction_mode",
+    "contract_sha256",
+    "lease_sha256",
+    "generation",
+    "workspace_epoch",
+    "trigger_request_id",
+    "trigger_request_sha256",
+    "worker_id",
+    "principal_id",
+    "provider_commit",
+    "assignment_sha256",
+    "library_lock_sha256",
+    "environment_lock_sha256",
+    "foundation_sha256",
+    "candidate_inventory_sha256",
+    "clean_compile",
+    "result",
+    "exact_type_match"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "const": "MATCH"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "exact_type_match": {
+            "const": true
+          }
+        },
+        "required": [
+          "kernel_checked",
+          "transitive_axioms_accepted",
+          "imports_verified",
+          "no_unresolved_premises",
+          "serialized_proof_verified",
+          "exact_type_sha256",
+          "axiom_policy_sha256",
+          "designated_declaration"
+        ]
+      },
+      "else": {
+        "properties": {
+          "exact_type_match": {
+            "const": false
+          }
+        }
+      }
+    }
+  ]
+}

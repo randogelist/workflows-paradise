@@ -1115,3 +1115,7 @@ NOTE-0002: endpoint extraction is root assembly; theorem construction is bridge 
 ## Automatic identity snap and Docker delivery (candidate)
 
 NOTE-0003: BRIDGE_SNAP | ROOT_SNAP; clean exact audited work match automatically starts Netcup-only finalization and inert Docker archive publication with verified byte readback, then registry/flag/terminal closure. [Implementation candidate](ops/netcup-construction-snap/README.md). No new route or deployment; old pins unchanged.
+
+## Construction snap delivery implementation
+
+[Netcup delivery implementation](ops/netcup-construction-snap/README.md): embedded durable journal, signed audit binding, expected-head source exporter, exact package checks, recoverable Docker wrapping, release-asset publication/readback, branch flag and mode-aware status. Operator-only exact release staging is supported. Production compiler/lease backend, trusted signer/registry integration, activation and runtime evidence remain outstanding. Existing exact pins and admission state unchanged.

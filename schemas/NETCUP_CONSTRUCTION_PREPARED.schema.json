@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Authenticated prepared audited package",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "spinal-construction-prepared-v1"
+    },
+    "construction_mode": {
+      "enum": [
+        "BRIDGE",
+        "ROOT"
+      ]
+    },
+    "contract_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "lease_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "workspace_epoch": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "trigger_request_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,95}$"
+    },
+    "trigger_request_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "worker_id": {
+      "enum": [
+        "Leaner_01",
+        "Leaner_02",
+        "Leaner_03",
+        "Leaner_04",
+        "Leaner_05",
+        "Leaner_06",
+        "Leaner_07",
+        "Leaner_08"
+      ]
+    },
+    "principal_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider_commit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "closure_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "assignment_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "result": {
+      "const": "AUDITED_PREPARED"
+    },
+    "candidate_inventory_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "work_audit_receipt_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "final_source_inventory_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "bundle_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "bundle_bytes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "source_delta": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "oneOf": [
+          {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "title": "Certified source write",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "action": {
+                "const": "write"
+              },
+              "member_path": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "path",
+              "action",
+              "member_path"
+            ]
+          },
+          {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "title": "Authorized source removal",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "action": {
+                "const": "delete"
+              }
+            },
+            "required": [
+              "path",
+              "action"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "construction_mode",
+    "contract_sha256",
+    "lease_sha256",
+    "generation",
+    "workspace_epoch",
+    "trigger_request_id",
+    "trigger_request_sha256",
+    "worker_id",
+    "principal_id",
+    "provider_commit",
+    "closure_id",
+    "assignment_sha256",
+    "result",
+    "candidate_inventory_sha256",
+    "work_audit_receipt_sha256",
+    "final_source_inventory_sha256",
+    "manifest_sha256",
+    "bundle_sha256",
+    "bundle_bytes",
+    "source_delta"
+  ]
+}

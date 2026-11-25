@@ -409,3 +409,8 @@ WORKFLOWS-PARADISE INDEX
 [IDENTITY_SNAP_CANDIDATE]
   NOTE-0003; BRIDGE_SNAP | ROOT_SNAP; one exact audited work snap, durable automatic Netcup finalization and source/Docker asset delivery; actual readback before index/flag/closure
   v6 STATUS data.snap and closure.docker_archive; five routes unchanged; ops/netcup-construction-snap/; authoritative manager integration and deployment NOT_VERIFIED
+
+[IDENTITY_SNAP_DELIVERY_IMPLEMENTED]
+  persistent journal + v6 manager hooks + signed evidence + expected-head source export + verified Docker archive publication + mode-bound flag + historical status
+  code: ops/netcup-construction-snap/; stage-provider.ps1 -InstallConstructionSnap stages exact isolated release only
+  production compiler/lease/registry/signer integration and activation NOT_VERIFIED; no admission or proof promotion

@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Authenticated construction registry admission",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "spinal-construction-registry-admission-v1"
+    },
+    "construction_mode": {
+      "enum": [
+        "BRIDGE",
+        "ROOT"
+      ]
+    },
+    "contract_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "lease_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "generation": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "workspace_epoch": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "trigger_request_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,95}$"
+    },
+    "trigger_request_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "worker_id": {
+      "enum": [
+        "Leaner_01",
+        "Leaner_02",
+        "Leaner_03",
+        "Leaner_04",
+        "Leaner_05",
+        "Leaner_06",
+        "Leaner_07",
+        "Leaner_08"
+      ]
+    },
+    "principal_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider_commit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "closure_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "final_receipt_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "bundle_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "publication_readback_receipt_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "canonical_identity_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "declaration_kind": {
+      "enum": [
+        "UNCONDITIONAL_THEOREM",
+        "UNCONDITIONAL_BRIDGE"
+      ]
+    },
+    "canonical_type_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "registry_admission_verified": {
+      "const": true
+    },
+    "registry_index_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "registry_catalog_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "registry_catalog_revision": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "schema",
+    "construction_mode",
+    "contract_sha256",
+    "lease_sha256",
+    "generation",
+    "workspace_epoch",
+    "trigger_request_id",
+    "trigger_request_sha256",
+    "worker_id",
+    "principal_id",
+    "provider_commit",
+    "closure_id",
+    "final_receipt_sha256",
+    "bundle_sha256",
+    "publication_readback_receipt_sha256",
+    "canonical_identity_id",
+    "declaration_kind",
+    "canonical_type_sha256",
+    "registry_admission_verified",
+    "registry_index_sha256",
+    "registry_catalog_sha256",
+    "registry_catalog_revision"
+  ]
+}

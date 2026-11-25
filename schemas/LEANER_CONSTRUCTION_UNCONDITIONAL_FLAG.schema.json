@@ -36,7 +36,15 @@
     "registry_index_sha256",
     "registry_catalog_sha256",
     "registry_catalog_revision",
-    "construction_mode"
+    "construction_mode",
+    "snap_kind",
+    "work_audit_receipt_sha256",
+    "candidate_inventory_sha256",
+    "archive_id",
+    "docker_save_sha256",
+    "docker_save_bytes",
+    "docker_publication_reference",
+    "docker_publication_readback_receipt_sha256"
   ],
   "properties": {
     "schema": {
@@ -180,6 +188,41 @@
     "root_id": {
       "type": "string",
       "minLength": 1
+    },
+    "snap_kind": {
+      "enum": [
+        "BRIDGE_SNAP",
+        "ROOT_SNAP"
+      ]
+    },
+    "work_audit_receipt_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "candidate_inventory_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "archive_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "docker_save_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "docker_save_bytes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "docker_publication_reference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "docker_publication_readback_receipt_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
     }
   },
   "oneOf": [
@@ -187,6 +230,9 @@
       "properties": {
         "construction_mode": {
           "const": "BRIDGE"
+        },
+        "snap_kind": {
+          "const": "BRIDGE_SNAP"
         }
       },
       "required": [
@@ -207,6 +253,9 @@
       "properties": {
         "construction_mode": {
           "const": "ROOT"
+        },
+        "snap_kind": {
+          "const": "ROOT_SNAP"
         }
       },
       "required": [

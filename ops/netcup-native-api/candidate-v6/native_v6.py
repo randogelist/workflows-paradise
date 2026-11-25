@@ -301,6 +301,8 @@ def validate_snap(body):
             all(matches(HEX, snap[k]) for k in ("candidate_inventory_sha256",
                          "work_audit_receipt_sha256", "closure_id")),
             "IPC_SNAP_MISMATCH", 503)
+    require(snap["closure_id"] == digest({"schema": "spinal-construction-snap-v1",
+            **{k:v for k,v in snap.items() if k != "closure_id"}}), "IPC_SNAP_DIGEST", 503)
     return snap
 
 
@@ -490,9 +492,14 @@ def validate_reply(reply, envelope):
                       "source_commit", "source_tree", "flag_path", "flag_commit",
                       "flag_tree", "flag_sha256", "flag_verification_receipt_sha256",
                       "unconditional_flag", "evidence_status", "remote_readback_verified",
-                      "construction_mode"))
+                      "construction_mode", "closure_id", "archive_id", "docker_save_sha256",
+                      "docker_publication_readback_receipt_sha256"))
         require(flag["construction_mode"] == body["construction_mode"] and
                 flag["contract_sha256"] == body["contract_sha256"] and
+                flag["closure_id"] == data["snap"]["closure_id"] and
+                flag["archive_id"] == c["docker_archive"]["archive_id"] and
+                flag["docker_save_sha256"] == c["docker_archive"]["docker_save_sha256"] and
+                flag["docker_publication_readback_receipt_sha256"] == c["docker_archive"]["publication_readback_receipt_sha256"] and
                 all(flag[k] == c[k] for k in ("source_commit", "source_tree")) and
                 isinstance(flag["project_repository"], str) and bool(flag["project_repository"]) and
                 isinstance(flag["assigned_branch"], str) and bool(flag["assigned_branch"]) and
@@ -531,8 +538,9 @@ def manager_ingress(conn, frontend_uid, authoritative_dispatch):
     The dispatcher MUST atomically reauthorize the principal, live lease,
     contract, construction mode, workspace epoch, library lock, plan and request digest,
     resolve approved target assignments, own all durable state/queue and validate
-    actual proof receipts before returning closure. No implementation or
-    permissive fallback is supplied here. STATUS uses historical scoped records.
+    actual proof receipts before returning closure. Use the Netcup-only
+    NativeManager integration with an independently approved production backend.
+    No permissive fallback. STATUS uses historical scoped records.
     """
     require(type(frontend_uid) is int and frontend_uid > 0 and
             peer_uid(conn) == frontend_uid, "FRONTEND_PEER_MISMATCH", 403)
