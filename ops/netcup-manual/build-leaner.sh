@@ -62,7 +62,7 @@ install -m 0600 "$base/Dockerfile.leaner" "$ctx/Dockerfile"
 compiler_sha="$(sha256sum "$ctx/toolchain/bin/lean" | cut -d' ' -f1)"
 tag="spinal/leaner:4.33.0-$rev"
 if ! docker image inspect "$tag" >/dev/null 2>&1; then
-    docker build --platform linux/amd64 --network none --pull=false \
+    docker build --platform linux/amd64 --network default --pull=false \
       --build-arg "BASE_IMAGE=$image" \
       --label "org.spinal.provider-revision=$rev" \
       --label "org.spinal.lean-release-sha256=${lock[1]}" \
@@ -79,13 +79,18 @@ opts=(--rm --network none --read-only --cap-drop ALL --security-opt no-new-privi
 actual="$(docker run "${opts[@]}" --entrypoint /usr/bin/sha256sum "$id" /opt/lean/bin/lean | cut -d' ' -f1)"
 [[ "$actual" == "$compiler_sha" ]] || { echo COMPILER_BYTES_MISMATCH; exit 1; }
 version="$(docker run "${opts[@]}" --entrypoint /opt/lean/bin/lean "$id" --version)"
+git_version="$(docker run "${opts[@]}" --entrypoint /usr/bin/git "$id" --version)"
+[[ "$git_version" =~ ^git\ version\ [0-9]+\.[0-9]+ ]] || { echo GIT_VERSION_MISMATCH; exit 1; }
+packages="$(docker run "${opts[@]}" --entrypoint /usr/bin/dpkg-query "$id" -W | LC_ALL=C sort)"
+packages_sha="$(printf '%s\n' "$packages" | sha256sum | cut -d' ' -f1)"
 [[ "$version" =~ version[[:space:]]4\.33\.0([,[:space:]]|$) ]] || { echo VERSION_MISMATCH; exit 1; }
-python3 -I - "$rev" "$image" "$id" "$compiler_sha" "${lock[1]}" "$version" "$root" <<'PY'
+python3 -I - "$rev" "$image" "$id" "$compiler_sha" "${lock[1]}" "$version" "$git_version" "$packages_sha" "$root" <<'PY'
 import json, sys, pathlib, os
-rev,base,image,compiler,asset,version,root=sys.argv[1:]
+rev,base,image,compiler,asset,version,git_version,packages_sha,root=sys.argv[1:]
 data={"status":"LEANER_IMAGE_VERSION_SMOKE_PASS","provider_commit":rev,
       "base_image":base,"image_id":image,"compiler_sha256":compiler,
-      "toolchain_asset_sha256":asset,"version":version,
+      "toolchain_asset_sha256":asset,"version":version,"git_version":git_version,
+      "os_package_inventory_sha256":packages_sha,
       "proof_evidence":False,"compiler_admission":False,
       "foundation_audit":"NOT_VERIFIED","native_link_abi":"NOT_VERIFIED"}
 p=pathlib.Path(root)/("image-"+rev+".json")
@@ -97,4 +102,6 @@ else:
         f.write(raw); f.flush(); os.fsync(f.fileno())
 print(raw.decode(),end="")
 PY
+printf '%s\n' "$packages" > "$root/packages-$rev.txt"
+[[ "$(sha256sum "$root/packages-$rev.txt" | cut -d' ' -f1)" == "$packages_sha" ]] || exit 1
 echo NO_LEANER_ADMISSION

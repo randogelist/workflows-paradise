@@ -27,3 +27,9 @@ If the installer reports existing service, partial credentials or a failed
 smoke, preserve its diagnostics and reconcile explicitly; do not overwrite
 an unrelated unit or blindly rerun. Root-private staged tar files may be
 removed by the administrator after a matching deployment receipt.
+
+The Leaner Dockerfile now provisions Git and CA certificates during the
+initial administrator-run Netcup image build. Actual installed package
+versions and image ID are recorded; this first package resolution is not
+a fully reproducible pre-pinned OS package set. No package installation
+or network access during ordinary Leaner work.

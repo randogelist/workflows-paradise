@@ -652,6 +652,24 @@
       "old_pins_unchanged": true,
       "compiler_admission": false,
       "deployment": "NOT_VERIFIED",
+      "proof_evidence": false,
+      "git_installed_in_candidate": true,
+      "os_package_provisioning": "INITIAL_NETCUP_ONLY_APT_WITH_ACTUAL_IMAGE_AND_PACKAGE_INVENTORY_RECORD"
+    },
+    "ci_gpt_worker_simulation": {
+      "workflow": ".github/workflows/netcup-gpt-worker-smoke.yml",
+      "client": "ops/netcup-gpt-smoke/worker.py",
+      "protocol": "ops/netcup-gpt-smoke/README.md",
+      "mode": [
+        "PROBE",
+        "RUN"
+      ],
+      "dedicated_lane": "Leaner_08",
+      "dedicated_external_smoke_assignment_required": true,
+      "ci_lean": false,
+      "ci_proof_commit": false,
+      "compiler_admission": false,
+      "deployment": "NOT_VERIFIED",
       "proof_evidence": false
     }
   },

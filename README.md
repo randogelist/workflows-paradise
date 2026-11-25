@@ -32,6 +32,17 @@ Each assigned Leaner has a lightweight persistent Netcup work container with an 
 
 
 
+
+## CI GPT-worker simulation
+
+The [API-only smoke client](ops/netcup-gpt-smoke/README.md) runs on the restricted
+Netcup runner. It probes real transport, then can submit a seeded
+constructive bridge under a separately authorized external smoke assignment
+and poll for the actual autonomous source/flag commit. CI executes no Lean
+or Docker, writes no proof, and reports observation evidence only. The
+Leaner image candidate now includes Git; initial host-only package
+provisioning records actual package inventory and image identity.
+
 ## User-mediated Docker and API bootstrap (v1.14.0)
 
 Windows PowerShell stages an exact reviewed provider revision through the

@@ -2,6 +2,7 @@ ARG BASE_IMAGE
 FROM ${BASE_IMAGE}
 LABEL org.opencontainers.image.title="SPINAL Leaner 4.33.0"
 ENV PATH="/opt/lean/bin:${PATH}"
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/*
 COPY --chown=0:0 toolchain/ /opt/lean/
 WORKDIR /work
 USER 10000:10000

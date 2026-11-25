@@ -1,0 +1,21 @@
+{
+  "schema": "spinal-gpt-smoke-event-v1",
+  "event_id": "SMOKE-REPLACE-WITH-APPROVED-ID",
+  "mode": "RUN",
+  "seed": null,
+  "assignment": {
+    "repository": null,
+    "branch": null,
+    "assignment_sha256": null,
+    "old_scope": {
+      "contract_sha256": null,
+      "lease_sha256": null,
+      "generation": null,
+      "workspace_epoch": null,
+      "library_lock_sha256": null
+    },
+    "baseline_inventory": {},
+    "environment_lock_sha256": null,
+    "expected_contract_sha256": null
+  }
+}

@@ -1,0 +1,48 @@
+name: "[NETCUP][GPT-WORKER-SMOKE][API-ONLY]"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ops/netcup-gpt-smoke/events/*.json"
+permissions:
+  contents: read
+jobs:
+  observe:
+    if: github.repository == 'randogelist/workflows-paradise' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: [self-hosted, linux, x64, spinal-relay]
+    timeout-minutes: 10
+    concurrency:
+      group: spinal-dedicated-smoke-lane-08
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          clean: true
+      - name: Act as API-only worker
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+          SPINAL_SMOKE_TOKEN: ${{ secrets.SPINAL_SMOKE_TOKEN }}
+          SPINAL_SMOKE_GIT_READ_TOKEN: ${{ secrets.SPINAL_SMOKE_GIT_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$(hostname -s)" == v2202607376101477840 && "$(id -un)" == spinal-runner && "$(id -u)" != 0 ]] || exit 1
+          [[ "$BEFORE" =~ ^[a-f0-9]{40}$ ]] || exit 1
+          mapfile -t diff < <(git diff --name-status --no-renames "$BEFORE" "$GITHUB_SHA")
+          [[ ${#diff[@]} == 1 ]] || { echo REQUIRE_ONE_NEW_EVENT; exit 1; }
+          IFS=$'\t' read -r action file <<< "${diff[0]}"
+          [[ "$action" == A && "$file" =~ ^ops/netcup-gpt-smoke/events/[A-Za-z0-9._-]+\.json$ && -f "$file" && ! -L "$file" ]] || exit 1
+          python3 -I -c 'import ast,pathlib; ast.parse(pathlib.Path("ops/netcup-gpt-smoke/worker.py").read_text())'
+          python3 -I ops/netcup-gpt-smoke/worker.py "$file" "$RUNNER_TEMP/spinal-smoke-$GITHUB_RUN_ID.json"
+      - name: Preserve observation receipt (if closure was observed)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: spinal-smoke-observation-${{ github.run_id }}
+          path: ${{ runner.temp }}/spinal-smoke-${{ github.run_id }}.json
+          if-no-files-found: ignore
+          retention-days: 7

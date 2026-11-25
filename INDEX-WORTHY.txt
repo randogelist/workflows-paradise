@@ -360,3 +360,8 @@ WORKFLOWS-PARADISE INDEX
   Lean 4.33.0 official pinned release, inert FROM scratch binary archives
   five API routes unchanged; actual manager and foundation not verified; admission disabled
   protocol: provider/NETCUP_MANUAL_DOCKER_ARCHIVES.md; implementation: ops/netcup-manual/
+
+[CI_GPT_WORKER_SIMULATION]
+  real API-only probe/seeded proof observer; dedicated external approved smoke assignment; no CI compiler or proof writer
+  workflow: .github/workflows/netcup-gpt-worker-smoke.yml; client: ops/netcup-gpt-smoke/worker.py
+  Git installed in candidate Leaner image; runtime NOT_VERIFIED

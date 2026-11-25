@@ -27,8 +27,9 @@ Existing services/configurations are not overwritten.
 Lean 4.33.0 official linux/amd64 distribution URL, SHA-256 and exact
 byte count recorded in toolchain-lock.json from release asset metadata.
 On Netcup only: verify download, resolve ubuntu:24.04 to immutable base
-digest once (record actual value), build with no network and no package
-install, copy exact compiler distribution, record image ID and compiler
+digest once (record actual value), provision Git and CA certificates once during administrator-run Netcup
+image build (network only for initial OS package provisioning), record
+actual package inventory and image identity, copy exact compiler distribution, record image ID and compiler
 hash, check lean --version in isolated container. No mathematical
 compilation. No Mathlib, no writable shared imports. The minimal image
 does not assert native toolchain or complete environment certification;
