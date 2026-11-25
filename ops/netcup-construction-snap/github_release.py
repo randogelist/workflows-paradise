@@ -43,7 +43,7 @@ def _json_response(conn, resp, expected):
     finally:
         conn.close()
 
-def _hash(stream):
+def _hash(stream, maximum=None):
     h, n = hashlib.sha256(), 0
     while True:
         block = stream.read(1024 * 1024)
@@ -51,6 +51,7 @@ def _hash(stream):
             return h.hexdigest(), n
         h.update(block)
         n += len(block)
+        require(maximum is None or n <= maximum, "ASSET_READBACK_TOO_LARGE")
 
 class GitHubRelease:
     def __init__(self, repository, release_id, token):
@@ -78,7 +79,7 @@ class GitHubRelease:
                 return found[0] if found else None
         raise PublicationBlocked("ASSET_LIST_LIMIT")
 
-    def _readback(self, asset_id):
+    def _readback(self, asset_id, maximum):
         headers = dict(self.headers, Accept="application/octet-stream")
         conn, resp = _request(API, "GET", self.repo + "/releases/assets/" + str(asset_id), headers)
         try:
@@ -92,7 +93,7 @@ class GitHubRelease:
                 conn.close()
                 conn, resp = _request(host, "GET", path, {"User-Agent": "spinal-netcup-publication"})
             require(resp.status == 200, "ASSET_READBACK_HTTP_" + str(resp.status))
-            return _hash(resp)
+            return _hash(resp, maximum)
         finally:
             conn.close()
 
@@ -110,7 +111,8 @@ class GitHubRelease:
             require(st.st_uid == 0 and not st.st_mode & 0o022 and not stat.S_ISLNK(st.st_mode), "UNSAFE_ASSET_PATH")
         name = expected_sha256 + "." + name_suffix
         release = self._get(self.repo + "/releases/" + self.release_id)
-        require(str(release.get("id")) == self.release_id, "RELEASE_SCOPE_MISMATCH")
+        require(str(release.get("id")) == self.release_id and release.get("draft") is False,
+                "RELEASE_SCOPE_MISMATCH")
         fd = os.open(real, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
         with os.fdopen(fd, "rb") as source:
             require(stat.S_ISREG(os.fstat(source.fileno()).st_mode), "NOT_REGULAR_FILE")
@@ -127,7 +129,7 @@ class GitHubRelease:
                     row["id"] > 0, "ASSET_NOT_RECONCILED")
             require(_hash_after_seek(source) == (expected_sha256, expected_size), "SOURCE_CHANGED")
         asset_id = row["id"]
-        require(self._readback(asset_id) == (expected_sha256, expected_size), "ASSET_READBACK_MISMATCH")
+        require(self._readback(asset_id, expected_size) == (expected_sha256, expected_size), "ASSET_READBACK_MISMATCH")
         return {"release_id": self.release_id, "asset_id": asset_id, "asset_name": name,
                 "publication_reference": "github-release:" + self.repo[7:] + ":" + self.release_id + ":" + str(asset_id),
                 "sha256": expected_sha256, "bytes": expected_size, "readback_verified": True}

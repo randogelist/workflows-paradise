@@ -123,6 +123,7 @@ class SourceExporter:
              "BAD_COMMIT_MESSAGE")
         need(self.commit(parent)["tree"]["sha"] == parent_tree, "BASE_TREE_MISMATCH")
         before = self.tree(parent_tree)
+        need(not flag or self.flag_path not in before, "EXISTING_FLAG_REQUIRES_REVIEW")
         expected = dict(before)
         adds, dels = [], []
         for path, data in sorted(changes.items()):

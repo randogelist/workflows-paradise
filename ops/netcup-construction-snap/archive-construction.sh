@@ -53,12 +53,33 @@ PY
 for h in "${ids[@]}"; do [[ "$h" =~ ^[a-f0-9]{64}$ ]] || exit 1; done
 key="${ids[3]}"
 tag="spinal/archive:sha256-$key"
-[[ ! -e "$root/$key" && ! -L "$root/$key" ]] || { echo ARCHIVE_ALREADY_EXISTS_RECONCILE; exit 1; }
-if ! docker image inspect "$tag" >/dev/null 2>&1; then
-    docker build --network none --pull=false --tag "$tag" "$tmp/context"
+existing=0
+if [[ -e "$root/$key" || -L "$root/$key" ]]; then
+    existing=1
+    image="$(python3 -I - "$root/$key" "$key" "$tag" "${ids[0]}" "${ids[1]}" "${ids[2]}" <<'PY'
+import hashlib,json,pathlib,stat,sys
+p=pathlib.Path(sys.argv[1]); key,tag,bundle,receipt,auth=sys.argv[2:]
+for q in (p,p/"transport.json",p/"image.tar"):
+    s=q.lstat()
+    assert s.st_uid==0 and not s.st_mode & 0o022 and not stat.S_ISLNK(s.st_mode)
+assert p.is_dir() and (p/"transport.json").is_file() and (p/"image.tar").is_file()
+d=json.loads((p/"transport.json").read_bytes())
+assert d["schema"]=="spinal-construction-docker-transport-v2" and d["archive_id"]==key
+assert d["tag"]==tag and d["bundle_sha256"]==bundle and d["receipt_sha256"]==receipt and d["receipt_auth_sha256"]==auth
+assert d["inner_bytes_readback"] is True and d["registry_admission"] is False
+with (p/"image.tar").open("rb") as f: saved=hashlib.file_digest(f,"sha256").hexdigest()
+assert saved==d["docker_save_sha256"] and (p/"image.tar").stat().st_size==d["docker_save_bytes"]
+print(d["image_id"])
+PY
+)"
+else
+    if ! docker image inspect "$tag" >/dev/null 2>&1; then
+        docker build --network none --pull=false --tag "$tag" "$tmp/context"
+    fi
+    image="$(docker image inspect "$tag" --format '{{.Id}}')"
 fi
-image="$(docker image inspect "$tag" --format '{{.Id}}')"
 [[ "$image" =~ ^sha256:[a-f0-9]{64}$ ]] || exit 1
+[[ "$(docker image inspect "$image" --format '{{.Id}}')" == "$image" ]] || exit 1
 # A stopped temporary container allows file extraction; it is NEVER started.
 cid="$(docker create --network none --entrypoint /spinal/never-execute "$image")"
 for f in bundle.tar.gz receipt.json receipt.hmac; do
@@ -66,6 +87,10 @@ for f in bundle.tar.gz receipt.json receipt.hmac; do
     cmp -s "$tmp/context/$f" "$tmp/readback/$f" || { echo ARCHIVE_READBACK_MISMATCH; exit 1; }
 done
 docker rm "$cid" >/dev/null; cid=""
+if [[ "$existing" == 1 ]]; then
+    echo ARCHIVE_EXISTING_BYTES_RECONCILED_NOT_CERTIFIED
+    exit 0
+fi
 mkdir "$tmp/output"
 docker image save -o "$tmp/output/image.tar" "$image"
 python3 -I - "$tmp/output" "$key" "$tag" "$image" "${ids[0]}" "${ids[1]}" "${ids[2]}" <<'PY'
@@ -81,5 +106,8 @@ data={"schema":"spinal-construction-docker-transport-v2","archive_id":key,"image
 print(json.dumps(data,sort_keys=True))
 PY
 sync -f "$tmp/output/image.tar"
+sync -f "$tmp/output/transport.json"
+sync -f "$tmp/output"
 mv -T "$tmp/output" "$root/$key"
+sync -f "$root"
 echo ARCHIVE_BYTES_STORED_NOT_CERTIFIED

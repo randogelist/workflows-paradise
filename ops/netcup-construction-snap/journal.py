@@ -4,6 +4,7 @@ transaction for work-result freeze, guard, request status and snap claim.
 """
 import json
 import sqlite3
+from datetime import datetime, timezone
 from contextlib import contextmanager
 from pathlib import Path
 from snap import STAGES, Blocked, need, hex64
@@ -11,6 +12,9 @@ from snap import STAGES, Blocked, need, hex64
 def dump(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
                       allow_nan=False)
+
+def now():
+    return datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
 
 def install(db):
     db.execute("""CREATE TABLE IF NOT EXISTS construction_closing (
@@ -26,6 +30,7 @@ def install(db):
       evidence_json TEXT NOT NULL DEFAULT '{}',
       obstruction TEXT,
       terminal_json TEXT,
+      observed_at_utc TEXT NOT NULL,
       UNIQUE(worker_id, generation),
       UNIQUE(principal_id, worker_id, request_id)
     )""")
@@ -48,14 +53,15 @@ def require_transaction(db):
 
 def read(db, closure_id):
     row = db.execute("""SELECT context_json,stage_index,revision,evidence_json,
-                        obstruction,terminal_json FROM construction_closing
+                        obstruction,terminal_json,observed_at_utc FROM construction_closing
                         WHERE closure_id=?""", (closure_id,)).fetchone()
     need(row is not None, "CLOSURE_NOT_FOUND")
     index = row[1]
     return {"context": json.loads(row[0]), "snap": json.loads(row[0])["snap"],
             "stage_index": index, "next_stage": STAGES[index] if index < len(STAGES) else None,
             "revision": row[2], "evidence": json.loads(row[3]), "obstruction": row[4],
-            "terminal": json.loads(row[5]) if row[5] is not None else None}
+            "terminal": json.loads(row[5]) if row[5] is not None else None,
+            "observed_at_utc": row[6]}
 
 def guard(db, worker_id):
     """Call within the same manager transaction before every mutable operation.
@@ -83,10 +89,10 @@ def claim(db, context):
         return read(db, cid)
     guard(db, request["worker_id"])
     db.execute("""INSERT INTO construction_closing
-                  (closure_id,worker_id,generation,contract_sha256,principal_id,request_id,context_json)
-                  VALUES(?,?,?,?,?,?,?)""",
+                  (closure_id,worker_id,generation,contract_sha256,principal_id,request_id,context_json,observed_at_utc)
+                  VALUES(?,?,?,?,?,?,?,?)""",
                (cid,request["worker_id"],s["generation"],s["contract_sha256"],
-                context["principal_id"],request["request_id"],dump(context)))
+                context["principal_id"],request["request_id"],dump(context),now()))
     return read(db,cid)
 
 def advance(db, record, evidence, terminal=None):
@@ -100,17 +106,17 @@ def advance(db, record, evidence, terminal=None):
          "TERMINAL_UPDATE_REQUIRED")
     merged = dict(record["evidence"], **{STAGES[idx]: evidence})
     cur = db.execute("""UPDATE construction_closing SET stage_index=?,revision=revision+1,
-              evidence_json=?,obstruction=NULL,terminal_json=COALESCE(?,terminal_json)
+              evidence_json=?,obstruction=NULL,terminal_json=COALESCE(?,terminal_json),observed_at_utc=?
               WHERE closure_id=? AND stage_index=? AND revision=?""",
-              (idx+1,dump(merged),dump(terminal) if terminal is not None else None,cid,idx,rev))
+              (idx+1,dump(merged),dump(terminal) if terminal is not None else None,now(),cid,idx,rev))
     need(cur.rowcount == 1, "STALE_CLOSING_REVISION")
 
 def retain(db, record, reason):
     require_transaction(db)
     need(isinstance(reason,str) and 1<=len(reason)<=128, "BAD_OBSTRUCTION")
-    cur = db.execute("""UPDATE construction_closing SET obstruction=?,revision=revision+1
+    cur = db.execute("""UPDATE construction_closing SET obstruction=?,revision=revision+1,observed_at_utc=?
                         WHERE closure_id=? AND stage_index=? AND revision=?""",
-                     (reason,record["snap"]["closure_id"],record["stage_index"],record["revision"]))
+                     (reason,now(),record["snap"]["closure_id"],record["stage_index"],record["revision"]))
     need(cur.rowcount == 1, "STALE_CLOSING_REVISION")
 
 def pending(db):
@@ -121,9 +127,9 @@ def reconcile(db, closure_id, expected_revision):
     """Internal reviewed host operation, not a public route.
     Retry the same stage and closure; never clear the lease or source."""
     require_transaction(db)
-    cur = db.execute("""UPDATE construction_closing SET obstruction=NULL,revision=revision+1
+    cur = db.execute("""UPDATE construction_closing SET obstruction=NULL,revision=revision+1,observed_at_utc=?
                         WHERE closure_id=? AND revision=? AND obstruction IS NOT NULL
-                        AND stage_index < ?""",(closure_id,expected_revision,len(STAGES)))
+                        AND stage_index < ?""",(now(),closure_id,expected_revision,len(STAGES)))
     need(cur.rowcount == 1,"RECONCILE_SCOPE_CHANGED")
 
 def historical(db, principal, worker, request_id):
