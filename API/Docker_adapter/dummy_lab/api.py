@@ -127,6 +127,16 @@ class Lab:
     def __init__(self):
         self.api_token = token_file('API_TOKEN_FILE', '/run/secrets/api_token')
         self.compiler_token = token_file('COMPILER_TOKEN_FILE', '/run/secrets/compiler_token')
+        self.store_token = token_file('STORE_WRITE_TOKEN_FILE', '/run/secrets/store_write_token')
+        self.store_url = os.environ.get('STORE_URL', '')
+        store = urllib.parse.urlsplit(self.store_url)
+        if (store.scheme != 'http' or store.hostname not in {'binary-store', '127.0.0.1', 'localhost', '::1'} or
+                store.username is not None or store.password is not None or store.path or
+                store.query or store.fragment or '?' in self.store_url or '#' in self.store_url or
+                store.netloc.endswith(':') or any(ch.isspace() for ch in self.store_url) or
+                store.port is None or not 1 <= store.port <= 65535 or
+                (store.hostname == 'binary-store' and store.port != 8082)):
+            raise ValueError('STORE_URL must be the fixed internal or loopback HTTP store origin')
         self.compiler_url = os.environ.get('COMPILER_URL', 'http://compiler:8081/compile')
         parsed = urllib.parse.urlsplit(self.compiler_url)
         if (parsed.scheme != 'http' or parsed.hostname not in {'compiler', '127.0.0.1', 'localhost', '::1'} or
@@ -143,6 +153,7 @@ class Lab:
         self.validate_fixture()
         self.lock = threading.RLock()
         self.wake = threading.Event()
+        self.archive_wake = threading.Event()
         state_path = Path(os.environ.get('STATE_PATH', '/data/lab.sqlite'))
         state_path.parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(state_path, check_same_thread=False, timeout=15)
@@ -172,6 +183,15 @@ class Lab:
             sequence INTEGER PRIMARY KEY AUTOINCREMENT, registration_id TEXT NOT NULL,
             workspace_epoch INTEGER NOT NULL, request_id TEXT NOT NULL, attempt_id TEXT,
             event TEXT NOT NULL, observed_at TEXT NOT NULL, details_json TEXT NOT NULL);
+          CREATE TABLE IF NOT EXISTS artifact_outbox (
+            attempt_id TEXT PRIMARY KEY, request_id TEXT NOT NULL,
+            registration_id TEXT NOT NULL, workspace_epoch INTEGER NOT NULL,
+            source_revision INTEGER NOT NULL, payload_json TEXT NOT NULL,
+            manifest_json TEXT NOT NULL, object_sha256 TEXT NOT NULL,
+            expected_artifact_id TEXT NOT NULL, artifact_id TEXT,
+            state TEXT NOT NULL, retry_count INTEGER NOT NULL,
+            next_retry_at REAL NOT NULL, error_code TEXT, created_at TEXT NOT NULL,
+            stored_at TEXT);
         ''')
         with self.lock, self.db:
             for key, value in [('wire_version', WIRE), ('fixture_sha256', self.fixture_sha)]:
@@ -184,8 +204,13 @@ class Lab:
             interrupted = self.db.execute("SELECT * FROM attempts WHERE state='RUNNING'").fetchall()
             for attempt in interrupted:
                 self.block_attempt(attempt, 'API_RESTARTED_DURING_ATTEMPT')
+            # A remote request may have completed before a crash. Replay the same
+            # content/manifest identities instead of creating a different record.
+            self.db.execute("UPDATE artifact_outbox SET state='PENDING',next_retry_at=0,error_code='API_RESTARTED_DURING_ARCHIVE' WHERE state='STORING'")
         self.worker = threading.Thread(target=self.work_loop, name='dummy-work-queue', daemon=True)
+        self.archive_worker = threading.Thread(target=self.archive_loop, name='dummy-artifact-outbox', daemon=True)
         self.worker.start()
+        self.archive_worker.start()
 
     def validate_fixture(self):
         f = self.fixture
@@ -386,6 +411,7 @@ class Lab:
             # It is not the HTTP socket/header arrival time.
             observed = self.event(snapshot, request_id, 'DUMMY_STATUS_OBSERVED')
             attempt = None
+            artifact = None
             if request['attempt_id']:
                 row = self.db.execute('SELECT * FROM attempts WHERE attempt_id=?', (request['attempt_id'],)).fetchone()
                 attempt = {key: row[key] for key in ['attempt_id', 'request_id', 'registration_id',
@@ -393,6 +419,9 @@ class Lab:
                                                      'submission_index', 'state', 'outcome', 'error_code']}
                 attempt.update(compiler_1_tail=json.loads(row['compiler_1_tail']),
                                compiler_2_tail=json.loads(row['compiler_2_tail']), **FLAGS)
+                job = self.db.execute('SELECT * FROM artifact_outbox WHERE attempt_id=?', (request['attempt_id'],)).fetchone()
+                if job:
+                    artifact = self.artifact_status(job)
             rows = self.db.execute('SELECT * FROM events WHERE registration_id=? AND workspace_epoch=? ORDER BY sequence',
                                    (request['registration_id'], request['workspace_epoch'])).fetchall()
             events = [{'sequence': row['sequence'], 'event': row['event'], 'request_id': row['request_id'],
@@ -400,7 +429,7 @@ class Lab:
                        'details': json.loads(row['details_json'])} for row in rows]
             return {'wire_version': WIRE, 'request_id': request_id, 'operation': request['operation'],
                     'request_state': request['request_state'], 'accepted': json.loads(request['accepted_json']),
-                    'run': snapshot, 'attempt': attempt, 'events': events,
+                    'run': snapshot, 'attempt': attempt, 'artifact': artifact, 'events': events,
                     'status_processing_sequence': observed, 'ordering_domain': self.ordering_domain,
                     'ordering_semantics': 'MANAGER_PROCESSING_ORDER_NOT_HTTP_INGRESS', **FLAGS}
 
@@ -442,6 +471,135 @@ class Lab:
         except (APIError, OSError, ValueError, urllib.error.URLError):
             return None, 'COMPILER_UNAVAILABLE_OR_INVALID'
 
+    def enqueue_artifact(self, run, attempt, result):
+        # Called inside the same transaction as the simulated terminal event.
+        # This is a JSON evidence/source artifact, never a compiled Lean binary.
+        payload = {
+            'schema': 'dummy-compiler-artifact-v1', 'target_id': 'CASE016',
+            'registration_id': run['registration_id'], 'workspace_epoch': run['workspace_epoch'],
+            'source_revision': run['source_revision'], 'source_sha256': run['source_sha256'],
+            'attempt_id': attempt['attempt_id'], 'source_utf8': run['source_utf8'],
+            'compiler_1_tail': result['compiler_1_tail'], 'compiler_2_tail': result['compiler_2_tail'],
+            **FLAGS}
+        payload_json = canonical(payload)
+        payload_bytes = payload_json.encode('utf-8')
+        object_sha = hashlib.sha256(payload_bytes).hexdigest()
+        manifest = {
+            'schema': 'binary-artifact-manifest-v1', 'classification': 'DUMMY',
+            'object_sha256': object_sha, 'size_bytes': len(payload_bytes), 'media_type': 'application/json',
+            'metadata': {
+                'kind': 'DUMMY_SUCCESS_SNAPSHOT', 'target_id': 'CASE016',
+                'registration_id': run['registration_id'], 'workspace_epoch': run['workspace_epoch'],
+                'source_revision': run['source_revision'], 'source_sha256': run['source_sha256'],
+                'attempt_id': attempt['attempt_id'], 'fixture_sha256': self.fixture_sha}}
+        manifest_json = canonical(manifest)
+        artifact_id = hashlib.sha256(manifest_json.encode('utf-8')).hexdigest()
+        self.db.execute('INSERT INTO artifact_outbox VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                        (attempt['attempt_id'], attempt['request_id'], run['registration_id'],
+                         run['workspace_epoch'], run['source_revision'], payload_json, manifest_json,
+                         object_sha, artifact_id, None, 'PENDING', 0, 0, None, timestamp(), None))
+        self.archive_wake.set()
+
+    def artifact_status(self, job):
+        return {'state': job['state'], 'object_sha256': job['object_sha256'],
+                'artifact_id': job['artifact_id'], 'attempt_id': job['attempt_id'],
+                'classification': 'DUMMY', 'size_bytes': len(job['payload_json'].encode('utf-8')),
+                'retry_count': job['retry_count'], 'error_code': job['error_code'],
+                'certified': False, 'eligible_for_supply': False}
+
+    def store_request(self, method, path, body=None, media_type=None, limit=65536):
+        headers = {'Authorization': 'Bearer ' + self.store_token}
+        if media_type:
+            headers['Content-Type'] = media_type
+        request = urllib.request.Request(self.store_url + path, data=body, method=method, headers=headers)
+        with self.opener.open(request, timeout=8) as response:
+            status = response.status
+            raw = response.read(limit + 1)
+        if len(raw) > limit:
+            raise ValueError('Oversized store response')
+        return status, raw
+
+    def archive(self, job):
+        raw = job['payload_json'].encode('utf-8')
+        manifest_raw = job['manifest_json'].encode('utf-8')
+        if (hashlib.sha256(raw).hexdigest() != job['object_sha256'] or
+                hashlib.sha256(manifest_raw).hexdigest() != job['expected_artifact_id']):
+            return 'ARCHIVE_LOCAL_DIGEST_MISMATCH'
+        try:
+            status, response = self.store_request('PUT', '/v1/objects/' + job['object_sha256'],
+                                                  raw, 'application/octet-stream')
+            value = decode(response)
+            if (status not in {200, 201} or not isinstance(value, dict) or
+                    value.get('sha256') != job['object_sha256'] or
+                    type(value.get('size_bytes')) is not int or value['size_bytes'] != len(raw) or
+                    value.get('certified') is not False or value.get('eligible_for_supply') is not False):
+                return 'ARCHIVE_OBJECT_RESPONSE_MISMATCH'
+            status, response = self.store_request('POST', '/v1/artifacts', manifest_raw, 'application/json')
+            value = decode(response)
+            if status not in {200, 201} or not self.matches_manifest(value, job):
+                return 'ARCHIVE_MANIFEST_RESPONSE_MISMATCH'
+            # Read back both immutable identities before acknowledging persistence.
+            status, retrieved = self.store_request('GET', '/v1/objects/' + job['object_sha256'], limit=len(raw))
+            if (status != 200 or len(retrieved) != len(raw) or
+                    hashlib.sha256(retrieved).hexdigest() != job['object_sha256']):
+                return 'ARCHIVE_OBJECT_READBACK_MISMATCH'
+            status, response = self.store_request('GET', '/v1/artifacts/' + job['expected_artifact_id'])
+            if status != 200 or not self.matches_manifest(decode(response), job):
+                return 'ARCHIVE_MANIFEST_READBACK_MISMATCH'
+            return None
+        except (APIError, OSError, ValueError, TypeError, urllib.error.URLError):
+            return 'STORE_UNAVAILABLE_OR_INVALID'
+
+    @staticmethod
+    def matches_manifest(value, job):
+        return (isinstance(value, dict) and value.get('artifact_id') == job['expected_artifact_id'] and
+                value.get('certified') is False and value.get('eligible_for_supply') is False and
+                canonical(value.get('manifest')) == job['manifest_json'])
+
+    def archive_loop(self):
+        while True:
+            job = None
+            try:
+                with self.lock, self.db:
+                    job = self.db.execute("SELECT * FROM artifact_outbox WHERE state='PENDING' AND next_retry_at<=? ORDER BY rowid LIMIT 1", (time.time(),)).fetchone()
+                    if job:
+                        self.db.execute("UPDATE artifact_outbox SET state='STORING',retry_count=retry_count+1 WHERE attempt_id=?", (job['attempt_id'],))
+                        job = self.db.execute('SELECT * FROM artifact_outbox WHERE attempt_id=?', (job['attempt_id'],)).fetchone()
+                if not job:
+                    self.archive_wake.wait(0.25)
+                    self.archive_wake.clear()
+                    continue
+                obstruction = self.archive(job)
+                with self.lock, self.db:
+                    current = self.db.execute('SELECT * FROM artifact_outbox WHERE attempt_id=?', (job['attempt_id'],)).fetchone()
+                    if current['state'] != 'STORING':
+                        continue
+                    if obstruction:
+                        delay = min(5, 0.5 * 2 ** min(current['retry_count'], 4))
+                        self.db.execute("UPDATE artifact_outbox SET state='PENDING',next_retry_at=?,error_code=? WHERE attempt_id=?",
+                                        (time.time() + delay, obstruction, job['attempt_id']))
+                        continue
+                    self.db.execute("UPDATE artifact_outbox SET state='STORED',artifact_id=expected_artifact_id,error_code=NULL,stored_at=? WHERE attempt_id=?",
+                                    (timestamp(), job['attempt_id']))
+                    # Use the job's original epoch, even if another target is now active.
+                    self.event(job, job['request_id'], 'DUMMY_ARTIFACT_STORED', job['attempt_id'],
+                               {'object_sha256': job['object_sha256'], 'artifact_id': job['expected_artifact_id'],
+                                'classification': 'DUMMY', 'certified': False, 'eligible_for_supply': False})
+            except Exception:
+                # Preserve pending work and never print source, credentials or upstream bodies.
+                if job:
+                    try:
+                        with self.lock, self.db:
+                            self.db.execute("UPDATE artifact_outbox SET state='PENDING',next_retry_at=?,error_code='ARCHIVE_INTERNAL_ERROR' WHERE attempt_id=? AND state='STORING'",
+                                            (time.time() + 5, job['attempt_id']))
+                    except Exception:
+                        print('DUMMY_ARCHIVE_STATE_UNAVAILABLE', flush=True)
+                        return
+                else:
+                    print('DUMMY_ARCHIVE_QUEUE_UNAVAILABLE', flush=True)
+                    return
+                time.sleep(0.25)
+
     def work_loop(self):
         while True:
             attempt = None
@@ -482,6 +640,7 @@ class Lab:
                             self.db.execute("UPDATE runs SET state='DUMMY_COMPLETE',terminal_event=? WHERE registration_id=?", (TERMINAL, run['registration_id']))
                             self.event(run, attempt['request_id'], TERMINAL, attempt['attempt_id'],
                                        {'source_sha256': run['source_sha256'], 'source_revision': run['source_revision'], **FLAGS})
+                            self.enqueue_artifact(run, attempt, result)
                         else:
                             self.db.execute("UPDATE runs SET state='DUMMY_BLOCKED' WHERE registration_id=?", (run['registration_id'],))
                             self.db.execute("UPDATE requests SET request_state='BLOCKED' WHERE request_id=?", (attempt['request_id'],))
@@ -557,9 +716,11 @@ class Handler(BaseHTTPRequestHandler):
     def dispatch(self, method):
         try:
             if method == 'GET' and self.path == '/healthz':
-                alive = self.lab.worker.is_alive()
+                archive_alive = self.lab.archive_worker.is_alive()
+                alive = self.lab.worker.is_alive() and archive_alive
                 self.send_json(200 if alive else 503, {'status': 'ok' if alive else 'blocked',
-                                                     'service': 'dummy-api', 'worker_alive': alive, **FLAGS})
+                                                     'service': 'dummy-api', 'worker_alive': alive,
+                                                     'archive_worker_alive': archive_alive, **FLAGS})
                 return
             self.authenticate()
             routes = {'/api/v1/reset_target': 'RESET_TARGET', '/api/v1/feed': 'FEED',

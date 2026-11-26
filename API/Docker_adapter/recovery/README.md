@@ -17,11 +17,15 @@ Only the designated host and non-root `spinal-runner` user are accepted.
 Read-only reruns are permitted and remain separately identified by run attempt.
 
 [observe.py](observe.py) has fixed operations: host identity, selected systemd
-service states, five loopback TCP probes, two unauthenticated local HTTP
-status probes, and a fixed unauthenticated `http://127.0.0.1:19436/healthz` probe
-for the dummy API lab. The health probe follows no redirects, ignores curl
-configuration and proxies, bounds response size and duration, and emits only
-validated `status`, `service`, `worker_alive` and the exact simulation flags.
+service states, six loopback TCP probes, two unauthenticated local HTTP
+status probes, and fixed unauthenticated health probes at
+`http://127.0.0.1:19436/healthz` for the dummy API lab and
+`http://127.0.0.1:19437/healthz` for the binary store.
+The health probes follow no redirects, ignore curl
+configuration and proxies, bound response size and duration, and emit only
+validated response fields. The API fields are `status`, `service`, `worker_alive`
+and the exact simulation flags. Store fields must be `status:ok`,
+`service:binary-store`, `persistent:true` and `certified_admission:false`.
 Unexpected response fields and malformed bodies are discarded. It never outputs
 credentials, environment dumps, raw API bodies, service logs or source files.
 The TLS probe retains certificate verification and resolves only to loopback.
@@ -38,8 +42,10 @@ means the bounded observation finished; individual services may still be absent
 or unreachable. A missing/queued run is not connectivity evidence.
 `dummy_lab_health.health_verified` confirms only the loopback dummy API health
 response. It does not verify compiler communication, authenticated worker routes,
-an end-to-end test, production readiness or proof. `api_admission_verified`
-remains false independently of lab health.
+an end-to-end test, production readiness or proof.
+`binary_store_health.health_verified` confirms only the loopback storage health
+response, not stored object integrity, restart durability or certified admission.
+`api_admission_verified` remains false independently of either health result.
 
 This is not an implementation of the five worker routes, an ARMED registration,
 a manager-signed receipt or a SUCCESS_SNAP. Full API deployment and admission

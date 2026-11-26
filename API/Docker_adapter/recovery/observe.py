@@ -76,16 +76,25 @@ def unique_object(pairs):
     return result
 
 
-def dummy_lab_health():
-    # Fixed public health route only: never send a token or request worker state.
+def bounded_health(kind):
+    # Only these fixed public health routes: never send tokens or request state.
+    probes = {
+        'dummy_lab': ('http://127.0.0.1:19436/healthz', 'LOOPBACK_DUMMY_LAB_HEALTH',
+                      'Dummy service transport health only; not worker admission or proof.'),
+        'binary_store': ('http://127.0.0.1:19437/healthz', 'LOOPBACK_BINARY_STORE_HEALTH',
+                         'Storage service transport health only; not artifact integrity or certification.')
+    }
+    if kind not in probes:
+        raise ValueError('Unsupported health probe')
+    url, probe_name, scope = probes[kind]
     args = ['/usr/bin/curl', '-q', '--noproxy', '*', '--connect-timeout', '3',
             '--max-time', '7', '--max-filesize', '4096', '--max-redirs', '0',
             '--proto', '=http', '-sS', '-w', '\n%{http_code}',
-            '-H', 'Accept: application/json', 'http://127.0.0.1:19436/healthz']
-    result = {'probe': 'LOOPBACK_DUMMY_LAB_HEALTH', 'curl_exit': None,
+            '-H', 'Accept: application/json', url]
+    result = {'probe': probe_name, 'curl_exit': None,
               'http_status': None, 'authentication_sent': False,
               'response_fields': {}, 'response_limit_exceeded': False, 'health_verified': False,
-              'scope': 'Dummy service transport health only; not worker admission or proof.'}
+              'scope': scope}
     process = None
     try:
         process = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
@@ -104,17 +113,27 @@ def dummy_lab_health():
         if result['curl_exit'] != 0 or len(body) > 4096:
             return result
         value = json.loads(body, object_pairs_hook=unique_object)
-        flags = {'simulation': True, 'proof_verified': False, 'lean_executed': False,
-                 'binary_published': False, 'github_published': False}
-        if (not isinstance(value, dict) or value.get('service') != 'dummy-api' or
-                value.get('status') not in {'ok', 'blocked'} or
-                type(value.get('worker_alive')) is not bool or
-                any(value.get(key) is not expected for key, expected in flags.items())):
+        if not isinstance(value, dict):
             return result
-        result['response_fields'] = {key: value[key] for key in
-                                     ['status', 'service', 'worker_alive', *flags]}
-        result['health_verified'] = (result['http_status'] == 200 and
-                                     value['status'] == 'ok' and value['worker_alive'] is True)
+        if kind == 'dummy_lab':
+            flags = {'simulation': True, 'proof_verified': False, 'lean_executed': False,
+                     'binary_published': False, 'github_published': False}
+            if (value.get('service') != 'dummy-api' or
+                    value.get('status') not in {'ok', 'blocked'} or
+                    type(value.get('worker_alive')) is not bool or
+                    any(value.get(key) is not expected for key, expected in flags.items())):
+                return result
+            fields = ['status', 'service', 'worker_alive', *flags]
+            healthy = value['status'] == 'ok' and value['worker_alive'] is True
+        else:
+            if (value.get('status') != 'ok' or value.get('service') != 'binary-store' or
+                    value.get('persistent') is not True or
+                    value.get('certified_admission') is not False):
+                return result
+            fields = ['status', 'service', 'persistent', 'certified_admission']
+            healthy = True
+        result['response_fields'] = {key: value[key] for key in fields}
+        result['health_verified'] = result['http_status'] == 200 and healthy
     except subprocess.TimeoutExpired:
         result['curl_exit'] = 124
     except OSError:
@@ -129,6 +148,14 @@ def dummy_lab_health():
             if process.stdout is not None:
                 process.stdout.close()
     return result
+
+
+def dummy_lab_health():
+    return bounded_health('dummy_lab')
+
+
+def binary_store_health():
+    return bounded_health('binary_store')
 
 
 def main():
@@ -179,9 +206,10 @@ def main():
                                                'spinal-native-https.service', 'ssh.service']],
         'runner_discovery_exit': runner_code,
         'runner_services': [service(unit) for unit in runner_units[:8]],
-        'loopback_tcp': [tcp(port) for port in [22, 443, 19434, 19435, 19436]],
+        'loopback_tcp': [tcp(port) for port in [22, 443, 19434, 19435, 19436, 19437]],
         'http': [http(False), http(True)],
         'dummy_lab_health': dummy_lab_health(),
+        'binary_store_health': binary_store_health(),
         'observation_complete': True,
         'host_configuration_changed': False,
         'api_admission_verified': False,

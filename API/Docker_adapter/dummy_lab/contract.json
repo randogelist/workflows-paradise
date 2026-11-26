@@ -62,7 +62,8 @@
         "events",
         "status_processing_sequence",
         "ordering_domain",
-        "ordering_semantics"
+        "ordering_semantics",
+        "artifact"
       ],
       "read_only_for_work": true,
       "side_effect": "Journal manager processing of the observation; never process compilation or closure",
@@ -92,7 +93,7 @@
     }
   },
   "terminal_event": "DUMMY_SUCCESS_SNAP_SIMULATED",
-  "terminal_side_effects": "Durable simulated event only; no real certificate, theorem binary, database supply admission or GitHub publication",
+  "terminal_side_effects": "Durable simulated event plus atomically queued DUMMY JSON snapshot archival to the persistent store; no real certificate, Lean binary, certified database admission or GitHub publication",
   "request_replay": "Same authenticated request ID and canonical operation/body returns the original POST response; conflicting reuse returns409",
   "source_policy": "Only the twelve predetermined CASE016 patches; exact SHA256 and source-revision CAS",
   "state_store": "SQLite WAL, full synchronous commits; one background compiler attempt per active registration",
@@ -101,5 +102,19 @@
   "body_limit_bytes": 1048576,
   "compiler_tail_lines": 15,
   "public_domain_enabled": false,
-  "ordering_semantics": "MANAGER_PROCESSING_ORDER_NOT_HTTP_INGRESS"
+  "ordering_semantics": "MANAGER_PROCESSING_ORDER_NOT_HTTP_INGRESS",
+  "artifact_archival": {
+    "protocol": "store-contract.json",
+    "background": true,
+    "durable_retry": true,
+    "states": [
+      "PENDING",
+      "STORING",
+      "STORED"
+    ],
+    "stored_requires": "Exact object hash and immutable manifest readbacks",
+    "event": "DUMMY_ARTIFACT_STORED",
+    "classification": "DUMMY",
+    "eligible_for_supply": false
+  }
 }

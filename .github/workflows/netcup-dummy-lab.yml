@@ -1,4 +1,4 @@
-name: "[NETCUP][DUMMY-API][TWO-SERVICE-LAB]"
+name: "[NETCUP][DUMMY-API][PERSISTENT-BINARY-STORE]"
 on:
   workflow_dispatch:
   push:
@@ -36,7 +36,7 @@ jobs:
         run: python3 "dummy-lab-${{ github.run_id }}-${{ github.run_attempt }}/API/Docker_adapter/dummy_lab/preflight.py"
       - name: Package exact source without credentials
         run: python3 "dummy-lab-${{ github.run_id }}-${{ github.run_attempt }}/API/Docker_adapter/dummy_lab/package.py" --revision "${{ github.sha }}" --output "${{ runner.temp }}/spinal-dummy-packages-${{ github.run_id }}-${{ github.run_attempt }}"
-      - name: Run simulated HTTP workflow and restart checks on Netcup
+      - name: Run HTTP, binary storage, outage and restart checks on Netcup
         run: python3 "dummy-lab-${{ github.run_id }}-${{ github.run_attempt }}/API/Docker_adapter/dummy_lab/run_on_netcup.py"
       - name: Deploy isolated Docker lab using existing authority
         if: steps.preflight.outputs.docker_access == 'true'

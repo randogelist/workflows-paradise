@@ -151,25 +151,30 @@ def main():
     lab = ROOT / 'API/Docker_adapter/dummy_lab'
     for script in lab.glob('*.py'):
         ast.parse(script.read_text())
-    for name in ['Dockerfile.api', 'Dockerfile.compiler']:
+    for name in ['Dockerfile.api', 'Dockerfile.compiler', 'Dockerfile.store']:
         dockerfile = (lab / name).read_text()
         assert 'python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64' in dockerfile
         assert 'USER 10001:10001' in dockerfile
     compose = (lab / 'compose.yaml').read_text()
     compose_model = yaml.safe_load(compose)
     services = compose_model['services']
-    assert set(services) == {'api', 'compiler'}
+    assert set(services) == {'api', 'compiler', 'binary-store'}
     for service, config in services.items():
         mounts = config.get('tmpfs')
         assert mounts == ['/tmp:size=16m,mode=1777'], service + ': split or invalid tmpfs mount'
     assert set(services['api']['networks']) == {'frontend', 'backend'}
     assert services['compiler']['networks'] == ['backend']
+    assert set(services['binary-store']['networks']) == {'frontend', 'backend'}
+    assert services['binary-store']['ports'] == ['127.0.0.1:19437:8082']
+    assert services['binary-store']['volumes'] == ['binary_store_data:/data/store']
+    assert 'store_read_token' not in services['api']['secrets']
+    assert services['compiler']['secrets'] == ['compiler_token']
     assert services['api']['ports'] == ['127.0.0.1:19436:8080']
     assert not services['compiler'].get('ports')
     assert compose_model['networks']['backend']['internal'] is True
     assert not compose_model['networks']['frontend'].get('internal', False)
     assert '127.0.0.1:19436:8080' in compose and 'internal: true' in compose
-    assert compose.count('read_only: true') == 2 and compose.count('cap_drop: [ALL]') == 2
+    assert compose.count('read_only: true') == 3 and compose.count('cap_drop: [ALL]') == 3
     assert 'docker.sock' not in compose and 'privileged:' not in compose
     lab_workflow = workflows['netcup-dummy-lab.yml'].read_text()
     assert 'paths:\n      - API/Docker_adapter/dummy_lab/deployment-request.json' in lab_workflow
@@ -179,6 +184,11 @@ def main():
     assert 'sudo' not in lab_workflow and 'secrets.' not in lab_workflow
     assert not re.search(r'^\s*(pull_request|pull_request_target|schedule):', lab_workflow, re.M)
     assert read_json(lab / 'contract.json')['production_compatible'] is False
+    store_contract = read_json(lab / 'store-contract.json')
+    assert store_contract['certified_admission'] is False
+    assert store_contract['eligible_for_supply'] is False
+    assert store_contract['manifest']['classification'] == ['DUMMY', 'UNVERIFIED']
+    assert store_contract['worker_operations_changed'] is False
     print('DUMMY_LAB_STATIC_INSPECTION=PASS; DUMMY_RUNTIME=NOT_RUN_LOCALLY')
     print('NETCUP_OBSERVER_STATIC_INSPECTION=PASS; OBSERVER_EXECUTION=NOT_RUN_LOCALLY')
     subprocess.run(['python3', str(ROOT / 'API/spec/testbase/validate.py')], check=True)

@@ -1,0 +1,43 @@
+{
+  "schema": "binary-store-protocol-v1",
+  "status": "UNVERIFIED_ARTIFACT_STORAGE",
+  "worker_operations_changed": false,
+  "certified_admission": false,
+  "eligible_for_supply": false,
+  "bind": "127.0.0.1:19437",
+  "internal_origin": "http://binary-store:8082",
+  "authentication": {
+    "scheme": "Bearer",
+    "read_token": "Read-only catalog and object retrieval",
+    "write_token": "Upload and manifest admission plus retrieval",
+    "health": "Unauthenticated minimal transport health only"
+  },
+  "limits": {
+    "object_bytes": 536870912,
+    "manifest_bytes": 16384,
+    "catalog_limit": 100
+  },
+  "routes": [
+    {"method": "GET", "path": "/healthz", "role": "health"},
+    {"method": "PUT", "path": "/v1/objects/{sha256}", "role": "write", "content_type": "application/octet-stream", "success_http": [200, 201]},
+    {"method": "GET", "path": "/v1/objects/{sha256}", "role": "read", "content_type": "application/octet-stream"},
+    {"method": "POST", "path": "/v1/artifacts", "role": "write", "content_type": "application/json", "success_http": [200, 201]},
+    {"method": "GET", "path": "/v1/artifacts/{artifact_id}", "role": "read"},
+    {"method": "GET", "path": "/v1/artifacts?limit=50", "role": "read"}
+  ],
+  "manifest": {
+    "schema": "binary-artifact-manifest-v1",
+    "required_fields": ["schema", "classification", "object_sha256", "size_bytes", "media_type", "metadata"],
+    "classification": ["DUMMY", "UNVERIFIED"],
+    "object_sha256": "64 lowercase hexadecimal characters, without sha256: prefix",
+    "size_bytes": "Exact integer matching persisted object size",
+    "media_type": "ASCII media type, maximum 128 characters",
+    "metadata": "Descriptive JSON object, not trusted certification",
+    "artifact_id": "SHA256 of UTF-8 JSON, sorted keys, compact separators, ensure_ascii=false"
+  },
+  "immutability": "Existing objects and manifests are never replaced; exact retries deduplicate",
+  "integrity": "Verify upload hash, stored object hash/size before manifest admission, and bytes before download",
+  "persistence": "Dedicated Docker volume, fsynced object files/directories, SQLite WAL and synchronous FULL",
+  "promotion": "No certified admission, automatic proof classification, extraction or execution",
+  "supply_identity": "DUMMY_SUPPLY_DISABLED"
+}

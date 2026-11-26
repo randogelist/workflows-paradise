@@ -20,6 +20,8 @@ import urllib.request
 import uuid
 from pathlib import Path
 
+from test_store import StoreClient, canonical as store_canonical, read_token as read_store_token
+
 
 WIRE = 'system-joint-dummy-api-v1'
 SOURCE_PATH = 'Mathlib/Combinatorics/SimpleGraph/Cayley.lean'
@@ -249,6 +251,91 @@ def terminal_events(status):
             if isinstance(event, dict) and event.get('event') == TERMINAL_EVENT]
 
 
+def verify_archival(harness, status, history=False):
+    """Check automatic durable archival and read it through a separate read token."""
+    label = 'history_artifact' if history else 'artifact'
+    expected_run = harness.report['history_binding']
+    prior_binding = harness.report.get('artifact_binding') if history else None
+    deadline = time.monotonic() + 60
+    pending_observed = False
+    gate = os.environ.get('DUMMY_TEST_GATE_DIR') if not history else None
+    while True:
+        artifact = status.get('artifact')
+        if isinstance(artifact, dict) and artifact.get('state') == 'STORED':
+            break
+        if (gate and not pending_observed and isinstance(artifact, dict) and
+                artifact.get('state') in {'PENDING', 'STORING'} and
+                type(artifact.get('retry_count')) is int and artifact['retry_count'] >= 1 and
+                isinstance(artifact.get('error_code'), str) and bool(artifact['error_code'])):
+            harness.check('storage_outage_retains_pending_artifact',
+                          artifact.get('artifact_id') is None and artifact.get('certified') is False and
+                          artifact.get('eligible_for_supply') is False)
+            harness.report['outbox_outage'] = {'pending_observed': True,
+                'retry_count_at_observation': artifact['retry_count'],
+                'automatic_recovery': False}
+            # This private marker coordinates only the Netcup-owned process driver.
+            # It contains no token, submitted source or caller-provided command.
+            (Path(gate) / 'outbox-pending.json').write_text(json.dumps({
+                'request_id': expected_run['request_id'], 'object_sha256': artifact['object_sha256']}))
+            pending_observed = True
+            while not (Path(gate) / 'recovery-complete.json').exists():
+                if time.monotonic() >= deadline:
+                    raise CheckFailure('storage_outage_driver_recovery_deadline')
+                time.sleep(0.1)
+        if time.monotonic() >= deadline:
+            raise CheckFailure(label + '_storage_deadline')
+        time.sleep(0.1)
+        status = harness.status(expected_run['request_id'])
+    if gate:
+        harness.check('storage_outage_was_observed', pending_observed)
+        harness.report['outbox_outage']['automatic_recovery'] = True
+    harness.check(label + '_stored_identity', artifact.get('attempt_id') == expected_run['attempt_id'] and
+                  artifact.get('classification') == 'DUMMY' and artifact.get('certified') is False and
+                  artifact.get('eligible_for_supply') is False)
+    client = StoreClient(os.environ.get('STORE_URL', 'http://127.0.0.1:19437'),
+                         read_store_token('STORE_READ_TOKEN_FILE'))
+    code, value = client.json('GET', '/v1/artifacts/' + artifact['artifact_id'])
+    manifest = value.get('manifest', {})
+    harness.check(label + '_catalog_read', code == 200 and value.get('artifact_id') == artifact['artifact_id'] and
+                  manifest.get('classification') == 'DUMMY' and
+                  manifest.get('object_sha256') == artifact['object_sha256'] and
+                  manifest.get('size_bytes') == artifact['size_bytes'] and
+                  manifest.get('media_type') == 'application/json')
+    harness.check(label + '_manifest_hash',
+                  hashlib.sha256(store_canonical(manifest)).hexdigest() == artifact['artifact_id'])
+    harness.check(label + '_catalog_not_certified', value.get('certified') is False and
+                  value.get('eligible_for_supply') is False)
+    code, raw = client.request('GET', '/v1/objects/' + artifact['object_sha256'])
+    harness.check(label + '_download_sha256', code == 200 and len(raw) == artifact['size_bytes'] and
+                  hashlib.sha256(raw).hexdigest() == artifact['object_sha256'])
+    payload = json.loads(raw.decode('utf-8'))
+    harness.check(label + '_snapshot_identity', isinstance(payload, dict) and
+                  payload.get('schema') == 'dummy-compiler-artifact-v1' and
+                  payload.get('target_id') == 'CASE016' and all(
+                      payload.get(key) == expected_run[key] for key in
+                      ['registration_id', 'workspace_epoch', 'source_revision', 'source_sha256', 'attempt_id']))
+    harness.check(label + '_snapshot_source_hash', isinstance(payload.get('source_utf8'), str) and
+                  digest(payload['source_utf8']) == expected_run['source_sha256'])
+    check_simulation(harness, payload, label + '_payload')
+    harness.check(label + '_snapshot_compiler_tails', all(
+        payload.get(key) == status['attempt'].get(key) for key in ['compiler_1_tail', 'compiler_2_tail']))
+    metadata = manifest.get('metadata', {})
+    harness.check(label + '_catalog_binding', metadata.get('kind') == 'DUMMY_SUCCESS_SNAPSHOT' and
+                  metadata.get('fixture_sha256') == harness.report['fixture_sha256'] and all(
+                      metadata.get(key) == expected_run[key] for key in
+                      ['registration_id', 'workspace_epoch', 'source_revision', 'source_sha256', 'attempt_id']))
+    events = [event for event in status.get('events', [])
+              if isinstance(event, dict) and event.get('event') == 'DUMMY_ARTIFACT_STORED']
+    harness.check(label + '_single_storage_event', len(events) == 1)
+    binding = {key: artifact[key] for key in ['artifact_id', 'object_sha256', 'size_bytes', 'attempt_id']}
+    binding['storage_event_sequence'] = events[0]['sequence']
+    if history:
+        harness.check('history_same_artifact_binding', binding == prior_binding)
+    else:
+        harness.report['artifact_binding'] = binding
+    return status
+
+
 def full_run(harness, fixture_path):
     raw = fixture_path.read_bytes()
     fixture = json.loads(raw.decode('utf-8'))
@@ -416,6 +503,7 @@ def full_run(harness, fixture_path):
         'terminal_sequence': sequence,
         'first_status_processing_sequence': final_first_processing,
     }
+    verify_archival(harness, final_status)
     harness.report['e2e_pass'] = True
 
 
@@ -442,12 +530,13 @@ def verify_history(harness):
     harness.check('history_terminal_event_durable_once',
                   len(events) == 1 and events[0].get('sequence') == expected['terminal_sequence'] and
                   status.get('ordering_domain') == expected['ordering_domain'])
+    verify_archival(harness, status, history=True)
     harness.report['history_verification'] = {
         'status': 'PASS', 'verified_at': now(),
         'request_id': expected['request_id'],
         'ordering_domain': expected['ordering_domain'],
         'terminal_sequence': expected['terminal_sequence'],
-        'scope': 'Existing simulated result survived the externally performed API restart; no new registration or FEED.'}
+        'scope': 'Existing simulated result and archived bytes survived externally performed API/store restarts; no new registration or FEED.'}
 
 
 def main():
@@ -474,7 +563,7 @@ def main():
                   'started_at': now(), 'status': 'RUNNING', 'checks': [], 'observed_attempts': [],
                   'simulation': True, 'proof_verified': False, 'lean_executed': False,
                   'binary_published': False, 'github_published': False, 'e2e_pass': False,
-                  'scope': 'Two-service HTTP/state-machine simulation; no Lean proof, certified binary or production SUCCESS_SNAP.'}
+                  'scope': 'Three-service HTTP/state-machine and persistent artifact simulation; no Lean proof, certified binary or production SUCCESS_SNAP.'}
     try:
         harness = Harness(os.environ.get('API_URL', 'http://127.0.0.1:19436'), read_token(), report)
         if args.verify_history:

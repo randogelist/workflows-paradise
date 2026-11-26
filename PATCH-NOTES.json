@@ -136,6 +136,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-26T01:09:11.289917+00:00",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0018",
+      "correction": "Add persistent artifact storage to the dummy lab as a third container: immutable SHA256 objects and a SQLite catalog on a dedicated named volume. Separate read/write credentials; host access only on localhost19437. Queue dummy snapshot archival atomically with simulated success and retry independently of STATUS, then verify object and manifest readbacks. Store the runtime Docker archive as a DUMMY artifact. DUMMY and UNVERIFIED storage do not constitute certified database admission; the five worker operations and disabled certified supply remain unchanged. Verify binary roundtrip, role separation, restart persistence and outage recovery on Netcup.",
+      "scope": "SYSTEM_DUMMY_LAB_BINARY_STORE_V1",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-26T01:18:36.426482+00:00",
+      "cleared_at_utc": null
     }
   ]
 }

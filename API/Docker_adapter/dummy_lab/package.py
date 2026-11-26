@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare a deterministic, secret-free two-container source package. Static only."""
+"""Prepare a deterministic, secret-free three-container source package. Static only."""
 import argparse
 import hashlib
 import io
@@ -10,8 +10,9 @@ import tarfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-FILES = ['api.py', 'compiler.py', 'Dockerfile.api', 'Dockerfile.compiler', 'compose.yaml',
-         '.dockerignore', 'test_e2e.py', 'check_transport.py', 'README.md', 'contract.json']
+FILES = ['api.py', 'compiler.py', 'Dockerfile.api', 'Dockerfile.compiler', 'Dockerfile.store', 'binary_store.py', 'compose.yaml',
+         '.dockerignore', 'test_e2e.py', 'test_store.py', 'archive_runtime.py', 'check_transport.py',
+         'README.md', 'contract.json', 'BINARY-STORE.md', 'store-contract.json']
 
 
 def main():

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fixed two-container lab deployment. Execute only on the authorized Netcup host.
+# Fixed three-container lab deployment. Execute only on the authorized Netcup host.
 set -euo pipefail
 unset DOCKER_CONTEXT DOCKER_TLS_VERIFY DOCKER_CERT_PATH
 export DOCKER_HOST=unix:///var/run/docker.sock
@@ -30,7 +30,7 @@ secret_dir=root/'secrets'
 if secret_dir.is_symlink():raise SystemExit('Refusing symlink secrets directory')
 secret_dir.mkdir(mode=0o700,exist_ok=True)
 secret_dir.chmod(0o700)
-for name in ['api_token','compiler_token']:
+for name in ['api_token','compiler_token','store_write_token','store_read_token']:
  p=secret_dir/name
  if p.is_symlink():raise SystemExit('Refusing symlink secret')
  if not p.exists():
@@ -41,21 +41,26 @@ for name in ['api_token','compiler_token']:
  # Parent0700 protects host access; file0444 is readable via its container secret bind mount.
  p.chmod(0o444)
 existing=subprocess.check_output(['docker','--host','unix:///var/run/docker.sock','ps','-aq','--filter','label=com.docker.compose.project=spinal-system-dummy-v1'],text=True).split()
+existing_services=set()
 for cid in existing:
+ existing_services.add(subprocess.check_output(['docker','--host','unix:///var/run/docker.sock','inspect','--format','{{index .Config.Labels "com.docker.compose.service"}}',cid],text=True).strip())
  label=subprocess.check_output(['docker','--host','unix:///var/run/docker.sock','inspect','--format','{{index .Config.Labels "io.spinal.profile"}}',cid],text=True).strip()
  if label!='system-joint-dummy-api-v1':raise SystemExit('Compose project collision; no changes applied')
  state_label=subprocess.check_output(['docker','--host','unix:///var/run/docker.sock','inspect','--format','{{index .Config.Labels "io.spinal.state_dir"}}',cid],text=True).strip()
  if state_label!=str(root):raise SystemExit('Existing lab belongs to a different state directory; refusing secret replacement')
-volume=subprocess.run(['docker','--host','unix:///var/run/docker.sock','volume','inspect','spinal-system-dummy-v1_api_state'],capture_output=True,text=True)
-if volume.returncode==0:
- import json
- labels=json.loads(volume.stdout)[0].get('Labels') or {}
- if labels.get('io.spinal.profile')!='system-joint-dummy-api-v1' or labels.get('io.spinal.state_dir')!=str(root):
-  raise SystemExit('Existing lab state volume has a different owner/profile; no replacement allowed')
-if not existing:
- with socket.socket() as s:
-  try:s.bind(('127.0.0.1',19436))
-  except OSError:raise SystemExit('Port19436 is occupied; refusing to replace its listener')
+for volume_name in ['spinal-system-dummy-v1_api_state','spinal-system-dummy-v1_binary_store_data']:
+ volume=subprocess.run(['docker','--host','unix:///var/run/docker.sock','volume','inspect',volume_name],capture_output=True,text=True)
+ if volume.returncode==0:
+  import json
+  labels=json.loads(volume.stdout)[0].get('Labels') or {}
+  if labels.get('io.spinal.profile')!='system-joint-dummy-api-v1' or labels.get('io.spinal.state_dir')!=str(root):
+   raise SystemExit('Existing lab state volume has a different owner/profile; no replacement allowed')
+for service,port in [('api',19436),('binary-store',19437)]:
+ if service not in existing_services:
+  with socket.socket() as s:
+   try:s.bind(('127.0.0.1',port))
+   except OSError:raise SystemExit('Required lab port is occupied; refusing to replace its listener')
+
 PY
 
 python3 "$script_dir/package.py" --revision "$LAB_REVISION" --output "$LAB_STATE_DIR/releases"
@@ -66,13 +71,14 @@ compose=(docker compose --project-name spinal-system-dummy-v1 --project-director
 import json,sys
 model=json.load(sys.stdin)
 services=model["services"]
-if set(services)!={"api","compiler"}:
+if set(services)!={"api","compiler","binary-store"}:
  raise SystemExit("Unexpected lab services")
 for name,service in services.items():
  if service.get("tmpfs") != ["/tmp:size=16m,mode=1777"]:
   raise SystemExit(name+": expected one complete /tmp mount with size and mode options")
 if (set(services["api"]["networks"])!={"frontend","backend"} or
     set(services["compiler"]["networks"])!={"backend"} or
+    set(services["binary-store"]["networks"])!={"frontend","backend"} or
     model["networks"]["backend"].get("internal") is not True or
     model["networks"]["frontend"].get("internal",False)):
  raise SystemExit("Expected API frontend and isolated compiler backend")
@@ -85,19 +91,26 @@ mkdir -p "$LAB_STATE_DIR/reports" "$LAB_STATE_DIR/images"
 export TRANSPORT_REPORT_PATH="$LAB_STATE_DIR/reports/$LAB_REVISION.transport.json"
 python3 "$bundle/check_transport.py"
 export API_URL=http://127.0.0.1:19436
+export STORE_URL=http://127.0.0.1:19437
+export STORE_WRITE_TOKEN_FILE="$LAB_STATE_DIR/secrets/store_write_token"
+export STORE_READ_TOKEN_FILE="$LAB_STATE_DIR/secrets/store_read_token"
+export STORE_REPORT_PATH="$LAB_STATE_DIR/reports/$LAB_REVISION.store.json"
 export API_TOKEN_FILE="$LAB_STATE_DIR/secrets/api_token"
 export FIXTURE_PATH="$bundle/fixture.json"
 export REPORT_PATH="$LAB_STATE_DIR/reports/$LAB_REVISION.json"
+python3 "$bundle/test_store.py"
 python3 "$bundle/test_e2e.py"
-"${compose[@]}" restart api
+"${compose[@]}" restart api binary-store
 "${compose[@]}" up -d --wait --wait-timeout 90
 python3 "$bundle/check_transport.py"
 python3 "$bundle/test_e2e.py" --verify-history "$REPORT_PATH"
+python3 "$bundle/test_store.py" --verify-history "$STORE_REPORT_PATH"
 
 archive="$LAB_STATE_DIR/images/system-dummy-lab-$LAB_REVISION.docker.tar.gz"
-docker image save "spinal-dummy-api:$LAB_REVISION" "spinal-dummy-compiler:$LAB_REVISION" | gzip -n > "$archive.tmp"
+docker image save "spinal-dummy-api:$LAB_REVISION" "spinal-dummy-compiler:$LAB_REVISION" "spinal-binary-store:$LAB_REVISION" | gzip -n > "$archive.tmp"
 mv "$archive.tmp" "$archive"
 sha256sum "$archive" > "$archive.sha256"
+python3 "$bundle/archive_runtime.py"
 python3 - <<'PY'
 import json,os,pathlib,subprocess
 root=pathlib.Path(os.environ['LAB_STATE_DIR']);revision=os.environ['LAB_REVISION']
@@ -109,7 +122,13 @@ test_path.write_text(json.dumps(test_report,indent=2)+'\n')
 test_result={'status':test_report['status'],'checks':len(test_report['checks']),
              'outcomes':[x['outcome'] for x in test_report['observed_attempts']],
              'history_verification':test_report['history_verification']['status'],
-             'terminal_event':test_report['history_binding']['terminal_event']}
+             'terminal_event':test_report['history_binding']['terminal_event'],
+             'artifact_binding':test_report['artifact_binding']}
+store_report=json.loads(pathlib.Path(os.environ['STORE_REPORT_PATH']).read_text())
+assert store_report['status']=='PASS' and store_report['history_verification']['status']=='PASS'
+store_result={'status':store_report['status'],'checks':len(store_report['checks']),
+              'history_verification':store_report['history_verification']['status'],
+              'artifact_binding':store_report['artifact_binding']}
 items=[]
 ids=subprocess.check_output(['docker','--host','unix:///var/run/docker.sock','ps','-q','--filter','label=com.docker.compose.project=spinal-system-dummy-v1'],text=True).split()
 for cid in ids:
@@ -118,11 +137,15 @@ for cid in ids:
                'state':d['State']['Status'],'health':d['State'].get('Health',{}).get('Status'),
                'user':d['Config']['User'],'read_only':d['HostConfig']['ReadonlyRootfs'],
                'ports':d['NetworkSettings']['Ports']})
-assert len(items)==2 and all(x['state']=='running' and x['health']=='healthy' for x in items)
+assert len(items)==3 and all(x['state']=='running' and x['health']=='healthy' for x in items)
 report={'schema':'system-dummy-lab-deployment-v1','source_revision':revision,'simulation':True,'lean_executed':False,
         'real_success_snap':False,'api_url':'http://127.0.0.1:19436','containers':items,
         'transport':json.loads(pathlib.Path(os.environ['TRANSPORT_REPORT_PATH']).read_text()),
         'test_result':test_result,
+        'binary_store':{'url':'http://127.0.0.1:19437','volume':'spinal-system-dummy-v1_binary_store_data',
+                        'certified_admission':False,
+                        'test_result':store_result,'test_report':os.environ['STORE_REPORT_PATH'],
+                        'runtime_archive':json.loads((root/'reports'/f'{revision}.runtime-artifact.json').read_text())},
         'api_token_file':str(root/'secrets/api_token'),'test_report':str(root/'reports'/f'{revision}.json'),
         'docker_image_archive':str(root/'images'/f'system-dummy-lab-{revision}.docker.tar.gz'),
         'docker_image_archive_sha256':(root/'images'/f'system-dummy-lab-{revision}.docker.tar.gz.sha256').read_text().split()[0]}

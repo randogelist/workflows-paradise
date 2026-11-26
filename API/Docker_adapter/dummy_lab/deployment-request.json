@@ -1,11 +1,12 @@
 {
   "schema": "system-dummy-lab-deployment-request-v1",
-  "request_id": "SYSTEM-DUMMY-LAB-20261126-01",
+  "request_id": "SYSTEM-DUMMY-LAB-20261126-02",
   "host": "v2202607376101477840",
   "profile": "system-joint-dummy-api-v1",
-  "purpose": "User-requested API container connected to a separate dummy Lean compiler container",
+  "purpose": "User-requested persistent binary database, automatic dummy archival and three-service integration/restart/outage validation",
   "real_lean": false,
   "production_admission": false,
   "deploy_only_with_existing_docker_authority": true,
-  "public_domain": false
+  "public_domain": false,
+  "persistent_binary_store": true
 }

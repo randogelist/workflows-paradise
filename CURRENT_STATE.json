@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "2.2.2",
+    "version": "2.3.0",
     "status": "PRODUCTION_SPECIFICATION_WITH_DUMMY_LAB"
   },
   "specification": "API/spec/workflow.json",
@@ -83,7 +83,7 @@
     "wire_version": "system-joint-dummy-api-v1",
     "implementation": "PROCESS_INTEGRATION_VERIFIED",
     "process_integration": "PASS",
-    "docker_deployment": "CONTAINERS_HEALTHY_HOST_PORT_UNPUBLISHED",
+    "docker_deployment": "TWO_SERVICE_DEPLOYMENT_VERIFIED_FROM_OPERATOR_OUTPUT",
     "api_bind": "127.0.0.1:19436",
     "public_domain_enabled": false,
     "simulation": true,
@@ -93,10 +93,30 @@
     "process_integration_checks": 224,
     "process_integration_evidence": "API/Docker_adapter/dummy_lab/last-process-integration.json",
     "deployment_attempt_evidence": "API/Docker_adapter/dummy_lab/last-deployment-attempt.json",
-    "retry_status": "API_FRONTEND_NETWORK_AND_TRANSPORT_CHECKS_PREPARED",
-    "deployed_source_revision": "617ef62d9f79915b0f7c588f75e715116f315d90",
-    "container_test_status": "BLOCKED_BEFORE_FIRST_HTTP_RESPONSE",
+    "retry_status": "THREE_SERVICE_STORAGE_UPGRADE_PREPARED_NOT_DEPLOYED",
+    "deployed_source_revision": "2e3fdccd5f7a222e8822f607371ab224a9bb33af",
+    "container_test_status": "PASS_224_CHECKS_WITH_RESTART_HISTORY",
     "api_outbound_network_policy": "NORMAL_FRONTEND_BRIDGE; NOT_EGRESS_ISOLATED",
-    "compiler_network_policy": "INTERNAL_BACKEND_ONLY"
+    "compiler_network_policy": "INTERNAL_BACKEND_ONLY",
+    "successful_deployment_evidence": "API/Docker_adapter/dummy_lab/last-successful-deployment.json"
+  },
+  "binary_store": {
+    "path": "API/Docker_adapter/dummy_lab/binary_store.py",
+    "contract": "API/Docker_adapter/dummy_lab/store-contract.json",
+    "status": "IMPLEMENTED_AWAITING_NETCUP_TEST",
+    "deployment": "NOT_DEPLOYED",
+    "volume": "spinal-system-dummy-v1_binary_store_data",
+    "bind": "127.0.0.1:19437",
+    "classes": [
+      "DUMMY",
+      "UNVERIFIED"
+    ],
+    "certified_admission": false,
+    "eligible_for_unconditional_supply": false,
+    "automatic_dummy_archival": true,
+    "outbox": "API_SQLITE_DURABLE_RETRY_QUEUE",
+    "objects": "IMMUTABLE_SHA256",
+    "catalog": "SQLITE_WAL_FULL",
+    "public_domain_enabled": false
   }
 }

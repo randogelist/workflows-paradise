@@ -48,6 +48,7 @@ services:
     stop_grace_period: 5s
     depends_on:
       compiler: {condition: service_healthy}
+      binary-store: {condition: service_healthy}
     ports: ["127.0.0.1:19436:8080"]
     environment:
       API_TOKEN_FILE: /run/secrets/api_token
@@ -55,8 +56,40 @@ services:
       COMPILER_URL: http://compiler:8081/compile
       FIXTURE_PATH: /fixtures/fixture.json
       STATE_PATH: /data/lab.sqlite
-    secrets: [api_token, compiler_token]
+      STORE_URL: http://binary-store:8082
+      STORE_WRITE_TOKEN_FILE: /run/secrets/store_write_token
+    secrets: [api_token, compiler_token, store_write_token]
     volumes: [api_state:/data]
+    networks: [frontend, backend]
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+  binary-store:
+    image: spinal-binary-store:${LAB_REVISION:?set LAB_REVISION}
+    build:
+      context: .
+      dockerfile: Dockerfile.store
+    labels:
+      io.spinal.profile: system-joint-dummy-api-v1
+      io.spinal.source_revision: ${LAB_REVISION:?set LAB_REVISION}
+      io.spinal.state_dir: ${LAB_STATE_DIR:?set LAB_STATE_DIR}
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    mem_limit: 256m
+    cpus: 1.0
+    pids_limit: 64
+    restart: unless-stopped
+    stop_grace_period: 10s
+    ports: ["127.0.0.1:19437:8082"]
+    environment:
+      STORE_DATA_DIR: /data/store
+      STORE_WRITE_TOKEN_FILE: /run/secrets/store_write_token
+      STORE_READ_TOKEN_FILE: /run/secrets/store_read_token
+    secrets: [store_write_token, store_read_token]
+    volumes: [binary_store_data:/data/store]
     networks: [frontend, backend]
     logging:
       driver: json-file
@@ -66,11 +99,19 @@ networks:
   backend:
     internal: true
 volumes:
+  binary_store_data:
+    labels:
+      io.spinal.profile: system-joint-dummy-api-v1
+      io.spinal.state_dir: ${LAB_STATE_DIR:?set LAB_STATE_DIR}
   api_state:
     labels:
       io.spinal.profile: system-joint-dummy-api-v1
       io.spinal.state_dir: ${LAB_STATE_DIR:?set LAB_STATE_DIR}
 secrets:
+  store_write_token:
+    file: ${LAB_STATE_DIR:?set LAB_STATE_DIR}/secrets/store_write_token
+  store_read_token:
+    file: ${LAB_STATE_DIR:?set LAB_STATE_DIR}/secrets/store_read_token
   api_token:
     file: ${LAB_STATE_DIR:?set LAB_STATE_DIR}/secrets/api_token
   compiler_token:

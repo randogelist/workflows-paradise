@@ -1,6 +1,6 @@
-# API + dummy compiler lab
+# API, dummy compiler and persistent binary store
 
-Two persistent containers exercise the single-endpoint workflow without installing
+Three persistent containers exercise the single-endpoint workflow without installing
 or executing Lean. The API owns SQLite state and a background queue. A separate
 compiler service compares submitted bytes with the pinned Test01 fixture and
 checks its deliberate fault markers. Neither service evaluates submitted source.
@@ -9,15 +9,16 @@ checks its deliberate fault markers. Neither service evaluates submitted source.
 | --- | --- | --- |
 | `api` | `127.0.0.1:19436` on Netcup | Authenticated worker routes, source CAS, durable queue/history and simulated completion |
 | `compiler` | Internal Docker network only | Authenticated hash/marker simulation and two diagnostic tails |
+| `binary-store` | `127.0.0.1:19437` on Netcup | Persistent SHA-256 objects and immutable artifact catalog |
 
-The API joins a normal frontend bridge for localhost port publication and the
+The API and binary store join a normal frontend bridge for localhost port publication and the
 internal backend for compiler traffic. The compiler joins only the internal
-backend. The API therefore has normal outbound routing; API egress isolation
-is not claimed. The published binding remains strictly `127.0.0.1:19436`.
+backend. Both therefore have normal outbound routing; egress isolation is not claimed
+for these two services. Published bindings remain strictly on localhost.
 
-Both containers use a digest-pinned Python image, UID/GID10001, a read-only root
+All containers use a digest-pinned Python image, UID/GID10001, a read-only root
 filesystem, dropped capabilities and bounded resources. The compiler has no host
-port, shared state volume or API credential. Neither container receives the
+port, shared state volume or API credential. No container receives the
 Docker socket. SQLite lives in a dedicated named volume; source and histories
 survive API restart. Tokens are created on the host, outside Git/build contexts,
 and mounted as separate secret files.
@@ -27,14 +28,18 @@ and mounted as separate secret files.
 The wire version is **`system-joint-dummy-api-v1`**, a runnable lab profile distinct
 from the proposed production `system-joint-api-v1`. The production contract's
 provisioning, signed receipts, worker leases, axiom audits, binary catalog and
-GitHub publication are not implemented by this lab. Every result says
+GitHub publication are not implemented by this lab. The separate artifact store
+implements storage and retrieval only, with certified admission disabled. Every result says
 `simulation=true`, `proof_verified=false` and `lean_executed=false`.
 
 Registration reports `DUMMY_ARMED`. After the final repaired source produces a
 simulated PASS, the background worker persists exactly one
 `DUMMY_SUCCESS_SNAP_SIMULATED` event without waiting for STATUS. This is neither
 `SUCCESS_SNAP` nor a conditional Lean certificate. No theorem binary is produced
-or admitted. The Docker image archive contains the API and simulator application.
+or admitted. The durable outbox archives a labeled JSON source/diagnostic
+snapshot and reports `DUMMY_ARTIFACT_STORED` only after exact readbacks. The Docker
+image archive contains the API, simulator and store applications and is also
+stored as DUMMY. See [BINARY-STORE.md](BINARY-STORE.md) for retrieval and durability.
 
 The five paths remain `/api/v1/reset_target`, `/api/v1/feed`,
 `/api/v1/status/{request_id}`, `/api/v1/reset_local` and `/api/v1/supply_identity`.
@@ -66,17 +71,12 @@ The [Netcup process integration report](last-process-integration.json) records
 twelve submissions and history recovery after API restart. These temporary test
 processes were stopped after the run.
 
-The [latest Docker attempt](last-deployment-attempt.json), reported by the root
-operator at source `617ef62d9f79915b0f7c588f75e715116f315d90`, started both
-containers healthy. Host HTTP failed before the first request could return:
-Docker had not published port19436 because the API joined only an internal
-network. The earlier tmpfs parsing problem was already corrected.
-
-The API now joins a normal frontend bridge as well as the internal backend.
-[check_transport.py](check_transport.py) verifies actual localhost-only binding,
-compiler isolation and the host health response before tests and after restart.
-These corrections await a new Netcup deployment. Retry from the new exact
-commit; retain the existing volume and secrets.
+The [successful two-service Docker deployment](last-successful-deployment.json),
+reported by the root operator at source
+`2e3fdccd5f7a222e8822f607371ab224a9bb33af`, passed all224 workflow/restart checks
+and both host transport checks. The [preceding failed attempt](last-deployment-attempt.json)
+is retained separately. The three-service storage upgrade is prepared and its
+current verification state is recorded in [CURRENT_STATE.json](../../../CURRENT_STATE.json).
 
 ## Packaging and deployment
 
@@ -85,9 +85,10 @@ from the exact checked-out Git blobs, not mutable working-tree contents. It perf
 [deploy.sh](deploy.sh) runs only on the designated Netcup host with existing Docker
 authority over the fixed local Unix Docker socket. It does not install Docker, add runner privileges, alter other projects
 or enable the public domain. It refuses a conflicting project or occupied API
-port, builds the two images, starts the lab, verifies actual network/port bindings
-and host health, runs Test01, restarts only this lab's API, rechecks transport and
-history, and exports a compressed Docker image archive plus SHA256.
+port, builds the three images, starts the lab, verifies actual network/port bindings
+and host health, runs Test01, restarts this lab's API and store, rechecks transport and
+history, and exports a compressed Docker image archive plus SHA256. It then
+uploads that archive into the store and verifies it using the read credential.
 
 From an exact approved repository checkout **on Netcup**:
 
@@ -99,13 +100,14 @@ For a root operator, state, secrets, reports and image archives are under
 `/opt/spinal-dummy-lab`. If the designated runner already has Docker authority,
 its isolated state path is `/home/spinal-runner/.local/share/spinal-dummy-lab`.
 The deployment records its actual source revision, image IDs and healthy containers
-in `deployment.json`, including the workflow/restart result and image archive hash. It keeps both services running with `unless-stopped` restart
+in `deployment.json`, including the workflow/restart result and image archive hash. It keeps all three services running with `unless-stopped` restart
 policy. A failure retains this project's state for inspection; no global cleanup
 or volume deletion occurs.
 
 The [Netcup lab workflow](../../../.github/workflows/netcup-dummy-lab.yml) always
-checks existing Docker capability and runs the HTTP integration test as isolated
-unprivileged loopback processes on Netcup. That process test verifies application
+checks existing Docker capability and runs the HTTP and binary storage tests as isolated
+unprivileged loopback processes on Netcup, including a storage outage, an API
+restart with pending archival, and automatic recovery after the store returns. That process test verifies application
 behavior, not Docker deployment. Container deployment follows only if the runner
 already has Docker authority; otherwise a root operator runs the prepared command.
 Existing restricted Docker-adapter permissions are not bypassed or expanded.

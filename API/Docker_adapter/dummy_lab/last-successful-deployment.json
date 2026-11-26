@@ -1,0 +1,134 @@
+{
+  "provenance": "USER_UPLOADED_NETCUP_ROOT_DEPLOYMENT_OUTPUT",
+  "source_file": "Pasted text(1).txt",
+  "deployment": {
+    "api_token_file": "/opt/spinal-dummy-lab/secrets/api_token",
+    "api_url": "http://127.0.0.1:19436",
+    "containers": [
+      {
+        "container_id": "08c743aaaca8",
+        "health": "healthy",
+        "image": "sha256:6a3ff23f71322c043b26c0ebbc84ec2c9308909a8c5676b38b772cb895194f58",
+        "ports": {
+          "8080/tcp": [
+            {
+              "HostIp": "127.0.0.1",
+              "HostPort": "19436"
+            }
+          ]
+        },
+        "read_only": true,
+        "service": "api",
+        "state": "running",
+        "user": "10001:10001"
+      },
+      {
+        "container_id": "d3872455222a",
+        "health": "healthy",
+        "image": "sha256:28a732a02ccf7af52d5b21dd654ce600aed6cc994517fd01aadbc3839099cc81",
+        "ports": {
+          "8081/tcp": null
+        },
+        "read_only": true,
+        "service": "compiler",
+        "state": "running",
+        "user": "10001:10001"
+      }
+    ],
+    "docker_image_archive": "/opt/spinal-dummy-lab/images/system-dummy-lab-2e3fdccd5f7a222e8822f607371ab224a9bb33af.docker.tar.gz",
+    "docker_image_archive_sha256": "7ccf778cf9f90e2ca110ac3f3aaa78b65133f4459e9471a033566084b9ce57d3",
+    "lean_executed": false,
+    "real_success_snap": false,
+    "schema": "system-dummy-lab-deployment-v1",
+    "simulation": true,
+    "source_revision": "2e3fdccd5f7a222e8822f607371ab224a9bb33af",
+    "test_report": "/opt/spinal-dummy-lab/reports/2e3fdccd5f7a222e8822f607371ab224a9bb33af.json",
+    "test_result": {
+      "checks": 224,
+      "history_verification": "PASS",
+      "outcomes": [
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "PASS"
+      ],
+      "status": "PASS",
+      "terminal_event": "DUMMY_SUCCESS_SNAP_SIMULATED"
+    },
+    "transport": {
+      "api_published_ports": {
+        "8080/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "19436"
+          }
+        ]
+      },
+      "authentication_sent": false,
+      "binary_published": false,
+      "checks": [
+        {
+          "check": "exactly_two_lab_containers",
+          "passed": true
+        },
+        {
+          "check": "expected_services",
+          "passed": true
+        },
+        {
+          "check": "matching_source_profile",
+          "passed": true
+        },
+        {
+          "check": "containers_healthy",
+          "passed": true
+        },
+        {
+          "check": "api_actual_loopback_binding",
+          "passed": true
+        },
+        {
+          "check": "compiler_has_no_published_ports",
+          "passed": true
+        },
+        {
+          "check": "api_frontend_and_backend",
+          "passed": true
+        },
+        {
+          "check": "compiler_backend_only",
+          "passed": true
+        },
+        {
+          "check": "network_isolation",
+          "passed": true
+        },
+        {
+          "check": "host_health_http_200",
+          "passed": true
+        },
+        {
+          "check": "host_health_identity",
+          "passed": true
+        }
+      ],
+      "compiler_published_ports": [],
+      "github_published": false,
+      "lean_executed": false,
+      "observed_at_utc": "2026-11-26T01:11:24.619631+00:00",
+      "proof_verified": false,
+      "schema": "dummy-lab-transport-v1",
+      "simulation": true,
+      "source_revision": "2e3fdccd5f7a222e8822f607371ab224a9bb33af",
+      "status": "PASS"
+    }
+  }
+}
