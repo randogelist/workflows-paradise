@@ -120,3 +120,13 @@ ssh -L 19436:127.0.0.1:19436 root@159.195.58.17
 
 The scoped API credential stays in the deployment's `secrets/api_token` file.
 Do not put it in Git, build arguments, reports or workflow logs.
+
+## Current persistent deployment
+
+The [three-service deployment](last-three-service-deployment.json) completed through
+the authenticated root API at exact source `68503c84064ddd821f20afa3e53462aa73f6414c`.
+All three containers are healthy; 247 workflow checks, 28 storage checks and 16
+transport checks passed. API/store history survived restart. The Docker archive
+was stored and hash-verified after retrieval. This supersedes the earlier
+two-service deployment as the current infrastructure state, while retaining its
+evidence. No real Lean compilation, certified admission or SUCCESS_SNAP occurred.

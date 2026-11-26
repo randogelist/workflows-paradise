@@ -25,15 +25,17 @@ Lean, Lake and kernel audits execute only on authorized Netcup. The prompt obser
 
 ## Status
 
-Provider layout **2.4.1**; production joint runtime **not implemented or verified**.
-The [API + dummy compiler lab](API/Docker_adapter/dummy_lab/README.md) passed all
-224 Docker workflow/restart checks in the operator's Netcup deployment record.
-A [persistent binary store](API/Docker_adapter/dummy_lab/BINARY-STORE.md) now adds
-immutable object storage, a catalog and automatic dummy archival; its upgrade
-passed 265 workflow/archival and 28 storage checks in Netcup process integration;
-the first Docker build exposed a context allowlist omission, now corrected.
-The persistent upgrade awaits the authorized root administration bootstrap. Stored lab artifacts are not certified
-Lean binaries. [CURRENT_STATE.json](CURRENT_STATE.json) records these boundaries.
+Provider layout **2.4.2**; production joint runtime **not implemented or verified**.
+The [API, dummy compiler and persistent binary store](API/Docker_adapter/dummy_lab/README.md)
+are deployed on Netcup. The authenticated root API deployment passed 247 workflow
+checks, 28 storage checks and 16 transport checks, including restart history and
+hash-verified retrieval of the 44.9 MB Docker image archive.
+[Deployment evidence](API/Docker_adapter/dummy_lab/last-three-service-deployment.json)
+binds the exact source revision, root job and GitHub run.
+The API listens on localhost19436, storage on localhost19437 and root administration
+on localhost19439. Stored artifacts are DUMMY/UNVERIFIED; no Lean was executed and
+certified admission remains disabled. [CURRENT_STATE.json](CURRENT_STATE.json)
+records the production and simulation boundaries.
 No downstream pin is changed.
 
 The complete former tree is retained byte-for-byte in [the legacy snapshot](API/Docker_adapter/legacy/README.md). Old operational workflows are archived rather than activated against moved paths. Existing exact provider commits remain available. Root CI performs static specification validation and the explicitly requested
@@ -58,4 +60,4 @@ python3 API/spec/validate.py
 The separately authenticated [root administration API](API/Docker_adapter/root_admin/README.md)
 implements the user's explicit root-access authorization for this dummy server.
 It is available only through localhost and the designated runner, with a separate
-credential. The initial root bootstrap is required before administrative relay.
+credential. The root bootstrap and authenticated administrative relay are verified.

@@ -77,3 +77,6 @@ output hashes; it never writes raw job output or credentials to GitHub logs.
 Deployment uses the root account's existing Git authentication for the fixed
 private repository. Interactive credential prompts are disabled. Credential
 values are neither supplied in the request nor emitted in relay logs.
+
+The managed service is now installed on localhost19439, with authenticated UID0
+execution and deployment verified by [the retained deployment receipt](../dummy_lab/last-three-service-deployment.json).

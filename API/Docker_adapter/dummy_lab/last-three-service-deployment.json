@@ -1,0 +1,186 @@
+{
+  "schema": "system-dummy-lab-retained-deployment-v1",
+  "provenance": "AUTHENTICATED_ROOT_API_AND_GITHUB_RUNNER_RELAY",
+  "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45737934589",
+  "job_id": 139635587417,
+  "observed_at_utc": "2026-11-26T01:46:44.6628436Z",
+  "projection_notice": "Only whitelisted deployment fields are retained; raw root-job output and credentials are excluded.",
+  "deployment": {
+    "api_url": "http://127.0.0.1:19436",
+    "binary_store": {
+      "certified_admission": false,
+      "runtime_archive": {
+        "artifact_id": "3fd1966527b2888de94ac8ed236710a7d3de21443306d70fa7d3bf79d103a70f",
+        "certified": false,
+        "classification": "DUMMY",
+        "eligible_for_supply": false,
+        "object_sha256": "341eb9d8ddceeb8014daaa7a72daa748b4d127251be938a89835826e56f30ee2",
+        "readback_verified": true,
+        "size_bytes": 44918714,
+        "status": "PASS"
+      },
+      "test_result": {
+        "artifact_binding": {
+          "artifact_id": "53341f29e9c12f0346c210f228485827d7d558d55821062f1f7210b8c3431c1c",
+          "object_sha256": "dc0fdeb495a90ed7a7d110c85ce42960c407a2679c532156851489786e1b9b15"
+        },
+        "checks": 28,
+        "history_verification": "PASS",
+        "status": "PASS"
+      },
+      "url": "http://127.0.0.1:19437"
+    },
+    "containers": [
+      {
+        "health": "healthy",
+        "image": "sha256:0121aea10284193c93ae3e90e68282230d99f93fa089b7af48d8ec7dc0435213",
+        "read_only": true,
+        "service": "api",
+        "state": "running",
+        "user": "10001:10001"
+      },
+      {
+        "health": "healthy",
+        "image": "sha256:63825416f6e254c0b0a598433a524319915a38175eecb8426c39c223b78847ca",
+        "read_only": true,
+        "service": "binary-store",
+        "state": "running",
+        "user": "10001:10001"
+      },
+      {
+        "health": "healthy",
+        "image": "sha256:f15980f9a968e68890c5971d98e741f69a1b71d3c7b5638517b0981759175e12",
+        "read_only": true,
+        "service": "compiler",
+        "state": "running",
+        "user": "10001:10001"
+      }
+    ],
+    "docker_image_archive_sha256": "341eb9d8ddceeb8014daaa7a72daa748b4d127251be938a89835826e56f30ee2",
+    "lean_executed": false,
+    "real_success_snap": false,
+    "relay_projection": true,
+    "simulation": true,
+    "source_revision": "68503c84064ddd821f20afa3e53462aa73f6414c",
+    "test_result": {
+      "artifact_binding": {
+        "artifact_id": "45711711bf4b31e3294846b33fa161202ef2a2110a553e0c78a55ecc76026eff",
+        "object_sha256": "bd190e580e15a4a738395797ac3412446daa53de95740c734e11072085cb536c"
+      },
+      "checks": 247,
+      "history_verification": "PASS",
+      "outcomes": [
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "PASS"
+      ],
+      "status": "PASS",
+      "terminal_event": "DUMMY_SUCCESS_SNAP_SIMULATED"
+    }
+  },
+  "transport_observations": [
+    {
+      "checks": 16,
+      "checks_passed": 16,
+      "lean_executed": false,
+      "proof_verified": false,
+      "relay_projection": true,
+      "simulation": true,
+      "source_revision": "68503c84064ddd821f20afa3e53462aa73f6414c",
+      "status": "PASS"
+    },
+    {
+      "checks": 16,
+      "checks_passed": 16,
+      "lean_executed": false,
+      "proof_verified": false,
+      "relay_projection": true,
+      "simulation": true,
+      "source_revision": "68503c84064ddd821f20afa3e53462aa73f6414c",
+      "status": "PASS"
+    }
+  ],
+  "storage_test_observations": [
+    {
+      "artifact_binding": {
+        "artifact_id": "53341f29e9c12f0346c210f228485827d7d558d55821062f1f7210b8c3431c1c",
+        "object_sha256": "dc0fdeb495a90ed7a7d110c85ce42960c407a2679c532156851489786e1b9b15"
+      },
+      "certified_admission": false,
+      "checks": 23,
+      "checks_passed": 23,
+      "lean_executed": false,
+      "proof_verified": false,
+      "relay_projection": true,
+      "simulation": true,
+      "status": "PASS"
+    },
+    {
+      "artifact_binding": {
+        "artifact_id": "53341f29e9c12f0346c210f228485827d7d558d55821062f1f7210b8c3431c1c",
+        "object_sha256": "dc0fdeb495a90ed7a7d110c85ce42960c407a2679c532156851489786e1b9b15"
+      },
+      "certified_admission": false,
+      "checks": 28,
+      "checks_passed": 28,
+      "history_verification": "PASS",
+      "lean_executed": false,
+      "proof_verified": false,
+      "relay_projection": true,
+      "simulation": true,
+      "status": "PASS"
+    }
+  ],
+  "runtime_archive": {
+    "artifact_id": "3fd1966527b2888de94ac8ed236710a7d3de21443306d70fa7d3bf79d103a70f",
+    "certified": false,
+    "classification": "DUMMY",
+    "eligible_for_supply": false,
+    "lean_executed": false,
+    "object_sha256": "341eb9d8ddceeb8014daaa7a72daa748b4d127251be938a89835826e56f30ee2",
+    "proof_verified": false,
+    "readback_verified": true,
+    "real_success_snap": false,
+    "relay_projection": true,
+    "simulation": true,
+    "size_bytes": 44918714,
+    "source_revision": "68503c84064ddd821f20afa3e53462aa73f6414c",
+    "status": "PASS"
+  },
+  "root_admin_relay": {
+    "admin_origin": "http://127.0.0.1:19439",
+    "admin_source_revision": "d19e180cf3420efdbda4fcfdc682514e580c27f9",
+    "credentials_logged": false,
+    "deployment_verified": true,
+    "emitted_markers": [
+      "BINARY_STORE_TEST_REPORT",
+      "DUMMY_LAB_DEPLOYMENT",
+      "DUMMY_LAB_TRANSPORT",
+      "DUMMY_RUNTIME_ARCHIVE_STORED"
+    ],
+    "exit_code": 0,
+    "github_run_attempt": "1",
+    "github_run_id": "45737934589",
+    "observe_only": false,
+    "output_truncated": false,
+    "relay_commit": "056522c762b44948bce69650c3e2d1dbe0e043f7",
+    "request_file_sha256": "611690c1d3bb055faada92c2719fd8834cefd3f733d219d46e5f54d98ee9d3b3",
+    "request_id": "ROOT-ADMIN-DEPLOY-20261126-03",
+    "request_sha256": "226da95955a996a6ab3840e7008789fd77bf9afdc1ca43b97bf34f9e0606e02e",
+    "root_probe_request_sha256": "56795c099188862eff10a56084f41489a9c3e3789d23b4e124592a0d1bdf35b0",
+    "root_probe_verified": true,
+    "schema": "root-admin-relay-v1",
+    "source_revision": "68503c84064ddd821f20afa3e53462aa73f6414c",
+    "state": "SUCCEEDED",
+    "timed_out": false
+  }
+}
