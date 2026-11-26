@@ -461,6 +461,89 @@ python3 "$testboke_dir/client/test03.py"
 '''
 
 
+TEST03_DIAGNOSTIC_SCRIPT = r'''set -euo pipefail
+test "$(hostname -s)" = v2202607376101477840
+test "$(id -u)" = 0
+python3 - "$1" "$2" <<'PY_TEST03_DIAGNOSTIC'
+import hashlib,json,os,pathlib,re,stat,sys
+provider,consumer=sys.argv[1:]
+if not all(re.fullmatch(r'[0-9a-f]{40}',item) for item in (provider,consumer)):
+ raise SystemExit('TEST03_DIAGNOSTIC_PINS_REQUIRED')
+run_id='TEST03-RUN-20261126-01'
+root=pathlib.Path('/opt/spinal-test03/executions')/run_id/'reports/resource-probe'
+if root.is_symlink() or root.resolve()!=root:raise SystemExit('TEST03_DIAGNOSTIC_PATH_INVALID')
+def read(path,limit=262144):
+ descriptor=os.open(path,os.O_RDONLY|os.O_NOFOLLOW)
+ with os.fdopen(descriptor,'rb') as stream:
+  info=os.fstat(stream.fileno())
+  if not stat.S_ISREG(info.st_mode) or info.st_size>limit:raise SystemExit('TEST03_DIAGNOSTIC_FILE_INVALID')
+  return stream.read(limit+1)
+def document(path,limit=262144):return json.loads(read(path,limit))
+def bounded(lines):
+ lines=[str(line).replace('\r','') for line in lines][-15:]
+ lines=[line.encode('utf-8')[-4096:].decode('utf-8','ignore') for line in lines]
+ while len('\n'.join(lines).encode('utf-8'))>4096:lines.pop(0)
+ return lines
+def tail(path):
+ if not path.exists():return {'present':False,'tail':[]}
+ descriptor=os.open(path,os.O_RDONLY|os.O_NOFOLLOW)
+ with os.fdopen(descriptor,'rb') as stream:
+  info=os.fstat(stream.fileno())
+  if not stat.S_ISREG(info.st_mode):raise SystemExit('TEST03_DIAGNOSTIC_LOG_INVALID')
+  stream.seek(max(0,info.st_size-4096));raw=stream.read(4096)
+ return {'present':True,'size_bytes':info.st_size,'tail':bounded(raw.decode('utf-8','replace').splitlines())}
+report=document(root/'resource-probe.json')
+if report.get('schema')!='test03-resource-probe-v1' or report.get('source_revision')!=provider:
+ raise SystemExit('TEST03_DIAGNOSTIC_REPORT_PIN_MISMATCH')
+image=report.get('image_digest')
+if not isinstance(image,str) or not re.fullmatch(r'sha256:[0-9a-f]{64}',image):
+ raise SystemExit('TEST03_DIAGNOSTIC_IMAGE_INVALID')
+candidates=[]
+for path in root.iterdir():
+ if not re.fullmatch(r'attempt-[0-9a-f]{32}',path.name) or path.is_symlink() or not path.is_dir():continue
+ environment=document(path/'environment/environment.json',2097152)
+ if environment.get('image_digest')==image:candidates.append((path.stat().st_mtime_ns,path))
+if not candidates or len(candidates)>100:raise SystemExit('TEST03_DIAGNOSTIC_ATTEMPT_MISSING_OR_LIMIT')
+attempt=max(candidates,key=lambda item:item[0])[1]
+receipt_path=attempt/'preflight/reference-probe.json'
+reference={'present':False}
+if receipt_path.exists():
+ receipt=document(receipt_path,1048576)
+ payload={key:item for key,item in receipt.items() if key!='receipt_sha256'}
+ expected='sha256:'+hashlib.sha256(json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+ reference={'present':True,'receipt_hash_verified':receipt.get('receipt_sha256')==expected,
+  'receipt_sha256':receipt.get('receipt_sha256'),'compiler_id':receipt.get('compiler_id'),
+  'exit_code':receipt.get('exit_code'),'outcome':receipt.get('outcome'),'audit_status':(receipt.get('audit') or {}).get('status'),
+  'timed_out':receipt.get('timed_out'),'lean_executed':receipt.get('lean_executed'),
+  'tail':bounded(receipt.get('tail') or [])}
+selected={key:report[key] for key in ['status','image_digest','container_exit_code','oom_killed',
+ 'memory_limit_bytes','memory_swap_limit_bytes','tmpfs_limit_bytes','lean_heap_limit_mib','parent_memory_limit_bytes',
+ 'container_limits_verified','resource_peak','failure_code','elapsed_ms','container_elapsed_ms','lean_executed'] if key in report}
+host_memory={}
+for line in pathlib.Path('/proc/meminfo').read_text().splitlines():
+ key,_,value=line.partition(':')
+ if key in {'MemTotal','MemAvailable','SwapTotal','SwapFree'}:host_memory[key+'_kib']=int(value.split()[0])
+cgroup={}
+group=pathlib.Path('/sys/fs/cgroup/spinal-test03.slice')
+if group.is_dir():
+ for name in ['memory.current','memory.stat','memory.events']:
+  try:
+   content=(group/name).read_text()
+   if name=='memory.current':cgroup['current_bytes']=int(content.strip())
+   else:
+    wanted={'anon','file','inactive_file'} if name=='memory.stat' else {'oom','oom_kill','oom_group_kill'}
+    cgroup['memory_stat' if name=='memory.stat' else 'memory_events']={key:int(value) for key,value in
+     (line.split() for line in content.splitlines()) if key in wanted}
+  except OSError:pass
+print('TEST03_EXECUTION_DIAGNOSTIC='+json.dumps({'schema':'test03-execution-diagnostic-v1','status':'PASS',
+ 'source_revision':provider,'testboke_revision':consumer,'run_id':run_id,'read_only':True,
+ 'new_lean_execution':False,'runtime_mutated':False,'attempt_name':attempt.name,'report':selected,'reference':reference,
+ 'host_memory':host_memory,'cgroup':cgroup,
+ 'stdout':tail(attempt/'container.stdout.log'),'stderr':tail(attempt/'container.stderr.log')},sort_keys=True))
+PY_TEST03_DIAGNOSTIC
+'''
+
+
 class Obstruction(Exception):
     """Fixed public diagnostic code, never raw server or subprocess text."""
 
@@ -500,7 +583,7 @@ def request_file():
     require(isinstance(value, dict) and required <= set(value) and
             not set(value) - required - {'observe_only', 'testboke_revision'}, 'REQUEST_SHAPE')
     require(value['schema'] == 'user-root-admin-request-v1' and
-            value['operation'] in {'DEPLOY_DUMMY_LAB', 'RUN_TESTBOKE_E2E', 'PROBE_TEST02_ENVIRONMENT', 'DIAGNOSE_TEST02_LAB', 'OBSERVE_TEST02_TIMINGS', 'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E', 'DEPLOY_TEST03_SETUP', 'PROBE_TEST03_EXECUTION', 'DEPLOY_TEST03_EXECUTION', 'RUN_TEST03_E2E'} and type(value['enabled']) is bool,
+            value['operation'] in {'DEPLOY_DUMMY_LAB', 'RUN_TESTBOKE_E2E', 'PROBE_TEST02_ENVIRONMENT', 'DIAGNOSE_TEST02_LAB', 'OBSERVE_TEST02_TIMINGS', 'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E', 'DEPLOY_TEST03_SETUP', 'PROBE_TEST03_EXECUTION', 'DEPLOY_TEST03_EXECUTION', 'RUN_TEST03_E2E', 'DIAGNOSE_TEST03_EXECUTION'} and type(value['enabled']) is bool,
             'REQUEST_PROFILE')
     require(type(value.get('observe_only', False)) is bool, 'REQUEST_OBSERVATION_FLAG')
     require(isinstance(value['request_id'], str) and
@@ -508,7 +591,7 @@ def request_file():
     revision = value['source_revision']
     require((revision is None and not value['enabled']) or
             (isinstance(revision, str) and HEX40.fullmatch(revision)), 'EXACT_SOURCE_REVISION_REQUIRED')
-    if value['operation'] in {'RUN_TESTBOKE_E2E', 'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E', 'DEPLOY_TEST03_SETUP', 'PROBE_TEST03_EXECUTION', 'DEPLOY_TEST03_EXECUTION', 'RUN_TEST03_E2E'}:
+    if value['operation'] in {'RUN_TESTBOKE_E2E', 'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E', 'DEPLOY_TEST03_SETUP', 'PROBE_TEST03_EXECUTION', 'DEPLOY_TEST03_EXECUTION', 'RUN_TEST03_E2E', 'DIAGNOSE_TEST03_EXECUTION'}:
         require(isinstance(value.get('testboke_revision'), str) and
                 HEX40.fullmatch(value['testboke_revision']), 'EXACT_TESTBOKE_REVISION_REQUIRED')
     else:
@@ -648,6 +731,10 @@ class Client:
 
 
 def deployment_body(request):
+    if request['operation'] == 'DIAGNOSE_TEST03_EXECUTION':
+        return {'request_id': request['request_id'], 'argv': ['/bin/bash', '-c', TEST03_DIAGNOSTIC_SCRIPT,
+                'root-test03-diagnostic', request['source_revision'], request['testboke_revision']],
+                'cwd': '/root', 'timeout_seconds': 120}
     if request['operation'] in {'PROBE_TEST03_EXECUTION', 'DEPLOY_TEST03_EXECUTION', 'RUN_TEST03_E2E'}:
         script = {'PROBE_TEST03_EXECUTION': TEST03_EXECUTION_PROBE_SCRIPT,
                   'DEPLOY_TEST03_EXECUTION': TEST03_EXECUTION_DEPLOY_SCRIPT,
@@ -1400,9 +1487,10 @@ def test03_execution_project(value, depth=0):
                 'process_started_monotonic_ns', 'process_finished_monotonic_ns', 'memory_limit_bytes',
                 'memory_swap_limit_bytes', 'tmpfs_limit_bytes', 'lean_heap_limit_mib',
                 'parent_memory_limit_bytes', 'elapsed_ms', 'container_exit_code', 'peak_bytes',
-                'sampled_peak_current_bytes', 'samples', 'started_monotonic_ms', 'finished_monotonic_ms', 'process_id'}
+                'sampled_peak_current_bytes', 'samples', 'started_monotonic_ms', 'finished_monotonic_ms', 'process_id',
+                'container_elapsed_ms', 'cpu_limit_nanocpus', 'oom', 'oom_kill', 'oom_group_kill'}
     durations = {'overlap_duration_seconds', 'elapsed_seconds'}
-    objects = TEST02_OBJECT_FIELDS | {'concurrency', 'final_compiler_1', 'final_compiler_2', 'timings', 'resource_peak', 'compile_timing'}
+    objects = TEST02_OBJECT_FIELDS | {'concurrency', 'final_compiler_1', 'final_compiler_2', 'timings', 'resource_peak', 'compile_timing', 'observed_memory_events'}
     lists = TEST02_LIST_FIELDS | {'workers', 'compiler_intervals'}
     for key, item in value.items():
         if key in strings and isinstance(item, str) and re.fullmatch(r'[A-Za-z0-9_./:+@= -]{1,512}', item):
@@ -1411,6 +1499,8 @@ def test03_execution_project(value, depth=0):
             clean[key] = item
         elif key in integers and type(item) is int and 0 <= item <= 10**21:
             clean[key] = item
+        elif key in {'oom', 'oom_kill', 'oom_group_kill', 'peak_bytes', 'sampled_peak_current_bytes'} and item is None:
+            clean[key] = None
         elif key in durations and type(item) in {float, int} and 0 <= item <= 86400:
             clean[key] = item
         elif key in objects and isinstance(item, dict):
@@ -1583,10 +1673,52 @@ def test03_e2e_verified(markers, request):
             type(reported) in {float, int} and abs(reported - overlap) <= 0.000001)
 
 
+
+def test03_execution_diagnostic_summary(value, revision):
+    if (value.get('schema') != 'test03-execution-diagnostic-v1' or value.get('status') != 'PASS' or
+            value.get('source_revision') != revision or value.get('read_only') is not True or
+            value.get('new_lean_execution') is not False or value.get('runtime_mutated') is not False or
+            not isinstance(value.get('attempt_name'), str) or
+            not re.fullmatch(r'attempt-[0-9a-f]{32}', value['attempt_name'])):
+        return None
+    result = test03_execution_project(value)
+    result.update(relay_projection=True, read_only=True, new_lean_execution=False, runtime_mutated=False,
+                  attempt_name=value['attempt_name'])
+    def tail(lines):
+        if (isinstance(lines, list) and len(lines) <= 15 and all(isinstance(line, str) and
+                '\n' not in line and '\r' not in line for line in lines) and
+                len('\n'.join(lines).encode('utf-8')) <= 4096):
+            return lines
+        return []
+    result['report'] = test03_execution_project(value.get('report'))
+    result['reference'] = test03_execution_project(value.get('reference'))
+    for key in ['present', 'receipt_hash_verified', 'timed_out']:
+        if type((value.get('reference') or {}).get(key)) is bool:
+            result['reference'][key] = value['reference'][key]
+    result['reference']['tail'] = tail((value.get('reference') or {}).get('tail'))
+    for key in ['stdout', 'stderr']:
+        log = value.get(key) or {}
+        result[key] = {'present': log.get('present') is True, 'tail': tail(log.get('tail'))}
+        if type(log.get('size_bytes')) is int and 0 <= log['size_bytes'] <= 10**12:
+            result[key]['size_bytes'] = log['size_bytes']
+    def numbers(source, fields):
+        if not isinstance(source, dict):
+            return {}
+        return {key: source[key] for key in fields if type(source.get(key)) is int and 0 <= source[key] <= 10**15}
+    result['host_memory'] = numbers(value.get('host_memory'), ['MemTotal_kib','MemAvailable_kib','SwapTotal_kib','SwapFree_kib'])
+    group = value.get('cgroup') or {}
+    result['cgroup'] = numbers(group, ['current_bytes'])
+    result['cgroup']['memory_stat'] = numbers(group.get('memory_stat'), ['anon', 'file', 'inactive_file'])
+    result['cgroup']['memory_events'] = numbers(group.get('memory_events'), ['oom', 'oom_kill', 'oom_group_kill'])
+    return result
+
+
 def projected_marker(marker, value, revision):
     if not isinstance(value, dict):
         return None
     projected = {'relay_projection': True}
+    if marker == 'TEST03_EXECUTION_DIAGNOSTIC':
+        return test03_execution_diagnostic_summary(value, revision)
     if marker in {'TEST03_EXECUTION_DEPLOYMENT', 'TEST03_E2E_REPORT', 'TEST03_EXECUTION_FAILURE', 'TEST03_RESOURCE_PROBE', 'TEST03_EXECUTION_PREFLIGHT'}:
         if marker != 'TEST03_EXECUTION_FAILURE' and value.get('source_revision') != revision:
             return None
@@ -1711,7 +1843,8 @@ def emit_markers(output, revision):
                'TEST02_COMPILER_PREFLIGHT', 'TEST02_COMPILER_FAILURE', 'TEST02_DEPLOYMENT_FAILURE',
                'TEST02_SERVICE_DIAGNOSTIC', 'TEST02_TIMING_OBSERVATION',
                'TEST03_SETUP_DEPLOYMENT', 'TEST03_REGISTRATION_REPORT', 'TEST03_SETUP_FAILURE',
-               'TEST03_EXECUTION_DEPLOYMENT', 'TEST03_E2E_REPORT', 'TEST03_EXECUTION_FAILURE', 'TEST03_RESOURCE_PROBE', 'TEST03_EXECUTION_PREFLIGHT'}
+               'TEST03_EXECUTION_DEPLOYMENT', 'TEST03_E2E_REPORT', 'TEST03_EXECUTION_FAILURE', 'TEST03_RESOURCE_PROBE', 'TEST03_EXECUTION_PREFLIGHT',
+               'TEST03_EXECUTION_DIAGNOSTIC'}
     emitted = {}
     for line in output.splitlines():
         name, separator, raw = line.partition('=')
@@ -1845,6 +1978,8 @@ def main():
             receipt['service_diagnostic_verified'] = False
         if request['operation'] == 'OBSERVE_TEST02_TIMINGS':
             receipt['timing_observation_verified'] = False
+        if request['operation'] == 'DIAGNOSE_TEST03_EXECUTION':
+            receipt.update(testboke_revision=request['testboke_revision'], test03_execution_diagnostic_verified=False)
         if request['operation'] == 'DEPLOY_TEST03_SETUP':
             receipt.update(testboke_revision=request['testboke_revision'], test03_setup_verified=False,
                            test03_deployment_verified=False, test03_registration_verified=False,
@@ -1943,6 +2078,12 @@ def main():
                                                     receipt['test03_registration_verified'])
             receipt['deployment_verified'] = receipt['test03_deployment_verified']
             complete = receipt['test03_setup_verified']
+        elif request['operation'] == 'DIAGNOSE_TEST03_EXECUTION':
+            diagnostic = markers.get('TEST03_EXECUTION_DIAGNOSTIC', {})
+            receipt['test03_execution_diagnostic_verified'] = bool(succeeded and diagnostic.get('status') == 'PASS' and
+                diagnostic.get('source_revision') == request['source_revision'] and diagnostic.get('testboke_revision') == request['testboke_revision'] and
+                diagnostic.get('read_only') is True and diagnostic.get('new_lean_execution') is False and diagnostic.get('runtime_mutated') is False)
+            complete = receipt['test03_execution_diagnostic_verified']
         elif request['operation'] == 'PROBE_TEST03_EXECUTION':
             receipt['test03_execution_preflight_verified'] = bool(succeeded and test03_execution_preflight_verified(markers, request))
             complete = receipt['test03_execution_preflight_verified']
