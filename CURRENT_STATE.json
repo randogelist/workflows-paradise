@@ -233,10 +233,13 @@
   "testboke": {
     "repository": "randogelist/Testboke",
     "branch": "main",
-    "status": "IMPLEMENTATION_IN_PROGRESS",
+    "status": "RUN_REQUESTED",
     "profile": "DUMMY",
     "real_github_publication": false,
     "compiler_simulation": true,
-    "certified_admission": false
+    "certified_admission": false,
+    "provider_commit": "ccbb635ad27c331479e8075b837a6300ee32e2f3",
+    "base_commit": "cdfa27932250a825834da3076f22df88e4b3d79d",
+    "request_id": "ROOT-ADMIN-DEPLOY-20261126-05"
   }
 }
