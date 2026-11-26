@@ -1,0 +1,26 @@
+{
+  "schema": "root-admin-deployment-evidence-v1",
+  "evidence_source": "AUTHENTICATED_GITHUB_RUNNER_RELAY",
+  "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45737180640",
+  "receipt": {
+    "admin_origin": "http://127.0.0.1:19439",
+    "admin_source_revision": "d19e180cf3420efdbda4fcfdc682514e580c27f9",
+    "credentials_logged": false,
+    "deployment_verified": false,
+    "emitted_markers": [],
+    "exit_code": 128,
+    "github_run_attempt": "1",
+    "github_run_id": "45737180640",
+    "output_truncated": false,
+    "relay_commit": "8a48d5b8a8caf0a0c87692797efaeeb4ab6c94f5",
+    "request_file_sha256": "3e2b611bf5885a7ead6c9ba4bc3d36ce24c50df99d9929a455bbb2ea7c45afee",
+    "request_id": "ROOT-ADMIN-DEPLOY-20261126-01",
+    "request_sha256": "2422a57442dd560b2a94bf6027684d1e69eaac1a992a13806f4550fabb9c3666",
+    "root_probe_request_sha256": "577b4c8f0f7baa14483dd9439ccf5551479aa5a2a4932c3e82a603e99dab0ea0",
+    "root_probe_verified": true,
+    "schema": "root-admin-relay-v1",
+    "source_revision": "d19e180cf3420efdbda4fcfdc682514e580c27f9",
+    "state": "FAILED",
+    "timed_out": false
+  }
+}

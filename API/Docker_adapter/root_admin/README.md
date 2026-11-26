@@ -5,7 +5,7 @@ to the Netcup dummy server. It is separate from the theorem worker API, compiler
 and artifact store. The worker's five operations remain unchanged.
 
 The root-owned `spinal-lab-admin.service` listens only on `127.0.0.1`, on the first
-available port in19438–19447 during initial installation. The chosen port is
+available port in 19438–19447 during initial installation. The chosen port is
 recorded in `/etc/spinal-lab-admin/port` and preserved on subsequent upgrades.
 Existing listeners are never killed or replaced. The installer and relay read
 the validated root-owned port file instead of assuming a fixed port.
@@ -66,3 +66,10 @@ using a new ID to retry an ambiguous root action. Queued jobs resume normally.
 
 Administrative success is not Lean verification, certified artifact admission
 or theorem publication. No public-domain endpoint is enabled by this bootstrap.
+
+## Runner relay
+
+The explicit `request.json` pins one deployment source. Optional `observe_only: true`
+reads the existing job without submitting or repeating any root command. The relay
+checks the canonical request digest and reports only fixed diagnostic codes and
+output hashes; it never writes raw job output or credentials to GitHub logs.

@@ -168,6 +168,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-26T01:33:32.777660+00:00",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0022",
+      "correction": "The root administration runner may observe a previously submitted deployment without resubmitting it. Bind observations to the canonical saved request and emit fixed diagnostic classifications and output digests, never raw root-job output or credentials. This does not change the theorem worker API or promote deployment failure into success.",
+      "scope": "USER_AUTHORIZED_NETCUP_ROOT_ADMIN",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-26T01:42:00Z",
+      "cleared_at_utc": null
     }
   ]
 }

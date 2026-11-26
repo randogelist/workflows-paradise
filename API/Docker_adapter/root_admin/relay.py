@@ -68,11 +68,13 @@ def request_file():
         raw = stream.read(4097)
     require(len(raw) <= 4096, 'REQUEST_TOO_LARGE')
     value = json.loads(raw.decode('utf-8'), object_pairs_hook=unique_object)
-    require(isinstance(value, dict) and set(value) ==
-            {'schema', 'request_id', 'enabled', 'operation', 'source_revision'}, 'REQUEST_SHAPE')
+    required = {'schema', 'request_id', 'enabled', 'operation', 'source_revision'}
+    require(isinstance(value, dict) and required <= set(value) and
+            not set(value) - required - {'observe_only'}, 'REQUEST_SHAPE')
     require(value['schema'] == 'user-root-admin-request-v1' and
             value['operation'] == 'DEPLOY_DUMMY_LAB' and type(value['enabled']) is bool,
             'REQUEST_PROFILE')
+    require(type(value.get('observe_only', False)) is bool, 'REQUEST_OBSERVATION_FLAG')
     require(isinstance(value['request_id'], str) and
             re.fullmatch(r'ROOT-ADMIN-DEPLOY-[0-9]{8}-[0-9]{2}', value['request_id']), 'REQUEST_ID')
     revision = value['source_revision']
@@ -193,6 +195,61 @@ class Client:
                 pass  # Observation retries never submit a second command identity.
             time.sleep(1)
         raise Obstruction('ADMIN_OBSERVATION_DEADLINE_JOB_MAY_STILL_RUN')
+
+    def saved_job(self, accepted):
+        """One authenticated read; never submit, resume or replay an execution."""
+        code, value = self.http('GET', '/admin/v1/jobs/' + accepted['request_id'])
+        require(code == 200, 'ADMIN_JOB_STATUS_UNAVAILABLE')
+        require(value.get('request_id') == accepted['request_id'] and
+                value.get('request_sha256') == accepted['request_sha256'] and
+                value.get('state') in STATES, 'ADMIN_JOB_STATUS_BINDING_MISMATCH')
+        require(type(value.get('timed_out')) is bool and type(value.get('output_truncated')) is bool and
+                isinstance(value.get('stdout'), str) and isinstance(value.get('stderr'), str),
+                'ADMIN_JOB_OUTPUT_SHAPE')
+        require(len(value['stdout'].encode('utf-8')) + len(value['stderr'].encode('utf-8')) <= MAX_OUTPUT * 3,
+                'ADMIN_JOB_OUTPUT_LIMIT')
+        require(value.get('exit_code') is None or type(value['exit_code']) is int, 'ADMIN_JOB_EXIT_SHAPE')
+        require(isinstance(value.get('source_revision'), str) and HEX40.fullmatch(value['source_revision']),
+                'ADMIN_SERVER_REVISION_MISSING')
+        return value
+
+
+def deployment_body(request):
+    return {'request_id': request['request_id'], 'argv': ['/bin/bash', '-c', DEPLOY_SCRIPT,
+            'root-lab-deploy', request['source_revision']], 'cwd': '/root', 'timeout_seconds': 600}
+
+
+def failure_projection(result):
+    """Classify fixed error patterns without revealing stderr fragments or paths."""
+    stderr = result['stderr'].lower()
+    patterns = {
+        'GIT_AUTHENTICATION_REQUIRED': ['could not read username', 'could not read password',
+            'terminal prompts disabled', 'authentication failed', 'invalid username or password',
+            'invalid username or token', 'password authentication is not supported'],
+        'GIT_REPOSITORY_NOT_FOUND_OR_NOT_AUTHORIZED': ['repository not found'],
+        'GIT_DUBIOUS_OWNERSHIP': ['detected dubious ownership'],
+        'GIT_REVISION_UNAVAILABLE': ['not our ref', "couldn't find remote ref", 'reference is not a tree'],
+        'NETWORK_DNS_FAILURE': ['could not resolve host', 'could not resolve proxy',
+            'temporary failure in name resolution'],
+        'NETWORK_CONNECTION_FAILURE': ['failed to connect', 'connection timed out',
+            'connection refused', 'network is unreachable'],
+        'TLS_CERTIFICATE_FAILURE': ['ssl certificate problem', 'server certificate verification failed',
+            'certificate verify failed'],
+        'FILESYSTEM_ACCESS_FAILURE': ['permission denied', 'unable to create directory',
+            'could not create work tree dir', 'read-only file system'],
+        'GIT_NOT_AVAILABLE': ['git: command not found', '/usr/bin/git: no such file or directory'],
+    }
+    classes = sorted(name for name, choices in patterns.items() if any(pattern in stderr for pattern in choices))
+    if result['state'] in {'FAILED', 'UNKNOWN'} and not classes:
+        classes = ['UNCLASSIFIED_FAILURE']
+    value = {'classifiers': classes}
+    for name in ['stdout', 'stderr']:
+        raw = result[name].encode('utf-8')
+        value[name + '_utf8_bytes'] = len(raw)
+        value[name + '_utf8_sha256'] = hashlib.sha256(raw).hexdigest()
+    if result.get('obstruction') in {'SERVICE_RESTARTED_DURING_JOB', 'EXECUTION_OR_RECORDING_FAILED'}:
+        value['job_obstruction'] = result['obstruction']
+    return value
 
 
 def digest_fields(value, fields):
@@ -349,7 +406,7 @@ def main():
         receipt.update(relay_commit=commit, github_run_id=run_id, github_run_attempt=attempt)
         request, request_digest = request_file()
         receipt.update(request_id=request['request_id'], request_file_sha256=request_digest,
-                       source_revision=request['source_revision'])
+                       source_revision=request['source_revision'], observe_only=request.get('observe_only', False))
         if not request['enabled']:
             receipt['state'] = 'DISABLED'
             print('ROOT_ADMIN_RELAY=' + json.dumps(receipt, sort_keys=True))
@@ -357,6 +414,23 @@ def main():
         port = read_port()
         client = Client(read_token(), port)
         receipt['admin_origin'] = client.origin
+        body = deployment_body(request)
+        if request.get('observe_only', False):
+            accepted = {'request_id': body['request_id'],
+                        'request_sha256': hashlib.sha256(canonical(body)).hexdigest(), 'state': 'QUEUED'}
+            result = client.saved_job(accepted)
+            receipt['request_sha256'] = accepted['request_sha256']
+            receipt.update({name: result[name] for name in ['state', 'exit_code', 'timed_out', 'output_truncated']})
+            receipt['admin_source_revision'] = result['source_revision']
+            receipt['diagnostic'] = failure_projection(result)
+            markers = emit_markers(result['stdout'], request['source_revision'])
+            receipt['emitted_markers'] = sorted(markers)
+            receipt['observation_complete'] = True
+            receipt['root_probe_checked'] = False
+            receipt['job_submitted'] = False
+            # This invocation reports a saved job; it does not claim a fresh deployment.
+            print('ROOT_ADMIN_RELAY=' + json.dumps(receipt, sort_keys=True))
+            return 0
         probe = {'request_id': request['request_id'] + '-root-check',
                  'argv': ['/usr/bin/id', '-u'], 'cwd': '/root', 'timeout_seconds': 10}
         code, _ = client.http('GET', '/admin/v1/jobs/' + probe['request_id'], authenticated=False)
@@ -369,8 +443,6 @@ def main():
         require(client.submit(probe) == acceptance, 'ROOT_PROBE_REPLAY_MISMATCH')
         receipt['root_probe_verified'] = True
         receipt['root_probe_request_sha256'] = acceptance['request_sha256']
-        body = {'request_id': request['request_id'], 'argv': ['/bin/bash', '-c', DEPLOY_SCRIPT,
-                'root-lab-deploy', request['source_revision']], 'cwd': '/root', 'timeout_seconds': 600}
         acceptance = client.submit(body)
         receipt['request_sha256'] = acceptance['request_sha256']
         result = client.observe(acceptance, 660)
