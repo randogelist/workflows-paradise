@@ -5,5 +5,5 @@
   "operation": "DEPLOY_TEST02_LAB",
   "source_revision": "ddc80e9f8d5a0408c2d50bf7d1d7eed7198409e6",
   "testboke_revision": "ef21cb7b16d1cba8d80ea42bd403bcf7b0e25d9f",
-  "observe_only": false
+  "observe_only": true
 }
