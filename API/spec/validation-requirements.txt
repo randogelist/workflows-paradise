@@ -1,0 +1,2 @@
+# Offline schema validation dependency; never installs or runs Lean.
+jsonschema==4.26.0

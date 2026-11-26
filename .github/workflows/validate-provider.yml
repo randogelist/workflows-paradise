@@ -12,5 +12,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - name: Install pinned schema validator
+        run: python3 -m pip install -r API/spec/validation-requirements.txt
       - name: Validate current specifications and preserved legacy tree
         run: python3 API/spec/validate.py

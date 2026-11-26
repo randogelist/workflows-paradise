@@ -1,6 +1,6 @@
 {
   "document": "SYSTEM_WORKFLOW_MINIMAL",
-  "version": "0.3.1-DESIGN",
+  "version": "0.3.2-DESIGN",
   "status": "PROPOSED_NOT_DEPLOYED",
   "purpose": "One theorem, one registered Leaner, three microgoals, one automatic certification and publication pipeline.",
   "sources": {
@@ -34,7 +34,11 @@
     "adopted": false,
     "compatibility": "New architecture/schema proposal reusing the five v6 route paths; not a claim that existing ingress accepts these extensions. Existing consumer pins and sessions are unchanged.",
     "repository_layout": "GPT/spec + API/spec + API/Docker_adapter",
-    "canonical_policy_path": "API/spec/workflow.json"
+    "canonical_policy_path": "API/spec/workflow.json",
+    "wire_contract_path": "API/spec/openapi.json",
+    "wire_semantics_path": "API/spec/PROTOCOL.md",
+    "wire_status": "PROPOSED_NOT_IMPLEMENTED",
+    "wire_version": "system-joint-api-v1"
   },
   "components": {
     "leaner": "GPT indexes or derives the theorem, prepares source and three microgoals, and reads authenticated API status.",
@@ -246,7 +250,8 @@
     "foundation": "Default is Lean 4.33.0 plus own certified Mathlib-free library. Mathbook/project indexing may inspect other source profiles; execution/reuse requires a separately authorized compatible pinned profile. No automatic hydration, dependency rebuild or profile conversion.",
     "capacity": "Eight logical provider slots do not imply available compilers; one build per lease and initially at most two heavy jobs globally, subject to verified host admission.",
     "execution": "Lean/lake/kernel audits run only on authorized Netcup. If unavailable, retain candidates and report the obstruction.",
-    "proof_policy": "Every tier and test profile rejects sorry, sorryAx, admitted placeholder proofs, skipped kernel checks and unapproved transitive axioms. A caller allowlist cannot override these exclusions. Verify actual declarations and dependencies on Netcup; source text alone is insufficient."
+    "proof_policy": "Every tier and test profile rejects sorry, sorryAx, admitted placeholder proofs, skipped kernel checks and unapproved transitive axioms. A caller allowlist cannot override these exclusions. Verify actual declarations and dependencies on Netcup; source text alone is insufficient.",
+    "wire_v1_scope": "One editable target module and one existing-span patch per FEED; certified dependencies are read-only. General line replacement plus a Test01 exact25-line profile. Multiple editable files need a future wire contract."
   },
   "lifecycle": {
     "phases": [
@@ -418,7 +423,8 @@
     "lean_executed": false,
     "branch_created": false,
     "deployed": false,
-    "scope": "Design structure only; no wire-schema conformance, service execution, proof certification or publication verified.",
-    "independent_review": "Architecture reviewed during repository overhaul; run API/spec/validate.py for current static structure."
+    "scope": "Static architecture, JSON Schema and fixture-to-wire conformance only; no service execution, signature authenticity, proof certification or live publication verified.",
+    "independent_review": "Architecture reviewed during repository overhaul; run API/spec/validate.py for current static structure.",
+    "wire_schema": "Run API/spec/check_api.py; tests are structural vectors, never live receipts."
   }
 }

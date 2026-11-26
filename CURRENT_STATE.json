@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "2.0.3",
+    "version": "2.1.0",
     "status": "SPECIFICATION_ONLY"
   },
   "specification": "API/spec/workflow.json",
@@ -56,7 +56,16 @@
       "batch_lines": 25,
       "wrong_batches": 6,
       "correct_batches": 6,
-      "e2e_pass": false
+      "e2e_pass": false,
+      "wire_blueprint": "API/spec/examples/test01-blueprint.json"
     }
+  },
+  "wire_specification": {
+    "status": "SPECIFIED_NOT_IMPLEMENTED",
+    "openapi": "API/spec/openapi.json",
+    "protocol": "API/spec/PROTOCOL.md",
+    "assignment_schema": "API/spec/openapi.json#/components/schemas/Assignment",
+    "test01_blueprint": "API/spec/examples/test01-blueprint.json",
+    "static_validator": "API/spec/check_api.py"
   }
 }

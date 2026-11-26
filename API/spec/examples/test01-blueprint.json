@@ -1,0 +1,688 @@
+{
+  "schema": "system-joint-test01-wire-blueprint-v1",
+  "status": "UNINSTANTIATED_NOT_RUN",
+  "template_only": true,
+  "wire_version": "system-joint-api-v1",
+  "test_id": "TEST01-MIXED-FEED-CASE016",
+  "description": "Reusable request templates and deterministic fixture-to-wire recipe. Objects containing $slot are not valid API requests and must never be submitted. No slot has an implied default or authority.",
+  "contracts": {
+    "openapi": "../openapi.json",
+    "semantics": "../PROTOCOL.md",
+    "architecture": "../workflow.json",
+    "test_protocol": "../testbase/test01-mixed-feed/protocol.json",
+    "fixture": "../testbase/test01-mixed-feed/fixture.json",
+    "fixture_sha256": "sha256:6896926f2f55e8b3a97bfc5581c2f7dfcc69f4ec8c81dcb0bc4bc774fdccecbf"
+  },
+  "execution": {
+    "host": "AUTHORIZED_NETCUP_ONLY",
+    "manager_adapter": "NOT_IMPLEMENTED",
+    "registration": "UNARMED",
+    "lean": "NOT_RUN",
+    "e2e_pass": false
+  },
+  "frozen_test": {
+    "case_id": "CASE016",
+    "source_path": "Mathlib/Combinatorics/SimpleGraph/Cayley.lean",
+    "declaration": "SimpleGraph.mulCayley_compl_singleton_one",
+    "construction": "ROOT",
+    "tier": "STRICT",
+    "test_profile": "PRODUCTION",
+    "foundation_profile": "SEPARATE_PINNED_MATHLIB_TEST_PROFILE",
+    "toolchain": "leanprover/lean4:v4.33.0",
+    "mathlib_commit": "db584cd6d46c92f209a44c0f1c829460d327499d",
+    "baseline_source_sha256": "sha256:0264519d5456ad4c1c41356f0ab07a15446179d66c2f09ef714162707f87a1f7",
+    "final_source_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d",
+    "physical_source_lines": 150,
+    "batch_lines": 25,
+    "logical_feeds": 12,
+    "wrong_payloads": 6,
+    "correct_payloads": 6,
+    "expected_compiler_outcomes": {
+      "failures": 11,
+      "passes": 1,
+      "observed": false
+    },
+    "baseline_counts_as_feed": false,
+    "retry_counts_as_new_feed": false,
+    "comparison_scope": "50/50 concerns payload class, not erroneous lines or compilation pass rate."
+  },
+  "required_resolution": [
+    {
+      "slot": "authorized_assignment",
+      "schema": "../openapi.json#/components/schemas/Assignment",
+      "source": "Trusted provisioner; exact target type resolved on Netcup; assignment includes actual authorized repository, branch/base, environment, snap policy, publication and timing. Blueprint constants do not authorize these resources."
+    },
+    {
+      "slot": "assignment_sha256",
+      "schema": "../openapi.json#/components/schemas/Digest",
+      "source": "Digest of fully resolved authorized assignment canonical bytes; match provisioner record."
+    },
+    {
+      "slot": "provisioning_ticket_id",
+      "schema": "../openapi.json#/components/schemas/Id",
+      "source": "Authenticated manager/provisioner; never synthesize a ticket."
+    },
+    {
+      "slot": "slot_revision",
+      "schema": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "source": "Authenticated manager/provisioner; never assume generation or revision zero."
+    },
+    {
+      "slot": "active_fence",
+      "schema": "../openapi.json#/components/schemas/Fence",
+      "source": "Verified signed registration, then verified matching operation results. Never guess registration or lease IDs."
+    },
+    {
+      "slot": "logical_request_id",
+      "schema": "../openapi.json#/components/schemas/Id",
+      "source": "Allocate once per logical mutation; retain exact request bytes and reuse for transport retries."
+    },
+    {
+      "slot": "no_poll_interval_seconds",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 86400
+      },
+      "source": "Resolve bounded admitted environment budget in assignment before registration."
+    },
+    {
+      "slot": "observation_deadline_seconds",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 172800
+      },
+      "source": "Resolve before registration; must exceed no-poll interval. Timeout is an observation obstruction and never cancellation."
+    }
+  ],
+  "templates": {
+    "register": {
+      "method": "POST",
+      "path": "/api/v1/reset_target",
+      "request_schema": "../openapi.json#/components/schemas/ResetTargetRequest",
+      "body": {
+        "wire_version": "system-joint-api-v1",
+        "request_id": {
+          "$slot": "logical_request_id",
+          "schema": "../openapi.json#/components/schemas/Id"
+        },
+        "request_sha256": {
+          "$slot": "computed_request_sha256",
+          "schema": "../openapi.json#/components/schemas/Digest"
+        },
+        "scope": {
+          "kind": "BOOTSTRAP",
+          "provisioning_ticket_id": {
+            "$slot": "provisioning_ticket_id",
+            "schema": "../openapi.json#/components/schemas/Id"
+          },
+          "slot_revision": {
+            "$slot": "slot_revision",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "target_assignment_sha256": {
+          "$slot": "assignment_sha256",
+          "schema": "../openapi.json#/components/schemas/Digest"
+        },
+        "target_construction_mode": "ROOT"
+      }
+    },
+    "feed": {
+      "method": "POST",
+      "path": "/api/v1/feed",
+      "request_schema": "../openapi.json#/components/schemas/Test01FeedRequest",
+      "body": {
+        "wire_version": "system-joint-api-v1",
+        "request_id": {
+          "$slot": "logical_request_id",
+          "schema": "../openapi.json#/components/schemas/Id"
+        },
+        "request_sha256": {
+          "$slot": "computed_request_sha256",
+          "schema": "../openapi.json#/components/schemas/Digest"
+        },
+        "fence": {
+          "assignment_sha256": {
+            "$slot": "assignment_sha256",
+            "schema": "../openapi.json#/components/schemas/Digest"
+          },
+          "registration_id": {
+            "$slot": "active_fence.registration_id",
+            "schema": "../openapi.json#/components/schemas/Digest"
+          },
+          "workspace_id": {
+            "$slot": "active_fence.workspace_id",
+            "schema": "../openapi.json#/components/schemas/Id"
+          },
+          "lease_id": {
+            "$slot": "active_fence.lease_id",
+            "schema": "../openapi.json#/components/schemas/Id"
+          },
+          "source_sha256": {
+            "$slot": "active_fence.source_sha256",
+            "schema": "../openapi.json#/components/schemas/Digest"
+          },
+          "library_lock_sha256": {
+            "$slot": "active_fence.library_lock_sha256",
+            "schema": "../openapi.json#/components/schemas/Digest"
+          },
+          "lease_generation": {
+            "$slot": "active_fence.lease_generation",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "workspace_epoch": {
+            "$slot": "active_fence.workspace_epoch",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "source_revision": {
+            "$slot": "active_fence.source_revision",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "expected_microgoal_plan_revision": {
+          "$slot": "confirmed_microgoal_plan_revision",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "microgoal_plan": {
+          "revision": {
+            "$slot": "submitted_microgoal_plan_revision",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "plan_sha256": {
+            "$slot": "computed_plan_sha256",
+            "schema": "../openapi.json#/components/schemas/Digest"
+          },
+          "assignment_sha256": {
+            "$slot": "assignment_sha256",
+            "schema": "../openapi.json#/components/schemas/Digest"
+          },
+          "goals": [
+            {
+              "id": "M1",
+              "goal": "Repair windows 1–2: imports and Cayley graph definition.",
+              "state": "READY",
+              "evidence": null
+            },
+            {
+              "id": "M2",
+              "goal": "Repair windows 3–4: order and monotonicity arguments.",
+              "state": "READY",
+              "evidence": null
+            },
+            {
+              "id": "M3",
+              "goal": "Repair windows 5–6 and close the exact complete-Cayley-graph theorem.",
+              "state": "READY",
+              "evidence": null
+            }
+          ]
+        },
+        "feed_profile": "TEST01_MIXED_FEED_25_V1",
+        "patch": {
+          "path": "Mathlib/Combinatorics/SimpleGraph/Cayley.lean",
+          "start_line": {
+            "$slot": "fixture_batch.line_start_1based",
+            "schema": {
+              "type": "integer",
+              "enum": [
+                1,
+                26,
+                51,
+                76,
+                101,
+                126
+              ]
+            }
+          },
+          "line_count": 25,
+          "replacement_utf8": {
+            "$slot": "fixture_batch.replacement_utf8",
+            "schema": "../openapi.json#/components/schemas/Test01Patch/properties/replacement_utf8"
+          },
+          "replacement_sha256": {
+            "$slot": "prefixed_fixture_batch.replacement_sha256",
+            "schema": "../openapi.json#/components/schemas/Digest"
+          },
+          "expected_result_sha256": {
+            "$slot": "prefixed_fixture_batch.expected_after_source_sha256",
+            "schema": "../openapi.json#/components/schemas/Digest"
+          }
+        },
+        "test_context": {
+          "case_id": "CASE016",
+          "submission_index": {
+            "$slot": "fixture_batch.sequence",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            }
+          },
+          "fixture_sha256": "sha256:6896926f2f55e8b3a97bfc5581c2f7dfcc69f4ec8c81dcb0bc4bc774fdccecbf"
+        }
+      }
+    },
+    "status": {
+      "method": "GET",
+      "path_template": "/api/v1/status/{request_id}",
+      "request_id": {
+        "$slot": "original_request_id",
+        "schema": "../openapi.json#/components/schemas/Id"
+      },
+      "response_schema": "../openapi.json#/components/schemas/Status"
+    },
+    "reset_local": {
+      "method": "POST",
+      "path": "/api/v1/reset_local",
+      "request_schema": "../openapi.json#/components/schemas/ResetLocalRequest",
+      "use_in_test01": "Not part of the twelve-feed scenario. An authorized reset aborts this scenario record; resume only as a new explicit scenario. Reject after snap claim.",
+      "body": {
+        "wire_version": "system-joint-api-v1",
+        "request_id": {
+          "$slot": "logical_request_id",
+          "schema": "../openapi.json#/components/schemas/Id"
+        },
+        "request_sha256": {
+          "$slot": "computed_request_sha256",
+          "schema": "../openapi.json#/components/schemas/Digest"
+        },
+        "fence": {
+          "assignment_sha256": {
+            "$slot": "assignment_sha256",
+            "schema": "../openapi.json#/components/schemas/Digest"
+          },
+          "registration_id": {
+            "$slot": "active_fence.registration_id",
+            "schema": "../openapi.json#/components/schemas/Digest"
+          },
+          "workspace_id": {
+            "$slot": "active_fence.workspace_id",
+            "schema": "../openapi.json#/components/schemas/Id"
+          },
+          "lease_id": {
+            "$slot": "active_fence.lease_id",
+            "schema": "../openapi.json#/components/schemas/Id"
+          },
+          "source_sha256": {
+            "$slot": "active_fence.source_sha256",
+            "schema": "../openapi.json#/components/schemas/Digest"
+          },
+          "library_lock_sha256": {
+            "$slot": "active_fence.library_lock_sha256",
+            "schema": "../openapi.json#/components/schemas/Digest"
+          },
+          "lease_generation": {
+            "$slot": "active_fence.lease_generation",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "workspace_epoch": {
+            "$slot": "active_fence.workspace_epoch",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "source_revision": {
+            "$slot": "active_fence.source_revision",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        }
+      }
+    },
+    "supply_identity": {
+      "method": "POST",
+      "path": "/api/v1/supply_identity",
+      "request_schema": "../openapi.json#/components/schemas/SupplyIdentityRequest",
+      "use_in_test01": "Not part of the twelve-feed scenario. Baseline dependency closure is frozen; no additional supply is needed for this fixture.",
+      "body": {
+        "wire_version": "system-joint-api-v1",
+        "request_id": {
+          "$slot": "logical_request_id",
+          "schema": "../openapi.json#/components/schemas/Id"
+        },
+        "request_sha256": {
+          "$slot": "computed_request_sha256",
+          "schema": "../openapi.json#/components/schemas/Digest"
+        },
+        "fence": {
+          "assignment_sha256": {
+            "$slot": "assignment_sha256",
+            "schema": "../openapi.json#/components/schemas/Digest"
+          },
+          "registration_id": {
+            "$slot": "active_fence.registration_id",
+            "schema": "../openapi.json#/components/schemas/Digest"
+          },
+          "workspace_id": {
+            "$slot": "active_fence.workspace_id",
+            "schema": "../openapi.json#/components/schemas/Id"
+          },
+          "lease_id": {
+            "$slot": "active_fence.lease_id",
+            "schema": "../openapi.json#/components/schemas/Id"
+          },
+          "source_sha256": {
+            "$slot": "active_fence.source_sha256",
+            "schema": "../openapi.json#/components/schemas/Digest"
+          },
+          "library_lock_sha256": {
+            "$slot": "active_fence.library_lock_sha256",
+            "schema": "../openapi.json#/components/schemas/Digest"
+          },
+          "lease_generation": {
+            "$slot": "active_fence.lease_generation",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "workspace_epoch": {
+            "$slot": "active_fence.workspace_epoch",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "source_revision": {
+            "$slot": "active_fence.source_revision",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "selector": {
+          "kind": "EXACT",
+          "canonical_id": {
+            "$slot": "authorized_supply.canonical_id",
+            "schema": "../openapi.json#/components/schemas/Id"
+          },
+          "version": {
+            "$slot": "authorized_supply.version",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "package_sha256": {
+            "$slot": "authorized_supply.package_sha256",
+            "schema": "../openapi.json#/components/schemas/Digest"
+          }
+        }
+      }
+    }
+  },
+  "batch_mapping": {
+    "iteration": "Visit fixture.batches in stored sequence order 1..12. Do not shuffle, skip or append repairs.",
+    "fields": [
+      {
+        "wire": "test_context.submission_index",
+        "fixture": "batches[i].sequence",
+        "transform": "identity"
+      },
+      {
+        "wire": "patch.start_line",
+        "fixture": "batches[i].line_start_1based",
+        "transform": "identity"
+      },
+      {
+        "wire": "patch.line_count",
+        "fixture": "batches[i].line_count",
+        "transform": "identity; must equal 25"
+      },
+      {
+        "wire": "patch.replacement_utf8",
+        "fixture": "batches[i].replacement_utf8",
+        "transform": "exact decoded string; preserve Unicode and LF, no normalization"
+      },
+      {
+        "wire": "patch.replacement_sha256",
+        "fixture": "batches[i].replacement_sha256",
+        "transform": "prefix sha256:; independently verify against exact UTF-8 bytes"
+      },
+      {
+        "wire": "patch.expected_result_sha256",
+        "fixture": "batches[i].expected_after_source_sha256",
+        "transform": "prefix sha256:; independently reconstruct full-source result"
+      },
+      {
+        "wire": "fence.source_sha256",
+        "fixture": "batches[i].expected_before_source_sha256",
+        "transform": "compare prefixed fixture hash to actual authenticated fence; never replace a disagreeing server value"
+      }
+    ],
+    "sequence": [
+      {
+        "submission_index": 1,
+        "fixture_label": "TEST01-01-WRONG-01",
+        "intentional_class": "WRONG",
+        "start_line": 1,
+        "line_count": 25,
+        "expected_before_source_sha256": "sha256:0264519d5456ad4c1c41356f0ab07a15446179d66c2f09ef714162707f87a1f7",
+        "expected_result_sha256": "sha256:75cb49a65cfe72dcf817ce9b310d1045795bc5c860338927a84ac0ce1f141944",
+        "expected_full_module_result": "FAIL_NO_SNAP"
+      },
+      {
+        "submission_index": 2,
+        "fixture_label": "TEST01-02-CORRECT-01",
+        "intentional_class": "CORRECT",
+        "start_line": 1,
+        "line_count": 25,
+        "expected_before_source_sha256": "sha256:75cb49a65cfe72dcf817ce9b310d1045795bc5c860338927a84ac0ce1f141944",
+        "expected_result_sha256": "sha256:681136c6d71f554bb99a49cf5807a300d5288103f389586303282c4e7b57a23a",
+        "expected_full_module_result": "FAIL_NO_SNAP"
+      },
+      {
+        "submission_index": 3,
+        "fixture_label": "TEST01-03-WRONG-02",
+        "intentional_class": "WRONG",
+        "start_line": 26,
+        "line_count": 25,
+        "expected_before_source_sha256": "sha256:681136c6d71f554bb99a49cf5807a300d5288103f389586303282c4e7b57a23a",
+        "expected_result_sha256": "sha256:c5a80124d92710f061f032485e68ed319c2ea3aacbe969f59f050bec7ff928ca",
+        "expected_full_module_result": "FAIL_NO_SNAP"
+      },
+      {
+        "submission_index": 4,
+        "fixture_label": "TEST01-04-CORRECT-02",
+        "intentional_class": "CORRECT",
+        "start_line": 26,
+        "line_count": 25,
+        "expected_before_source_sha256": "sha256:c5a80124d92710f061f032485e68ed319c2ea3aacbe969f59f050bec7ff928ca",
+        "expected_result_sha256": "sha256:9e30a825588e0230b9e4630ece95541d0bea7ce70a8c9872b5b8c71e7ca5f9a6",
+        "expected_full_module_result": "FAIL_NO_SNAP"
+      },
+      {
+        "submission_index": 5,
+        "fixture_label": "TEST01-05-WRONG-03",
+        "intentional_class": "WRONG",
+        "start_line": 51,
+        "line_count": 25,
+        "expected_before_source_sha256": "sha256:9e30a825588e0230b9e4630ece95541d0bea7ce70a8c9872b5b8c71e7ca5f9a6",
+        "expected_result_sha256": "sha256:82738963992db695866c025614adbf71fa1b22fc6c895fed8344cdc74f494e35",
+        "expected_full_module_result": "FAIL_NO_SNAP"
+      },
+      {
+        "submission_index": 6,
+        "fixture_label": "TEST01-06-CORRECT-03",
+        "intentional_class": "CORRECT",
+        "start_line": 51,
+        "line_count": 25,
+        "expected_before_source_sha256": "sha256:82738963992db695866c025614adbf71fa1b22fc6c895fed8344cdc74f494e35",
+        "expected_result_sha256": "sha256:1aa27280e5c94e2770782fe3b27ac795b1e726d7480d7db19afd29407ac2e8dc",
+        "expected_full_module_result": "FAIL_NO_SNAP"
+      },
+      {
+        "submission_index": 7,
+        "fixture_label": "TEST01-07-WRONG-04",
+        "intentional_class": "WRONG",
+        "start_line": 76,
+        "line_count": 25,
+        "expected_before_source_sha256": "sha256:1aa27280e5c94e2770782fe3b27ac795b1e726d7480d7db19afd29407ac2e8dc",
+        "expected_result_sha256": "sha256:3fd7f4400e2bff179cf613c2e731c85afb9ab07aece5707bcf56f769b979b2ad",
+        "expected_full_module_result": "FAIL_NO_SNAP"
+      },
+      {
+        "submission_index": 8,
+        "fixture_label": "TEST01-08-CORRECT-04",
+        "intentional_class": "CORRECT",
+        "start_line": 76,
+        "line_count": 25,
+        "expected_before_source_sha256": "sha256:3fd7f4400e2bff179cf613c2e731c85afb9ab07aece5707bcf56f769b979b2ad",
+        "expected_result_sha256": "sha256:838a6e751d6b251ad669a2ab1accb77a235812fd0091d7a25da223d6e12644dd",
+        "expected_full_module_result": "FAIL_NO_SNAP"
+      },
+      {
+        "submission_index": 9,
+        "fixture_label": "TEST01-09-WRONG-05",
+        "intentional_class": "WRONG",
+        "start_line": 101,
+        "line_count": 25,
+        "expected_before_source_sha256": "sha256:838a6e751d6b251ad669a2ab1accb77a235812fd0091d7a25da223d6e12644dd",
+        "expected_result_sha256": "sha256:ee1130d3c16f6e59dc813a5efbcb4b84731798253b290e2dbb7d25e559c9fe1e",
+        "expected_full_module_result": "FAIL_NO_SNAP"
+      },
+      {
+        "submission_index": 10,
+        "fixture_label": "TEST01-10-CORRECT-05",
+        "intentional_class": "CORRECT",
+        "start_line": 101,
+        "line_count": 25,
+        "expected_before_source_sha256": "sha256:ee1130d3c16f6e59dc813a5efbcb4b84731798253b290e2dbb7d25e559c9fe1e",
+        "expected_result_sha256": "sha256:21d2f025b0491f91ea2725afb3a8dc94f9dc2cbef07113a62bc42844afeaf5ff",
+        "expected_full_module_result": "FAIL_NO_SNAP"
+      },
+      {
+        "submission_index": 11,
+        "fixture_label": "TEST01-11-WRONG-06",
+        "intentional_class": "WRONG",
+        "start_line": 126,
+        "line_count": 25,
+        "expected_before_source_sha256": "sha256:21d2f025b0491f91ea2725afb3a8dc94f9dc2cbef07113a62bc42844afeaf5ff",
+        "expected_result_sha256": "sha256:9461df1c463139c862fd718c03e57d42459ffb71041e07e1b7ff7abd71bf84c2",
+        "expected_full_module_result": "FAIL_NO_SNAP"
+      },
+      {
+        "submission_index": 12,
+        "fixture_label": "TEST01-12-CORRECT-06",
+        "intentional_class": "CORRECT",
+        "start_line": 126,
+        "line_count": 25,
+        "expected_before_source_sha256": "sha256:9461df1c463139c862fd718c03e57d42459ffb71041e07e1b7ff7abd71bf84c2",
+        "expected_result_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d",
+        "expected_full_module_result": "PASS_AND_EXACT_TARGET_AUDIT"
+      }
+    ],
+    "labels": "WRONG/CORRECT and expected outcomes belong to the fixture/test oracle, not an instruction to forge compiler results; the API request carries actual source and hashes."
+  },
+  "recipe": [
+    {
+      "step": 1,
+      "action": "Verify fixture file digest and frozen source baseline. Provision the damaged baseline outside FEED; freeze compatible dependency cache independently of deliberate source syntax faults. Resolve exact target type in a separate Netcup reference context; work outputs must be fresh."
+    },
+    {
+      "step": 2,
+      "action": "Provision and authorize the complete Assignment and bootstrap ticket; resolve publication branch as actual working branch plus _unconditional, confirm absent and reserved. Set bounded no-poll interval/deadline before registration. Do not create a branch at ARMED."
+    },
+    {
+      "step": 3,
+      "action": "Instantiate register, calculate request_sha256, validate wire schema and submit. HTTP202 means acceptance only. Observe that request until signed REGISTRATION_READY/ARMED is authenticated and all identity/target/environment/branch bindings match. No FEED before actual readiness."
+    },
+    {
+      "step": 4,
+      "action": "For each fixture batch, reconcile the preceding attempt and exact resulting fence; require no in-flight attempt and all current source/dependency bindings. Compare fence.source_sha256 to expected fixture before hash; stop on mismatch."
+    },
+    {
+      "step": 5,
+      "action": "Instantiate one 25-line replacement and exactly M1/M2/M3. Bind expected_microgoal_plan_revision to the confirmed prior operation resulting_microgoal_plan_revision (or initial_microgoal_plan_revision from signed registration). Set submitted plan revision to that value plus 1. Goals may remain READY in this minimal scenario; do not mark VERIFIED without actual matching evidence."
+    },
+    {
+      "step": 6,
+      "action": "Compute plan_sha256 over canonical plan body excluding only its own top-level plan_sha256. Compute request_sha256 over canonical complete request excluding only its own top-level request_sha256. Hash exact decoded source UTF-8 separately. Validate schema and semantic fixture mapping before dispatch."
+    },
+    {
+      "step": 7,
+      "action": "Durable acceptance consumes exactly one logical request and one source revision even if Lean fails. Preserve accepted faulty source. A transport retry reuses identical request ID, digest and payload; reconcile UNKNOWN before advancing. Never substitute expected fixture outcomes for observations."
+    },
+    {
+      "step": 8,
+      "action": "For attempts 1..11, read matching signed STATUS until terminal attempt observation. Require actual fixture-related failure, no early trigger, matching source hash, request and attempt identity. Record and stop on unexpected pass/snap or infrastructure obstruction."
+    },
+    {
+      "step": 9,
+      "action": "After FEED 12 is durably accepted, issue no further mutations or STATUS calls during the configured no-poll interval. Manager must independently audit exact target, claim one snap transaction and finalize. A lost final acceptance response makes autonomy subcheck NOT_ESTABLISHED until reconciled; do not manufacture acceptance."
+    },
+    {
+      "step": 10,
+      "action": "Observe original FEED 12 request after interval, within deadline. Authenticate same ordering-domain terminal event sequence strictly before first subsequent STATUS-arrival sequence to establish poll independence. If arrival precedes completion, autonomy is NOT_ESTABLISHED."
+    },
+    {
+      "step": 11,
+      "action": "Require exact original final source, actual full-module pass and target audit, matching final certificate, database admission, GitHub source/binary/flag readbacks, terminal SUCCESS_SNAP and separate RELEASED receipt. Preserve all historical evidence. Only these observed checks permit e2e_pass=true."
+    }
+  ],
+  "canonicalization": {
+    "request": "../PROTOCOL.md; sorted ASCII object keys, compact UTF-8 JSON, exact safe integers, no duplicate keys/floats/unpaired surrogates; no Unicode normalization.",
+    "registration_binding": "Use separately specified registration canonicalization/domain and real manager nonce; the client does not mint a registration.",
+    "signature": "Verify trusted manager signatures and payload digests; schema conformance is not authentication.",
+    "autonomy": "Use signed Status.payload.autonomy retained first-arrival record for the whole registration, in the same ordering_domain. Never infer FIRST arrival from only the current status_arrival_sequence."
+  },
+  "actual": {
+    "assignment_sha256": null,
+    "provisioning_ticket_id": null,
+    "registration_id": null,
+    "working_branch": null,
+    "publication_branch": null,
+    "no_poll_interval_seconds": null,
+    "observation_deadline_seconds": null,
+    "registration_receipt": null,
+    "observed_attempts": [],
+    "trigger_receipt": null,
+    "terminal_receipt": null,
+    "release_receipt": null,
+    "poll_independence": "NOT_OBSERVED",
+    "e2e_pass": false
+  }
+}

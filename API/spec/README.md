@@ -7,6 +7,16 @@ an adopted consumer pin, or evidence of a running compiler.
 The [GPT contract](../../GPT/spec/README.md) describes the worker role;
 the [Docker adapter](../Docker_adapter/README.md) describes Netcup execution.
 
+## Concrete wire blueprint
+
+[openapi.json](openapi.json) defines the proposed OpenAPI 3.1 request/response
+shapes. [PROTOCOL.md](PROTOCOL.md) defines their semantic checks. The provisioning
+[Assignment component](openapi.json#/components/schemas/Assignment) is part of
+OpenAPI; it is not an extra public endpoint or a standalone schema file.
+The [Test01 message recipe](examples/test01-blueprint.json) contains placeholders
+for authorized runtime values, not requests ready to send or real receipts.
+[check_api.py](check_api.py) performs static contract checks without Lean.
+
 ## Five worker operations
 
 | Method | Path | Purpose |
@@ -32,15 +42,28 @@ plan, live exclusive worker, pinned environment/cache and installed snap
 handler. The signed registration binds the prompt to that worker. A hash alone
 is neither authentication nor proof. Template nulls cannot register a run.
 
-Each mutation binds its request digest, registration, lease generation,
-workspace epoch, source revision and current dependency lock. One build may
-run per lease. Repeating an identical request is idempotent; changing its
-payload under the same request ID is rejected. Feed, supply, resets and closure
-claim serialize through the same manager.
+Initial registration uses the separately authorized bootstrap scope for an
+unassigned workspace; it does not invent a live registration, lease or zero
+generation. Existing-workspace mutations require the matching active fence.
+The exact alternatives and fields are defined in OpenAPI and the protocol.
+
+Fenced mutations bind the request digest, registration, lease generation,
+workspace epoch, source revision and current dependency lock as required by
+the operation. One build may run per lease. Repeating an identical request is
+idempotent; changing its payload under the same request ID is rejected. Feed,
+supply, resets and closure claim serialize through the same manager.
+
+A wire-valid, authorized FEED containing erroneous Lean is accepted for
+compilation. Its failed attempt is distinct from request rejection. Retain the
+accepted candidate and advance from its exact source revision/hash; do not
+silently restore last-good source. Unknown transport outcomes require
+reconciliation of the same request ID.
 
 `STATUS` returns at most 15 actual lines per compiler plus separately identified
 manager metadata. Preserve request history and signed receipts after process
-exit, reset and release. Missing evidence is an obstruction, never a pass.
+exit, reset and release. Historical reads authorize the original request owner
+and report that request's immutable context; they do not require its old lease
+to remain live. Missing evidence is an obstruction, never a pass.
 
 ## Automatic completion
 
@@ -64,5 +87,6 @@ The snapshot records provider commit
 `733722200b3b8ed815f9e6a82b98f688398216de`.
 It is reference-only; historical tooling must run from its original exact
 checkout, not from relocated snapshot paths. Root CI performs static checks
-only. Manager integration, wire schemas, deployment and live verification
-remain implementation work.
+only. The proposed wire schemas and static checks are supplied here. Runtime
+client/manager integration, signature verification, deployment and live
+verification remain implementation work. No service origin is asserted.

@@ -121,6 +121,7 @@ def main():
     assert 'persist-credentials: false' in workflow and 'contents: read' in workflow
     assert not re.search(r'^\s*(push|pull_request|schedule):', workflow, re.M)
     subprocess.run(['python3', str(ROOT / 'API/spec/testbase/validate.py')], check=True)
+    subprocess.run(['python3', str(ROOT / 'API/spec/check_api.py')], check=True)
     print('PROVIDER_STATIC_VALIDATION=PASS')
     print('LAYOUT=GPT/spec,API/spec,API/Docker_adapter')
     print('PUBLIC_OPERATIONS=5; LEGACY_TREE=VERIFIED; LEAN_EXECUTION=NONE')

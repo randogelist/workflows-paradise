@@ -1,8 +1,13 @@
-WORKFLOWS_PARADISE 2.0.3
+WORKFLOWS_PARADISE 2.1.0
 GPT behavior: GPT/spec/GPT.txt
 GPT outline: GPT/spec/README.md
 Shared architecture: API/spec/workflow.json
 API outline: API/spec/README.md
+Wire blueprint: API/spec/openapi.json
+Wire semantics: API/spec/PROTOCOL.md
+Assignment schema: API/spec/openapi.json#/components/schemas/Assignment
+Test01 wire recipe: API/spec/examples/test01-blueprint.json
+Wire static checks: API/spec/check_api.py
 Netcup adapter: API/Docker_adapter/README.md
 Behavioral adjustments: PATCH-NOTES.json
 Current state: CURRENT_STATE.json

@@ -58,7 +58,7 @@
     "operation": "RESET_TARGET",
     "method": "POST",
     "path": "/api/v1/reset_target",
-    "input": "The separately provisioned authorized assignment digest and ROOT mode, bound to this target, damaged baseline, Mathlib profile and snap policy.",
+    "input": "Use the wire recipe to reference the separately provisioned authorized assignment digest and ROOT mode. Initial registration uses its real authorized bootstrap scope; existing-workspace registration uses the matching active fence. Never invent a live lease or generation.",
     "required_reply": "Actual signed ready registration with snap_status ARMED; registration is not SUCCESS_SNAP.",
     "if_unavailable": "BLOCKED; do not start FEED and do not synthesize a registration."
   },
@@ -83,7 +83,7 @@
     "operation": "FEED",
     "method": "POST",
     "path": "/api/v1/feed",
-    "mutation": "REPLACE_EXACT25_LINE_WINDOW, never append a corrected copy after the bad code. This fixture model must be mapped by an implemented adapter into the authorized FEED wire schema.",
+    "mutation": "REPLACE_EXACT25_LINE_WINDOW, never append a corrected copy. The OpenAPI/protocol and Test01 wire recipe specify the typed replacement and source CAS mapping; the runtime client/server adapter remains unimplemented.",
     "ordering": "For each window submit WRONG_i then CORRECT_i, exactly as fixture.batches. One in-flight attempt per lease. Poll and reconcile matching terminal attempts 1–11 before advancing; FEED 12 is followed by the no-poll autonomy observation interval, not an immediate STATUS.",
     "source_retention": "Accepted failing source remains the current source revision. Do not silently roll back to last-good; every next patch uses the recorded source hash.",
     "fences": [
@@ -109,7 +109,8 @@
       "Final repaired source differs from original pinned bytes",
       "Final patch fails or exact theorem audit does not match"
     ],
-    "on_stop": "Persist actual evidence as FAIL or BLOCKED according to cause; retain candidate; do not dispatch a revised scenario under the same acceptance record."
+    "on_stop": "Persist actual evidence as FAIL or BLOCKED according to cause; retain candidate; do not dispatch a revised scenario under the same acceptance record.",
+    "wire_field_authority": "The fences listed here are semantic requirements. Exact wire field names, nesting and bootstrap/active variants are defined by wire_contract.openapi and semantic_protocol."
   },
   "observation": {
     "operation": "STATUS",
@@ -120,7 +121,8 @@
     "retention": "Original triggering request status, real tails and receipts remain available after finalization/release.",
     "no_poll_interval_seconds": null,
     "observation_deadline_seconds": null,
-    "timing_configuration": "Set bounded no-poll interval and overall deadline before registration using the admitted environment budget. These values are unresolved until an actual run is provisioned."
+    "timing_configuration": "Set bounded no-poll interval and overall deadline before registration using the admitted environment budget. These values are unresolved until an actual run is provisioned.",
+    "historical_scope": "Authorize historical STATUS by original request ownership and return its original immutable context/fences after reset or release; the old lease need not remain live."
   },
   "closure_sequence": [
     "matching successful full-module Netcup work result and exact theorem audit",
@@ -154,5 +156,13 @@
     "poll_independence": "NOT_OBSERVED",
     "e2e_pass": false
   },
-  "execution_boundary": "Only the authorized Netcup service may run Lean/Lake/kernel checks. Static fixture reconstruction is not compilation, registration, a simulated pass or SUCCESS_SNAP."
+  "execution_boundary": "Only the authorized Netcup service may run Lean/Lake/kernel checks. Static fixture reconstruction is not compilation, registration, a simulated pass or SUCCESS_SNAP.",
+  "wire_contract": {
+    "openapi": "../../openapi.json",
+    "semantic_protocol": "../../PROTOCOL.md",
+    "assignment_schema": "../../openapi.json#/components/schemas/Assignment",
+    "message_recipe": "../../examples/test01-blueprint.json",
+    "static_validator": "../../check_api.py",
+    "status": "BLUEPRINT_ONLY_NOT_IMPLEMENTED"
+  }
 }

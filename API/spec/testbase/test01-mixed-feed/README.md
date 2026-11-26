@@ -3,6 +3,12 @@
 Status: **PREPARED / NOT_RUN**. The API/runtime adapter is not implemented or
 registered by these files. [protocol.json](protocol.json) defines the gates;
 [fixture.json](fixture.json) contains the exact damaged baseline and 12 patches.
+The [OpenAPI blueprint](../../openapi.json), [protocol rules](../../PROTOCOL.md)
+and [wire-message recipe](../../examples/test01-blueprint.json) define the proposed
+request mapping. The recipe has unresolved runtime placeholders, not live
+registration identifiers or fabricated success receipts. Validate the wire
+contract with [check_api.py](../../check_api.py); the runtime adapter remains
+unimplemented.
 
 ## One endpoint
 
@@ -19,7 +25,9 @@ from closure evidence; every result must bind the current source and attempt.
 1. The coordinator preprovisions the isolated assignment with the damaged full
    source, pinned Mathlib environment with Lean 4.33.0, one target and branch/worker scope.
 2. GPT registers through `RESET_TARGET`, binding the existing SUCCESS_SNAP
-   contract. Require the real signed `ARMED` receipt before any FEED.
+   contract. Initial registration uses the actual authorized bootstrap scope;
+   an existing workspace uses its current fence. Do not invent a lease or zero
+   generation. Require the real signed `ARMED` receipt before any FEED.
 3. For each window, send its wrong 25-line patch, observe the matching attempt,
    then replace that same window with its original correct 25 lines. Observe
    attempts 1–11; after FEED 12 withhold STATUS for the configured bounded
@@ -47,6 +55,9 @@ payloads deliberately replace one executable line per window with an unknown
 identifier. These are test modifications, not upstream code. Original source
 copyright/license headers are retained; see [Apache-2.0](../upstream/LICENSE).
 No `sorry`, admitted proof, extra axiom or weakened theorem is used.
+
+Request acceptance and compiler failure are separate observations. A malformed
+wire envelope is not one of the intended Lean failures.
 
 Each accepted bad candidate remains current. The next patch requires its exact
 source digest/revision and live registration/lease/epoch/library lock. Distinct

@@ -1,0 +1,3473 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "System joint Lean API blueprint",
+    "version": "1.0.0-DESIGN",
+    "description": "Proposed SYSTEM_JOINT_NATIVE_V1 wire contract. Five worker routes, one theorem, three microgoals. No server/deployment/registration/proof result is implied. Normative semantics: PROTOCOL.md; lifecycle: workflow.json."
+  },
+  "x-wire-version": "system-joint-api-v1",
+  "x-status": "PROPOSED_NOT_IMPLEMENTED",
+  "x-execution-host": "AUTHORIZED_NETCUP_ONLY",
+  "x-request-max-bytes": 2097152,
+  "security": [
+    {
+      "workerBearer": []
+    }
+  ],
+  "paths": {
+    "/api/v1/reset_target": {
+      "post": {
+        "operationId": "RESET_TARGET",
+        "summary": "Bind or clear a provisioned authorized target",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetTargetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed durable request state; mutation replay/completed result or a pure status read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Durably accepted; not a compiler pass, ARMED receipt or terminal snap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Accepted"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON/schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No accessible request/assignment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Fence, state or idempotency conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload exceeds admitted limits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Capacity unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Manager unavailable or unverified",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/feed": {
+      "post": {
+        "operationId": "FEED",
+        "summary": "Atomically accept a source replacement and enqueue work",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed durable request state; mutation replay/completed result or a pure status read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Durably accepted; not a compiler pass, ARMED receipt or terminal snap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Accepted"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON/schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No accessible request/assignment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Fence, state or idempotency conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload exceeds admitted limits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Capacity unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Manager unavailable or unverified",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reset_local": {
+      "post": {
+        "operationId": "RESET_LOCAL",
+        "summary": "Safely restore the same registered baseline",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetLocalRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed durable request state; mutation replay/completed result or a pure status read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Durably accepted; not a compiler pass, ARMED receipt or terminal snap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Accepted"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON/schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No accessible request/assignment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Fence, state or idempotency conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload exceeds admitted limits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Capacity unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Manager unavailable or unverified",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/supply_identity": {
+      "post": {
+        "operationId": "SUPPLY_IDENTITY",
+        "summary": "Attach exact compatible certified supply",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplyIdentityRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed durable request state; mutation replay/completed result or a pure status read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Durably accepted; not a compiler pass, ARMED receipt or terminal snap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Accepted"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON/schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No accessible request/assignment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Fence, state or idempotency conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload exceeds admitted limits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Capacity unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Manager unavailable or unverified",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/status/{request_id}": {
+      "get": {
+        "operationId": "STATUS",
+        "summary": "Read signed request history, compiler tails and durable receipts",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Signed durable request state; mutation replay/completed result or a pure status read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON/schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not authorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No accessible request/assignment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Fence, state or idempotency conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload exceeds admitted limits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Capacity unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Manager unavailable or unverified",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "workerBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Scoped credential issued out of band. Request body hashes are not credentials."
+      }
+    },
+    "schemas": {
+      "Digest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$",
+        "minLength": 71,
+        "maxLength": 71
+      },
+      "Id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "GitCommit": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{40}$",
+        "minLength": 40,
+        "maxLength": 40
+      },
+      "RelativePath": {
+        "type": "string",
+        "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*\\\\)[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*(?![\\s\\S])",
+        "maxLength": 512
+      },
+      "Branch": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 240,
+        "description": "Must also pass Git ref validation and reserved namespace checks."
+      },
+      "Time": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "Fence": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assignment_sha256",
+          "registration_id",
+          "workspace_id",
+          "lease_id",
+          "source_sha256",
+          "library_lock_sha256",
+          "lease_generation",
+          "workspace_epoch",
+          "source_revision"
+        ],
+        "properties": {
+          "assignment_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "registration_id": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "workspace_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "lease_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "source_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "library_lock_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "lease_generation": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "workspace_epoch": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "source_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "BootstrapScope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "provisioning_ticket_id",
+          "slot_revision"
+        ],
+        "properties": {
+          "kind": {
+            "const": "BOOTSTRAP"
+          },
+          "provisioning_ticket_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "slot_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "ActiveScope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "fence"
+        ],
+        "properties": {
+          "kind": {
+            "const": "ACTIVE"
+          },
+          "fence": {
+            "$ref": "#/components/schemas/Fence"
+          }
+        }
+      },
+      "Scope": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/BootstrapScope"
+          },
+          {
+            "$ref": "#/components/schemas/ActiveScope"
+          }
+        ]
+      },
+      "Construction": {
+        "type": "string",
+        "enum": [
+          "ROOT",
+          "BRIDGE"
+        ]
+      },
+      "EvidenceReference": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "evidence_id",
+          "sha256"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "WORK_AUDIT",
+              "FINAL_CERTIFICATE",
+              "DATABASE_ADMISSION",
+              "PUBLICATION_READBACK",
+              "SOURCE_LINEAGE",
+              "RELEASE",
+              "SUPPLY_ATTACHMENT",
+              "MICROGOAL"
+            ]
+          },
+          "evidence_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "sha256": {
+            "$ref": "#/components/schemas/Digest"
+          }
+        }
+      },
+      "RegisterRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "wire_version",
+          "request_id",
+          "request_sha256",
+          "scope",
+          "target_assignment_sha256",
+          "target_construction_mode"
+        ],
+        "properties": {
+          "wire_version": {
+            "const": "system-joint-api-v1"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "request_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "target_assignment_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "target_construction_mode": {
+            "$ref": "#/components/schemas/Construction"
+          }
+        }
+      },
+      "ClearTargetRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "wire_version",
+          "request_id",
+          "request_sha256",
+          "scope",
+          "target_assignment_sha256",
+          "target_construction_mode"
+        ],
+        "properties": {
+          "wire_version": {
+            "const": "system-joint-api-v1"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "request_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/ActiveScope"
+          },
+          "target_assignment_sha256": {
+            "const": null
+          },
+          "target_construction_mode": {
+            "const": null
+          }
+        }
+      },
+      "ResetTargetRequest": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/RegisterRequest"
+          },
+          {
+            "$ref": "#/components/schemas/ClearTargetRequest"
+          }
+        ]
+      },
+      "Microgoal": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "goal",
+          "state",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "M1",
+              "M2",
+              "M3"
+            ]
+          },
+          "goal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "READY",
+              "SUBMITTED",
+              "BLOCKED",
+              "VERIFIED",
+              "NOT_NEEDED"
+            ]
+          },
+          "evidence": {
+            "oneOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/EvidenceReference"
+                  },
+                  {
+                    "properties": {
+                      "kind": {
+                        "const": "MICROGOAL"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "VERIFIED"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "evidence": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/EvidenceReference"
+                    },
+                    {
+                      "properties": {
+                        "kind": {
+                          "const": "MICROGOAL"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "MicrogoalPlan": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "revision",
+          "plan_sha256",
+          "assignment_sha256",
+          "goals"
+        ],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "plan_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "assignment_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "goals": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "prefixItems": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Microgoal"
+                  },
+                  {
+                    "properties": {
+                      "id": {
+                        "const": "M1"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Microgoal"
+                  },
+                  {
+                    "properties": {
+                      "id": {
+                        "const": "M2"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Microgoal"
+                  },
+                  {
+                    "properties": {
+                      "id": {
+                        "const": "M3"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "items": false
+          }
+        }
+      },
+      "ReplaceLines": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "start_line",
+          "line_count",
+          "replacement_utf8",
+          "replacement_sha256",
+          "expected_result_sha256"
+        ],
+        "properties": {
+          "path": {
+            "$ref": "#/components/schemas/RelativePath"
+          },
+          "start_line": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "line_count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1024
+          },
+          "replacement_utf8": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1048576,
+            "pattern": "^(?:[^\\r\\n]*\\n)+(?![\\s\\S])"
+          },
+          "replacement_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "expected_result_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          }
+        },
+        "description": "One existing contiguous file span; exact UTF-8 LF physical lines, including blank/comment lines. Byte size, line count and actual hashes checked by manager."
+      },
+      "Test01Patch": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "start_line",
+          "line_count",
+          "replacement_utf8",
+          "replacement_sha256",
+          "expected_result_sha256"
+        ],
+        "properties": {
+          "path": {
+            "const": "Mathlib/Combinatorics/SimpleGraph/Cayley.lean"
+          },
+          "start_line": {
+            "type": "integer",
+            "enum": [
+              1,
+              26,
+              51,
+              76,
+              101,
+              126
+            ]
+          },
+          "line_count": {
+            "const": 25
+          },
+          "replacement_utf8": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1048576,
+            "pattern": "^(?:[^\\r\\n]*\\n){25}(?![\\s\\S])"
+          },
+          "replacement_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "expected_result_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          }
+        },
+        "description": "One existing contiguous file span; exact UTF-8 LF physical lines, including blank/comment lines. Byte size, line count and actual hashes checked by manager."
+      },
+      "GenericFeedRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "wire_version",
+          "request_id",
+          "request_sha256",
+          "fence",
+          "expected_microgoal_plan_revision",
+          "microgoal_plan",
+          "feed_profile",
+          "patch"
+        ],
+        "properties": {
+          "wire_version": {
+            "const": "system-joint-api-v1"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "request_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "fence": {
+            "$ref": "#/components/schemas/Fence"
+          },
+          "expected_microgoal_plan_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "microgoal_plan": {
+            "$ref": "#/components/schemas/MicrogoalPlan"
+          },
+          "feed_profile": {
+            "const": "REPLACE_LINES_V1"
+          },
+          "patch": {
+            "$ref": "#/components/schemas/ReplaceLines"
+          }
+        }
+      },
+      "Test01FeedRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "wire_version",
+          "request_id",
+          "request_sha256",
+          "fence",
+          "expected_microgoal_plan_revision",
+          "microgoal_plan",
+          "feed_profile",
+          "patch",
+          "test_context"
+        ],
+        "properties": {
+          "wire_version": {
+            "const": "system-joint-api-v1"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "request_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "fence": {
+            "$ref": "#/components/schemas/Fence"
+          },
+          "expected_microgoal_plan_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "microgoal_plan": {
+            "$ref": "#/components/schemas/MicrogoalPlan"
+          },
+          "feed_profile": {
+            "const": "TEST01_MIXED_FEED_25_V1"
+          },
+          "patch": {
+            "$ref": "#/components/schemas/Test01Patch"
+          },
+          "test_context": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "case_id",
+              "submission_index",
+              "fixture_sha256"
+            ],
+            "properties": {
+              "case_id": {
+                "const": "CASE016"
+              },
+              "submission_index": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              },
+              "fixture_sha256": {
+                "$ref": "#/components/schemas/Digest"
+              }
+            }
+          }
+        }
+      },
+      "FeedRequest": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/GenericFeedRequest"
+          },
+          {
+            "$ref": "#/components/schemas/Test01FeedRequest"
+          }
+        ]
+      },
+      "ResetLocalRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "wire_version",
+          "request_id",
+          "request_sha256",
+          "fence"
+        ],
+        "properties": {
+          "wire_version": {
+            "const": "system-joint-api-v1"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "request_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "fence": {
+            "$ref": "#/components/schemas/Fence"
+          }
+        }
+      },
+      "SupplySelector": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "canonical_id",
+              "version",
+              "package_sha256"
+            ],
+            "properties": {
+              "kind": {
+                "const": "EXACT"
+              },
+              "canonical_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "package_sha256": {
+                "$ref": "#/components/schemas/Digest"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "alias_id",
+              "alias_lock_sha256",
+              "expected_package_sha256"
+            ],
+            "properties": {
+              "kind": {
+                "const": "PINNED_ALIAS"
+              },
+              "alias_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "alias_lock_sha256": {
+                "$ref": "#/components/schemas/Digest"
+              },
+              "expected_package_sha256": {
+                "$ref": "#/components/schemas/Digest"
+              }
+            }
+          }
+        ]
+      },
+      "SupplyIdentityRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "wire_version",
+          "request_id",
+          "request_sha256",
+          "fence",
+          "selector"
+        ],
+        "properties": {
+          "wire_version": {
+            "const": "system-joint-api-v1"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "request_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "fence": {
+            "$ref": "#/components/schemas/Fence"
+          },
+          "selector": {
+            "$ref": "#/components/schemas/SupplySelector"
+          }
+        }
+      },
+      "Operation": {
+        "type": "string",
+        "enum": [
+          "RESET_TARGET",
+          "FEED",
+          "RESET_LOCAL",
+          "SUPPLY_IDENTITY"
+        ]
+      },
+      "Accepted": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "wire_version",
+          "request_id",
+          "request_sha256",
+          "operation",
+          "accepted_sequence",
+          "ordering_domain",
+          "status_url"
+        ],
+        "properties": {
+          "wire_version": {
+            "const": "system-joint-api-v1"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "request_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "operation": {
+            "$ref": "#/components/schemas/Operation"
+          },
+          "accepted_sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "ordering_domain": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "status_url": {
+            "type": "string",
+            "pattern": "^/api/v1/status/[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "wire_version",
+          "request_id",
+          "code",
+          "message",
+          "acceptance",
+          "retryable"
+        ],
+        "properties": {
+          "wire_version": {
+            "const": "system-joint-api-v1"
+          },
+          "request_id": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "UNAUTHENTICATED",
+              "FORBIDDEN",
+              "NOT_FOUND",
+              "STALE_FENCE",
+              "BUSY",
+              "CLOSING",
+              "IDEMPOTENCY_CONFLICT",
+              "TARGET_CONFLICT",
+              "SOURCE_HASH_MISMATCH",
+              "INVALID_SUPPLY",
+              "PAYLOAD_TOO_LARGE",
+              "UNSUPPORTED_MEDIA",
+              "CAPACITY",
+              "MANAGER_UNAVAILABLE"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "acceptance": {
+            "type": "string",
+            "enum": [
+              "NOT_ACCEPTED",
+              "UNKNOWN"
+            ]
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ProviderPin": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repository",
+          "commit"
+        ],
+        "properties": {
+          "repository": {
+            "const": "randogelist/workflows-paradise"
+          },
+          "commit": {
+            "$ref": "#/components/schemas/GitCommit"
+          }
+        }
+      },
+      "Target": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "canonical_id",
+          "declaration",
+          "type_sha256",
+          "interface_versions",
+          "allowed_axioms",
+          "external_obligations"
+        ],
+        "properties": {
+          "canonical_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "declaration": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "type_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "interface_versions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "canonical_id",
+                "version",
+                "sha256"
+              ],
+              "properties": {
+                "canonical_id": {
+                  "$ref": "#/components/schemas/Id"
+                },
+                "version": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "sha256": {
+                  "$ref": "#/components/schemas/Digest"
+                }
+              }
+            },
+            "minItems": 0,
+            "maxItems": 512
+          },
+          "allowed_axioms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "minItems": 0,
+            "maxItems": 256
+          },
+          "external_obligations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Digest"
+            },
+            "minItems": 0,
+            "maxItems": 256
+          }
+        }
+      },
+      "SourceAssignment": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repository_id",
+          "repository",
+          "working_branch",
+          "base_head",
+          "base_tree",
+          "allowed_paths",
+          "baseline_inventory_sha256"
+        ],
+        "properties": {
+          "repository_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "repository": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "working_branch": {
+            "$ref": "#/components/schemas/Branch"
+          },
+          "base_head": {
+            "$ref": "#/components/schemas/GitCommit"
+          },
+          "base_tree": {
+            "$ref": "#/components/schemas/GitCommit"
+          },
+          "allowed_paths": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RelativePath"
+            },
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "baseline_inventory_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          }
+        }
+      },
+      "Environment": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lean_toolchain",
+          "foundation_profile",
+          "compiler_sha256",
+          "image_sha256",
+          "foundation_lock_sha256",
+          "baseline_library_lock_sha256",
+          "authorized_supply_policy_sha256"
+        ],
+        "properties": {
+          "lean_toolchain": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "foundation_profile": {
+            "type": "string",
+            "enum": [
+              "OWN_CERTIFIED_LIBRARY",
+              "SEPARATE_PINNED_MATHLIB_TEST_PROFILE"
+            ]
+          },
+          "compiler_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "image_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "foundation_lock_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "baseline_library_lock_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "authorized_supply_policy_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          }
+        }
+      },
+      "PublicationPlan": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "branch",
+          "source_ref_precondition",
+          "flag_path",
+          "artifact_destination",
+          "visibility",
+          "authorization_sha256"
+        ],
+        "properties": {
+          "branch": {
+            "$ref": "#/components/schemas/Branch"
+          },
+          "source_ref_precondition": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "ABSENT"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "head"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "MATCH"
+                  },
+                  "head": {
+                    "$ref": "#/components/schemas/GitCommit"
+                  }
+                }
+              }
+            ]
+          },
+          "flag_path": {
+            "$ref": "#/components/schemas/RelativePath"
+          },
+          "artifact_destination": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "PRIVATE",
+              "PUBLIC"
+            ]
+          },
+          "authorization_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          }
+        }
+      },
+      "Test01Scenario": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "fixture_sha256",
+          "source_path",
+          "baseline_source_sha256",
+          "final_source_sha256",
+          "no_poll_interval_seconds",
+          "observation_deadline_seconds"
+        ],
+        "properties": {
+          "id": {
+            "const": "TEST01-MIXED-FEED-CASE016"
+          },
+          "fixture_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "source_path": {
+            "const": "Mathlib/Combinatorics/SimpleGraph/Cayley.lean"
+          },
+          "baseline_source_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "final_source_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "no_poll_interval_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 86400
+          },
+          "observation_deadline_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 172800
+          }
+        }
+      },
+      "Assignment": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "principal_id",
+          "prompt_session_id",
+          "prompt_artifact_sha256",
+          "provider_pin",
+          "derivation_readiness_sha256",
+          "construction",
+          "tier",
+          "test_profile",
+          "target",
+          "source",
+          "environment",
+          "publication",
+          "snap_policy_sha256",
+          "scenario"
+        ],
+        "properties": {
+          "principal_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "prompt_session_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "prompt_artifact_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "provider_pin": {
+            "$ref": "#/components/schemas/ProviderPin"
+          },
+          "derivation_readiness_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "construction": {
+            "$ref": "#/components/schemas/Construction"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "STRICT",
+              "SOFT"
+            ]
+          },
+          "test_profile": {
+            "type": "string",
+            "enum": [
+              "PRODUCTION",
+              "DUMMY"
+            ]
+          },
+          "target": {
+            "$ref": "#/components/schemas/Target"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceAssignment"
+          },
+          "environment": {
+            "$ref": "#/components/schemas/Environment"
+          },
+          "publication": {
+            "$ref": "#/components/schemas/PublicationPlan"
+          },
+          "snap_policy_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "scenario": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Test01Scenario"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "description": "Provisioning artifact only; not accepted by any worker mutation. Hash canonical bytes excluding no fields (there is no self digest). All actual values non-null except scenario. Server independently authorizes it.",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "tier": {
+                  "const": "STRICT"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "test_profile": {
+                  "const": "PRODUCTION"
+                },
+                "target": {
+                  "properties": {
+                    "external_obligations": {
+                      "maxItems": 0
+                    }
+                  }
+                },
+                "publication": {
+                  "properties": {
+                    "source_ref_precondition": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "const": "ABSENT"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tier": {
+                  "const": "SOFT"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "target": {
+                  "properties": {
+                    "external_obligations": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "scenario": {
+                  "type": "object"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "construction": {
+                  "const": "ROOT"
+                },
+                "tier": {
+                  "const": "STRICT"
+                },
+                "test_profile": {
+                  "const": "PRODUCTION"
+                },
+                "target": {
+                  "properties": {
+                    "declaration": {
+                      "const": "SimpleGraph.mulCayley_compl_singleton_one"
+                    }
+                  }
+                },
+                "environment": {
+                  "properties": {
+                    "foundation_profile": {
+                      "const": "SEPARATE_PINNED_MATHLIB_TEST_PROFILE"
+                    },
+                    "lean_toolchain": {
+                      "const": "leanprover/lean4:v4.33.0"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "RegistrationBinding": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assignment_digest",
+          "prompt_session_id",
+          "prompt_artifact_sha256",
+          "netcup_worker_instance_id",
+          "workspace_id",
+          "lease_id",
+          "lease_generation",
+          "snap_policy_sha256",
+          "server_nonce_256bit"
+        ],
+        "properties": {
+          "assignment_digest": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "prompt_session_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "prompt_artifact_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "netcup_worker_instance_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "workspace_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "lease_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "lease_generation": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "snap_policy_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "server_nonce_256bit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "minLength": 64,
+            "maxLength": 64
+          }
+        }
+      },
+      "Signature": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "algorithm",
+          "key_id",
+          "value"
+        ],
+        "properties": {
+          "algorithm": {
+            "const": "Ed25519"
+          },
+          "key_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "value": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9+/]{86}==$",
+            "minLength": 88,
+            "maxLength": 88
+          }
+        }
+      },
+      "RegistrationReadyPayload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "wire_version",
+          "receipt_id",
+          "issued_at",
+          "ordering_domain",
+          "event_sequence",
+          "request_id",
+          "request_sha256",
+          "fence",
+          "kind",
+          "signal",
+          "snap_status",
+          "proof_closed",
+          "binding",
+          "target",
+          "construction",
+          "tier",
+          "test_profile",
+          "provider_pin",
+          "publication",
+          "initial_microgoal_plan_revision"
+        ],
+        "properties": {
+          "wire_version": {
+            "const": "system-joint-api-v1"
+          },
+          "receipt_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "issued_at": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "ordering_domain": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "event_sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "request_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "fence": {
+            "$ref": "#/components/schemas/Fence"
+          },
+          "kind": {
+            "const": "REGISTRATION_READY"
+          },
+          "signal": {
+            "const": "LEANER_REGISTERED"
+          },
+          "snap_status": {
+            "const": "ARMED"
+          },
+          "proof_closed": {
+            "const": false
+          },
+          "binding": {
+            "$ref": "#/components/schemas/RegistrationBinding"
+          },
+          "target": {
+            "$ref": "#/components/schemas/Target"
+          },
+          "construction": {
+            "$ref": "#/components/schemas/Construction"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "STRICT",
+              "SOFT"
+            ]
+          },
+          "test_profile": {
+            "type": "string",
+            "enum": [
+              "PRODUCTION",
+              "DUMMY"
+            ]
+          },
+          "provider_pin": {
+            "$ref": "#/components/schemas/ProviderPin"
+          },
+          "publication": {
+            "$ref": "#/components/schemas/PublicationPlan"
+          },
+          "initial_microgoal_plan_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "tier": {
+                  "const": "STRICT"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "test_profile": {
+                  "const": "PRODUCTION"
+                },
+                "target": {
+                  "properties": {
+                    "external_obligations": {
+                      "maxItems": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tier": {
+                  "const": "SOFT"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "target": {
+                  "properties": {
+                    "external_obligations": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "TriggerPayload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "wire_version",
+          "receipt_id",
+          "issued_at",
+          "ordering_domain",
+          "event_sequence",
+          "request_id",
+          "request_sha256",
+          "fence",
+          "kind",
+          "event",
+          "transaction_id",
+          "attempt_id",
+          "work_audit"
+        ],
+        "properties": {
+          "wire_version": {
+            "const": "system-joint-api-v1"
+          },
+          "receipt_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "issued_at": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "ordering_domain": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "event_sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "request_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "fence": {
+            "$ref": "#/components/schemas/Fence"
+          },
+          "kind": {
+            "const": "SNAP_TRIGGERED"
+          },
+          "event": {
+            "type": "string",
+            "enum": [
+              "SUCCESS_SNAP_TRIGGERED",
+              "SOFT_SNAP_TRIGGERED",
+              "DUMMY_SOFT_SNAP_TRIGGERED"
+            ]
+          },
+          "transaction_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "attempt_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "work_audit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceReference"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "const": "WORK_AUDIT"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "StrictTerminalPayload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "wire_version",
+          "receipt_id",
+          "issued_at",
+          "ordering_domain",
+          "event_sequence",
+          "request_id",
+          "request_sha256",
+          "fence",
+          "kind",
+          "transaction_id",
+          "attempt_id",
+          "work_source_sha256",
+          "final_source_sha256",
+          "source_lineage",
+          "final_certificate",
+          "database_admission",
+          "publication_readback",
+          "publication_branch",
+          "source_commit",
+          "flag_commit",
+          "package_sha256",
+          "scope_label",
+          "event",
+          "catalog_class",
+          "external_obligations"
+        ],
+        "properties": {
+          "wire_version": {
+            "const": "system-joint-api-v1"
+          },
+          "receipt_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "issued_at": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "ordering_domain": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "event_sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "request_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "fence": {
+            "$ref": "#/components/schemas/Fence"
+          },
+          "kind": {
+            "const": "TERMINAL"
+          },
+          "transaction_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "attempt_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "work_source_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "final_source_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "source_lineage": {
+            "oneOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/EvidenceReference"
+                  },
+                  {
+                    "properties": {
+                      "kind": {
+                        "const": "SOURCE_LINEAGE"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "final_certificate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceReference"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "const": "FINAL_CERTIFICATE"
+                  }
+                }
+              }
+            ]
+          },
+          "database_admission": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceReference"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "const": "DATABASE_ADMISSION"
+                  }
+                }
+              }
+            ]
+          },
+          "publication_readback": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceReference"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "const": "PUBLICATION_READBACK"
+                  }
+                }
+              }
+            ]
+          },
+          "publication_branch": {
+            "$ref": "#/components/schemas/Branch"
+          },
+          "source_commit": {
+            "$ref": "#/components/schemas/GitCommit"
+          },
+          "flag_commit": {
+            "$ref": "#/components/schemas/GitCommit"
+          },
+          "package_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "scope_label": {
+            "type": "string",
+            "enum": [
+              "ROOT-CLOSED",
+              "BRIDGE-CLOSED"
+            ]
+          },
+          "event": {
+            "const": "SUCCESS_SNAP"
+          },
+          "catalog_class": {
+            "const": "UNCONDITIONAL"
+          },
+          "external_obligations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Digest"
+            },
+            "minItems": 0,
+            "maxItems": 0
+          }
+        }
+      },
+      "SoftTerminalPayload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "wire_version",
+          "receipt_id",
+          "issued_at",
+          "ordering_domain",
+          "event_sequence",
+          "request_id",
+          "request_sha256",
+          "fence",
+          "kind",
+          "transaction_id",
+          "attempt_id",
+          "work_source_sha256",
+          "final_source_sha256",
+          "source_lineage",
+          "final_certificate",
+          "database_admission",
+          "publication_readback",
+          "publication_branch",
+          "source_commit",
+          "flag_commit",
+          "package_sha256",
+          "scope_label",
+          "event",
+          "catalog_class",
+          "external_obligations"
+        ],
+        "properties": {
+          "wire_version": {
+            "const": "system-joint-api-v1"
+          },
+          "receipt_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "issued_at": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "ordering_domain": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "event_sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "request_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "fence": {
+            "$ref": "#/components/schemas/Fence"
+          },
+          "kind": {
+            "const": "TERMINAL"
+          },
+          "transaction_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "attempt_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "work_source_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "final_source_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "source_lineage": {
+            "oneOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/EvidenceReference"
+                  },
+                  {
+                    "properties": {
+                      "kind": {
+                        "const": "SOURCE_LINEAGE"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "final_certificate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceReference"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "const": "FINAL_CERTIFICATE"
+                  }
+                }
+              }
+            ]
+          },
+          "database_admission": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceReference"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "const": "DATABASE_ADMISSION"
+                  }
+                }
+              }
+            ]
+          },
+          "publication_readback": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceReference"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "const": "PUBLICATION_READBACK"
+                  }
+                }
+              }
+            ]
+          },
+          "publication_branch": {
+            "$ref": "#/components/schemas/Branch"
+          },
+          "source_commit": {
+            "$ref": "#/components/schemas/GitCommit"
+          },
+          "flag_commit": {
+            "$ref": "#/components/schemas/GitCommit"
+          },
+          "package_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "scope_label": {
+            "type": "null"
+          },
+          "event": {
+            "const": "SOFT_SNAP"
+          },
+          "catalog_class": {
+            "const": "CONDITIONAL_ONLY"
+          },
+          "external_obligations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Digest"
+            },
+            "minItems": 1,
+            "maxItems": 256
+          }
+        }
+      },
+      "DummyTerminalPayload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "wire_version",
+          "receipt_id",
+          "issued_at",
+          "ordering_domain",
+          "event_sequence",
+          "request_id",
+          "request_sha256",
+          "fence",
+          "kind",
+          "transaction_id",
+          "attempt_id",
+          "work_source_sha256",
+          "final_source_sha256",
+          "source_lineage",
+          "final_certificate",
+          "database_admission",
+          "publication_readback",
+          "publication_branch",
+          "source_commit",
+          "flag_commit",
+          "package_sha256",
+          "scope_label",
+          "event",
+          "catalog_class",
+          "external_obligations"
+        ],
+        "properties": {
+          "wire_version": {
+            "const": "system-joint-api-v1"
+          },
+          "receipt_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "issued_at": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "ordering_domain": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "event_sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "request_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "fence": {
+            "$ref": "#/components/schemas/Fence"
+          },
+          "kind": {
+            "const": "TERMINAL"
+          },
+          "transaction_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "attempt_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "work_source_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "final_source_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "source_lineage": {
+            "oneOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/EvidenceReference"
+                  },
+                  {
+                    "properties": {
+                      "kind": {
+                        "const": "SOURCE_LINEAGE"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "final_certificate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceReference"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "const": "FINAL_CERTIFICATE"
+                  }
+                }
+              }
+            ]
+          },
+          "database_admission": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceReference"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "const": "DATABASE_ADMISSION"
+                  }
+                }
+              }
+            ]
+          },
+          "publication_readback": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceReference"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "const": "PUBLICATION_READBACK"
+                  }
+                }
+              }
+            ]
+          },
+          "publication_branch": {
+            "$ref": "#/components/schemas/Branch"
+          },
+          "source_commit": {
+            "$ref": "#/components/schemas/GitCommit"
+          },
+          "flag_commit": {
+            "$ref": "#/components/schemas/GitCommit"
+          },
+          "package_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "scope_label": {
+            "type": "null"
+          },
+          "event": {
+            "const": "DUMMY_SOFT_SNAP"
+          },
+          "catalog_class": {
+            "const": "DUMMY_ISOLATED"
+          },
+          "external_obligations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Digest"
+            },
+            "minItems": 1,
+            "maxItems": 256
+          }
+        }
+      },
+      "TerminalPayload": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/StrictTerminalPayload"
+          },
+          {
+            "$ref": "#/components/schemas/SoftTerminalPayload"
+          },
+          {
+            "$ref": "#/components/schemas/DummyTerminalPayload"
+          }
+        ]
+      },
+      "ReleasePayload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "wire_version",
+          "receipt_id",
+          "issued_at",
+          "ordering_domain",
+          "event_sequence",
+          "request_id",
+          "request_sha256",
+          "fence",
+          "kind",
+          "state",
+          "release_evidence"
+        ],
+        "properties": {
+          "wire_version": {
+            "const": "system-joint-api-v1"
+          },
+          "receipt_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "issued_at": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "ordering_domain": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "event_sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "request_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "fence": {
+            "$ref": "#/components/schemas/Fence"
+          },
+          "kind": {
+            "const": "RELEASE"
+          },
+          "state": {
+            "const": "RELEASED"
+          },
+          "release_evidence": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceReference"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "const": "RELEASE"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "SupplyPayload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "wire_version",
+          "receipt_id",
+          "issued_at",
+          "ordering_domain",
+          "event_sequence",
+          "request_id",
+          "request_sha256",
+          "fence",
+          "kind",
+          "package_sha256",
+          "attachment_evidence"
+        ],
+        "properties": {
+          "wire_version": {
+            "const": "system-joint-api-v1"
+          },
+          "receipt_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "issued_at": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "ordering_domain": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "event_sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "request_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "fence": {
+            "$ref": "#/components/schemas/Fence"
+          },
+          "kind": {
+            "const": "SUPPLY_ATTACHED"
+          },
+          "package_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "attachment_evidence": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceReference"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "const": "SUPPLY_ATTACHMENT"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "RegistrationReadyReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "payload",
+          "payload_sha256",
+          "signature"
+        ],
+        "properties": {
+          "payload": {
+            "$ref": "#/components/schemas/RegistrationReadyPayload"
+          },
+          "payload_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "signature": {
+            "$ref": "#/components/schemas/Signature"
+          }
+        },
+        "description": "payload_sha256 is SHA256(canonical payload bytes). Sign UTF8(\"SYSTEM_JOINT_RECEIPT_V1\\n\") || canonical payload bytes using trusted Ed25519 key; schema validation alone does not verify authenticity."
+      },
+      "TriggerReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "payload",
+          "payload_sha256",
+          "signature"
+        ],
+        "properties": {
+          "payload": {
+            "$ref": "#/components/schemas/TriggerPayload"
+          },
+          "payload_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "signature": {
+            "$ref": "#/components/schemas/Signature"
+          }
+        },
+        "description": "payload_sha256 is SHA256(canonical payload bytes). Sign UTF8(\"SYSTEM_JOINT_RECEIPT_V1\\n\") || canonical payload bytes using trusted Ed25519 key; schema validation alone does not verify authenticity."
+      },
+      "TerminalReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "payload",
+          "payload_sha256",
+          "signature"
+        ],
+        "properties": {
+          "payload": {
+            "$ref": "#/components/schemas/TerminalPayload"
+          },
+          "payload_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "signature": {
+            "$ref": "#/components/schemas/Signature"
+          }
+        },
+        "description": "payload_sha256 is SHA256(canonical payload bytes). Sign UTF8(\"SYSTEM_JOINT_RECEIPT_V1\\n\") || canonical payload bytes using trusted Ed25519 key; schema validation alone does not verify authenticity."
+      },
+      "ReleaseReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "payload",
+          "payload_sha256",
+          "signature"
+        ],
+        "properties": {
+          "payload": {
+            "$ref": "#/components/schemas/ReleasePayload"
+          },
+          "payload_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "signature": {
+            "$ref": "#/components/schemas/Signature"
+          }
+        },
+        "description": "payload_sha256 is SHA256(canonical payload bytes). Sign UTF8(\"SYSTEM_JOINT_RECEIPT_V1\\n\") || canonical payload bytes using trusted Ed25519 key; schema validation alone does not verify authenticity."
+      },
+      "SupplyReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "payload",
+          "payload_sha256",
+          "signature"
+        ],
+        "properties": {
+          "payload": {
+            "$ref": "#/components/schemas/SupplyPayload"
+          },
+          "payload_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "signature": {
+            "$ref": "#/components/schemas/Signature"
+          }
+        },
+        "description": "payload_sha256 is SHA256(canonical payload bytes). Sign UTF8(\"SYSTEM_JOINT_RECEIPT_V1\\n\") || canonical payload bytes using trusted Ed25519 key; schema validation alone does not verify authenticity."
+      },
+      "CompilerLine": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sequence",
+          "stream",
+          "text"
+        ],
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "stream": {
+            "type": "string",
+            "enum": [
+              "STDOUT",
+              "STDERR"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 65536,
+            "pattern": "^[^\\r\\n]*(?![\\s\\S])"
+          }
+        }
+      },
+      "CompilerObservation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state",
+          "exit_code",
+          "tail",
+          "tail_truncated"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "NOT_STARTED",
+              "RUNNING",
+              "EXITED",
+              "UNAVAILABLE"
+            ]
+          },
+          "exit_code": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": -255,
+                "maximum": 255
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tail": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompilerLine"
+            },
+            "minItems": 0,
+            "maxItems": 15
+          },
+          "tail_truncated": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Attempt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "attempt_id",
+          "request_id",
+          "fence",
+          "state",
+          "outcome",
+          "compiler_1",
+          "compiler_2",
+          "work_audit"
+        ],
+        "properties": {
+          "attempt_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "fence": {
+            "$ref": "#/components/schemas/Fence"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "FINISHED",
+              "CANCELLED",
+              "BLOCKED"
+            ]
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "PASS",
+              "FAIL",
+              "CANCELLED",
+              "UNKNOWN"
+            ]
+          },
+          "compiler_1": {
+            "$ref": "#/components/schemas/CompilerObservation"
+          },
+          "compiler_2": {
+            "$ref": "#/components/schemas/CompilerObservation"
+          },
+          "work_audit": {
+            "oneOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/EvidenceReference"
+                  },
+                  {
+                    "properties": {
+                      "kind": {
+                        "const": "WORK_AUDIT"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Blocker": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "step",
+          "reason",
+          "evidence"
+        ],
+        "properties": {
+          "step": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "evidence": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceReference"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Phase": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "ARMING",
+          "ACTIVE",
+          "FINALIZING",
+          "PUBLISHING",
+          "COMPLETE",
+          "CANCELLING",
+          "ABORTED"
+        ]
+      },
+      "StatusPayload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "wire_version",
+          "request_id",
+          "request_sha256",
+          "operation",
+          "original_scope",
+          "resulting_fence",
+          "request_state",
+          "accepted_sequence",
+          "ordering_domain",
+          "observation_sequence",
+          "status_arrival_sequence",
+          "observed_at",
+          "phase",
+          "blocker",
+          "attempt",
+          "registration",
+          "trigger",
+          "terminal",
+          "supply",
+          "release_state",
+          "release",
+          "resulting_microgoal_plan_revision",
+          "autonomy"
+        ],
+        "properties": {
+          "wire_version": {
+            "const": "system-joint-api-v1"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "request_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "operation": {
+            "$ref": "#/components/schemas/Operation"
+          },
+          "original_scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "resulting_fence": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Fence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "request_state": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "FINISHED",
+              "BLOCKED",
+              "CANCELLED"
+            ]
+          },
+          "accepted_sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "ordering_domain": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "observation_sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "status_arrival_sequence": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "observed_at": {
+            "$ref": "#/components/schemas/Time"
+          },
+          "phase": {
+            "$ref": "#/components/schemas/Phase"
+          },
+          "blocker": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Blocker"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attempt": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Attempt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "registration": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RegistrationReadyReceipt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trigger": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TriggerReceipt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "terminal": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TerminalReceipt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "supply": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SupplyReceipt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "release_state": {
+            "type": "string",
+            "enum": [
+              "NOT_REQUESTED",
+              "RELEASE_PENDING",
+              "RELEASED"
+            ]
+          },
+          "release": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ReleaseReceipt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resulting_microgoal_plan_revision": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "autonomy": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AutonomyObservation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "phase": {
+                  "const": "COMPLETE"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "terminal": {
+                  "$ref": "#/components/schemas/TerminalReceipt"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "release_state": {
+                  "const": "RELEASED"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "release": {
+                  "$ref": "#/components/schemas/ReleaseReceipt"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Status": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "payload",
+          "payload_sha256",
+          "signature"
+        ],
+        "properties": {
+          "payload": {
+            "$ref": "#/components/schemas/StatusPayload"
+          },
+          "payload_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "signature": {
+            "$ref": "#/components/schemas/Signature"
+          }
+        },
+        "description": "Signed historical projection for the original authorized request, never the slot new occupant. Same receipt signing format. Arrival/observation sequence generated by trusted ordering authority."
+      },
+      "AutonomyObservation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "final_request_id",
+          "final_feed_accepted_sequence",
+          "first_status_arrival_after_final_feed_sequence",
+          "terminal_sequence",
+          "verdict"
+        ],
+        "properties": {
+          "final_request_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "final_feed_accepted_sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "first_status_arrival_after_final_feed_sequence": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "terminal_sequence": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "NOT_OBSERVED",
+              "ESTABLISHED",
+              "NOT_ESTABLISHED"
+            ]
+          }
+        },
+        "description": "Signed manager projection in Status ordering_domain. Retain the first STATUS arrival for this registration after final FEED accepted across all request reads; never substitute the current read. NOT_OBSERVED until first arrival exists; ESTABLISHED only if terminal_sequence is known and final_feed_accepted_sequence < terminal_sequence < first_status_arrival_after_final_feed_sequence; otherwise NOT_ESTABLISHED. Actual terminal evidence must match."
+      }
+    }
+  }
+}
