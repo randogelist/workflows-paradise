@@ -20,13 +20,14 @@ STATES = {'QUEUED', 'RUNNING', 'SUCCEEDED', 'FAILED', 'UNKNOWN'}
 HEX40 = re.compile(r'[0-9a-f]{40}\Z')
 HEX64 = re.compile(r'[0-9a-f]{64}\Z')
 DEPLOY_SCRIPT = '''set -euo pipefail
+export GIT_TERMINAL_PROMPT=0
 revision=$1
 [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
 test "$(hostname -s)" = v2202607376101477840
 test "$(id -u)" = 0
 source_dir=$(mktemp -d /root/spinal-api-deploy.XXXXXX)
 git -C "$source_dir" init -q
-git -C "$source_dir" -c credential.helper= -c core.hooksPath=/dev/null fetch -q --depth=1 https://github.com/randogelist/workflows-paradise.git "$revision"
+git -C "$source_dir" -c core.hooksPath=/dev/null fetch -q --depth=1 https://github.com/randogelist/workflows-paradise.git "$revision"
 test "$(git -C "$source_dir" rev-parse FETCH_HEAD)" = "$revision"
 git -C "$source_dir" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
 bash "$source_dir/API/Docker_adapter/dummy_lab/deploy.sh"
@@ -452,6 +453,8 @@ def main():
         receipt['emitted_markers'] = sorted(markers)
         succeeded = result['state'] == 'SUCCEEDED' and result['exit_code'] == 0 and not result['timed_out']
         receipt['deployment_verified'] = bool(succeeded and deployment_verified(markers))
+        if not succeeded:
+            receipt['diagnostic'] = failure_projection(result)
         if succeeded and not receipt['deployment_verified']:
             receipt['obstruction'] = 'DEPLOYMENT_EVIDENCE_MISSING_OR_INCOMPLETE'
         print('ROOT_ADMIN_RELAY=' + json.dumps(receipt, sort_keys=True))

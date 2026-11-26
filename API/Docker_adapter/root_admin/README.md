@@ -73,3 +73,7 @@ The explicit `request.json` pins one deployment source. Optional `observe_only: 
 reads the existing job without submitting or repeating any root command. The relay
 checks the canonical request digest and reports only fixed diagnostic codes and
 output hashes; it never writes raw job output or credentials to GitHub logs.
+
+Deployment uses the root account's existing Git authentication for the fixed
+private repository. Interactive credential prompts are disabled. Credential
+values are neither supplied in the request nor emitted in relay logs.

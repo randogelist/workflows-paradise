@@ -1,0 +1,37 @@
+{
+  "schema": "root-admin-failure-observation-v1",
+  "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45737518690",
+  "receipt": {
+    "admin_origin": "http://127.0.0.1:19439",
+    "admin_source_revision": "d19e180cf3420efdbda4fcfdc682514e580c27f9",
+    "credentials_logged": false,
+    "deployment_verified": false,
+    "diagnostic": {
+      "classifiers": [
+        "GIT_AUTHENTICATION_REQUIRED"
+      ],
+      "stderr_utf8_bytes": 83,
+      "stderr_utf8_sha256": "e7453c6dc500aaaa1021f84f9211ae0f9d8c309ea7dae88221bcde70770438f7",
+      "stdout_utf8_bytes": 0,
+      "stdout_utf8_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "emitted_markers": [],
+    "exit_code": 128,
+    "github_run_attempt": "1",
+    "github_run_id": "45737518690",
+    "job_submitted": false,
+    "observation_complete": true,
+    "observe_only": true,
+    "output_truncated": false,
+    "relay_commit": "901b32ca35190b9f01b347826d921e476c1e28b3",
+    "request_file_sha256": "76b355651bc2e77489b04c6b095db35aa6ced2bd44a736552e372a98e476ee7d",
+    "request_id": "ROOT-ADMIN-DEPLOY-20261126-01",
+    "request_sha256": "2422a57442dd560b2a94bf6027684d1e69eaac1a992a13806f4550fabb9c3666",
+    "root_probe_checked": false,
+    "root_probe_verified": false,
+    "schema": "root-admin-relay-v1",
+    "source_revision": "d19e180cf3420efdbda4fcfdc682514e580c27f9",
+    "state": "FAILED",
+    "timed_out": false
+  }
+}

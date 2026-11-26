@@ -176,6 +176,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-26T01:42:00Z",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0023",
+      "correction": "Root deployment fetches the exact source commit from the fixed private workflows-paradise repository using the root account's existing Git authentication. Do not clear its credential helper. Disable interactive prompts and retain the no-credential-output boundary. A changed command uses a new request identity; observing or replaying the earlier failed job does not rerun it.",
+      "scope": "USER_AUTHORIZED_NETCUP_ROOT_ADMIN",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-26T01:43:00Z",
+      "cleared_at_utc": null
     }
   ]
 }
