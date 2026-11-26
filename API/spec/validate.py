@@ -210,6 +210,17 @@ def main():
     assert state['root_administration']['public_domain_enabled'] is False
     assert state['root_administration']['worker_operations_changed'] is False
     print('ROOT_ADMIN_STATIC_INSPECTION=PASS; ROOT_EXECUTION=NOT_RUN_LOCALLY')
+    publisher = ROOT / 'API/Docker_adapter/testboke_publisher'
+    for script in publisher.glob('*.py'):
+        ast.parse(script.read_text())
+    assert (publisher / 'install.sh').is_file()
+    assert (publisher / 'selftest_publish.py').is_file()
+    publication_contract = read_json(publisher / 'contract.json')
+    assert 'randogelist/Testboke' in json.dumps(publication_contract)
+    assert services['api']['environment']['PUBLISHER_TOKEN_FILE'] == '/run/secrets/publisher_token'
+    assert services['api']['environment']['TESTBOKE_POLICY_FILE'] == '/run/secrets/testboke_policy'
+    assert 'publisher_token' not in services['compiler']['secrets']
+    print('TESTBOKE_PUBLISHER_STATIC_INSPECTION=PASS; GITHUB_PUBLICATION=NOT_RUN_LOCALLY')
     print('DUMMY_LAB_STATIC_INSPECTION=PASS; DUMMY_RUNTIME=NOT_RUN_LOCALLY')
     print('NETCUP_OBSERVER_STATIC_INSPECTION=PASS; OBSERVER_EXECUTION=NOT_RUN_LOCALLY')
     subprocess.run(['python3', str(ROOT / 'API/spec/testbase/validate.py')], check=True)

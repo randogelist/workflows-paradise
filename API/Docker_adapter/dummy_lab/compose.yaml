@@ -58,7 +58,9 @@ services:
       STATE_PATH: /data/lab.sqlite
       STORE_URL: http://binary-store:8082
       STORE_WRITE_TOKEN_FILE: /run/secrets/store_write_token
-    secrets: [api_token, compiler_token, store_write_token]
+      PUBLISHER_TOKEN_FILE: /run/secrets/publisher_token
+      TESTBOKE_POLICY_FILE: /run/secrets/testboke_policy
+    secrets: [api_token, compiler_token, store_write_token, publisher_token, testboke_policy]
     volumes: [api_state:/data]
     networks: [frontend, backend]
     logging:
@@ -108,6 +110,10 @@ volumes:
       io.spinal.profile: system-joint-dummy-api-v1
       io.spinal.state_dir: ${LAB_STATE_DIR:?set LAB_STATE_DIR}
 secrets:
+  publisher_token:
+    file: ${LAB_STATE_DIR:?set LAB_STATE_DIR}/secrets/publisher_token
+  testboke_policy:
+    file: ${LAB_STATE_DIR:?set LAB_STATE_DIR}/secrets/testboke_policy
   store_write_token:
     file: ${LAB_STATE_DIR:?set LAB_STATE_DIR}/secrets/store_write_token
   store_read_token:

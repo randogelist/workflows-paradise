@@ -32,6 +32,37 @@ test "$(git -C "$source_dir" rev-parse FETCH_HEAD)" = "$revision"
 git -C "$source_dir" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
 bash "$source_dir/API/Docker_adapter/dummy_lab/deploy.sh"
 '''
+TESTBOKE_SCRIPT = '''set -euo pipefail
+export GIT_TERMINAL_PROMPT=0
+revision=$1
+testboke_revision=$2
+[[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+[[ "$testboke_revision" =~ ^[0-9a-f]{40}$ ]]
+test "$(hostname -s)" = v2202607376101477840
+test "$(id -u)" = 0
+source_dir=$(mktemp -d /root/spinal-testboke-provider.XXXXXX)
+git -C "$source_dir" init -q
+git -C "$source_dir" -c core.hooksPath=/dev/null fetch -q --depth=1 https://github.com/randogelist/workflows-paradise.git "$revision"
+test "$(git -C "$source_dir" rev-parse FETCH_HEAD)" = "$revision"
+git -C "$source_dir" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
+testboke_dir=$(mktemp -d /root/spinal-testboke-client.XXXXXX)
+git -C "$testboke_dir" init -q
+git -C "$testboke_dir" -c core.hooksPath=/dev/null fetch -q --depth=1 https://github.com/randogelist/Testboke.git "$testboke_revision"
+test "$(git -C "$testboke_dir" rev-parse FETCH_HEAD)" = "$testboke_revision"
+git -C "$testboke_dir" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
+python3 - "$testboke_dir/testcase.json" "$revision" <<'PY_TESTBOKE_PIN'
+import json,pathlib,sys
+value=json.loads(pathlib.Path(sys.argv[1]).read_text())
+if value.get('provider_commit')!=sys.argv[2]:
+ raise SystemExit('TESTBOKE_PROVIDER_PIN_MISMATCH')
+PY_TESTBOKE_PIN
+export TESTBOKE_BASE_COMMIT="$testboke_revision"
+export TESTBOKE_PROVIDER_COMMIT="$revision"
+bash "$source_dir/API/Docker_adapter/dummy_lab/deploy.sh"
+export API_TOKEN_FILE=/opt/spinal-dummy-lab/secrets/api_token
+export TESTBOKE_REPORT_PATH="/opt/spinal-dummy-lab/reports/$revision.testboke.json"
+python3 "$testboke_dir/client/leaner.py"
+'''
 
 
 class Obstruction(Exception):
@@ -71,9 +102,9 @@ def request_file():
     value = json.loads(raw.decode('utf-8'), object_pairs_hook=unique_object)
     required = {'schema', 'request_id', 'enabled', 'operation', 'source_revision'}
     require(isinstance(value, dict) and required <= set(value) and
-            not set(value) - required - {'observe_only'}, 'REQUEST_SHAPE')
+            not set(value) - required - {'observe_only', 'testboke_revision'}, 'REQUEST_SHAPE')
     require(value['schema'] == 'user-root-admin-request-v1' and
-            value['operation'] == 'DEPLOY_DUMMY_LAB' and type(value['enabled']) is bool,
+            value['operation'] in {'DEPLOY_DUMMY_LAB', 'RUN_TESTBOKE_E2E'} and type(value['enabled']) is bool,
             'REQUEST_PROFILE')
     require(type(value.get('observe_only', False)) is bool, 'REQUEST_OBSERVATION_FLAG')
     require(isinstance(value['request_id'], str) and
@@ -81,6 +112,11 @@ def request_file():
     revision = value['source_revision']
     require((revision is None and not value['enabled']) or
             (isinstance(revision, str) and HEX40.fullmatch(revision)), 'EXACT_SOURCE_REVISION_REQUIRED')
+    if value['operation'] == 'RUN_TESTBOKE_E2E':
+        require(isinstance(value.get('testboke_revision'), str) and
+                HEX40.fullmatch(value['testboke_revision']), 'EXACT_TESTBOKE_REVISION_REQUIRED')
+    else:
+        require('testboke_revision' not in value, 'UNEXPECTED_TESTBOKE_REVISION')
     return value, hashlib.sha256(raw).hexdigest()
 
 
@@ -216,6 +252,10 @@ class Client:
 
 
 def deployment_body(request):
+    if request['operation'] == 'RUN_TESTBOKE_E2E':
+        return {'request_id': request['request_id'], 'argv': ['/bin/bash', '-c', TESTBOKE_SCRIPT,
+                'root-testboke-run', request['source_revision'], request['testboke_revision']],
+                'cwd': '/root', 'timeout_seconds': 600}
     return {'request_id': request['request_id'], 'argv': ['/bin/bash', '-c', DEPLOY_SCRIPT,
             'root-lab-deploy', request['source_revision']], 'cwd': '/root', 'timeout_seconds': 600}
 
@@ -371,16 +411,144 @@ def archive_summary(value):
     return summary
 
 
+def uuid_value(value):
+    return isinstance(value, str) and re.fullmatch(r'[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}', value) is not None
+
+
+def source_digest(value):
+    return isinstance(value, str) and re.fullmatch(r'sha256:[0-9a-f]{64}', value) is not None
+
+
+def safe_failure(value):
+    failure = value.get('failure') if isinstance(value, dict) else None
+    if not isinstance(failure, dict) or failure.get('kind') not in {
+            'CHECK_FAILED', 'HARNESS_OBSTRUCTION', 'REPORT_WRITE_FAILED', 'CLIENT_OBSTRUCTION'}:
+        return {}
+    result = {'kind': failure['kind']}
+    if isinstance(failure.get('check'), str) and re.fullmatch(r'[a-z0-9_]{1,160}', failure['check']):
+        result['check'] = failure['check']
+    if failure.get('exception_type') in {'ValueError', 'TypeError', 'KeyError', 'OSError', 'URLError', 'TimeoutError'}:
+        result['exception_type'] = failure['exception_type']
+    return result
+
+
+def testboke_summary(value):
+    summary = test_summary(value)
+    if not isinstance(value, dict):
+        return summary
+    if isinstance(value.get('testboke_base_commit'), str) and HEX40.fullmatch(value['testboke_base_commit']):
+        summary['testboke_base_commit'] = value['testboke_base_commit']
+    if uuid_value(value.get('registration_id')):
+        summary['registration_id'] = value['registration_id']
+    if isinstance(value.get('prompt_id'), str) and re.fullmatch(r'gpt-testboke-[A-Za-z0-9_.:-]{1,100}', value['prompt_id']):
+        summary['prompt_id'] = value['prompt_id']
+    if source_digest(value.get('registration_binding_sha256')):
+        summary['registration_binding_sha256'] = value['registration_binding_sha256']
+    for name in ['simulation', 'lean_executed', 'proof_verified', 'real_success_snap',
+                 'github_published', 'binary_published', 'e2e_pass',
+                 'client_github_access', 'publisher_trigger_requested']:
+        if type(value.get(name)) is bool:
+            summary[name] = value[name]
+    artifact = value.get('artifact')
+    if isinstance(artifact, dict):
+        clean = digest_fields(artifact, ['artifact_id', 'object_sha256'])
+        if artifact.get('state') in {'PENDING', 'STORING', 'STORED'}:
+            clean['state'] = artifact['state']
+        if uuid_value(artifact.get('attempt_id')):
+            clean['attempt_id'] = artifact['attempt_id']
+        if type(artifact.get('size_bytes')) is int and 0 < artifact['size_bytes'] <= 1048576:
+            clean['size_bytes'] = artifact['size_bytes']
+        if artifact.get('classification') == 'DUMMY':
+            clean['classification'] = 'DUMMY'
+        for name in ['certified', 'eligible_for_supply']:
+            if type(artifact.get(name)) is bool:
+                clean[name] = artifact[name]
+        summary['artifact'] = clean
+    publication = value.get('publication')
+    if isinstance(publication, dict):
+        clean = {}
+        if publication.get('repository') == 'randogelist/Testboke':
+            clean['repository'] = publication['repository']
+        if publication.get('base_branch') == 'main':
+            clean['base_branch'] = 'main'
+        for name in ['base_commit', 'provider_commit']:
+            if isinstance(publication.get(name), str) and HEX40.fullmatch(publication[name]):
+                clean[name] = publication[name]
+        if isinstance(publication.get('branch'), str) and publication['branch'].startswith('test/case016-') and uuid_value(publication['branch'][13:]):
+            clean['branch'] = publication['branch']
+        if uuid_value(publication.get('publication_id')):
+            clean['publication_id'] = publication['publication_id']
+        if source_digest(publication.get('payload_sha256')):
+            clean['payload_sha256'] = publication['payload_sha256']
+        if publication.get('state') in {'WAITING_LOCK', 'WAITING_ARTIFACT', 'PENDING', 'BLOCKED', 'PUBLISHED'}:
+            clean['state'] = publication['state']
+        if type(publication.get('retry_count')) is int and 0 <= publication['retry_count'] <= 100000:
+            clean['retry_count'] = publication['retry_count']
+        receipt = publication.get('receipt')
+        if isinstance(receipt, dict):
+            retained = {}
+            for name in ['repository', 'branch', 'base_commit']:
+                if receipt.get(name) == clean.get(name) and name in clean:
+                    retained[name] = receipt[name]
+            for name in ['commit_sha', 'tree_sha']:
+                if isinstance(receipt.get(name), str) and HEX40.fullmatch(receipt[name]):
+                    retained[name] = receipt[name]
+            retained.update(digest_fields(receipt, ['artifact_id']))
+            if source_digest(receipt.get('source_sha256')):
+                retained['source_sha256'] = receipt['source_sha256']
+            if type(receipt.get('readback_verified')) is bool:
+                retained['readback_verified'] = receipt['readback_verified']
+            clean['receipt'] = retained
+        summary['publication'] = clean
+    attempts = value.get('observed_attempts')
+    if isinstance(attempts, list) and len(attempts) <= 12:
+        retained = []
+        for item in attempts:
+            if not isinstance(item, dict) or type(item.get('submission_index')) is not int or not 1 <= item['submission_index'] <= 12:
+                continue
+            clean = {'submission_index': item['submission_index']}
+            if item.get('outcome') in {'PASS', 'FAIL', 'UNKNOWN'}:
+                clean['outcome'] = item['outcome']
+            if uuid_value(item.get('attempt_id')):
+                clean['attempt_id'] = item['attempt_id']
+            if source_digest(item.get('source_sha256')):
+                clean['source_sha256'] = item['source_sha256']
+            for name in ['compiler_1_tail', 'compiler_2_tail']:
+                if isinstance(item.get(name), list) and len(item[name]) <= 15:
+                    clean[name + '_lines'] = len(item[name])
+            retained.append(clean)
+        summary['observed_attempts'] = retained
+    chronology = value.get('chronology')
+    if isinstance(chronology, dict):
+        clean = {name: chronology[name] for name in ['success_lock_sequence', 'terminal_sequence',
+                 'artifact_stored_sequence', 'publication_queued_sequence', 'published_sequence']
+                 if type(chronology.get(name)) is int and 0 < chronology[name] <= 1000000000000}
+        if uuid_value(chronology.get('ordering_domain')):
+            clean['ordering_domain'] = chronology['ordering_domain']
+        summary['chronology'] = clean
+    failure = safe_failure(value)
+    if failure:
+        summary['failure'] = failure
+    return summary
+
+
 def projected_marker(marker, value, revision):
     if not isinstance(value, dict):
         return None
     projected = {'relay_projection': True}
-    if marker in {'DUMMY_LAB_TRANSPORT', 'DUMMY_LAB_DEPLOYMENT'}:
+    if marker in {'DUMMY_LAB_TRANSPORT', 'DUMMY_LAB_DEPLOYMENT', 'TESTBOKE_E2E_REPORT'}:
         if value.get('source_revision') != revision:
             return None
         projected['source_revision'] = revision
     if marker == 'SUCCESS_LOCK_TEST_REPORT':
         projected.update(matrix_summary(value))
+    elif marker == 'TESTBOKE_E2E_REPORT':
+        projected.update(testboke_summary(value))
+    elif marker in {'PUBLICATION_TEST_REPORT', 'TESTBOKE_PUBLISHER_TEST_REPORT'}:
+        projected.update(test_summary(value))
+        failure = safe_failure(value)
+        if failure:
+            projected['failure'] = failure
     elif marker in {'DUMMY_LAB_TRANSPORT', 'BINARY_STORE_TEST_REPORT'}:
         projected.update(test_summary(value))
     elif marker == 'DUMMY_RUNTIME_ARCHIVE_STORED':
@@ -391,6 +559,8 @@ def projected_marker(marker, value, revision):
     elif marker == 'DUMMY_LAB_DEPLOYMENT':
         projected['test_result'] = test_summary(value.get('test_result'))
         projected['success_lock_test'] = matrix_summary(value.get('success_lock_test'))
+        projected['publication_test'] = test_summary(value.get('publication_test'))
+        projected['publisher_test'] = test_summary(value.get('publisher_test'))
         projected.update(digest_fields(value, ['docker_image_archive_sha256']))
         if value.get('api_url') == 'http://127.0.0.1:19436':
             projected['api_url'] = value['api_url']
@@ -427,7 +597,8 @@ def projected_marker(marker, value, revision):
 
 def emit_markers(output, revision):
     allowed = {'DUMMY_LAB_DEPLOYMENT', 'DUMMY_LAB_TRANSPORT',
-               'DUMMY_RUNTIME_ARCHIVE_STORED', 'BINARY_STORE_TEST_REPORT', 'SUCCESS_LOCK_TEST_REPORT'}
+               'DUMMY_RUNTIME_ARCHIVE_STORED', 'BINARY_STORE_TEST_REPORT', 'SUCCESS_LOCK_TEST_REPORT',
+               'TESTBOKE_E2E_REPORT', 'PUBLICATION_TEST_REPORT', 'TESTBOKE_PUBLISHER_TEST_REPORT'}
     emitted = {}
     for line in output.splitlines():
         name, separator, raw = line.partition('=')
@@ -473,6 +644,67 @@ def deployment_verified(markers):
             archive.get('object_sha256') == value.get('docker_image_archive_sha256'))
 
 
+def testboke_verified(markers, request):
+    value = markers.get('TESTBOKE_E2E_REPORT', {})
+    regression = markers.get('PUBLICATION_TEST_REPORT', {})
+    publisher_regression = markers.get('TESTBOKE_PUBLISHER_TEST_REPORT', {})
+    deployment = markers.get('DUMMY_LAB_DEPLOYMENT', {})
+    lock = success_lock_summary(value.get('success_lock'))
+    artifact = value.get('artifact', {})
+    publication = value.get('publication', {})
+    receipt = publication.get('receipt', {})
+    attempts = value.get('observed_attempts', [])
+    chronology = value.get('chronology', {})
+    sequences = [chronology.get(name) for name in ['success_lock_sequence', 'terminal_sequence',
+                 'artifact_stored_sequence', 'publication_queued_sequence', 'published_sequence']]
+    if not lock or len(attempts) != 12 or not all(type(x) is int for x in sequences):
+        return False
+    return (value.get('status') == 'PASS' and value.get('checks', 0) > 0 and
+            value.get('checks_passed') == value.get('checks') and
+            value.get('source_revision') == request['source_revision'] and
+            value.get('testboke_base_commit') == request['testboke_revision'] and
+            value.get('simulation') is True and value.get('lean_executed') is False and
+            value.get('proof_verified') is False and value.get('real_success_snap') is False and
+            value.get('github_published') is True and value.get('binary_published') is False and
+            value.get('e2e_pass') is True and value.get('client_github_access') is False and
+            value.get('publisher_trigger_requested') is False and
+            value.get('registration_id') == lock['registration_id'] and
+            source_digest(value.get('registration_binding_sha256')) and
+            artifact.get('state') == 'STORED' and artifact.get('classification') == 'DUMMY' and
+            artifact.get('certified') is False and artifact.get('eligible_for_supply') is False and
+            artifact.get('attempt_id') == lock['attempt_id'] and
+            HEX64.fullmatch(artifact.get('artifact_id', '')) is not None and
+            HEX64.fullmatch(artifact.get('object_sha256', '')) is not None and
+            publication.get('state') == 'PUBLISHED' and
+            publication.get('publication_id') == lock['attempt_id'] and
+            source_digest(publication.get('payload_sha256')) and
+            publication.get('repository') == 'randogelist/Testboke' and
+            publication.get('base_branch') == 'main' and
+            publication.get('base_commit') == request['testboke_revision'] and
+            publication.get('provider_commit') == request['source_revision'] and
+            publication.get('branch') == 'test/case016-' + lock['registration_id'] and
+            receipt.get('repository') == publication['repository'] and
+            receipt.get('branch') == publication['branch'] and
+            receipt.get('base_commit') == publication['base_commit'] and
+            receipt.get('source_sha256') == lock['source_sha256'] and
+            receipt.get('artifact_id') == artifact['artifact_id'] and
+            receipt.get('readback_verified') is True and
+            HEX40.fullmatch(receipt.get('commit_sha', '')) is not None and
+            HEX40.fullmatch(receipt.get('tree_sha', '')) is not None and
+            [item.get('submission_index') for item in attempts] == list(range(1, 13)) and
+            [item.get('outcome') for item in attempts] == ['FAIL'] * 11 + ['PASS'] and
+            attempts[-1].get('attempt_id') == lock['attempt_id'] and
+            attempts[-1].get('source_sha256') == lock['source_sha256'] and
+            all(left < right for left, right in zip(sequences, sequences[1:])) and
+            uuid_value(chronology.get('ordering_domain')) and
+            regression.get('status') == 'PASS' and regression.get('checks', 0) > 0 and
+            regression.get('checks_passed') == regression.get('checks') and
+            publisher_regression.get('status') == 'PASS' and publisher_regression.get('checks', 0) > 0 and
+            publisher_regression.get('checks_passed') == publisher_regression.get('checks') and
+            deployment.get('publication_test') == test_summary(regression) and
+            deployment.get('publisher_test') == test_summary(publisher_regression))
+
+
 def main():
     receipt = {'schema': 'root-admin-relay-v1', 'state': 'OBSTRUCTED',
                'root_probe_verified': False, 'deployment_verified': False, 'credentials_logged': False}
@@ -489,7 +721,11 @@ def main():
         receipt.update(relay_commit=commit, github_run_id=run_id, github_run_attempt=attempt)
         request, request_digest = request_file()
         receipt.update(request_id=request['request_id'], request_file_sha256=request_digest,
-                       source_revision=request['source_revision'], observe_only=request.get('observe_only', False))
+                       source_revision=request['source_revision'], operation=request['operation'],
+                       observe_only=request.get('observe_only', False))
+        if request['operation'] == 'RUN_TESTBOKE_E2E':
+            receipt['testboke_revision'] = request['testboke_revision']
+            receipt['testboke_verified'] = False
         if not request['enabled']:
             receipt['state'] = 'DISABLED'
             print('ROOT_ADMIN_RELAY=' + json.dumps(receipt, sort_keys=True))
@@ -536,12 +772,16 @@ def main():
         succeeded = (result['state'] == 'SUCCEEDED' and result['exit_code'] == 0 and
                      not result['timed_out'] and not result['output_truncated'])
         receipt['deployment_verified'] = bool(succeeded and deployment_verified(markers))
+        complete = receipt['deployment_verified']
+        if request['operation'] == 'RUN_TESTBOKE_E2E':
+            receipt['testboke_verified'] = bool(succeeded and testboke_verified(markers, request))
+            complete = complete and receipt['testboke_verified']
         if not succeeded:
             receipt['diagnostic'] = failure_projection(result)
-        if succeeded and not receipt['deployment_verified']:
+        if succeeded and not complete:
             receipt['obstruction'] = 'DEPLOYMENT_EVIDENCE_MISSING_OR_INCOMPLETE'
         print('ROOT_ADMIN_RELAY=' + json.dumps(receipt, sort_keys=True))
-        return 0 if receipt['deployment_verified'] else 1
+        return 0 if complete else 1
     except Obstruction as error:
         receipt['obstruction'] = str(error)
     except Exception as error:

@@ -24,6 +24,8 @@ COMMON = {'wire_version', 'request_id'}
 FENCE = {'registration_id', 'workspace_epoch'}
 TERMINAL = 'DUMMY_SUCCESS_SNAP_SIMULATED'
 COMPILERS = ('compiler_1', 'compiler_2')
+TEST_REPOSITORY = 'randogelist/Testboke'
+TEST_WORKER = 'netcup-dummy-compiler-pair-v1'
 
 
 class APIError(Exception):
@@ -108,6 +110,32 @@ def digest(value):
     return isinstance(value, str) and re.fullmatch(r'sha256:[0-9a-f]{64}', value)
 
 
+def git_sha(value):
+    return isinstance(value, str) and re.fullmatch(r'[0-9a-f]{40}', value)
+
+
+def publication_policy():
+    path = os.environ.get('TESTBOKE_POLICY_FILE')
+    if not path:
+        return None
+    with Path(path).open('rb') as stream:
+        raw = stream.read(4097)
+    if len(raw) > 4096:
+        raise ValueError('Oversized Testboke policy')
+    policy = decode(raw)
+    allowed = {'schema', 'enabled', 'repository', 'base_branch', 'base_commit', 'provider_commit'}
+    if (not isinstance(policy, dict) or not set(policy) <= allowed or
+            policy.get('schema') != 'testboke-publication-policy-v1' or type(policy.get('enabled')) is not bool):
+        raise ValueError('Invalid Testboke policy')
+    if not policy['enabled']:
+        return None
+    if (set(policy) != allowed or policy['repository'] != TEST_REPOSITORY or
+            policy['base_branch'] != 'main' or not git_sha(policy['base_commit']) or
+            not git_sha(policy['provider_commit'])):
+        raise ValueError('Invalid enabled Testboke policy')
+    return policy
+
+
 def token_file(variable, default):
     with Path(os.environ.get(variable, default)).open('rb') as stream:
         raw = stream.read(4097)
@@ -129,6 +157,13 @@ class Lab:
         self.api_token = token_file('API_TOKEN_FILE', '/run/secrets/api_token')
         self.compiler_token = token_file('COMPILER_TOKEN_FILE', '/run/secrets/compiler_token')
         self.store_token = token_file('STORE_WRITE_TOKEN_FILE', '/run/secrets/store_write_token')
+        self.publication_policy = publication_policy()
+        self.publisher_token = (token_file('PUBLISHER_TOKEN_FILE', '/run/secrets/publisher_token')
+                                if os.environ.get('PUBLISHER_TOKEN_FILE') else None)
+        if self.publication_policy and not self.publisher_token:
+            raise ValueError('Enabled Testboke publication requires its separate publisher credential')
+        if self.publisher_token in {self.api_token, self.compiler_token, self.store_token}:
+            raise ValueError('Publisher credential must be separate from worker credentials')
         self.store_url = os.environ.get('STORE_URL', '')
         store = urllib.parse.urlsplit(self.store_url)
         if (store.scheme != 'http' or store.hostname not in {'binary-store', '127.0.0.1', 'localhost', '::1'} or
@@ -200,6 +235,15 @@ class Lab:
             workspace_epoch INTEGER NOT NULL, source_revision INTEGER NOT NULL,
             source_sha256 TEXT NOT NULL, lock_json TEXT NOT NULL,
             UNIQUE(registration_id,workspace_epoch));
+          CREATE TABLE IF NOT EXISTS publication_registrations (
+            registration_id TEXT PRIMARY KEY, leaner_json TEXT NOT NULL, destination_json TEXT NOT NULL);
+          CREATE TABLE IF NOT EXISTS publication_outbox (
+            publication_id TEXT PRIMARY KEY, request_id TEXT NOT NULL,
+            registration_id TEXT NOT NULL, workspace_epoch INTEGER NOT NULL,
+            source_revision INTEGER NOT NULL, payload_sha256 TEXT NOT NULL,
+            payload_json TEXT NOT NULL, state TEXT NOT NULL,
+            retry_count INTEGER NOT NULL, next_retry_at REAL NOT NULL,
+            error_code TEXT, receipt_json TEXT, created_at TEXT NOT NULL, published_at TEXT);
         ''')
         with self.lock, self.db:
             for key, value in [('wire_version', WIRE), ('fixture_sha256', self.fixture_sha)]:
@@ -323,9 +367,20 @@ class Lab:
             self.event(run, body['request_id'], 'DUMMY_TARGET_CLEARED')
             self.db.execute("DELETE FROM meta WHERE key='active_registration'")
             return self.remember(body, request_hash, 'RESET_TARGET', run, 200, self.snapshot(run))
-        fields(body, COMMON | {'target_id', 'mode'})
+        opt_in = 'leaner' in body or 'publication' in body
+        fields(body, COMMON | {'target_id', 'mode'} | ({'leaner', 'publication'} if opt_in else set()))
         if body['target_id'] != 'CASE016':
             reject(422, 'TARGET_NOT_SUPPORTED', 'Only the pinned CASE016 fixture is available.')
+        if opt_in:
+            fields(body['leaner'], {'prompt_id'})
+            fields(body['publication'], {'repository', 'base_branch', 'base_commit'})
+            if not identifier(body['leaner']['prompt_id']):
+                reject(400, 'INVALID_REQUEST', 'The Leaner prompt identity must be a bounded safe identifier.')
+            if not self.publication_policy:
+                reject(409, 'PUBLICATION_DISABLED', 'Testboke publication is not enabled by the installed policy.')
+            if any(body['publication'][key] != self.publication_policy[key]
+                   for key in ['repository', 'base_branch', 'base_commit']):
+                reject(409, 'PUBLICATION_POLICY_MISMATCH', 'The requested destination must match the frozen Testboke policy.')
         active = self.active()
         if active and active['state'] not in {'DUMMY_COMPLETE', 'DUMMY_CLEARED'}:
             reject(409, 'TARGET_ALREADY_REGISTERED', 'A dummy target is already active; reset or clear it explicitly.')
@@ -334,12 +389,26 @@ class Lab:
                         (registration_id, 1, 0, 0, 'DUMMY_ARMED', self.fixture['baseline_utf8'],
                          'sha256:' + self.fixture['baseline_sha256'], None, timestamp()))
         self.db.execute('INSERT OR REPLACE INTO meta VALUES (?,?)', ('active_registration', registration_id))
+        extra = {}
+        if opt_in:
+            destination = {key: self.publication_policy[key]
+                           for key in ['repository', 'base_branch', 'base_commit', 'provider_commit']}
+            destination['branch'] = 'test/case016-' + registration_id
+            identity = {'schema': 'dummy-leaner-registration-v1', 'registration_id': registration_id,
+                        'prompt_id': body['leaner']['prompt_id'], 'worker_id': TEST_WORKER,
+                        'target_id': 'CASE016', **destination}
+            leaner = {'prompt_id': identity['prompt_id'], 'worker_id': TEST_WORKER,
+                      'registration_binding_sha256': sha(canonical(identity)), 'identity': identity}
+            self.db.execute('INSERT INTO publication_registrations VALUES (?,?,?)',
+                            (registration_id, canonical(leaner), canonical(destination)))
+            extra = {'leaner': leaner, 'publication': {**destination, 'state': 'WAITING_LOCK'}}
         run = self.active()
         sequence = self.event(run, body['request_id'], 'DUMMY_REGISTERED')
         return self.remember(body, request_hash, 'RESET_TARGET', run, 201,
                              self.snapshot(run) | {'target_id': 'CASE016', 'mode': 'DUMMY',
                                                    'fixture_sha256': self.fixture_sha,
-                                                   'event_sequence': sequence, 'ordering_domain': self.ordering_domain})
+                                                   'event_sequence': sequence, 'ordering_domain': self.ordering_domain,
+                                                   **extra})
 
     def feed(self, body, request_hash):
         fields(body, COMMON | FENCE | {'source_revision', 'source_sha256', 'submission_index', 'patch', 'microgoals'})
@@ -438,12 +507,39 @@ class Lab:
             events = [{'sequence': row['sequence'], 'event': row['event'], 'request_id': row['request_id'],
                        'attempt_id': row['attempt_id'], 'observed_at': row['observed_at'],
                        'details': json.loads(row['details_json'])} for row in rows]
+            publication = self.publication_status(request['registration_id'], request['attempt_id'])
+            registration = self.db.execute('SELECT leaner_json FROM publication_registrations WHERE registration_id=?',
+                                           (request['registration_id'],)).fetchone()
             return {'wire_version': WIRE, 'request_id': request_id, 'operation': request['operation'],
                     'request_state': request['request_state'], 'accepted': json.loads(request['accepted_json']),
                     'run': snapshot, 'attempt': attempt, 'artifact': artifact, 'events': events,
                     'success_lock': self.success_lock_status(snapshot, attempt),
+                    'leaner': json.loads(registration['leaner_json']) if registration else None,
+                    'publication': publication,
                     'status_processing_sequence': observed, 'ordering_domain': self.ordering_domain,
-                    'ordering_semantics': 'MANAGER_PROCESSING_ORDER_NOT_HTTP_INGRESS', **FLAGS}
+                    'ordering_semantics': 'MANAGER_PROCESSING_ORDER_NOT_HTTP_INGRESS', **FLAGS,
+                    'github_published': bool(publication and publication['state'] == 'PUBLISHED')}
+
+    def publication_status(self, registration_id, attempt_id):
+        registration = self.db.execute('SELECT * FROM publication_registrations WHERE registration_id=?',
+                                       (registration_id,)).fetchone()
+        if not registration:
+            return None
+        result = {**json.loads(registration['destination_json']), 'publication_id': attempt_id,
+                  'state': 'WAITING_LOCK', 'payload_sha256': None, 'receipt': None,
+                  'retry_count': 0, 'error_code': None}
+        if attempt_id is None:
+            return result
+        job = self.db.execute('SELECT * FROM publication_outbox WHERE publication_id=? AND registration_id=?',
+                              (attempt_id, registration_id)).fetchone()
+        if job:
+            result.update(state=job['state'], payload_sha256=job['payload_sha256'],
+                          receipt=json.loads(job['receipt_json']) if job['receipt_json'] else None,
+                          retry_count=job['retry_count'], error_code=job['error_code'])
+        elif self.db.execute('SELECT 1 FROM success_locks WHERE attempt_id=? AND registration_id=?',
+                              (attempt_id, registration_id)).fetchone():
+            result['state'] = 'WAITING_ARTIFACT'
+        return result
 
     def success_lock_status(self, snapshot, attempt):
         binding = {key: snapshot.get(key) for key in
@@ -572,6 +668,122 @@ class Lab:
                 'retry_count': job['retry_count'], 'error_code': job['error_code'],
                 'certified': False, 'eligible_for_supply': False}
 
+    def enqueue_publication(self, artifact):
+        # Called only in the same transaction as verified artifact STORED. A
+        # registration without an explicit Testboke destination cannot publish.
+        registration = self.db.execute('SELECT * FROM publication_registrations WHERE registration_id=?',
+                                       (artifact['registration_id'],)).fetchone()
+        if not registration:
+            return
+        if self.db.execute('SELECT 1 FROM publication_outbox WHERE publication_id=?',
+                           (artifact['attempt_id'],)).fetchone():
+            return
+        attempt = self.db.execute('SELECT * FROM attempts WHERE attempt_id=?', (artifact['attempt_id'],)).fetchone()
+        lock_row = self.db.execute('SELECT lock_json FROM success_locks WHERE attempt_id=?',
+                                  (artifact['attempt_id'],)).fetchone()
+        if not attempt or not lock_row or attempt['state'] != 'FINISHED' or attempt['outcome'] != 'PASS':
+            raise ValueError('Publication requires the retained successful attempt and lock')
+        lock = json.loads(lock_row['lock_json'])
+        if (lock.get('state') != 'SNAPPED' or any(lock.get(key) != attempt[key] for key in
+                ['registration_id', 'workspace_epoch', 'source_revision', 'source_sha256', 'attempt_id']) or
+                any(artifact[key] != attempt[key] for key in
+                    ['registration_id', 'workspace_epoch', 'source_revision', 'attempt_id']) or
+                sha(attempt['source_utf8']) != lock['source_sha256']):
+            raise ValueError('Publication source and lock bindings do not match')
+        created_at = timestamp()
+        payload = {'schema': 'testboke-publication-job-v1',
+                   **json.loads(registration['destination_json']),
+                   **{key: attempt[key] for key in ['registration_id', 'workspace_epoch', 'source_revision',
+                                                   'attempt_id', 'source_sha256', 'source_utf8']},
+                   'leaner': json.loads(registration['leaner_json']),
+                   'success_lock': lock, 'compiler_results': lock['compiler_results'],
+                   'artifact': {'artifact_id': artifact['expected_artifact_id'],
+                                'object_sha256': artifact['object_sha256'],
+                                'size_bytes': len(artifact['payload_json'].encode('utf-8')),
+                                'manifest': json.loads(artifact['manifest_json'])},
+                   'created_at': created_at}
+        encoded = canonical(payload)
+        checksum = sha(encoded)
+        self.db.execute('''INSERT INTO publication_outbox
+          (publication_id,request_id,registration_id,workspace_epoch,source_revision,payload_sha256,
+           payload_json,state,retry_count,next_retry_at,error_code,receipt_json,created_at,published_at)
+          VALUES (?,?,?,?,?,?,?,'PENDING',0,0,NULL,NULL,?,NULL)''',
+          (attempt['attempt_id'], attempt['request_id'], attempt['registration_id'], attempt['workspace_epoch'],
+           attempt['source_revision'], checksum, encoded, created_at))
+        self.event(attempt, attempt['request_id'], 'DUMMY_PUBLICATION_QUEUED', attempt['attempt_id'],
+                   {'publication_id': attempt['attempt_id'], 'payload_sha256': checksum,
+                    'repository': payload['repository'], 'branch': payload['branch']})
+
+    def next_publication(self):
+        # Read-only observation. The external single publisher owns execution;
+        # deterministic create-only commits make crash/retry safe without leases.
+        with self.lock:
+            job = self.db.execute('''SELECT p.* FROM publication_outbox p
+              JOIN artifact_outbox a ON a.attempt_id=p.publication_id
+              WHERE p.state='PENDING' AND p.next_retry_at<=? AND a.state='STORED'
+              ORDER BY p.rowid LIMIT 1''', (time.time(),)).fetchone()
+            if not job:
+                return {'job': None}
+            if sha(job['payload_json']) != job['payload_sha256']:
+                raise ValueError('Publication payload digest mismatch')
+            return {'job': {'publication_id': job['publication_id'], 'payload_sha256': job['payload_sha256'],
+                            'payload': json.loads(job['payload_json'])}}
+
+    def publication_result(self, body):
+        fields(body, {'publication_id', 'payload_sha256', 'state', 'receipt', 'error_code'})
+        if (not identifier(body['publication_id']) or not digest(body['payload_sha256']) or
+                not isinstance(body['state'], str) or body['state'] not in {'PUBLISHED', 'PENDING', 'BLOCKED'}):
+            reject(400, 'INVALID_REQUEST', 'Invalid publication result shape.')
+        with self.lock, self.db:
+            job = self.db.execute('SELECT * FROM publication_outbox WHERE publication_id=?',
+                                  (body['publication_id'],)).fetchone()
+            if not job:
+                reject(404, 'PUBLICATION_NOT_FOUND', 'No queued publication matches this result.')
+            if body['payload_sha256'] != job['payload_sha256'] or sha(job['payload_json']) != job['payload_sha256']:
+                reject(409, 'PUBLICATION_BINDING_MISMATCH', 'The result must bind the exact immutable publication job.')
+            payload = json.loads(job['payload_json'])
+            if body['state'] == 'PUBLISHED':
+                receipt = body['receipt']
+                expected_fields = {'repository', 'branch', 'base_commit', 'commit_sha', 'tree_sha',
+                                   'source_sha256', 'artifact_id', 'readback_verified'}
+                if (not isinstance(receipt, dict) or set(receipt) != expected_fields or
+                        body['error_code'] is not None or receipt.get('readback_verified') is not True or
+                        not git_sha(receipt.get('commit_sha')) or not git_sha(receipt.get('tree_sha')) or
+                        receipt['commit_sha'] == payload['base_commit'] or
+                        any(receipt.get(key) != payload[key] for key in
+                            ['repository', 'branch', 'base_commit', 'source_sha256']) or
+                        receipt.get('artifact_id') != payload['artifact']['artifact_id']):
+                    reject(409, 'PUBLICATION_RECEIPT_MISMATCH', 'The publisher receipt does not match the frozen job.')
+            else:
+                errors = ({'PUBLISHER_RETRY', 'BASE_UNAVAILABLE'} if body['state'] == 'PENDING' else
+                          {'BRANCH_COLLISION', 'PUBLICATION_BINDING_MISMATCH', 'ARTIFACT_INVALID'})
+                if (body['receipt'] is not None or not isinstance(body['error_code'], str) or
+                        body['error_code'] not in errors):
+                    reject(400, 'INVALID_REQUEST', 'Invalid publication obstruction code.')
+            if job['state'] in {'PUBLISHED', 'BLOCKED'}:
+                identical = (body['state'] == job['state'] and body['error_code'] == job['error_code'] and
+                             canonical(body['receipt']) == (job['receipt_json'] or 'null'))
+                if not identical:
+                    reject(409, 'PUBLICATION_ALREADY_TERMINAL', 'A terminal publication receipt is immutable.')
+                return {'publication_id': job['publication_id'], 'state': job['state'],
+                        'receipt': json.loads(job['receipt_json']) if job['receipt_json'] else None}
+            if body['state'] == 'PUBLISHED':
+                self.db.execute("UPDATE publication_outbox SET state='PUBLISHED',receipt_json=?,error_code=NULL,published_at=? WHERE publication_id=?",
+                                (canonical(body['receipt']), timestamp(), job['publication_id']))
+                self.event(job, job['request_id'], 'DUMMY_GITHUB_TEST_PUBLISHED', job['publication_id'],
+                           {'publication_id': job['publication_id'], 'payload_sha256': job['payload_sha256'],
+                            'receipt': body['receipt'], 'proof_verified': False, 'lean_executed': False})
+            elif body['state'] == 'BLOCKED':
+                self.db.execute("UPDATE publication_outbox SET state='BLOCKED',error_code=? WHERE publication_id=?",
+                                (body['error_code'], job['publication_id']))
+                self.event(job, job['request_id'], 'DUMMY_PUBLICATION_BLOCKED', job['publication_id'],
+                           {'publication_id': job['publication_id'], 'error_code': body['error_code']})
+            else:
+                delay = min(30, 2 ** min(job['retry_count'] + 1, 5))
+                self.db.execute('UPDATE publication_outbox SET retry_count=retry_count+1,next_retry_at=?,error_code=? WHERE publication_id=?',
+                                (time.time() + delay, body['error_code'], job['publication_id']))
+            return {'publication_id': job['publication_id'], 'state': body['state'], 'receipt': body['receipt']}
+
     def store_request(self, method, path, body=None, media_type=None, limit=65536):
         headers = {'Authorization': 'Bearer ' + self.store_token}
         if media_type:
@@ -650,6 +862,7 @@ class Lab:
                     self.event(job, job['request_id'], 'DUMMY_ARTIFACT_STORED', job['attempt_id'],
                                {'object_sha256': job['object_sha256'], 'artifact_id': job['expected_artifact_id'],
                                 'classification': 'DUMMY', 'certified': False, 'eligible_for_supply': False})
+                    self.enqueue_publication(job)
             except Exception:
                 # Preserve pending work and never print source, credentials or upstream bodies.
                 if job:
@@ -765,10 +978,11 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             pass
 
-    def authenticate(self):
+    def authenticate(self, publisher=False):
         values = self.headers.get_all('Authorization', [])
-        expected = 'Bearer ' + self.lab.api_token
-        if len(values) != 1 or not hmac.compare_digest(values[0].encode('utf-8'), expected.encode('ascii')):
+        token = self.lab.publisher_token if publisher else self.lab.api_token
+        expected = 'Bearer ' + (token or '')
+        if not token or len(values) != 1 or not hmac.compare_digest(values[0].encode('utf-8'), expected.encode('ascii')):
             reject(401, 'UNAUTHENTICATED', 'A valid scoped dummy API bearer token is required.')
 
     def body(self):
@@ -796,6 +1010,15 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(200 if alive else 503, {'status': 'ok' if alive else 'blocked',
                                                      'service': 'dummy-api', 'worker_alive': alive,
                                                      'archive_worker_alive': archive_alive, **FLAGS})
+                return
+            if self.path.startswith('/internal/publications/'):
+                self.authenticate(publisher=True)
+                if method == 'GET' and self.path == '/internal/publications/next':
+                    self.send_json(200, self.lab.next_publication())
+                elif method == 'POST' and self.path == '/internal/publications/result':
+                    self.send_json(200, self.lab.publication_result(self.body()))
+                else:
+                    reject(404, 'NOT_FOUND', 'Unknown internal publication route.')
                 return
             self.authenticate()
             routes = {'/api/v1/reset_target': 'RESET_TARGET', '/api/v1/feed': 'FEED',

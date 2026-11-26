@@ -82,3 +82,11 @@ bootstrap. This is an explicit administrative privilege grant, independent of th
 five theorem-worker operations. Compiler and artifact-store credentials cannot
 access it. Existing restrictions on where Lean executes and what establishes
 proof remain unchanged.
+
+## Testboke publisher
+
+The [persistent Testboke publisher](testboke_publisher/README.md) consumes the
+API's stored-result outbox with a separate internal credential. It publishes
+only to the frozen Testboke test branch and reports verified Git readbacks.
+GitHub credentials stay on the Netcup host. This is DUMMY end-to-end publication;
+all production certificate and supply requirements remain unchanged.

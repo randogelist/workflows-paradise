@@ -25,7 +25,7 @@ Lean, Lake and kernel audits execute only on authorized Netcup. The prompt obser
 
 ## Status
 
-Provider layout **2.5.0**; production joint runtime **not implemented or verified**.
+Provider layout **2.6.0**; production joint runtime **not implemented or verified**.
 The [API, dummy compiler and persistent binary store](API/Docker_adapter/dummy_lab/README.md)
 are deployed on Netcup. The authenticated root API deployment passed 346 workflow
 checks, 28 storage checks and 16 transport checks, including restart history and
@@ -64,3 +64,8 @@ The separately authenticated [root administration API](API/Docker_adapter/root_a
 implements the user's explicit root-access authorization for this dummy server.
 It is available only through localhost and the designated runner, with a separate
 credential. The root bootstrap and authenticated administrative relay are verified.
+
+[Testboke](https://github.com/randogelist/Testboke) is the end-to-end test repository:
+Leaner registration, twelve Lean fixture submissions, compiler observation,
+dual-pass success_lock, persistent storage and automatic test-branch publication.
+Its first publication run is being prepared; see CURRENT_STATE.json for evidence.

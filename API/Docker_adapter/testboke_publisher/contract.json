@@ -1,0 +1,23 @@
+{
+  "schema": "testboke-publisher-contract-v1",
+  "repository": "randogelist/Testboke",
+  "branch": "test/case016-<registration UUID>",
+  "base": "Exact main commit frozen in the registration policy",
+  "queue": "API-owned durable publication outbox, populated atomically after opted-in artifact storage",
+  "routes": {
+    "next": "GET /internal/publications/next returns {job:null} or one immutable job envelope",
+    "result": "POST /internal/publications/result binds publication_id and canonical payload_sha256 to PUBLISHED, PENDING or BLOCKED"
+  },
+  "authentication": "Separate publisher bearer token; Git credentials remain on the host",
+  "job_digest": "sha256: + SHA256 of UTF-8 sorted-key compact JSON, ensure_ascii=false",
+  "artifacts": ["test-results/<registration UUID>/Target.lean", "test-results/<registration UUID>/manifest.json"],
+  "checks": ["registration binding", "matched dual compiler PASS", "snapped lock", "source hash", "stored artifact and manifest readback", "fixed destination", "atomic create-only branch", "remote ref/parent/tree/file readback"],
+  "retry": "Deterministic commit plus immutable queue identity; exact existing branch accepted, conflicting branch blocked",
+  "result_receipt_fields": ["repository", "branch", "base_commit", "commit_sha", "tree_sha", "source_sha256", "artifact_id", "readback_verified"],
+  "states": ["PENDING", "PUBLISHED", "BLOCKED"],
+  "error_codes": ["PUBLISHER_RETRY", "BASE_UNAVAILABLE", "BRANCH_COLLISION", "PUBLICATION_BINDING_MISMATCH", "ARTIFACT_INVALID"],
+  "classification": "DUMMY",
+  "lean_executed": false,
+  "certified_admission": false,
+  "unconditional_supply": false
+}

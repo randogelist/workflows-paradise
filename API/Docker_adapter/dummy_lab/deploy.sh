@@ -20,7 +20,7 @@ fi
 export LAB_STATE_DIR LAB_REVISION
 
 python3 - <<'PY'
-import os,pathlib,re,secrets,socket,subprocess
+import json,os,pathlib,re,secrets,socket,subprocess
 root=pathlib.Path(os.environ['LAB_STATE_DIR'])
 if root.is_symlink():raise SystemExit('Refusing symlink state directory')
 root.mkdir(mode=0o700,parents=True,exist_ok=True)
@@ -30,7 +30,7 @@ secret_dir=root/'secrets'
 if secret_dir.is_symlink():raise SystemExit('Refusing symlink secrets directory')
 secret_dir.mkdir(mode=0o700,exist_ok=True)
 secret_dir.chmod(0o700)
-for name in ['api_token','compiler_token','store_write_token','store_read_token']:
+for name in ['api_token','compiler_token','store_write_token','store_read_token','publisher_token']:
  p=secret_dir/name
  if p.is_symlink():raise SystemExit('Refusing symlink secret')
  if not p.exists():
@@ -40,6 +40,22 @@ for name in ['api_token','compiler_token','store_write_token','store_read_token'
   raise SystemExit('Existing secret format/owner mismatch')
  # Parent0700 protects host access; file0444 is readable via its container secret bind mount.
  p.chmod(0o444)
+policy_path=secret_dir/'testboke_policy'
+if policy_path.is_symlink():raise SystemExit('Refusing symlink publication policy')
+if policy_path.exists() and policy_path.stat().st_uid!=os.getuid():
+ raise SystemExit('Publication policy has unexpected owner')
+testboke_base=os.environ.get('TESTBOKE_BASE_COMMIT')
+if testboke_base:
+ if os.getuid()!=0 or not re.fullmatch(r'[0-9a-f]{40}',testboke_base):
+  raise SystemExit('Pinned root-authorized Testboke base required')
+ if os.environ.get('TESTBOKE_PROVIDER_COMMIT')!=os.environ['LAB_REVISION']:
+  raise SystemExit('Testboke provider pin mismatch')
+ policy={'schema':'testboke-publication-policy-v1','enabled':True,'repository':'randogelist/Testboke',
+         'base_branch':'main','base_commit':testboke_base,'provider_commit':os.environ['LAB_REVISION']}
+ policy_path.write_text(json.dumps(policy,sort_keys=True)+'\n')
+elif not policy_path.exists():
+ policy_path.write_text(json.dumps({'schema':'testboke-publication-policy-v1','enabled':False})+'\n')
+policy_path.chmod(0o444)
 existing=subprocess.check_output(['docker','--host','unix:///var/run/docker.sock','ps','-aq','--filter','label=com.docker.compose.project=spinal-system-dummy-v1'],text=True).split()
 existing_services=set()
 for cid in existing:
@@ -69,6 +85,10 @@ mkdir -p "$LAB_STATE_DIR/reports"
 export SUCCESS_LOCK_REPORT_PATH="$LAB_STATE_DIR/reports/$LAB_REVISION.success-lock.json"
 # Isolated Netcup regression cases must pass before replacing the running lab.
 python3 "$bundle/test_success_lock.py"
+export PUBLICATION_REPORT_PATH="$LAB_STATE_DIR/reports/$LAB_REVISION.publication.json"
+python3 "$bundle/test_publication.py"
+export TESTBOKE_PUBLISHER_REPORT_PATH="$LAB_STATE_DIR/reports/$LAB_REVISION.publisher.json"
+python3 "$repo_dir/API/Docker_adapter/testboke_publisher/selftest_publish.py"
 compose=(docker compose --project-name spinal-system-dummy-v1 --project-directory "$bundle" -f "$bundle/compose.yaml")
 # Inspect the parsed model: valid YAML can still split a mount at an unquoted comma.
 "${compose[@]}" config --format json | python3 -c '
@@ -115,6 +135,9 @@ docker image save "spinal-dummy-api:$LAB_REVISION" "spinal-dummy-compiler:$LAB_R
 mv "$archive.tmp" "$archive"
 sha256sum "$archive" > "$archive.sha256"
 python3 "$bundle/archive_runtime.py"
+if test -n "${TESTBOKE_BASE_COMMIT:-}"; then
+  bash "$repo_dir/API/Docker_adapter/testboke_publisher/install.sh"
+fi
 python3 - <<'PY'
 import json,os,pathlib,subprocess
 root=pathlib.Path(os.environ['LAB_STATE_DIR']);revision=os.environ['LAB_REVISION']
@@ -135,6 +158,16 @@ assert len(lock_report['cases'])==11 and all(case['passed'] is True for case in 
 lock_result={'status':lock_report['status'],'checks':len(lock_report['checks']),
              'checks_passed':sum(check['passed'] is True for check in lock_report['checks']),
              'cases':lock_report['cases']}
+publication_report=json.loads(pathlib.Path(os.environ['PUBLICATION_REPORT_PATH']).read_text())
+assert publication_report['status']=='PASS' and publication_report['checks']
+assert all(check['passed'] is True for check in publication_report['checks'])
+publication_result={'status':'PASS','checks':len(publication_report['checks']),
+                    'checks_passed':len(publication_report['checks'])}
+publisher_report=json.loads(pathlib.Path(os.environ['TESTBOKE_PUBLISHER_REPORT_PATH']).read_text())
+assert publisher_report['status']=='PASS' and publisher_report['checks']
+assert all(check['passed'] is True for check in publisher_report['checks'])
+publisher_result={'status':'PASS','checks':len(publisher_report['checks']),
+                  'checks_passed':len(publisher_report['checks'])}
 store_report=json.loads(pathlib.Path(os.environ['STORE_REPORT_PATH']).read_text())
 assert store_report['status']=='PASS' and store_report['history_verification']['status']=='PASS'
 store_result={'status':store_report['status'],'checks':len(store_report['checks']),
@@ -154,6 +187,8 @@ report={'schema':'system-dummy-lab-deployment-v1','source_revision':revision,'si
         'transport':json.loads(pathlib.Path(os.environ['TRANSPORT_REPORT_PATH']).read_text()),
         'test_result':test_result,
         'success_lock_test':lock_result,
+        'publication_test':publication_result,
+        'publisher_test':publisher_result,
         'binary_store':{'url':'http://127.0.0.1:19437','volume':'spinal-system-dummy-v1_binary_store_data',
                         'certified_admission':False,
                         'test_result':store_result,'test_report':os.environ['STORE_REPORT_PATH'],

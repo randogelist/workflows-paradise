@@ -200,6 +200,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-26T01:58:14.709837+00:00",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0026",
+      "correction": "Use randogelist/Testboke as the end-to-end test repository. An opt-in DUMMY Leaner registration freezes prompt/worker identity, the exact Testboke main base and a derived test/case016-<registration-id> branch. After both matching compiler passes snap success_lock and the snapshot is verified in storage, automatically queue actual test-branch publication. A persistent host publisher uses separate authentication, creates the branch only if absent, verifies remote source/manifest/parent/tree readbacks and reports the receipt through STATUS. The Leaner client has no GitHub publication operation. This permits real DUMMY GitHub test publication without Lean certification, unconditional supply or an _unconditional branch.",
+      "scope": "TESTBOKE_DUMMY_END_TO_END",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-26T02:15:03.917292+00:00",
+      "cleared_at_utc": null
     }
   ]
 }

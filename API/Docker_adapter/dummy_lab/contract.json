@@ -21,7 +21,17 @@
       "mode": "DUMMY",
       "success_http": 201,
       "state": "DUMMY_ARMED",
-      "clear": "target_id:null additionally requires exact registration_id/workspace_epoch; safe idle run only"
+      "clear": "target_id:null additionally requires exact registration_id/workspace_epoch; safe idle run only",
+      "optional_testboke_fields": {
+        "leaner": {
+          "prompt_id": "bounded safe identifier"
+        },
+        "publication": {
+          "repository": "randogelist/Testboke",
+          "base_branch": "main",
+          "base_commit": "exact installed policy SHA"
+        }
+      }
     },
     "FEED": {
       "method": "POST",
@@ -64,7 +74,9 @@
         "ordering_domain",
         "ordering_semantics",
         "artifact",
-        "success_lock"
+        "success_lock",
+        "leaner",
+        "publication"
       ],
       "read_only_for_work": true,
       "side_effect": "Journal manager processing of the observation; never process compilation or closure",
@@ -94,7 +106,7 @@
     }
   },
   "terminal_event": "DUMMY_SUCCESS_SNAP_SIMULATED",
-  "terminal_side_effects": "Atomically persist the two-pass success_lock, DUMMY_SUCCESS_LOCK_SNAPPED and simulated terminal event, then enqueue DUMMY JSON snapshot archival; no real certificate, Lean binary, certified database admission or GitHub publication",
+  "terminal_side_effects": "Atomically persist the two-pass success_lock, DUMMY_SUCCESS_LOCK_SNAPPED and simulated terminal event, then enqueue DUMMY snapshot archival. Opt-in Testboke registrations additionally queue real test-branch publication after artifact STORED, with remote readback receipt. No Lean certificate or unconditional supply.",
   "request_replay": "Same authenticated request ID and canonical operation/body returns the original POST response; conflicting reuse returns409",
   "source_policy": "Only the twelve predetermined CASE016 patches; exact SHA256 and source-revision CAS",
   "state_store": "SQLite WAL, full synchronous commits; one background compiler attempt per active registration",
@@ -171,5 +183,16 @@
     "history": "Persist and return the original matched lock after restart/replay; include the exact lock and compiler_results in the archived snapshot.",
     "proof_verified": false,
     "lean_executed": false
+  },
+  "testboke_publication": {
+    "enabled": "Explicit installed policy and opt-in registration only",
+    "branch": "test/case016-<registration UUID>",
+    "queue_gate": "Matching dual-pass lock plus verified artifact STORED; enqueue in the same archive transaction",
+    "publisher": "Separate persistent Netcup host service; GitHub credentials outside API/compiler containers",
+    "creation": "Atomic absent-only branch creation; collision cannot overwrite another branch",
+    "completion": "PUBLISHED only after remote ref,parent,tree,source and manifest readback",
+    "observation": "Historical STATUS exposes publication receipt and actual github_published flag",
+    "proof_verified": false,
+    "certified_admission": false
   }
 }

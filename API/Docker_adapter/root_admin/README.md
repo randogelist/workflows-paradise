@@ -80,3 +80,34 @@ values are neither supplied in the request nor emitted in relay logs.
 
 The managed service is now installed on localhost19439, with authenticated UID0
 execution and deployment verified by [the retained deployment receipt](../dummy_lab/last-success-lock-deployment.json).
+
+### Testboke end-to-end operation
+
+The explicit runner request also supports `operation: RUN_TESTBOKE_E2E`. It
+requires both `source_revision` (the provider commit) and `testboke_revision`
+(the Testboke main/base commit) as exact Git hashes. The fixed root job fetches
+only `randogelist/workflows-paradise` and `randogelist/Testboke`, checks each
+`FETCH_HEAD`, and requires Testboke's `testcase.json` provider pin to match the
+requested provider revision.
+
+It then supplies the frozen Testboke base/provider revisions to the pinned lab
+deployment and runs `client/leaner.py` from the exact Testboke checkout. The client
+uses the existing localhost worker API and its own credential file; it does not
+publish Git branches. The persistent publisher handles the API's queued job after
+both compiler checks pass, the success lock snaps and artifact storage completes.
+
+`TESTBOKE_E2E_REPORT`, `PUBLICATION_TEST_REPORT` and
+`TESTBOKE_PUBLISHER_TEST_REPORT` are projected into bounded,
+credential-free evidence. The relay requires the ordinary deployment checks plus
+the isolated API publication and publisher Git replay/collision regressions,
+plus a successful client run. Its final
+`testboke_verified` flag additionally requires a matching frozen base/provider,
+one exact dual-pass lock, a stored DUMMY artifact, the derived
+`test/case016-<registration-id>` branch, authenticated publication receipt and
+verified Git readback. Event ordering must show lock, simulated terminal event,
+storage, publication queueing and publication completion in that order.
+
+The operation retains the 600-second root-job deadline. A failed or incomplete
+publication never becomes a successful end-to-end receipt. Read-only observation
+uses the same operation and exact pins to reconstruct the original job digest;
+it submits no work. The existing `DEPLOY_DUMMY_LAB` command body is unchanged.

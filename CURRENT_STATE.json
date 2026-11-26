@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "2.5.0",
+    "version": "2.6.0",
     "status": "PRODUCTION_SPECIFICATION_WITH_DUMMY_LAB"
   },
   "specification": "API/spec/workflow.json",
@@ -229,5 +229,14 @@
     "relay_evidence": "API/Docker_adapter/dummy_lab/last-success-lock-deployment.json",
     "failure_observation": "API/Docker_adapter/root_admin/last-failure-observation.json",
     "verified_request_id": "ROOT-ADMIN-DEPLOY-20261126-04"
+  },
+  "testboke": {
+    "repository": "randogelist/Testboke",
+    "branch": "main",
+    "status": "IMPLEMENTATION_IN_PROGRESS",
+    "profile": "DUMMY",
+    "real_github_publication": false,
+    "compiler_simulation": true,
+    "certified_admission": false
   }
 }

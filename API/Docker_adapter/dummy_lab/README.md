@@ -28,7 +28,7 @@ and mounted as separate secret files.
 The wire version is **`system-joint-dummy-api-v1`**, a runnable lab profile distinct
 from the proposed production `system-joint-api-v1`. The production contract's
 provisioning, signed receipts, worker leases, axiom audits, binary catalog and
-GitHub publication are not implemented by this lab. The separate artifact store
+certified theorem publication are not implemented by this lab. The separate artifact store
 implements storage and retrieval only, with certified admission disabled. Every result says
 `simulation=true`, `proof_verified=false` and `lean_executed=false`.
 
@@ -145,3 +145,17 @@ The [earlier storage deployment](last-three-service-deployment.json) remains as
 historical evidence. No real Lean compilation, certified admission or production
 SUCCESS_SNAP occurred. [CURRENT_STATE.json](../../../CURRENT_STATE.json) records
 the exact deployment and evidence boundaries.
+
+## Testboke end-to-end publication
+
+An explicitly installed Testboke policy enables opt-in Leaner registration with
+a prompt identity and frozen repository/base commit. After both matching checks
+snap the lock and the snapshot reaches verified storage, the API atomically
+queues publication. A separate [persistent publisher](../testboke_publisher/README.md)
+creates `test/case016-<registration-id>` and verifies the remote bytes before
+reporting PUBLISHED through historical STATUS. The client never commits or pushes.
+
+The [Testboke repository](https://github.com/randogelist/Testboke) owns the test
+client and fixture. Lean source submissions and compiler tails remain simulated;
+GitHub test-branch publication is real and does not certify a theorem. The latest
+run state is recorded in [CURRENT_STATE.json](../../../CURRENT_STATE.json).
