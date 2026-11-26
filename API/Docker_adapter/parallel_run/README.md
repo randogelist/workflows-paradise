@@ -1,10 +1,23 @@
 # Test03 concurrent execution
 
-Status: **PREPARED_NOT_RUN**. This candidate extends the verified
-[six-worker setup](../parallel_lab/README.md) into a real Netcup test of six
-concurrent Lean submission streams and automatic binary publication. Matching
-execution receipts are required before reporting any compiler, concurrency,
-lock, reuse or publication pass.
+Status: **PREFLIGHT_BLOCKED**; the revised candidate is **PREPARED_NOT_RUN**.
+The initial Netcup resource preflight successfully compiled the target, but the
+audit process exhausted its 1024 MiB Lean heap limit and exited with code `-6`.
+No container/cgroup OOM was observed. Deployment stopped before replacing the
+[verified six-worker setup](../parallel_lab/README.md); its services and state
+remain intact. No execution-cohort FEED, lock, binary reuse or publication pass
+has been established. [Failure and diagnostic receipts](preflight-attempt-01.json)
+bind provider `d3d1d893a44bb7acffd81e6ebacb28a62f4c43d9` and consumer
+`e5ffb25948e1fc882ef22c102eba8fa1d2fa9452`, including
+[probe run 45756727738](https://github.com/randogelist/workflows-paradise/actions/runs/45756727738)
+and the [read-only diagnostic run](https://github.com/randogelist/workflows-paradise/actions/runs/45757298166).
+
+The next candidate retains a 1024 MiB heap for source compilation, raises the
+audit heap limit to 4096 MiB, and serializes audit processes with an exclusive
+file lock shared across workers. Its proposed 4 GiB compiler-container limit
+has not yet passed the replacement Netcup resource probe. Successful target
+compilation in the failed preflight does not establish a complete compiler/audit
+pass or six-worker capacity.
 
 The profile is `TEST03_PARALLEL_EXECUTION_V1`; the first run is
 `TEST03-RUN-20261126-01`. The API reuses the frozen Test02 wire and evidence
@@ -31,16 +44,27 @@ replaces the setup services using these six ports while retaining the setup
 state and receipts. The frozen Test02 services, source and evidence remain
 unchanged. No setup registration is promoted or reused as an execution result.
 
-Before admitting the six streams, a Netcup resource probe must successfully run
-the genuine compiler pair under the proposed **1536 MiB** compiler-container
-limit. Resource preflight, twelve-container deployment, and the end-to-end run
-use separate authenticated root jobs, each bounded to 600 seconds. The resource
-preflight may use up to 540 seconds and must complete before the ready setup
-services are replaced. The test then uses six independent API/compiler pairs
-with shared pinned toolchain and dependency bytes mounted read-only. A single in-flight attempt is
-allowed per slot. The common `spinal-test03.slice` provides a **12 GiB** container
-envelope; per-container limits and controlled finalization also apply. Probe
-success alone does not establish six-way compilation capacity.
+Before admitting the six streams, a new Netcup resource probe must successfully
+run the genuine compiler/audit pair with a **4 GiB** compiler-container maximum,
+**1024 MiB** source-compilation heap and **4096 MiB** audit heap. This capacity
+remains unverified. Resource preflight, twelve-container deployment, and the
+end-to-end run use separate authenticated root jobs, each bounded to 600 seconds.
+The resource preflight may use up to 540 seconds and must complete before the
+ready setup services are replaced.
+
+Each compiler mounts the same root-owned coordination file read-only and takes
+an exclusive `flock` before starting an audit. Source-compilation processes do
+not take that lock: the test still requires measured overlap of six actual
+source-compilation processes, while audits are explicitly serialized. Shared
+pinned toolchain and dependency bytes remain read-only, and each slot permits
+one in-flight attempt.
+
+The common `spinal-test03.slice` retains the **12 GiB aggregate** container limit.
+A 4 GiB per-compiler maximum is not a reservation of that amount for each of six
+workers. The root-side test must evaluate memory-event deltas during the actual
+cohort before accepting end-to-end capacity; per-container probe success alone
+cannot establish that the six-worker workload fits the shared envelope. Delivery
+remains serial after all six locks.
 
 Each Leaner registers through `RESET_TARGET`, waits for genuine `ARMED`, and
 submits twelve 25-line replacement batches with exactly three microgoals. Six
@@ -84,7 +108,7 @@ publication evidence.
 | `api.py`, `shared.py` | Run/slot admission, real work queue, exact dual-pass lock and durable finalization |
 | `compiler.py`, `Audit.lean` | Real Lean checks, target audit, process timing receipts and binary import |
 | `delivery.py`, `install_delivery.sh` | Six-ready barrier, serial packaging/storage/reuse and verified Git publication |
-| `resource_probe.py` | Netcup compiler-pair admission probe at 1536 MiB |
+| `resource_probe.py` | Netcup compiler/audit admission probe at the revised 4 GiB container limit |
 | `deploy.py`, `deploy.sh`, `compose.yaml` | New execution state, pinned images, isolated workers and bounded resources |
 
 All Lean, Lake and kernel work executes on authorized Netcup. Local checks remain

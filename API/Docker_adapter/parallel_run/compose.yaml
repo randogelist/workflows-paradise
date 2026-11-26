@@ -12,7 +12,7 @@ services:
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     cgroup_parent: spinal-test03.slice
-    mem_limit: 1536m
+    mem_limit: 4g
     cpus: 1
     pids_limit: 256
     tmpfs: ["/tmp:size=512m,mode=1777"]
@@ -22,12 +22,14 @@ services:
       ENVIRONMENT_ROOT: /environment
       LEAN_TOOLCHAIN_ROOT: /toolchain
       COMPILER_TOKEN_FILE: /run/secrets/compiler_token
+      TEST03_AUDIT_LOCK: /coordination/audit.lock
     secrets: [compiler_token]
     volumes:
       - ${TEST03_TOOLCHAIN_DIR:?toolchain required}:/toolchain:ro
       - ${TEST03_WORKER_ROOT:?worker required}/environment:/environment:ro
       - ${TEST03_SHARED_ENV:?dependencies required}/deps:/environment/deps:ro
       - ${TEST03_SHARED_ENV}/native:/environment/native:ro
+      - ${TEST03_AUDIT_LOCK:?audit lane required}:/coordination/audit.lock:ro
     networks: [backend]
     logging:
       driver: json-file

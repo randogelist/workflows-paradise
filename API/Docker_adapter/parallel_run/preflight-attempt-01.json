@@ -1,0 +1,208 @@
+{
+  "schema": "test03-preflight-failure-history-v1",
+  "source_revision": "d3d1d893a44bb7acffd81e6ebacb28a62f4c43d9",
+  "testboke_revision": "e5ffb25948e1fc882ef22c102eba8fa1d2fa9452",
+  "probe_run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45756727738",
+  "diagnostic_run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45757298166",
+  "interpretation": "Source compilation passed. Trusted audit exited -6 with Lean interpreter heap-limit exception at 1024 MiB; observed OOM counters were zero. No setup containers were replaced and no protocol FEED was sent.",
+  "probe": {
+    "TEST03_RESOURCE_PROBE": {
+      "certified_admission": false,
+      "container_exit_code": 1,
+      "container_limits_verified": true,
+      "dependency_lock_sha256": "sha256:6b397864209bfc0385b41f14f3f2ceca7df7be7bc9efda672c1adce205b0175b",
+      "elapsed_ms": 32195,
+      "failure_code": "PROBE_CONTAINER_FAILED",
+      "finished_at_utc": "2026-11-26T04:41:26.968614+00:00",
+      "frozen_environment_sha256": "sha256:44056092dbc9843573274a58c4c94ca0c233c6d8cf1853c6c432cd97ed8b0b90",
+      "image_digest": "sha256:7c0701f77a12b6bbb47d597a270585650fba7b3ac4e21433da4bcb4c5f01635c",
+      "lean_executed": true,
+      "lean_heap_limit_mib": 1024,
+      "memory_limit_bytes": 1610612736,
+      "memory_swap_limit_bytes": 1610612736,
+      "oom_killed": false,
+      "parent_memory_limit_bytes": 12884901888,
+      "preflight": {
+        "negative_audit_cases": [],
+        "reference_pair_pass": false,
+        "status": "NOT_RUN"
+      },
+      "preflight_only": true,
+      "protocol_feeds_sent": false,
+      "relay_projection": true,
+      "resource_peak": {
+        "complete_lifetime_peak": false,
+        "includes_file_cache": true,
+        "measurement": "observed_cgroup_v2_memory.peak",
+        "peak_bytes": 1610612736,
+        "sampled_peak_current_bytes": 1610612736,
+        "samples": 61
+      },
+      "resource_slice": "spinal-test03.slice",
+      "schema": "test03-resource-probe-v1",
+      "simulation": false,
+      "source_revision": "d3d1d893a44bb7acffd81e6ebacb28a62f4c43d9",
+      "started_at_utc": "2026-11-26T04:40:54.773466+00:00",
+      "status": "FAIL",
+      "target_type_sha256": "sha256:59dc703911dc46825324a6eaba4b1b7818ba52753f3a20de24b29c4a3560f802",
+      "tmpfs_limit_bytes": 536870912
+    },
+    "TEST03_EXECUTION_FAILURE": {
+      "error_code": "RESOURCE_PROBE_FAILED",
+      "exit_code": 1,
+      "relay_projection": true,
+      "source_revision": "d3d1d893a44bb7acffd81e6ebacb28a62f4c43d9",
+      "stage": "resource_probe"
+    },
+    "ROOT_ADMIN_RELAY": {
+      "admin_origin": "http://127.0.0.1:19439",
+      "admin_source_revision": "d19e180cf3420efdbda4fcfdc682514e580c27f9",
+      "credentials_logged": false,
+      "deployment_verified": false,
+      "diagnostic": {
+        "classifiers": [
+          "UNCLASSIFIED_FAILURE"
+        ],
+        "stderr_utf8_bytes": 0,
+        "stderr_utf8_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_utf8_bytes": 1608,
+        "stdout_utf8_sha256": "22f8e95a001508f6ae0331d85837fc9fac50e949b133760cebb900208f9100b8"
+      },
+      "emitted_markers": [
+        "TEST03_EXECUTION_FAILURE",
+        "TEST03_RESOURCE_PROBE"
+      ],
+      "exit_code": 1,
+      "github_run_attempt": "1",
+      "github_run_id": "45756727738",
+      "observe_only": false,
+      "operation": "PROBE_TEST03_EXECUTION",
+      "output_truncated": false,
+      "relay_commit": "feae105c02e43664a4d5e6455ab657ecffdc928b",
+      "request_file_sha256": "478385bc3a390a5534de825b7cf0f1567a2a0bc98c8510ed1659a9c4eda93ffc",
+      "request_id": "ROOT-ADMIN-DEPLOY-20261126-15",
+      "request_sha256": "deae8e25870022d177dac553b83faaec559b72bcf8f0a86648d3c1781bf302c0",
+      "root_probe_request_sha256": "06e9a11ac7d5c708eca0435070967de7d93ae37362be7ec3c93d9a7da46648d3",
+      "root_probe_verified": true,
+      "schema": "root-admin-relay-v1",
+      "source_revision": "d3d1d893a44bb7acffd81e6ebacb28a62f4c43d9",
+      "state": "FAILED",
+      "test03_e2e_verified": false,
+      "test03_execution_deployment_verified": false,
+      "test03_execution_enabled": true,
+      "test03_execution_preflight_verified": false,
+      "test03_run_id": "TEST03-RUN-20261126-01",
+      "testboke_revision": "e5ffb25948e1fc882ef22c102eba8fa1d2fa9452",
+      "timed_out": false
+    }
+  },
+  "diagnostic": {
+    "TEST03_EXECUTION_DIAGNOSTIC": {
+      "attempt_name": "attempt-ad32ba71f5014416a7f0441faecfd80b",
+      "cgroup": {
+        "memory_events": {},
+        "memory_stat": {}
+      },
+      "host_memory": {
+        "MemAvailable_kib": 13280420,
+        "MemTotal_kib": 16380160,
+        "SwapFree_kib": 0,
+        "SwapTotal_kib": 0
+      },
+      "new_lean_execution": false,
+      "read_only": true,
+      "reference": {
+        "audit_status": "FAIL",
+        "compiler_id": "reference_probe",
+        "exit_code": 0,
+        "lean_executed": true,
+        "outcome": "FAIL",
+        "present": true,
+        "receipt_hash_verified": true,
+        "receipt_sha256": "sha256:93041617bef95e0fe5c1cc5a75438a0ad2ac9cdd35108f6820e439777750fec0",
+        "tail": [
+          "libc++abi: terminating due to uncaught exception of type lean::memory_exception: excessive memory consumption detected at 'interpreter' (potential solution: increase memory consumption threshold)"
+        ],
+        "timed_out": false
+      },
+      "relay_projection": true,
+      "report": {
+        "container_elapsed_ms": 31801,
+        "container_exit_code": 1,
+        "container_limits_verified": true,
+        "elapsed_ms": 32195,
+        "failure_code": "PROBE_CONTAINER_FAILED",
+        "image_digest": "sha256:7c0701f77a12b6bbb47d597a270585650fba7b3ac4e21433da4bcb4c5f01635c",
+        "lean_executed": true,
+        "lean_heap_limit_mib": 1024,
+        "memory_limit_bytes": 1610612736,
+        "memory_swap_limit_bytes": 1610612736,
+        "oom_killed": false,
+        "parent_memory_limit_bytes": 12884901888,
+        "resource_peak": {
+          "complete_lifetime_peak": false,
+          "includes_file_cache": true,
+          "measurement": "observed_cgroup_v2_memory.peak",
+          "observed_memory_events": {
+            "oom": 0,
+            "oom_group_kill": 0,
+            "oom_kill": 0
+          },
+          "peak_bytes": 1610612736,
+          "sampled_peak_current_bytes": 1610612736,
+          "samples": 61
+        },
+        "status": "FAIL",
+        "tmpfs_limit_bytes": 536870912
+      },
+      "run_id": "TEST03-RUN-20261126-01",
+      "runtime_mutated": false,
+      "schema": "test03-execution-diagnostic-v1",
+      "source_revision": "d3d1d893a44bb7acffd81e6ebacb28a62f4c43d9",
+      "status": "PASS",
+      "stderr": {
+        "present": true,
+        "size_bytes": 58,
+        "tail": [
+          "TEST02_COMPILER_BLOCKED:REFERENCE_COMPILE_OR_AUDIT_FAILED"
+        ]
+      },
+      "stdout": {
+        "present": true,
+        "size_bytes": 998,
+        "tail": [
+          "TEST02_COMPILER_PREFLIGHT={\"audit\": {\"axioms\": [], \"consumer_exit_code\": -6, \"origins_verified\": false, \"status\": \"FAIL\", \"target_is_theorem\": false, \"target_name\": \"SimpleGraph.mulCayley_compl_singleton_one\", \"target_type_sha256\": null, \"timed_out\": false, \"timing\": {\"clock_domain\": \"authorized-netcup-host-monotonic\", \"elapsed_ms\": 1573, \"finished_at_utc\": \"2026-11-26T04:41:26.645356+00:00\", \"finished_monotonic_ms\": 3421644558, \"process_id\": 55, \"started_at_utc\": \"2026-11-26T04:41:25.072218+00:00\", \"started_monotonic_ms\": 3421642985}}, \"exit_code\": 0, \"lean_executed\": true, \"simulation\": false, \"stage\": \"reference_probe\", \"status\": \"FAIL\", \"tail\": [\"libc++abi: terminating due to uncaught exception of type lean::memory_exception: excessive memory consumption detected at 'interpreter' (potential solution: increase memory consumption threshold)\"]}",
+          "TEST02_COMPILER_FAILURE={\"error_code\": \"REFERENCE_COMPILE_OR_AUDIT_FAILED\", \"operation\": \"require\", \"stage\": \"preflight\", \"status\": \"FAIL\"}"
+        ]
+      },
+      "testboke_revision": "e5ffb25948e1fc882ef22c102eba8fa1d2fa9452"
+    },
+    "ROOT_ADMIN_RELAY": {
+      "admin_origin": "http://127.0.0.1:19439",
+      "admin_source_revision": "d19e180cf3420efdbda4fcfdc682514e580c27f9",
+      "credentials_logged": false,
+      "deployment_verified": false,
+      "emitted_markers": [
+        "TEST03_EXECUTION_DIAGNOSTIC"
+      ],
+      "exit_code": 0,
+      "github_run_attempt": "1",
+      "github_run_id": "45757298166",
+      "observe_only": false,
+      "operation": "DIAGNOSE_TEST03_EXECUTION",
+      "output_truncated": false,
+      "relay_commit": "4e245a7202b64d45422c80ff7d8494bf18d6f9c8",
+      "request_file_sha256": "3c7cb9313ad4328a10e2ac39ede28d80a3477e90ac35f29fda7afba812ddc98b",
+      "request_id": "ROOT-ADMIN-DEPLOY-20261126-16",
+      "request_sha256": "5621037a7ebc00b16b98ee07f38207e8ca28b30a1aecee39574078cde51a6b12",
+      "root_probe_request_sha256": "dc32b2bcc9b804feac262d031a1f8032711435815a6fcf29d93059f805ef137e",
+      "root_probe_verified": true,
+      "schema": "root-admin-relay-v1",
+      "source_revision": "d3d1d893a44bb7acffd81e6ebacb28a62f4c43d9",
+      "state": "SUCCEEDED",
+      "test03_execution_diagnostic_verified": true,
+      "testboke_revision": "e5ffb25948e1fc882ef22c102eba8fa1d2fa9452",
+      "timed_out": false
+    }
+  }
+}

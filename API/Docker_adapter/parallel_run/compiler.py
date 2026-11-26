@@ -2,7 +2,9 @@
 """Test03 real execution compiler with authenticated process timing; Netcup Docker only."""
 import argparse
 import base64
+import contextlib
 import datetime
+import fcntl
 import hashlib
 import hmac
 import json
@@ -11,6 +13,7 @@ import re
 import shutil
 import signal
 import socket
+import stat
 import subprocess
 import sys
 import tempfile
@@ -55,6 +58,38 @@ def require(condition, code):
 def execution_guard():
     require(os.environ.get('TEST02_EXECUTION_HOST') == HOST and Path('/.dockerenv').is_file(),
             'NETCUP_DOCKER_REQUIRED')
+
+
+def audit_lock_path():
+    path = Path(os.environ.get('TEST03_AUDIT_LOCK', ''))
+    require(str(path) == '/coordination/audit.lock' and path.is_file() and not path.is_symlink(),
+            'AUDIT_LANE_REQUIRED')
+    metadata = path.stat()
+    require(metadata.st_uid == 0 and stat.S_IMODE(metadata.st_mode) == 0o444,
+            'AUDIT_LANE_PERMISSIONS')
+    return path
+
+
+@contextlib.contextmanager
+def audit_lane():
+    descriptor = os.open(audit_lock_path(), os.O_RDONLY | os.O_NOFOLLOW)
+    started = time.monotonic_ns() // 1000000
+    acquired = False
+    try:
+        fcntl.flock(descriptor, fcntl.LOCK_EX)
+        acquired = True
+        timestamp = time.monotonic_ns() // 1000000
+        metadata = os.fstat(descriptor)
+        record = {'lock_mode': 'exclusive_flock', 'device': str(metadata.st_dev),
+                  'inode': str(metadata.st_ino), 'wait_ms': timestamp - started,
+                  'acquired_monotonic_ms': timestamp,
+                  'clock_domain': 'authorized-netcup-host-monotonic'}
+        yield record
+        record['released_monotonic_ms'] = time.monotonic_ns() // 1000000
+    finally:
+        if acquired:
+            fcntl.flock(descriptor, fcntl.LOCK_UN)
+        os.close(descriptor)
 
 
 def unique_object(pairs):
@@ -137,6 +172,7 @@ def verify_exact_inventory(root, records, links=None):
 class Environment:
     def __init__(self, allow_candidate=False):
         execution_guard()
+        audit_lock_path()
         self.root = Path(os.environ.get('ENVIRONMENT_ROOT', '/environment'))
         self.toolchain = Path(os.environ.get('LEAN_TOOLCHAIN_ROOT', '/toolchain'))
         self.deps = self.root / 'deps'
@@ -246,10 +282,11 @@ def audit_outputs(environment, output, directory, expected_type):
     audit = Path(directory) / 'Audit.lean'
     audit.write_bytes(environment.audit_source)
     search_root = import_overlay(environment.deps, output, Path(directory) / 'imports')
-    command = [str(environment.toolchain / 'bin/lean'), '-M', '1024', '-R', str(directory),
+    command = [str(environment.toolchain / 'bin/lean'), '-M', '4096', '-R', str(directory),
                '-o', str(Path(directory) / 'Audit.olean'), str(audit)]
     audit_timing = {}
-    code, log, timed_out = process(command, directory, environment.child_environment(search_root), audit_timing)
+    with audit_lane() as lane:
+        code, log, timed_out = process(command, directory, environment.child_environment(search_root), audit_timing)
     records = []
     for line in log.splitlines():
         marker = 'TEST02_AUDIT_JSON='
@@ -260,7 +297,8 @@ def audit_outputs(environment, output, directory, expected_type):
                 pass
     result = {'status': 'FAIL', 'target_name': TARGET, 'target_is_theorem': False,
               'target_type_sha256': None, 'axioms': [], 'consumer_exit_code': code,
-              'origins_verified': False, 'timed_out': timed_out, 'timing': audit_timing}
+              'origins_verified': False, 'timed_out': timed_out, 'timing': audit_timing,
+              'audit_lane_wait_ms': lane['wait_ms'], 'audit_lane': lane}
     after = selected_inventory(output)
     require(before == after, 'AUDIT_MUTATED_BINARY')
     if code == 0 and not timed_out and len(records) == 1:

@@ -143,6 +143,7 @@ def main():
     directory(ROOT)
     for name in ['workers', 'releases', 'reports', 'registration-requests']:
         directory(ROOT / name)
+    immutable(ROOT / 'audit.lock', b'TEST03_AUDIT_LANE_V1\n', 0o444)
     directory(ROOT / 'fixtures', 0o755)
     for name in ['fixture.json', 'LICENSE.mathlib', 'provenance.json']:
         immutable(ROOT / 'fixtures' / name, (client / 'fixture' / name).read_bytes())
@@ -167,6 +168,7 @@ def main():
         probe_result = subprocess.run(['python3', str(LAB / 'resource_probe.py'), '--image', images['compiler'],
                           '--toolchain', str(TOOLCHAIN), '--shared-environment', str(SHARED),
                           '--fixture-source', str(client / 'fixture' / 'Target.reference.lean'),
+                          '--audit-lock', str(ROOT / 'audit.lock'),
                           '--output', str(probe_output), '--provider', provider], capture_output=True, text=True, timeout=560)
         for line in probe_result.stdout.splitlines():
             if line.startswith('TEST03_RESOURCE_PROBE='):
@@ -178,15 +180,19 @@ def main():
             probe.get('frozen_environment_sha256') == FROZEN_ENV and
             probe.get('dependency_lock_sha256') == env['dependency_lock_sha256'] and
             probe.get('target_type_sha256') == env['target_type_sha256'] and
-            probe.get('memory_limit_bytes') == 1536 * 1024 * 1024 and
-            probe.get('memory_swap_limit_bytes') == 1536 * 1024 * 1024 and
+            probe.get('memory_limit_bytes') == 4 * 1024 ** 3 and
+            probe.get('memory_swap_limit_bytes') == 4 * 1024 ** 3 and
             probe.get('tmpfs_limit_bytes') == 512 * 1024 * 1024 and probe.get('lean_heap_limit_mib') == 1024 and
+            probe.get('audit_heap_limit_mib') == 4096 and probe.get('audit_serialized') is True and
             probe.get('parent_memory_limit_bytes') == 12 * 1024 ** 3 and
             probe.get('container_limits_verified') is True and probe.get('container_exit_code') == 0 and
             probe.get('oom_killed') is False and probe.get('lean_executed') is True and
             probe.get('protocol_feeds_sent') is False and probe.get('preflight_only') is True,
             'RESOURCE_PROBE_ADMISSION_FAILED')
     preflight = probe.get('preflight') or {}
+    memory_delta = (probe.get('parent_memory_events') or {}).get('delta') or {}
+    require(set(memory_delta) == {'oom', 'oom_kill', 'oom_group_kill'} and
+            all(type(value) is int and value == 0 for value in memory_delta.values()), 'RESOURCE_PROBE_PARENT_OOM')
     negatives = preflight.get('negative_audit_cases') or []
     require(preflight.get('status') == 'PASS' and preflight.get('reference_pair_pass') is True and
             len(negatives) == 2 and {item.get('case') for item in negatives} == {'missing_target', 'sorry_target'} and
@@ -260,6 +266,7 @@ def main():
         compose_env = dict(os.environ, TEST03_RUN_ID=RUN_ID, TEST03_SLOT=slot, TEST03_PROVIDER_COMMIT=provider,
                            TEST03_COMPILER_IMAGE=images['compiler'], TEST03_API_IMAGE=images['api'],
                            TEST03_API_PORT=str(port), TEST03_WORKER_ROOT=str(root), TEST03_TOOLCHAIN_DIR=str(TOOLCHAIN),
+                           TEST03_AUDIT_LOCK=str(ROOT / 'audit.lock'),
                            TEST03_SHARED_ENV=str(SHARED), TEST03_FIXTURES=str(ROOT / 'fixtures'))
         prefix = ['compose', '-f', str(LAB / 'compose.yaml')]
         docker(*prefix, 'config', '--quiet', env=compose_env)
@@ -290,7 +297,11 @@ def main():
                     item['Config']['Labels']['io.spinal.source_revision'] == provider and item['Config']['Labels']['io.spinal.slot'] == row['slot'], 'CONTAINER_CONFIGURATION_MISMATCH')
             require(item['Config']['Labels'].get('io.spinal.run_id') == RUN_ID and
                     item['Config']['Labels'].get('io.spinal.profile') == 'TEST03_PARALLEL_EXECUTION_V1', 'CONTAINER_RUN_MISMATCH')
-            require(item['HostConfig']['Memory'] == (512 if service == 'api' else 1536) * 1024 * 1024, 'MEMORY_LIMIT_MISMATCH')
+            require(item['HostConfig']['Memory'] == (512 if service == 'api' else 4096) * 1024 * 1024, 'MEMORY_LIMIT_MISMATCH')
+            if service == 'compiler':
+                lane = [mount for mount in item['Mounts'] if mount['Destination'] == '/coordination/audit.lock']
+                require(len(lane) == 1 and lane[0]['Source'] == str(ROOT / 'audit.lock') and lane[0]['RW'] is False,
+                        'AUDIT_LANE_MISMATCH')
             networks = set(item['NetworkSettings']['Networks'])
             require(networks == ({project + '_backend', project + '_frontend'} if service == 'api' else {project + '_backend'}), 'NETWORK_MEMBERSHIP_MISMATCH')
             identities.append(item['Id'])

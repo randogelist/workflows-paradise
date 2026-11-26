@@ -191,3 +191,11 @@ process intervals using the common Netcup monotonic clock. A successful
 concurrency claim therefore requires positive simultaneous overlap, along with
 matching attempt IDs, compiler job IDs and lock receipt hashes. The full report
 is retained at `/opt/spinal-test03/executions/TEST03-RUN-20261126-01/reports/e2e.json`.
+
+The resource gate requires 4 GiB compiler containers, a 1024 MiB source compiler
+heap, and a 4096 MiB audit heap using the shared serialized audit lane. The parent
+slice remains capped at 12 GiB. Both the resource probe and E2E run must retain
+matching parent memory-event counters with zero OOM deltas. The E2E observer
+resolves the real cgroup path through systemd and emits its final observation
+from an EXIT trap without changing the client exit status. Optional stage timing
+records and audit-lane wait/ownership metadata remain visible in bounded reports.

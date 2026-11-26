@@ -457,6 +457,61 @@ export TEST03_CLIENT_DIR="$testboke_dir"
 export TEST03_CONSUMER_COMMIT="$testboke_revision"
 export TEST03_RUN_ID=TEST03-RUN-20261126-01
 export TEST03_REPORT_PATH="/opt/spinal-test03/executions/$TEST03_RUN_ID/reports/e2e.json"
+memory_observation=$(mktemp /root/spinal-test03-memory.XXXXXX)
+python3 - "$memory_observation" <<'PY_TEST03_MEMORY_BEFORE'
+import datetime,json,pathlib,re,subprocess,sys
+path=subprocess.check_output(['systemctl','show','spinal-test03.slice','--property=ControlGroup','--value'],text=True).strip()
+if not re.fullmatch(r'/(?:[A-Za-z0-9_.-]+/)*spinal-test03\.slice',path) or '..' in path.split('/'):
+ raise SystemExit('TEST03_MEMORY_CONTROL_GROUP_INVALID')
+group=pathlib.Path('/sys/fs/cgroup'+path)
+limit=int((group/'memory.max').read_text().strip())
+if limit!=12884901888:raise SystemExit('TEST03_MEMORY_PARENT_LIMIT_MISMATCH')
+events=dict(line.split() for line in (group/'memory.events').read_text().splitlines())
+if not {'oom','oom_kill','oom_group_kill'}<=set(events):raise SystemExit('TEST03_MEMORY_COUNTERS_MISSING')
+value={'control_group':path,'parent_memory_limit_bytes':limit,
+ 'observed_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),
+ 'memory_events':{key:int(events[key]) for key in ['oom','oom_kill','oom_group_kill']}}
+pathlib.Path(sys.argv[1]).write_text(json.dumps(value,sort_keys=True))
+PY_TEST03_MEMORY_BEFORE
+function test03_memory_finish() {
+ original_exit=$?
+ trap - EXIT
+ set +e
+ python3 - "$memory_observation" "$original_exit" <<'PY_TEST03_MEMORY_AFTER'
+import datetime,json,os,pathlib,re,subprocess,sys
+value={'schema':'test03-execution-memory-v1','test_id':'TEST03-SIX-WORKER-BINARY-E2E',
+ 'status':'FAIL','source_revision':os.environ['TEST03_PROVIDER_COMMIT'],
+ 'testboke_revision':os.environ['TEST03_CONSUMER_COMMIT'],'run_id':os.environ['TEST03_RUN_ID'],
+ 'resource_slice':'spinal-test03.slice','client_exit_code':int(sys.argv[2]),
+ 'scope':'Observed hierarchical parent cgroup memory events across the E2E client execution'}
+try:
+ before=json.loads(pathlib.Path(sys.argv[1]).read_text())
+ path=subprocess.check_output(['systemctl','show','spinal-test03.slice','--property=ControlGroup','--value'],text=True).strip()
+ if path!=before['control_group']:raise ValueError('CONTROL_GROUP_CHANGED')
+ group=pathlib.Path('/sys/fs/cgroup'+path)
+ limit=int((group/'memory.max').read_text().strip())
+ if limit!=12884901888 or limit!=before['parent_memory_limit_bytes']:raise ValueError('PARENT_LIMIT_CHANGED')
+ events=dict(line.split() for line in (group/'memory.events').read_text().splitlines())
+ if not {'oom','oom_kill','oom_group_kill'}<=set(events):raise ValueError('MEMORY_COUNTERS_MISSING')
+ after={key:int(events[key]) for key in ['oom','oom_kill','oom_group_kill']}
+ delta={key:after[key]-before['memory_events'][key] for key in after}
+ value.update(control_group=path,parent_memory_limit_bytes=limit,started_at=before['observed_at'],
+  finished_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),before=before['memory_events'],after=after,delta=delta,
+  no_oom_delta=all(number==0 for number in delta.values()))
+ if any(number<0 for number in delta.values()):raise ValueError('MEMORY_COUNTER_RESET')
+ value['status']='PASS'
+except Exception as error:
+ value['failure_code']=type(error).__name__.upper()
+print('TEST03_EXECUTION_MEMORY='+json.dumps(value,sort_keys=True),flush=True)
+PY_TEST03_MEMORY_AFTER
+ observer_exit=$?
+ rm -f -- "$memory_observation"
+ if [ "$observer_exit" -ne 0 ]; then
+  printf '%s\n' 'TEST03_MEMORY_OBSERVER_FAILED'
+ fi
+ exit "$original_exit"
+}
+trap test03_memory_finish EXIT
 python3 "$testboke_dir/client/test03.py"
 '''
 
@@ -1479,18 +1534,28 @@ def test03_execution_project(value, depth=0):
     strings = {'run_id', 'shared_ordering_clock', 'evidence', 'api_origin', 'admission_branch',
                'admission_commit', 'worker_id', 'slot', 'started_at', 'finished_at',
                'process_started_at', 'process_finished_at', 'frozen_environment_sha256',
-               'resource_slice', 'measurement', 'started_at_utc', 'finished_at_utc', 'clock_domain', 'failure_code'}
+               'resource_slice', 'measurement', 'started_at_utc', 'finished_at_utc', 'clock_domain', 'failure_code',
+               'event', 'request_id', 'control_group', 'device', 'inode', 'lock_mode'}
     booleans = {'execution_enabled', 'all_six_overlap', 'concurrent_compilation_tested',
                 'protocol_feeds_sent', 'preflight_only', 'oom_killed', 'includes_file_cache',
-                'container_limits_verified', 'reference_pair_pass', 'complete_lifetime_peak', 'fault_suite_repeated'}
+                'container_limits_verified', 'reference_pair_pass', 'complete_lifetime_peak', 'fault_suite_repeated',
+                'audit_serialized', 'no_oom_delta'}
     integers = {'peak_compilers', 'feed_count', 'started_monotonic_ns', 'finished_monotonic_ns',
                 'process_started_monotonic_ns', 'process_finished_monotonic_ns', 'memory_limit_bytes',
                 'memory_swap_limit_bytes', 'tmpfs_limit_bytes', 'lean_heap_limit_mib',
                 'parent_memory_limit_bytes', 'elapsed_ms', 'container_exit_code', 'peak_bytes',
                 'sampled_peak_current_bytes', 'samples', 'started_monotonic_ms', 'finished_monotonic_ms', 'process_id',
-                'container_elapsed_ms', 'cpu_limit_nanocpus', 'oom', 'oom_kill', 'oom_group_kill'}
-    durations = {'overlap_duration_seconds', 'elapsed_seconds'}
-    objects = TEST02_OBJECT_FIELDS | {'concurrency', 'final_compiler_1', 'final_compiler_2', 'timings', 'resource_peak', 'compile_timing', 'observed_memory_events'}
+                'container_elapsed_ms', 'cpu_limit_nanocpus', 'oom', 'oom_kill', 'oom_group_kill', 'audit_heap_limit_mib',
+                'sequence', 'compiler_1_elapsed_ms', 'compiler_2_elapsed_ms', 'compiler_1_audit_elapsed_ms',
+                'compiler_2_audit_elapsed_ms', 'client_exit_code', 'audit_lane_wait_ms', 'wait_ms',
+                'acquired_monotonic_ms', 'released_monotonic_ms'}
+    durations = {'overlap_duration_seconds', 'elapsed_seconds', 'registration_elapsed_seconds',
+                 'registration_to_armed_seconds', 'registration_to_github_seconds', 'final_feed_queue_seconds',
+                 'final_feed_to_lock_seconds', 'lock_to_stored_seconds', 'stored_to_reuse_seconds',
+                 'reuse_to_github_seconds', 'final_feed_to_github_seconds'}
+    objects = TEST02_OBJECT_FIELDS | {'concurrency', 'final_compiler_1', 'final_compiler_2', 'timings', 'resource_peak',
+                                     'compile_timing', 'timing', 'observed_memory_events', 'parent_memory_events', 'audit_lane',
+                                     'before', 'after', 'delta'}
     lists = TEST02_LIST_FIELDS | {'workers', 'compiler_intervals'}
     for key, item in value.items():
         if key in strings and isinstance(item, str) and re.fullmatch(r'[A-Za-z0-9_./:+@= -]{1,512}', item):
@@ -1505,6 +1570,8 @@ def test03_execution_project(value, depth=0):
             clean[key] = item
         elif key in objects and isinstance(item, dict):
             clean[key] = test03_execution_project(item, depth + 1)
+        elif key == 'final_events' and isinstance(item, list) and len(item) <= 10:
+            clean[key] = [test03_execution_project(row, depth + 1) for row in item]
         elif key in lists and isinstance(item, list) and len(item) <= 256:
             if key not in {'axioms', 'allowed_axioms', 'checks'}:
                 clean[key] = [test03_execution_project(row, depth + 1) for row in item]
@@ -1556,6 +1623,33 @@ def test03_registration_verified(markers, request):
 
 
 
+
+def no_oom_event_delta(value):
+    if not isinstance(value, dict):
+        return False
+    before, after, delta = (value.get(key) for key in ['before', 'after', 'delta'])
+    if not all(isinstance(item, dict) for item in [before, after, delta]):
+        return False
+    keys = set(before)
+    return ({'oom', 'oom_kill'} <= keys <= {'oom', 'oom_kill', 'oom_group_kill'} and
+            set(after) == keys and set(delta) == keys and
+            all(type(before[key]) is int and before[key] >= 0 and type(after[key]) is int and after[key] >= 0 and
+                type(delta[key]) is int and delta[key] == 0 and after[key] - before[key] == delta[key] for key in keys))
+
+
+def test03_execution_memory_verified(markers, request):
+    value = markers.get('TEST03_EXECUTION_MEMORY', {})
+    group = value.get('control_group', '')
+    return (value.get('schema') == 'test03-execution-memory-v1' and value.get('status') == 'PASS' and
+            value.get('source_revision') == request['source_revision'] and
+            value.get('testboke_revision') == request['testboke_revision'] and
+            value.get('run_id') == 'TEST03-RUN-20261126-01' and value.get('resource_slice') == 'spinal-test03.slice' and
+            value.get('parent_memory_limit_bytes') == 12884901888 and value.get('client_exit_code') == 0 and
+            value.get('no_oom_delta') is True and isinstance(group, str) and
+            re.fullmatch(r'/(?:[A-Za-z0-9_.-]+/)*spinal-test03\.slice', group) is not None and
+            '..' not in group.split('/') and no_oom_event_delta(value))
+
+
 def test03_resource_probe_verified(probe, request, image):
     cases = probe.get('preflight', {}).get('negative_audit_cases', [])
     return (source_digest(image) and probe.get('image_digest') == image and
@@ -1565,8 +1659,10 @@ def test03_resource_probe_verified(probe, request, image):
             probe.get('preflight_only') is True and probe.get('certified_admission') is False and
             probe.get('container_limits_verified') is True and
             probe.get('container_exit_code') == 0 and probe.get('oom_killed') is False and
-            probe.get('memory_limit_bytes') == 1610612736 and probe.get('memory_swap_limit_bytes') == 1610612736 and
+            probe.get('memory_limit_bytes') == 4294967296 and probe.get('memory_swap_limit_bytes') == 4294967296 and
             probe.get('tmpfs_limit_bytes') == 536870912 and probe.get('lean_heap_limit_mib') == 1024 and
+            probe.get('audit_heap_limit_mib') == 4096 and probe.get('audit_serialized') is True and
+            no_oom_event_delta(probe.get('parent_memory_events')) and
             probe.get('resource_slice') == 'spinal-test03.slice' and probe.get('parent_memory_limit_bytes') == 12884901888 and
             all(source_digest(probe.get(key)) for key in ['frozen_environment_sha256', 'environment_sha256',
                 'dependency_lock_sha256', 'target_type_sha256']) and probe.get('preflight', {}).get('status') == 'PASS' and
@@ -1612,6 +1708,7 @@ def test03_e2e_verified(markers, request):
     concurrency = value.get('concurrency', {})
     intervals = concurrency.get('compiler_intervals', [])
     if (value.get('schema') != 'test03-concurrent-e2e-v1' or not test02_checks_pass(value) or
+            not test03_execution_memory_verified(markers, request) or
             value.get('source_revision') != request['source_revision'] or
             value.get('testboke_revision') != request['testboke_revision'] or
             value.get('run_id') != 'TEST03-RUN-20261126-01' or value.get('execution_enabled') is not True or
@@ -1719,21 +1816,21 @@ def projected_marker(marker, value, revision):
     projected = {'relay_projection': True}
     if marker == 'TEST03_EXECUTION_DIAGNOSTIC':
         return test03_execution_diagnostic_summary(value, revision)
-    if marker in {'TEST03_EXECUTION_DEPLOYMENT', 'TEST03_E2E_REPORT', 'TEST03_EXECUTION_FAILURE', 'TEST03_RESOURCE_PROBE', 'TEST03_EXECUTION_PREFLIGHT'}:
+    if marker in {'TEST03_EXECUTION_DEPLOYMENT', 'TEST03_E2E_REPORT', 'TEST03_EXECUTION_FAILURE', 'TEST03_RESOURCE_PROBE', 'TEST03_EXECUTION_PREFLIGHT', 'TEST03_EXECUTION_MEMORY'}:
         if marker != 'TEST03_EXECUTION_FAILURE' and value.get('source_revision') != revision:
             return None
         result = test03_execution_project(value)
         result.update(relay_projection=True, source_revision=revision)
         if marker == 'TEST03_E2E_REPORT':
             for raw, projected in zip(value.get('workers', []), result.get('workers', [])):
-                raw_receipt = raw.get('final_compiler_1', {}) if isinstance(raw, dict) else {}
-                clean_receipt = projected.get('final_compiler_1', {})
-                verified = False
-                if isinstance(raw_receipt, dict) and isinstance(clean_receipt, dict):
-                    payload = {key: item for key, item in raw_receipt.items() if key != 'receipt_sha256'}
-                    verified = raw_receipt.get('receipt_sha256') == 'sha256:' + hashlib.sha256(canonical(payload)).hexdigest()
-                    clean_receipt['receipt_hash_verified'] = verified
-                    projected['final_compiler_1'] = clean_receipt
+                for key in ['final_compiler_1', 'final_compiler_2']:
+                    raw_receipt = raw.get(key) if isinstance(raw, dict) else None
+                    clean_receipt = projected.get(key)
+                    if isinstance(raw_receipt, dict) and isinstance(clean_receipt, dict):
+                        payload = {name: item for name, item in raw_receipt.items() if name != 'receipt_sha256'}
+                        verified = raw_receipt.get('receipt_sha256') == 'sha256:' + hashlib.sha256(canonical(payload)).hexdigest()
+                        clean_receipt['receipt_hash_verified'] = verified
+                        projected[key] = clean_receipt
         return result
     if marker in {'TEST03_SETUP_DEPLOYMENT', 'TEST03_REGISTRATION_REPORT', 'TEST03_SETUP_FAILURE'}:
         if marker != 'TEST03_SETUP_FAILURE' and value.get('source_revision') != revision:
@@ -1844,7 +1941,7 @@ def emit_markers(output, revision):
                'TEST02_SERVICE_DIAGNOSTIC', 'TEST02_TIMING_OBSERVATION',
                'TEST03_SETUP_DEPLOYMENT', 'TEST03_REGISTRATION_REPORT', 'TEST03_SETUP_FAILURE',
                'TEST03_EXECUTION_DEPLOYMENT', 'TEST03_E2E_REPORT', 'TEST03_EXECUTION_FAILURE', 'TEST03_RESOURCE_PROBE', 'TEST03_EXECUTION_PREFLIGHT',
-               'TEST03_EXECUTION_DIAGNOSTIC'}
+               'TEST03_EXECUTION_DIAGNOSTIC', 'TEST03_EXECUTION_MEMORY'}
     emitted = {}
     for line in output.splitlines():
         name, separator, raw = line.partition('=')
@@ -1986,7 +2083,8 @@ def main():
                            test03_execution_enabled=False)
         if request['operation'] in {'PROBE_TEST03_EXECUTION', 'DEPLOY_TEST03_EXECUTION', 'RUN_TEST03_E2E'}:
             receipt.update(testboke_revision=request['testboke_revision'], test03_execution_deployment_verified=False,
-                           test03_execution_preflight_verified=False, test03_e2e_verified=False, test03_execution_enabled=True,
+                           test03_execution_preflight_verified=False, test03_execution_memory_verified=False,
+                           test03_e2e_verified=False, test03_execution_enabled=True,
                            test03_run_id='TEST03-RUN-20261126-01')
         if request['operation'] in {'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E'}:
             receipt['testboke_revision'] = request['testboke_revision']
@@ -2092,6 +2190,7 @@ def main():
             receipt['deployment_verified'] = receipt['test03_execution_deployment_verified']
             complete = receipt['test03_execution_deployment_verified']
         elif request['operation'] == 'RUN_TEST03_E2E':
+            receipt['test03_execution_memory_verified'] = bool(test03_execution_memory_verified(markers, request))
             receipt['test03_e2e_verified'] = bool(succeeded and test03_e2e_verified(markers, request))
             complete = receipt['test03_e2e_verified']
         if not succeeded:

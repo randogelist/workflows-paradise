@@ -100,8 +100,11 @@ frozen; a future execution stage requires an adapter change and complete depende
 mounts for fresh binary reuse, beyond changing the policy boolean.
 
 [Test03 concurrent execution](API/Docker_adapter/parallel_run/README.md) is
-**PREPARED_NOT_RUN**: six fresh registrations submit twelve batches each, then
-automatic delivery waits for all six locks before serial packaging, storage,
-fresh binary reuse and test-branch publication. A Netcup resource probe precedes
-admission; clients allow 360 seconds without STATUS after their final feeds.
-The setup receipts and frozen Test02 baseline are preserved.
+**PREFLIGHT_BLOCKED**: target compilation passed, but its audit exhausted the
+1024 MiB Lean heap and exited `-6`, with no observed container/cgroup OOM.
+[Retained diagnostic evidence](API/Docker_adapter/parallel_run/preflight-attempt-01.json)
+records the failure; the six ready setup workers remain intact. A revised candidate proposes a 4 GiB
+compiler-container maximum, 1024 MiB source heap and 4096 MiB audit heap, with
+serialized audits under the shared 12 GiB envelope. That capacity remains
+unverified; six-way source compilation and root memory-event checks must pass
+before end-to-end execution can be accepted. Test02 remains frozen.

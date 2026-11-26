@@ -264,6 +264,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-26T04:36:45.816970+00:00",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0034",
+      "correction": "Record the initial Test03 execution preflight obstruction: target source compilation passed, but the audit-only Lean process exhausted its 1024 MiB heap and exited -6; no container/cgroup OOM was observed. Retain preflight-attempt-01.json for provider d3d1d893a44bb7acffd81e6ebacb28a62f4c43d9 and consumer e5ffb25948e1fc882ef22c102eba8fa1d2fa9452, with probe run 45756727738 and read-only diagnostic 45757298166. The six ready setup services/state remain intact because replacement deployment was not admitted. Prepare a revised candidate with source heap 1024 MiB, audit heap 4096 MiB and compiler-container maximum 4 GiB under the unchanged 12 GiB aggregate container envelope. Serialize audits through an exclusive flock on the same root-owned read-only mounted coordination file; source compilation remains unlocked and six-way actual process overlap is still required. The revised 4 GiB capacity is unverified until a new Netcup probe passes, and later end-to-end admission must check root-collected memory-event deltas for the actual cohort. Keep the API compiler HTTP timeout unchanged pending measured timing evidence. Preserve historical NOTE-0033, setup receipts and frozen Test02; no lock, binary publication or certified-supply success follows from this failed preflight.",
+      "scope": "TEST03_PARALLEL_EXECUTION_V1",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-26T04:51:20.848711+00:00",
+      "cleared_at_utc": null
     }
   ]
 }

@@ -480,6 +480,10 @@ def _run_reuse_in_slice(job, artifact, raw, directory, config=None):
     config = read_config() if config is None else config
     require(config['provider_commit'] == job['provider_commit'] and config['run_id'] == job['run_id'] == RUN_ID, 'CONFIG_INVALID')
     validate_package(raw, job)
+    audit_lock = RUN_ROOT/'audit.lock'
+    audit_info = audit_lock.lstat()
+    require(stat.S_ISREG(audit_info.st_mode) and audit_info.st_uid == 0 and
+            not audit_info.st_mode & 0o022 and audit_info.st_mode & 0o004, 'CONFIG_INVALID')
     with tempfile.TemporaryDirectory(prefix='reuse-', dir=directory) as temporary:
         root = Path(temporary)
         root.chmod(0o755)
@@ -510,8 +514,10 @@ def _run_reuse_in_slice(job, artifact, raw, directory, config=None):
                    '--cgroup-parent', 'spinal-test03.slice',
                    '--read-only', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges',
                    '--env', 'TEST02_EXECUTION_HOST='+HOST,
+                   '--env', 'TEST03_AUDIT_LOCK=/coordination/audit.lock',
                    '--user', '10001:10001', '--pids-limit', '256', '--memory', '4g', '--cpus', '2',
                    '--tmpfs', '/tmp:rw,nosuid,nodev,size=1073741824,mode=1777',
+                   '--mount', 'type=bind,src='+str(audit_lock)+',dst=/coordination/audit.lock,readonly',
                    '--mount', 'type=bind,src='+config['toolchain_dir']+',dst=/toolchain,readonly',
                    '--mount', 'type=bind,src='+config['environment_dir']+',dst=/environment,readonly',
                    '--mount', 'type=bind,src='+config['shared_environment_dir']+'/deps,dst=/environment/deps,readonly',
@@ -526,6 +532,8 @@ def _run_reuse_in_slice(job, artifact, raw, directory, config=None):
         except (OSError, subprocess.TimeoutExpired):
             raise Obstruction('REUSE_FAILED') from None
         require(result.returncode == 0, 'REUSE_FAILED')
+        current_audit = audit_lock.lstat()
+        require((current_audit.st_dev, current_audit.st_ino) == (audit_info.st_dev, audit_info.st_ino), 'CONFIG_INVALID')
         output = output_dir/'reuse.json'
         descriptor = os.open(output, os.O_RDONLY | os.O_NOFOLLOW)
         with os.fdopen(descriptor, 'rb') as stream:

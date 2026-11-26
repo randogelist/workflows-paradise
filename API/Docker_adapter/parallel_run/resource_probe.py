@@ -7,6 +7,7 @@ import json
 import os
 import re
 import socket
+import stat
 import subprocess
 import time
 import uuid
@@ -14,7 +15,7 @@ from pathlib import Path
 
 HOST = 'v2202607376101477840'
 DOCKER = ['docker', '--host', 'unix:///var/run/docker.sock']
-MEMORY = 1536 * 1024 * 1024
+MEMORY = 4 * 1024 * 1024 * 1024
 TMPFS = 512 * 1024 * 1024
 PARENT_MEMORY = 12 * 1024 * 1024 * 1024
 SLICE = 'spinal-test03.slice'
@@ -64,6 +65,13 @@ def inspect(name):
     rows = json.loads(run(DOCKER + ['inspect', name]))
     require(len(rows) == 1, 'PROBE_CONTAINER_INSPECTION_FAILED')
     return rows[0]
+
+
+def memory_events(group):
+    values = dict(row.split() for row in (group / 'memory.events').read_text().splitlines())
+    require({'oom', 'oom_kill'} <= set(values), 'PROBE_PARENT_OOM_COUNTERS_MISSING')
+    return {name: int(values[name]) for name in ['oom', 'oom_kill', 'oom_group_kill']
+            if name in values}
 
 
 def receipt_valid(receipt):
@@ -136,10 +144,19 @@ def prepare(args, attempt, report):
             image['Config'].get('Labels', {}).get('io.spinal.source_revision') == args.provider,
             'PROBE_IMAGE_PROVIDER_MISMATCH')
     slice_info = run(['systemctl', 'show', SLICE, '--property=MemoryMax',
-                      '--property=MemorySwapMax', '--property=ActiveState'])
+                      '--property=MemorySwapMax', '--property=ActiveState', '--property=ControlGroup'])
     slice_values = dict(row.split('=', 1) for row in slice_info.splitlines() if '=' in row)
-    require(slice_values == {'MemoryMax': str(PARENT_MEMORY), 'MemorySwapMax': '0',
-                             'ActiveState': 'active'}, 'PROBE_PARENT_LIMIT_MISMATCH')
+    require(all(slice_values.get(key) == value for key, value in
+                {'MemoryMax': str(PARENT_MEMORY), 'MemorySwapMax': '0', 'ActiveState': 'active'}.items()),
+            'PROBE_PARENT_LIMIT_MISMATCH')
+    cgroup_root = Path('/sys/fs/cgroup').resolve()
+    group = (cgroup_root / slice_values['ControlGroup'].lstrip('/')).resolve()
+    require(group.is_relative_to(cgroup_root) and group.name == SLICE and group.is_dir(),
+            'PROBE_PARENT_CGROUP_MISMATCH')
+    lock = Path(args.audit_lock)
+    require(lock.is_absolute() and lock.is_file() and not lock.is_symlink() and
+            lock.stat().st_uid == 0 and stat.S_IMODE(lock.stat().st_mode) == 0o444,
+            'PROBE_AUDIT_LOCK_INVALID')
     environment_dir = attempt / 'environment'
     environment_dir.mkdir(mode=0o755)
     environment_dir.chmod(0o755)
@@ -165,8 +182,9 @@ def prepare(args, attempt, report):
     os.chown(preflight, 10001, 10001)
     report.update(frozen_environment_sha256=original['environment_sha256'],
                   dependency_lock_sha256=original['dependency_lock_sha256'],
-                  target_type_sha256=original['target_type_sha256'])
-    return shared, toolchain, environment_dir, preflight, original
+                  target_type_sha256=original['target_type_sha256'],
+                  audit_lane={'device': str(lock.stat().st_dev), 'inode': str(lock.stat().st_ino)})
+    return shared, toolchain, environment_dir, preflight, original, group
 
 
 def check_preflight(output, original, image, report):
@@ -194,7 +212,9 @@ def check_preflight(output, original, image, report):
         receipt = reference['compiler_results'][name]
         require(receipt_valid(receipt) and receipt['compiler_id'] == name and
                 receipt['outcome'] == 'PASS' and receipt['exit_code'] == 0 and
-                receipt['audit']['status'] == 'PASS' and receipt['audit']['origins_verified'] is True,
+                receipt['audit']['status'] == 'PASS' and receipt['audit']['origins_verified'] is True and
+                receipt['audit'].get('audit_lane', {}).get('lock_mode') == 'exclusive_flock' and
+                type(receipt['audit'].get('audit_lane_wait_ms')) is int,
                 'PROBE_REFERENCE_PAIR_RECEIPT_INVALID')
         timing = receipt.get('compile_timing', {})
         require(type(timing.get('started_monotonic_ms')) is int and
@@ -232,23 +252,27 @@ def probe(args, report):
     attempt = destination / ('attempt-' + uuid.uuid4().hex)
     attempt.mkdir(mode=0o755)
     attempt.chmod(0o755)
-    shared, toolchain, environment_dir, output, original = prepare(args, attempt, report)
+    shared, toolchain, environment_dir, output, original, parent_group = prepare(args, attempt, report)
     name = 'spinal-test03-resource-' + uuid.uuid4().hex[:16]
     label = 'io.spinal.test03.resource-probe=' + args.provider
     command = DOCKER + ['create', '--name', name, '--label', label,
         '--network', 'none', '--read-only', '--user', '10001:10001',
         '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges',
-        '--memory', '1536m', '--memory-swap', '1536m', '--cpus', '1', '--pids-limit', '256',
+        '--memory', '4g', '--memory-swap', '4g', '--cpus', '1', '--pids-limit', '256',
         '--cgroup-parent', SLICE, '--tmpfs', '/tmp:rw,nosuid,nodev,size=512m,mode=1777',
         '--mount', 'type=bind,src=' + str(environment_dir) + ',dst=/environment,readonly',
         '--mount', 'type=bind,src=' + str(shared / 'deps') + ',dst=/environment/deps,readonly',
         '--mount', 'type=bind,src=' + str(shared / 'native') + ',dst=/environment/native,readonly',
         '--mount', 'type=bind,src=' + str(toolchain) + ',dst=/toolchain,readonly',
         '--mount', 'type=bind,src=' + str(output) + ',dst=/output',
+        '--mount', 'type=bind,src=' + str(Path(args.audit_lock).resolve()) + ',dst=/coordination/audit.lock,readonly',
+        '--env', 'TEST03_AUDIT_LOCK=/coordination/audit.lock',
         '--env', 'TEST02_EXECUTION_HOST=' + HOST, '--entrypoint', 'python3',
         args.image, '/app/compiler.py', 'preflight', '--output', '/output']
     started = time.monotonic()
     container_created = False
+    before_events = memory_events(parent_group)
+    report['parent_memory_events'] = {'before': before_events, 'after': None, 'delta': None}
     try:
         run(command, timeout=60)
         container_created = True
@@ -287,11 +311,16 @@ def probe(args, report):
             if reference.is_file() and receipt_valid(read_json(reference)):
                 report['lean_executed'] = True
             run(DOCKER + ['rm', '--force', name])
+        after_events = memory_events(parent_group)
+        delta = {key: after_events[key] - before_events[key] for key in before_events}
+        report['parent_memory_events'].update(after=after_events, delta=delta)
+        require(all(value == 0 for value in delta.values()), 'PROBE_PARENT_OOM_EVENT')
 
 
 def main():
     parser = argparse.ArgumentParser()
-    for name in ['image', 'toolchain', 'shared-environment', 'fixture-source', 'output', 'provider']:
+    for name in ['image', 'toolchain', 'shared-environment', 'fixture-source', 'output', 'provider',
+                 'audit-lock']:
         parser.add_argument('--' + name, required=True)
     args = parser.parse_args()
     started = time.monotonic()
@@ -300,6 +329,7 @@ def main():
         'started_at_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
         'memory_limit_bytes': MEMORY, 'memory_swap_limit_bytes': MEMORY,
         'tmpfs_limit_bytes': TMPFS, 'lean_heap_limit_mib': 1024,
+        'audit_heap_limit_mib': 4096, 'audit_serialized': True,
         'cpu_limit_nanocpus': 1000000000,
         'resource_slice': SLICE, 'parent_memory_limit_bytes': PARENT_MEMORY,
         'container_limits_verified': False, 'container_exit_code': None, 'oom_killed': None,

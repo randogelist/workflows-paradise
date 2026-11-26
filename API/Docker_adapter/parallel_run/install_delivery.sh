@@ -46,6 +46,10 @@ def replace(path,raw,mode):
   if os.path.exists(tmp):os.unlink(tmp)
 
 # Validate every slot and service destination before changing any running handler.
+audit_lock=root/'audit.lock'
+regular(audit_lock)
+audit_info=audit_lock.lstat()
+if audit_info.st_mode&0o022 or not audit_info.st_mode&0o004:raise SystemExit('Test03 shared audit lock unavailable')
 regular(unit)
 if unit.exists() and not any(marker in unit.read_text() for marker in ['# TEST03_DELIVERY_MANAGED:', '# TEST03_EXECUTION_DELIVERY_MANAGED:']):raise SystemExit('Unrelated Test03 template exists')
 for slot in slots:
