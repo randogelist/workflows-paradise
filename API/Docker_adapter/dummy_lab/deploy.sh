@@ -65,6 +65,10 @@ PY
 
 python3 "$script_dir/package.py" --revision "$LAB_REVISION" --output "$LAB_STATE_DIR/releases"
 bundle="$LAB_STATE_DIR/releases/$LAB_REVISION"
+mkdir -p "$LAB_STATE_DIR/reports"
+export SUCCESS_LOCK_REPORT_PATH="$LAB_STATE_DIR/reports/$LAB_REVISION.success-lock.json"
+# Isolated Netcup regression cases must pass before replacing the running lab.
+python3 "$bundle/test_success_lock.py"
 compose=(docker compose --project-name spinal-system-dummy-v1 --project-directory "$bundle" -f "$bundle/compose.yaml")
 # Inspect the parsed model: valid YAML can still split a mount at an unquoted comma.
 "${compose[@]}" config --format json | python3 -c '
@@ -123,7 +127,14 @@ test_result={'status':test_report['status'],'checks':len(test_report['checks']),
              'outcomes':[x['outcome'] for x in test_report['observed_attempts']],
              'history_verification':test_report['history_verification']['status'],
              'terminal_event':test_report['history_binding']['terminal_event'],
+             'success_lock':test_report['success_lock_binding'],
              'artifact_binding':test_report['artifact_binding']}
+lock_report=json.loads(pathlib.Path(os.environ['SUCCESS_LOCK_REPORT_PATH']).read_text())
+assert lock_report['status']=='PASS' and lock_report['checks'] and all(check['passed'] is True for check in lock_report['checks'])
+assert len(lock_report['cases'])==11 and all(case['passed'] is True for case in lock_report['cases'])
+lock_result={'status':lock_report['status'],'checks':len(lock_report['checks']),
+             'checks_passed':sum(check['passed'] is True for check in lock_report['checks']),
+             'cases':lock_report['cases']}
 store_report=json.loads(pathlib.Path(os.environ['STORE_REPORT_PATH']).read_text())
 assert store_report['status']=='PASS' and store_report['history_verification']['status']=='PASS'
 store_result={'status':store_report['status'],'checks':len(store_report['checks']),
@@ -142,6 +153,7 @@ report={'schema':'system-dummy-lab-deployment-v1','source_revision':revision,'si
         'real_success_snap':False,'api_url':'http://127.0.0.1:19436','containers':items,
         'transport':json.loads(pathlib.Path(os.environ['TRANSPORT_REPORT_PATH']).read_text()),
         'test_result':test_result,
+        'success_lock_test':lock_result,
         'binary_store':{'url':'http://127.0.0.1:19437','volume':'spinal-system-dummy-v1_binary_store_data',
                         'certified_admission':False,
                         'test_result':store_result,'test_report':os.environ['STORE_REPORT_PATH'],

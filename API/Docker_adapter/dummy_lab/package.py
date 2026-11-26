@@ -12,7 +12,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 FILES = ['api.py', 'compiler.py', 'Dockerfile.api', 'Dockerfile.compiler', 'Dockerfile.store', 'binary_store.py', 'compose.yaml',
-         '.dockerignore', 'test_e2e.py', 'test_store.py', 'archive_runtime.py', 'check_transport.py',
+         '.dockerignore', 'test_e2e.py', 'test_store.py', 'test_success_lock.py', 'archive_runtime.py', 'check_transport.py',
          'README.md', 'contract.json', 'BINARY-STORE.md', 'store-contract.json']
 
 

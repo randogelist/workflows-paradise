@@ -3,7 +3,7 @@
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "info": {
     "title": "System joint Lean API blueprint",
-    "version": "1.0.0-DESIGN",
+    "version": "1.1.0-DESIGN",
     "description": "Proposed SYSTEM_JOINT_NATIVE_V1 wire contract. Five worker routes, one theorem, three microgoals. No server/deployment/registration/proof result is implied. Normative semantics: PROTOCOL.md; lifecycle: workflow.json."
   },
   "x-wire-version": "system-joint-api-v1",
@@ -2221,6 +2221,10 @@
                 }
               }
             ]
+          },
+          "success_lock": {
+            "$ref": "#/components/schemas/SuccessLock",
+            "description": "Required semantically for newly issued triggers under the dual-compiler rule; legacy omission cannot prove the new gate. Match attempt_id and fence to the enclosing signed trigger."
           }
         }
       },
@@ -3043,8 +3047,20 @@
           },
           "tail_truncated": {
             "type": "boolean"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "PASS",
+              "FAIL",
+              "CANCELLED",
+              "UNKNOWN"
+            ],
+            "description": "Explicit per-compiler outcome. May be absent only from legacy observations; absent cannot satisfy a new success_lock."
           }
-        }
+        },
+        "description": "One of two required local Netcup Docker compiler observations. A successful result must be finished with exit_code0 and explicitly verified PASS for its exact attempt; tails or zero exit alone do not establish the target audit."
       },
       "Attempt": {
         "type": "object",
@@ -3116,7 +3132,8 @@
               }
             ]
           }
-        }
+        },
+        "description": "Retains both required compiler observations. PASS and success_lock require both checks to complete and pass for this exact attempt/fence and registered environment; no aggregate or diagnostic-only substitute."
       },
       "Blocker": {
         "type": "object",
@@ -3356,6 +3373,17 @@
                 "type": "null"
               }
             ]
+          },
+          "success_lock": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SuccessLock"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Exact historical lock for this operation/attempt, never a newer workspace lock. Null or omitted legacy field does not establish success_lock."
           }
         },
         "allOf": [
@@ -3467,6 +3495,81 @@
           }
         },
         "description": "Signed manager projection in Status ordering_domain. Retain the first STATUS arrival for this registration after final FEED accepted across all request reads; never substitute the current read. NOT_OBSERVED until first arrival exists; ESTABLISHED only if terminal_sequence is known and final_feed_accepted_sequence < terminal_sequence < first_status_arrival_after_final_feed_sequence; otherwise NOT_ESTABLISHED. Actual terminal evidence must match."
+      },
+      "MatchedCompilerPass": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "attempt_id",
+          "fence",
+          "environment",
+          "outcome",
+          "exit_code"
+        ],
+        "properties": {
+          "attempt_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "fence": {
+            "$ref": "#/components/schemas/Fence"
+          },
+          "environment": {
+            "$ref": "#/components/schemas/Environment"
+          },
+          "outcome": {
+            "const": "PASS"
+          },
+          "exit_code": {
+            "const": 0
+          }
+        },
+        "description": "Completed required compiler pass. Its attempt, fence and environment must equal the enclosing success_lock and the registered Netcup worker/container; equality and authenticity require semantic verification."
+      },
+      "SuccessLock": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state",
+          "attempt_id",
+          "fence",
+          "environment",
+          "compiler_results",
+          "snapped_at"
+        ],
+        "properties": {
+          "state": {
+            "const": "SNAPPED"
+          },
+          "attempt_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "fence": {
+            "$ref": "#/components/schemas/Fence"
+          },
+          "environment": {
+            "$ref": "#/components/schemas/Environment"
+          },
+          "compiler_results": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "compiler_1",
+              "compiler_2"
+            ],
+            "properties": {
+              "compiler_1": {
+                "$ref": "#/components/schemas/MatchedCompilerPass"
+              },
+              "compiler_2": {
+                "$ref": "#/components/schemas/MatchedCompilerPass"
+              }
+            }
+          },
+          "snapped_at": {
+            "$ref": "#/components/schemas/Time"
+          }
+        },
+        "description": "Immutable once-only claim after both local Netcup Docker compiler checks PASS for the same exact current attempt/fence/environment and work audit. Persist atomically with the trigger and durable packaging transaction. It is not terminal SUCCESS_SNAP or certified publication."
       }
     }
   }

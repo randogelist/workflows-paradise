@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "2.4.2",
+    "version": "2.5.0",
     "status": "PRODUCTION_SPECIFICATION_WITH_DUMMY_LAB"
   },
   "specification": "API/spec/workflow.json",
@@ -109,7 +109,13 @@
     },
     "container_test_checks": 247,
     "transport_checks": 16,
-    "deployment_run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45737934589"
+    "deployment_run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45737934589",
+    "success_lock_upgrade": {
+      "status": "PREPARED_NOT_DEPLOYED",
+      "predicate": "compiler_1.PASS AND compiler_2.PASS with matching attempt and source fence",
+      "legacy_successes": "No dual-compiler evidence is backfilled",
+      "execution": "NETCUP_DOCKER_SIMULATION_ONLY"
+    }
   },
   "binary_store": {
     "path": "API/Docker_adapter/dummy_lab/binary_store.py",

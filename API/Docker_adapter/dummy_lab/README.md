@@ -8,7 +8,7 @@ checks its deliberate fault markers. Neither service evaluates submitted source.
 | Container | Exposure | Responsibility |
 | --- | --- | --- |
 | `api` | `127.0.0.1:19436` on Netcup | Authenticated worker routes, source CAS, durable queue/history and simulated completion |
-| `compiler` | Internal Docker network only | Authenticated hash/marker simulation and two diagnostic tails |
+| `compiler` | Internal Docker network only | Two required logical hash/marker checks, bound outcomes and retained tails |
 | `binary-store` | `127.0.0.1:19437` on Netcup | Persistent SHA-256 objects and immutable artifact catalog |
 
 The API and binary store join a normal frontend bridge for localhost port publication and the
@@ -32,9 +32,12 @@ GitHub publication are not implemented by this lab. The separate artifact store
 implements storage and retrieval only, with certified admission disabled. Every result says
 `simulation=true`, `proof_verified=false` and `lean_executed=false`.
 
-Registration reports `DUMMY_ARMED`. After the final repaired source produces a
-simulated PASS, the background worker persists exactly one
-`DUMMY_SUCCESS_SNAP_SIMULATED` event without waiting for STATUS. This is neither
+Registration reports `DUMMY_ARMED`. The compiler service returns two distinct
+simulated outcomes: compiler1 checks exact expected fixture bytes; compiler2 checks
+that deliberate fault markers are absent. Both checks run in the same Netcup
+compiler container. Only matched PASS/PASS for the same current attempt/source
+can atomically snap `success_lock`, persist one `DUMMY_SUCCESS_LOCK_SNAPPED` and
+one `DUMMY_SUCCESS_SNAP_SIMULATED` event, and enqueue archival without waiting for STATUS. This is neither
 `SUCCESS_SNAP` nor a conditional Lean certificate. No theorem binary is produced
 or admitted. The durable outbox archives a labeled JSON source/diagnostic
 snapshot and reports `DUMMY_ARTIFACT_STORED` only after exact readbacks. The Docker
@@ -61,6 +64,12 @@ and retained history after API restart. This lab journal orders manager operatio
 it does not establish HTTP ingress arrival ordering or the production autonomy
 acceptance subcheck.
 
+STATUS retains both results and the exact OPEN/SNAPPED lock. Missing, stale,
+inconsistent or unknown compiler evidence blocks the attempt; a valid single FAIL
+keeps the lock OPEN. A claimed lock and its artifact queue survive restart and replay.
+Historical completed runs without dual-compiler evidence expose UNKNOWN and are
+never given a synthetic lock. The archived snapshot retains the same pair and lock.
+
 An interrupted in-flight compiler request becomes BLOCKED/UNKNOWN on API restart;
 it is not silently replayed. An explicit safe reset can restore that lab baseline.
 
@@ -75,8 +84,8 @@ The [successful two-service Docker deployment](last-successful-deployment.json),
 reported by the root operator at source
 `2e3fdccd5f7a222e8822f607371ab224a9bb33af`, passed all224 workflow/restart checks
 and both host transport checks. The [preceding failed attempt](last-deployment-attempt.json)
-is retained separately. The three-service storage upgrade is prepared and its
-current verification state is recorded in [CURRENT_STATE.json](../../../CURRENT_STATE.json).
+is retained separately. The subsequent three-service deployment is recorded below;
+the current verification state is recorded in [CURRENT_STATE.json](../../../CURRENT_STATE.json).
 
 ## Packaging and deployment
 
@@ -130,3 +139,8 @@ transport checks passed. API/store history survived restart. The Docker archive
 was stored and hash-verified after retrieval. This supersedes the earlier
 two-service deployment as the current infrastructure state, while retaining its
 evidence. No real Lean compilation, certified admission or SUCCESS_SNAP occurred.
+
+The dual-compiler `success_lock` amendment is prepared in the current source.
+The deployment above predates this gate; its historical PASS is not evidence for
+the amended two-check rule. New deployment/test evidence is tracked in
+[CURRENT_STATE.json](../../../CURRENT_STATE.json).

@@ -192,6 +192,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-26T01:46:00Z",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0025",
+      "correction": "Snap success_lock only when compiler1 AND compiler2 both report PASS for the same exact current attempt, registration, workspace epoch, source revision/hash and registered environment. The compilers are local to the authorized Netcup Docker instance. Missing, stale, failed, unknown or inconsistent results cannot snap. Persist the lock once and enqueue packaging atomically; completed SUCCESS_SNAP publication remains a later evidence stage. The prototype implements two explicit simulated checks and does not execute Lean.",
+      "scope": "SYSTEM_JOINT_NATIVE_V1_AND_DUMMY_LAB",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-26T01:58:14.709837+00:00",
+      "cleared_at_utc": null
     }
   ]
 }

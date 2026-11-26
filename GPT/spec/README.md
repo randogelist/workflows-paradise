@@ -1,6 +1,6 @@
 # GPT workflow specification
 
-Provider version **2.4.2**. The runtime is unimplemented and unverified; these files define the intended behavior.
+Provider version **2.5.0**. The runtime is unimplemented and unverified; these files define the intended behavior.
 
 [workflow.json](../../API/spec/workflow.json) is the canonical machine policy. [GPT.txt](GPT.txt) is its concise prompt contract; the repository-root GPT.txt forwards here. Read both from the consumer's exact adopted provider commit. Existing pins retain their original rules. The current [wire blueprint](../../API/spec/openapi.json) and [protocol rules](../../API/spec/PROTOCOL.md) define message shapes and semantic gates; they do not establish a running API.
 
@@ -16,13 +16,13 @@ The trusted coordinator provisions the authorized assignment. Registration freez
 
 Emit `LEANER_REGISTERED` only after the API returns a verified signed receipt with `snap_status: ARMED`: the pinned Netcup environment, exclusive fenced lease, prompt binding, closure detector, and durable publication handler are ready. SHA-256 binds the exact task-prompt artifact and worker assignment; authentication and signatures grant authority.
 
-Keep exactly three microgoal slots, `M1`–`M3`, scoped to the theorem. Use `NOT_NEEDED` explicitly when appropriate. Submit immutable source through the API, with one attempt in flight per lease. Read compiler 1/2 (A/B) through the authenticated status view, with at most the last 15 real lines each. Compiler 2 is diagnostic. Preserve failed candidates and require matching evidence before marking a goal verified.
+Keep exactly three microgoal slots, `M1`–`M3`, scoped to the theorem. Use `NOT_NEEDED` explicitly when appropriate. Submit immutable source through the API, with one attempt in flight per lease. Read compiler 1/2 (A/B) through the authenticated status view, with at most the last 15 real lines each. Both compiler 1 and compiler 2 must report PASS for the same current attempt, registration, epoch, source and pinned environment before `success_lock` snaps. Both checks run inside the registered Netcup Docker instance. Missing, stale, failed, unknown or still-running results leave the lock open; an aggregate PASS cannot replace either check. Preserve failed candidates and require matching evidence before marking a goal verified.
 
 Active strict/soft work uses API/compiler observation only. Provider notes are delivered through the API; the prompt does not poll GitHub or manually commit, package, or trigger closure. Lean, Lake, and kernel audits execute only on authorized Netcup.
 
 ## Finish automatically
 
-Exact work closure triggers the coordinator: freeze source → final Netcup certification → immutable binary/Docker package → database admission → GitHub source/binary/flag readbacks → signed terminal receipt. The coordinator continues if the prompt disconnects.
+The matched pair of compiler passes and exact target audit atomically snap `success_lock` once, freeze the candidate and queue the coordinator: freeze source → final Netcup certification → immutable binary/Docker package → database admission → GitHub source/binary/flag readbacks → signed terminal receipt. The coordinator continues if the prompt disconnects. Replays and restarts retain the same lock and packaging transaction; the lock alone is not the later terminal `SUCCESS_SNAP`.
 
 Strict completion emits `SUCCESS_SNAP`; soft completion emits `SOFT_SNAP` with its exact explicit obligations and separate conditional destination. Conditional/DUMMY output never becomes unconditional supply. Strict publication creates the new suffix branch without moving the working branch; conflicts block publication without overwriting or renaming it.
 

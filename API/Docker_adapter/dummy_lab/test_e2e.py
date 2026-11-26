@@ -26,6 +26,7 @@ from test_store import StoreClient, canonical as store_canonical, read_token as 
 WIRE = 'system-joint-dummy-api-v1'
 SOURCE_PATH = 'Mathlib/Combinatorics/SimpleGraph/Cayley.lean'
 TERMINAL_EVENT = 'DUMMY_SUCCESS_SNAP_SIMULATED'
+LOCK_EVENT = 'DUMMY_SUCCESS_LOCK_SNAPPED'
 REPORT_SCHEMA = 'system-joint-dummy-e2e-report-v1'
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
 
@@ -207,6 +208,51 @@ def make_feed(harness, batch, registration, revision, source_hash):
     }
 
 
+def check_compiler_results(harness, attempt, label):
+    results = attempt.get('compiler_results')
+    harness.check(label + '_compiler_pair', isinstance(results, dict) and
+                  set(results) == {'compiler_1', 'compiler_2'})
+    harness.check(label + '_compiler_pair_binding', all(
+        isinstance(result, dict) and set(result) == {'attempt_id', 'source_sha256', 'outcome'} and
+        result.get('attempt_id') == attempt.get('attempt_id') and
+        result.get('source_sha256') == attempt.get('source_sha256') and
+        result.get('outcome') in {'PASS', 'FAIL'} for result in results.values()))
+    aggregate = 'PASS' if all(result['outcome'] == 'PASS' for result in results.values()) else 'FAIL'
+    harness.check(label + '_compiler_conjunction', attempt.get('outcome') == aggregate)
+    return results
+
+
+def check_success_lock(harness, status, label, snapped):
+    attempt = status.get('attempt') or {}
+    run = status.get('run', {})
+    lock = status.get('success_lock')
+    base_keys = {'state', 'registration_id', 'workspace_epoch', 'source_revision',
+                 'source_sha256', 'attempt_id', 'simulation'}
+    expected_keys = base_keys | ({'compiler_results', 'snapped_at'} if snapped else set())
+    harness.check(label + '_success_lock_shape', isinstance(lock, dict) and
+                  set(lock) == expected_keys and lock.get('simulation') is True and
+                  lock.get('state') == ('SNAPPED' if snapped else 'OPEN'))
+    harness.check(label + '_success_lock_binding',
+                  lock.get('attempt_id') == attempt.get('attempt_id') and all(
+                      lock.get(key) == run.get(key) for key in
+                      ['registration_id', 'workspace_epoch', 'source_revision', 'source_sha256']))
+    lock_events = [event for event in status.get('events', [])
+                   if isinstance(event, dict) and event.get('event') == LOCK_EVENT and
+                   event.get('attempt_id') == attempt.get('attempt_id')]
+    if snapped:
+        harness.check(label + '_success_lock_both_pass',
+                      lock.get('compiler_results') == attempt.get('compiler_results') and
+                      isinstance(lock.get('compiler_results'), dict) and
+                      set(lock['compiler_results']) == {'compiler_1', 'compiler_2'} and
+                      all(result.get('outcome') == 'PASS' for result in lock['compiler_results'].values()) and
+                      isinstance(lock.get('snapped_at'), str) and bool(lock['snapped_at']))
+        harness.check(label + '_success_lock_once', len(lock_events) == 1 and
+                      lock_events[0].get('details') == lock)
+    else:
+        harness.check(label + '_success_lock_not_snapped', not lock_events)
+    return lock
+
+
 def check_attempt(harness, status, accepted, batch, expected_outcome):
     number = batch['sequence']
     label = 'attempt_' + str(number)
@@ -218,6 +264,7 @@ def check_attempt(harness, status, accepted, batch, expected_outcome):
                   expected=expected_outcome, observed=attempt.get('outcome'))
     expected_hash = wire_digest(batch['expected_after_source_sha256'])
     harness.check(label + '_source_hash', attempt.get('source_sha256') == expected_hash)
+    results = check_compiler_results(harness, attempt, label)
     tails = [attempt.get('compiler_1_tail'), attempt.get('compiler_2_tail')]
     harness.check(label + '_compiler_tails', all(
         isinstance(lines, list) and len(lines) <= 15 and
@@ -227,6 +274,7 @@ def check_attempt(harness, status, accepted, batch, expected_outcome):
     harness.check(label + '_accepted_source_retained',
                   run.get('source_sha256') == expected_hash and
                   run.get('source_revision') == accepted.get('source_revision'))
+    check_success_lock(harness, status, label, expected_outcome == 'PASS')
     harness.report['observed_attempts'].append({
         'submission_index': number,
         'intentional_class': batch['intentional_class'],
@@ -235,6 +283,7 @@ def check_attempt(harness, status, accepted, batch, expected_outcome):
         'source_revision': run['source_revision'],
         'source_sha256': expected_hash,
         'outcome': attempt['outcome'],
+        'compiler_results': results,
         'compiler_1_tail_lines': len(tails[0]),
         'compiler_2_tail_lines': len(tails[1]),
         'simulation': True,
@@ -319,6 +368,10 @@ def verify_archival(harness, status, history=False):
     check_simulation(harness, payload, label + '_payload')
     harness.check(label + '_snapshot_compiler_tails', all(
         payload.get(key) == status['attempt'].get(key) for key in ['compiler_1_tail', 'compiler_2_tail']))
+    harness.check(label + '_snapshot_dual_compiler_results',
+                  payload.get('compiler_results') == status['attempt'].get('compiler_results'))
+    harness.check(label + '_snapshot_success_lock',
+                  payload.get('success_lock') == status.get('success_lock') == expected_run['success_lock'])
     metadata = manifest.get('metadata', {})
     harness.check(label + '_catalog_binding', metadata.get('kind') == 'DUMMY_SUCCESS_SNAPSHOT' and
                   metadata.get('fixture_sha256') == harness.report['fixture_sha256'] and all(
@@ -468,6 +521,15 @@ def full_run(harness, fixture_path):
     events = terminal_events(final_status)
     harness.check('single_dummy_terminal_event', len(events) == 1, observed_count=len(events))
     event = events[0]
+    lock_events = [item for item in final_status.get('events', [])
+                   if isinstance(item, dict) and item.get('event') == LOCK_EVENT]
+    harness.check('single_success_lock_event', len(lock_events) == 1 and
+                  lock_events[0].get('attempt_id') == harness.report['last_attempt_id'])
+    harness.check('success_lock_precedes_terminal_event',
+                  type(lock_events[0].get('sequence')) is int and
+                  type(event.get('sequence')) is int and
+                  lock_events[0]['sequence'] < event['sequence'] and
+                  event.get('details', {}).get('success_lock') == final_status.get('success_lock'))
     domain = final_status.get('ordering_domain')
     harness.check('persistent_ordering_domain_present', isinstance(domain, str) and bool(domain))
     harness.check('one_processing_ordering_domain', final_first_domain == domain)
@@ -493,7 +555,9 @@ def full_run(harness, fixture_path):
         'ordering_domain': domain,
         'terminal_sequence': sequence,
         'terminal_event': TERMINAL_EVENT,
+        'success_lock': copy.deepcopy(final_status['success_lock']),
     }
+    harness.report['success_lock_binding'] = copy.deepcopy(final_status['success_lock'])
     harness.report['poll_independence'] = {
         'status': 'HTTP_INGRESS_ORDER_NOT_ESTABLISHED',
         'observed_processing_order': True,
@@ -504,6 +568,20 @@ def full_run(harness, fixture_path):
         'first_status_processing_sequence': final_first_processing,
     }
     verify_archival(harness, final_status)
+    replay_code, replay = harness.http('POST', '/api/v1/feed', request)
+    harness.check('snapped_feed_retry_original_response', replay_code == code and replay == accepted)
+    replay_status = harness.status(request['request_id'])
+    check_success_lock(harness, replay_status, 'snapped_feed_retry', True)
+    harness.check('snapped_feed_retry_preserves_lock',
+                  replay_status.get('success_lock') == harness.report['success_lock_binding'])
+    harness.check('snapped_feed_retry_single_terminal_and_artifact',
+                  len(terminal_events(replay_status)) == 1 and
+                  len([item for item in replay_status.get('events', [])
+                       if isinstance(item, dict) and item.get('event') == 'DUMMY_ARTIFACT_STORED']) == 1 and
+                  replay_status.get('artifact', {}).get('artifact_id') ==
+                  harness.report['artifact_binding']['artifact_id'])
+    earlier_status = harness.status(harness.report['observed_attempts'][0]['request_id'])
+    check_success_lock(harness, earlier_status, 'historical_failed_attempt', False)
     harness.report['e2e_pass'] = True
 
 
@@ -526,6 +604,11 @@ def verify_history(harness):
     harness.check('history_attempt_identity',
                   attempt.get('attempt_id') == expected['attempt_id'] and
                   attempt.get('outcome') == 'PASS')
+    check_compiler_results(harness, attempt, 'history')
+    check_success_lock(harness, status, 'history', True)
+    harness.check('history_same_success_lock',
+                  status.get('success_lock') == expected.get('success_lock') ==
+                  harness.report.get('success_lock_binding'))
     events = terminal_events(status)
     harness.check('history_terminal_event_durable_once',
                   len(events) == 1 and events[0].get('sequence') == expected['terminal_sequence'] and

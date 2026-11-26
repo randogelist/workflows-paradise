@@ -1,6 +1,6 @@
 {
   "document": "SYSTEM_WORKFLOW_MINIMAL",
-  "version": "0.3.2-DESIGN",
+  "version": "0.3.3-DESIGN",
   "status": "PROPOSED_NOT_DEPLOYED",
   "purpose": "One theorem, one registered Leaner, three microgoals, one automatic certification and publication pipeline.",
   "sources": {
@@ -228,9 +228,9 @@
       "NOT_NEEDED"
     ],
     "microgoal_rule": "Exactly three distinct slots, all scoped to the run target. NOT_NEEDED is explicit; no invented work. VERIFIED requires matching evidence. Plan revision/digest changes do not alter the immutable assignment.",
-    "compiler_1": "Authoritative full candidate build and exact work audit on Netcup.",
-    "compiler_2": "Matched frontier/diagnostic observation; never independently proves closure. A stale, inconsistent or missing result must be reconciled before exact-target snap.",
-    "compiler_names": "1/2 (A/B) are work compiler observations, not legacy publication packages A/B.",
+    "compiler_1": "Required full-candidate compiler check inside the registered Netcup Docker instance. PASS binds the exact current attempt, registration, fence, source and pinned environment.",
+    "compiler_2": "Second required compiler check inside the same registered Netcup Docker instance, with its own PASS/FAIL result for the same exact attempt, registration, fence, source and pinned environment. Diagnostic output alone cannot satisfy this check.",
+    "compiler_names": "1/2 (A/B) are two required work compiler checks, not legacy publication packages A/B. Local means local to the authorized Netcup Docker instance; it never authorizes execution in the prompt workspace.",
     "envelope": [
       "request_id",
       "registration_id",
@@ -251,7 +251,22 @@
     "capacity": "Eight logical provider slots do not imply available compilers; one build per lease and initially at most two heavy jobs globally, subject to verified host admission.",
     "execution": "Lean/lake/kernel audits run only on authorized Netcup. If unavailable, retain candidates and report the obstruction.",
     "proof_policy": "Every tier and test profile rejects sorry, sorryAx, admitted placeholder proofs, skipped kernel checks and unapproved transitive axioms. A caller allowlist cannot override these exclusions. Verify actual declarations and dependencies on Netcup; source text alone is insufficient.",
-    "wire_v1_scope": "One editable target module and one existing-span patch per FEED; certified dependencies are read-only. General line replacement plus a Test01 exact25-line profile. Multiple editable files need a future wire contract."
+    "wire_v1_scope": "One editable target module and one existing-span patch per FEED; certified dependencies are read-only. General line replacement plus a Test01 exact25-line profile. Multiple editable files need a future wire contract.",
+    "success_lock": {
+      "predicate": "compiler_1 == PASS AND compiler_2 == PASS for the same exact current attempt, registration, lease/generation, workspace epoch, source revision/hash, library lock and pinned environment in the registered Netcup Docker instance",
+      "claim": "Atomically persist one immutable SNAPPED success_lock, freeze its candidate, append the mode-specific trigger and enqueue one durable packaging/finalization transaction under the same coordinator lock.",
+      "requires": "Both checks completed with exit_code0 and verified PASS, plus the existing exact target/type/axiom/dependency work audit. An aggregate PASS cannot replace either individual check.",
+      "rejects": [
+        "FAIL",
+        "UNKNOWN",
+        "missing result",
+        "stale or mismatched binding",
+        "running or incomplete check",
+        "inconsistent aggregate result"
+      ],
+      "durability": "Replays and restart retain the original lock and finalization transaction; they never create another lock or combine passes from different attempts. Historical results without both checks remain unknown for this rule.",
+      "publication": "The lock is the work-completion trigger. Final certificate, database admission, GitHub readbacks and terminal SUCCESS_SNAP remain later evidence."
+    }
   },
   "lifecycle": {
     "phases": [
@@ -283,7 +298,7 @@
       [
         "ACTIVE",
         "FINALIZING",
-        "trusted exact target/type/axiom/dependency work match; atomically claim snap and fence mutations"
+        "Both compiler1 and compiler2 have matching PASS for the exact current target/attempt/fence/environment and work audit; atomically snap success_lock, fence mutations and queue finalization."
       ],
       [
         "FINALIZING",
@@ -313,7 +328,7 @@
     ],
     "blocker": "Orthogonal {phase, step, reason, evidence_ref}; resume the same durable operation. Unknown evidence or cleanup never advances the phase.",
     "reset_rules": "RESET_LOCAL keeps registration/lease/generation, restores baseline and advances epoch after confirmed stop. RESET_TARGET advances generation and epoch, safely closes the previous unfinished run, then clears or registers the authorized new run. Neither mutates completed history or shared certified objects.",
-    "closure_priority": "Once snap is claimed, reject feed/supply/resets; coordinator finishes or records a durable blocker. A disconnect or observer timeout never cancels the run.",
+    "closure_priority": "Once success_lock is SNAPPED, reject feed/supply/resets; coordinator finishes its durable packaging/finalization transaction or records a blocker. Disconnect and observer timeout never cancel the run.",
     "release": "After COMPLETE, release the exact fenced lease; release failure is RELEASE_PENDING and never erases completion. Failed or unknown stop cannot free the worker."
   },
   "finalization": {
@@ -321,7 +336,7 @@
     "steps": [
       [
         "CLAIM",
-        "Persist signed strict/soft trigger, freeze exact attempt and enqueue one durable finalization transaction."
+        "After both matched local compiler checks PASS, atomically persist success_lock and signed strict/soft trigger, freeze the exact attempt and enqueue one durable packaging/finalization transaction."
       ],
       [
         "PREPARE_SOURCE",
@@ -391,7 +406,7 @@
       "BRIDGE": "BRIDGE-CLOSED",
       "ROOT": "ROOT-CLOSED"
     },
-    "signals": "A-TIERABLE is preparation; ARMED is registration; trigger is work closure; SUCCESS_SNAP is completed publication. Scope labels are views of one terminal receipt. None imply a larger Spine seal.",
+    "signals": "A-TIERABLE is preparation; ARMED is registration; success_lock SNAPPED requires both matched local compiler passes and triggers work finalization; SUCCESS_SNAP is completed publication. Scope labels are views of one terminal receipt. None imply a larger Spine seal.",
     "reuse_before_github": "Strict database admission permits authorized compatible reuse while PENDING_GITHUB; this is distinct from final SUCCESS_SNAP. Conditional and DUMMY outputs are ineligible for unconditional supply."
   },
   "branch_rules": {

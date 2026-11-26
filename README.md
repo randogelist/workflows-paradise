@@ -25,7 +25,7 @@ Lean, Lake and kernel audits execute only on authorized Netcup. The prompt obser
 
 ## Status
 
-Provider layout **2.4.2**; production joint runtime **not implemented or verified**.
+Provider layout **2.5.0**; production joint runtime **not implemented or verified**.
 The [API, dummy compiler and persistent binary store](API/Docker_adapter/dummy_lab/README.md)
 are deployed on Netcup. The authenticated root API deployment passed 247 workflow
 checks, 28 storage checks and 16 transport checks, including restart history and

@@ -95,6 +95,32 @@ receipts, transitive dependencies, axioms and ABI; attach read-only while idle. 
 lock advances epoch. No old proof rebuild, source edit, target promotion or silent assignment change is
 allowed.
 
+## Two compiler checks and success_lock
+
+Both local compiler checks run inside the registered **Netcup Docker instance**. Local here
+never means the prompt workspace. Compiler1 and compiler2 each produce their own outcome;
+compiler2 is a required pass, with retained diagnostics, rather than a diagnostic-only observer.
+
+`success_lock` snaps exactly once when **compiler1 PASS AND compiler2 PASS** are verified for the
+same current attempt, registration, complete fence, source revision/hash and pinned environment.
+Both checks must be finished with exit code0; retain the existing exact target/type/axiom/dependency
+work audit. Check each result against the registered worker/container and immutable attempt;
+never combine results from different attempts or accept an aggregate PASS as a substitute.
+FAIL, UNKNOWN, missing evidence, mismatched or stale bindings and incomplete checks cannot snap.
+
+Under the same manager/database lock, persist the immutable SNAPPED lock, freeze the exact candidate,
+append its signed mode-specific trigger and enqueue one durable packaging/finalization transaction.
+Retries and restart reuse that lock and transaction. Packaging proceeds without another prompt call
+or STATUS poll. The lock precedes final certification, database admission, GitHub readbacks and the
+terminal `SUCCESS_SNAP`; it does not by itself establish publication or certified proof supply.
+
+The additive `StatusPayload.success_lock` and `TriggerPayload.success_lock` fields retain the matched
+pair and its immutable binding. Historical envelopes may omit these fields; absence is not evidence
+of a lock under this rule. Newly claimed locks and their trigger receipts must include the matching
+SNAPPED record. Cross-field equality and registered-container identity are semantic checks, in
+addition to schema validation. The separate dummy profile exposes OPEN/SNAPPED/legacy UNKNOWN
+views and simulates two checks without invoking Lean.
+
 ## Races, historical status and signed evidence
 
 After authentication, reconcile a known request ID/digest before freshness checks for new mutations.
@@ -120,7 +146,7 @@ Signatures and digests are outside the payload; avoid circular self-hashes. Evid
 verify its digest, authentication, type and request/target/source/environment scope before relying on
 it. An ID, hash or signature-shaped string alone proves nothing; references add no public route. Check
 all nested receipt/status bindings and lifecycle invariants: COMPLETE needs matching terminal evidence;
-RELEASED needs actual release evidence; snap needs exact current audited target closure. Changed final
+RELEASED needs actual release evidence; snap needs both matched local compiler passes and exact current audited target closure. Changed final
 source needs authenticated work-to-final lineage binding both exact hashes and the permitted
 transformation, plus matching final build/audit evidence; a reference alone is insufficient. Strict
 scope labels never promote SOFT/DUMMY into unconditional proof supply.
@@ -133,7 +159,7 @@ capacity and 503 for unavailable or unverified manager. Compiler failures are ob
 infrastructure failure is an obstruction. Schema validity cannot verify cryptography or live semantics.
 
 Test01 expects 12 logical feeds: 11 actual fixture-related failures, then exact original bytes and
-audited target PASS. Record unexpected early PASS/SNAP and fail the scenario; never manufacture expected
+both local compiler checks and audited target PASS. Record unexpected early PASS/SNAP and fail the scenario; never manufacture expected
 outcomes. No partial/stale/cached result may snap. One durable transaction leads through final
 certification, database admission, source/binary/flag readback and SUCCESS_SNAP; full E2E also requires
 RELEASED. Before registration set a positive bounded no-poll interval and an overall deadline strictly

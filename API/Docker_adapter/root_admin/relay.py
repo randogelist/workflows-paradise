@@ -273,6 +273,8 @@ def test_summary(value):
         summary['checks_passed'] = sum(isinstance(c, dict) and c.get('passed') is True for c in checks)
     elif type(checks) is int and 0 <= checks <= 100000:
         summary['checks'] = checks
+        if type(value.get('checks_passed')) is int and 0 <= value['checks_passed'] <= checks:
+            summary['checks_passed'] = value['checks_passed']
     history = value.get('history_verification')
     history = history.get('status') if isinstance(history, dict) else history
     if history in {'PASS', 'FAIL'}:
@@ -285,6 +287,71 @@ def test_summary(value):
     outcomes = value.get('outcomes')
     if isinstance(outcomes, list) and len(outcomes) == 12 and all(x in {'PASS', 'FAIL'} for x in outcomes):
         summary['outcomes'] = outcomes
+    lock = success_lock_summary(value.get('success_lock'))
+    if lock:
+        summary['success_lock'] = lock
+    return summary
+
+
+def success_lock_summary(value):
+    if not isinstance(value, dict) or value.get('state') != 'SNAPPED' or value.get('simulation') is not True:
+        return {}
+    for name in ['registration_id', 'attempt_id']:
+        if not isinstance(value.get(name), str) or not re.fullmatch(r'[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}', value[name]):
+            return {}
+    for name in ['workspace_epoch', 'source_revision']:
+        if type(value.get(name)) is not int or not 0 <= value[name] <= 1000000000:
+            return {}
+    if not isinstance(value.get('source_sha256'), str) or not re.fullmatch(r'sha256:[0-9a-f]{64}', value['source_sha256']):
+        return {}
+    checks = value.get('compiler_results')
+    if not isinstance(checks, dict) or set(checks) != {'compiler_1', 'compiler_2'}:
+        return {}
+    for item in checks.values():
+        if (not isinstance(item, dict) or set(item) != {'attempt_id', 'source_sha256', 'outcome'} or
+                item['attempt_id'] != value['attempt_id'] or item['source_sha256'] != value['source_sha256'] or
+                item['outcome'] != 'PASS'):
+            return {}
+    return {name: value[name] for name in ['state', 'simulation', 'registration_id', 'attempt_id',
+            'workspace_epoch', 'source_revision', 'source_sha256', 'compiler_results']}
+
+
+LOCK_CASES = {'both_fail', 'first_only', 'second_only', 'missing_second', 'stale_second_source',
+              'stale_second_attempt', 'unknown_second', 'inconsistent_aggregate_pass',
+              'inconsistent_aggregate_fail', 'early_dual_pass', 'both_pass'}
+
+
+def matrix_summary(value):
+    summary = test_summary(value)
+    if not isinstance(value, dict):
+        return summary
+    cases = value.get('cases')
+    if isinstance(cases, list) and len(cases) <= len(LOCK_CASES):
+        projected = []
+        for item in cases:
+            if not isinstance(item, dict) or item.get('case') not in LOCK_CASES:
+                continue
+            clean = {'case': item['case']}
+            if type(item.get('passed')) is bool:
+                clean['passed'] = item['passed']
+            for name, choices in [('attempt_state', {'FINISHED', 'BLOCKED'}),
+                                  ('outcome', {'PASS', 'FAIL', 'UNKNOWN'}),
+                                  ('success_lock', {'OPEN', 'SNAPPED', 'UNKNOWN'})]:
+                if item.get(name) in choices:
+                    clean[name] = item[name]
+            for name in ['durable_lock_count', 'outbox_count']:
+                if type(item.get(name)) is int and 0 <= item[name] <= 1:
+                    clean[name] = item[name]
+            projected.append(clean)
+        summary['cases'] = projected
+    failure = value.get('failure')
+    if isinstance(failure, dict) and failure.get('kind') in {'CHECK_FAILED', 'HARNESS_OBSTRUCTION', 'REPORT_WRITE_FAILED'}:
+        summary['failure'] = {'kind': failure['kind']}
+        check = failure.get('check')
+        if isinstance(check, str) and re.fullmatch(r'[a-z0-9_]{1,160}', check):
+            summary['failure']['check'] = check
+        if failure.get('exception_type') in {'ValueError', 'TypeError', 'KeyError', 'OSError', 'URLError', 'TimeoutError'}:
+            summary['failure']['exception_type'] = failure['exception_type']
     return summary
 
 
@@ -312,7 +379,9 @@ def projected_marker(marker, value, revision):
         if value.get('source_revision') != revision:
             return None
         projected['source_revision'] = revision
-    if marker in {'DUMMY_LAB_TRANSPORT', 'BINARY_STORE_TEST_REPORT'}:
+    if marker == 'SUCCESS_LOCK_TEST_REPORT':
+        projected.update(matrix_summary(value))
+    elif marker in {'DUMMY_LAB_TRANSPORT', 'BINARY_STORE_TEST_REPORT'}:
         projected.update(test_summary(value))
     elif marker == 'DUMMY_RUNTIME_ARCHIVE_STORED':
         if value.get('source_revision') != revision:
@@ -321,6 +390,7 @@ def projected_marker(marker, value, revision):
         projected.update(archive_summary(value))
     elif marker == 'DUMMY_LAB_DEPLOYMENT':
         projected['test_result'] = test_summary(value.get('test_result'))
+        projected['success_lock_test'] = matrix_summary(value.get('success_lock_test'))
         projected.update(digest_fields(value, ['docker_image_archive_sha256']))
         if value.get('api_url') == 'http://127.0.0.1:19436':
             projected['api_url'] = value['api_url']
@@ -357,7 +427,7 @@ def projected_marker(marker, value, revision):
 
 def emit_markers(output, revision):
     allowed = {'DUMMY_LAB_DEPLOYMENT', 'DUMMY_LAB_TRANSPORT',
-               'DUMMY_RUNTIME_ARCHIVE_STORED', 'BINARY_STORE_TEST_REPORT'}
+               'DUMMY_RUNTIME_ARCHIVE_STORED', 'BINARY_STORE_TEST_REPORT', 'SUCCESS_LOCK_TEST_REPORT'}
     emitted = {}
     for line in output.splitlines():
         name, separator, raw = line.partition('=')
@@ -380,8 +450,18 @@ def deployment_verified(markers):
     store = value.get('binary_store', {})
     storage_test = store.get('test_result', {})
     archive = store.get('runtime_archive', {})
+    lock_test = value.get('success_lock_test', {})
+    transport = markers.get('DUMMY_LAB_TRANSPORT', {})
     containers = value.get('containers', [])
     return (workflow.get('status') == 'PASS' and workflow.get('history_verification') == 'PASS' and
+            bool(success_lock_summary(workflow.get('success_lock'))) and
+            lock_test.get('status') == 'PASS' and lock_test.get('checks', 0) > 0 and
+            lock_test.get('checks_passed') == lock_test.get('checks') and
+            len(lock_test.get('cases', [])) == len(LOCK_CASES) and
+            {case.get('case') for case in lock_test.get('cases', [])} == LOCK_CASES and
+            all(case.get('passed') is True for case in lock_test.get('cases', [])) and
+            transport.get('status') == 'PASS' and transport.get('checks', 0) > 0 and
+            transport.get('checks_passed') == transport.get('checks') and
             storage_test.get('status') == 'PASS' and storage_test.get('history_verification') == 'PASS' and
             archive.get('status') == 'PASS' and archive.get('readback_verified') is True and
             archive.get('certified') is False and archive.get('eligible_for_supply') is False and
@@ -389,7 +469,8 @@ def deployment_verified(markers):
             value.get('real_success_snap') is False and len(containers) == 3 and
             {item['service'] for item in containers} == {'api', 'compiler', 'binary-store'} and
             all(item.get('state') == 'running' and item.get('health') == 'healthy' for item in containers) and
-            HEX64.fullmatch(value.get('docker_image_archive_sha256', '')) is not None)
+            HEX64.fullmatch(value.get('docker_image_archive_sha256', '')) is not None and
+            archive.get('object_sha256') == value.get('docker_image_archive_sha256'))
 
 
 def main():
@@ -452,7 +533,8 @@ def main():
         receipt['admin_source_revision'] = result['source_revision']
         markers = emit_markers(result['stdout'], request['source_revision'])
         receipt['emitted_markers'] = sorted(markers)
-        succeeded = result['state'] == 'SUCCEEDED' and result['exit_code'] == 0 and not result['timed_out']
+        succeeded = (result['state'] == 'SUCCEEDED' and result['exit_code'] == 0 and
+                     not result['timed_out'] and not result['output_truncated'])
         receipt['deployment_verified'] = bool(succeeded and deployment_verified(markers))
         if not succeeded:
             receipt['diagnostic'] = failure_projection(result)

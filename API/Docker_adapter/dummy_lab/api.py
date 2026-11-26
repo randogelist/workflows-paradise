@@ -23,6 +23,7 @@ FLAGS = {'simulation': True, 'proof_verified': False, 'lean_executed': False,
 COMMON = {'wire_version', 'request_id'}
 FENCE = {'registration_id', 'workspace_epoch'}
 TERMINAL = 'DUMMY_SUCCESS_SNAP_SIMULATED'
+COMPILERS = ('compiler_1', 'compiler_2')
 
 
 class APIError(Exception):
@@ -192,6 +193,13 @@ class Lab:
             state TEXT NOT NULL, retry_count INTEGER NOT NULL,
             next_retry_at REAL NOT NULL, error_code TEXT, created_at TEXT NOT NULL,
             stored_at TEXT);
+          CREATE TABLE IF NOT EXISTS attempt_compiler_results (
+            attempt_id TEXT PRIMARY KEY, results_json TEXT NOT NULL);
+          CREATE TABLE IF NOT EXISTS success_locks (
+            attempt_id TEXT PRIMARY KEY, registration_id TEXT NOT NULL,
+            workspace_epoch INTEGER NOT NULL, source_revision INTEGER NOT NULL,
+            source_sha256 TEXT NOT NULL, lock_json TEXT NOT NULL,
+            UNIQUE(registration_id,workspace_epoch));
         ''')
         with self.lock, self.db:
             for key, value in [('wire_version', WIRE), ('fixture_sha256', self.fixture_sha)]:
@@ -419,6 +427,9 @@ class Lab:
                                                      'submission_index', 'state', 'outcome', 'error_code']}
                 attempt.update(compiler_1_tail=json.loads(row['compiler_1_tail']),
                                compiler_2_tail=json.loads(row['compiler_2_tail']), **FLAGS)
+                result_row = self.db.execute('SELECT results_json FROM attempt_compiler_results WHERE attempt_id=?',
+                                             (row['attempt_id'],)).fetchone()
+                attempt['compiler_results'] = json.loads(result_row['results_json']) if result_row else None
                 job = self.db.execute('SELECT * FROM artifact_outbox WHERE attempt_id=?', (request['attempt_id'],)).fetchone()
                 if job:
                     artifact = self.artifact_status(job)
@@ -430,14 +441,52 @@ class Lab:
             return {'wire_version': WIRE, 'request_id': request_id, 'operation': request['operation'],
                     'request_state': request['request_state'], 'accepted': json.loads(request['accepted_json']),
                     'run': snapshot, 'attempt': attempt, 'artifact': artifact, 'events': events,
+                    'success_lock': self.success_lock_status(snapshot, attempt),
                     'status_processing_sequence': observed, 'ordering_domain': self.ordering_domain,
                     'ordering_semantics': 'MANAGER_PROCESSING_ORDER_NOT_HTTP_INGRESS', **FLAGS}
 
+    def success_lock_status(self, snapshot, attempt):
+        binding = {key: snapshot.get(key) for key in
+                   ['registration_id', 'workspace_epoch', 'source_revision', 'source_sha256']}
+        binding['attempt_id'] = attempt['attempt_id'] if attempt else None
+        if attempt:
+            row = self.db.execute('SELECT lock_json FROM success_locks WHERE attempt_id=?',
+                                  (attempt['attempt_id'],)).fetchone()
+            if row:
+                lock = json.loads(row['lock_json'])
+                if any(lock.get(key) != value for key, value in binding.items()):
+                    raise ValueError('Stored success lock does not match historical request')
+                return lock
+            # Older completed runs retain their historical outcome, but have no
+            # evidence for the new two-compiler gate. Never invent a lock for them.
+            if attempt['state'] == 'FINISHED' and attempt['outcome'] == 'PASS' and attempt['compiler_results'] is None:
+                return {'state': 'UNKNOWN', **binding, 'simulation': True,
+                        'reason': 'LEGACY_COMPILER_EVIDENCE_UNAVAILABLE'}
+        return {'state': 'OPEN', **binding, 'simulation': True}
+
+    def snap_success_lock(self, run, attempt, result):
+        # The worker holds the database lock/transaction and has rechecked the
+        # exact attempt fence. A lock, terminal event and archive job commit once.
+        if not all(result['compiler_results'][name]['outcome'] == 'PASS' for name in COMPILERS):
+            raise ValueError('Both compiler passes are required')
+        lock = {'state': 'SNAPPED', 'registration_id': run['registration_id'],
+                'workspace_epoch': run['workspace_epoch'], 'source_revision': run['source_revision'],
+                'source_sha256': run['source_sha256'], 'attempt_id': attempt['attempt_id'],
+                'compiler_results': result['compiler_results'], 'snapped_at': timestamp(), 'simulation': True}
+        self.db.execute('INSERT INTO success_locks VALUES (?,?,?,?,?,?)',
+                        (attempt['attempt_id'], run['registration_id'], run['workspace_epoch'],
+                         run['source_revision'], run['source_sha256'], canonical(lock)))
+        self.event(run, attempt['request_id'], 'DUMMY_SUCCESS_LOCK_SNAPPED', attempt['attempt_id'], lock)
+        return lock
+
     def block_attempt(self, attempt, code):
+        if self.db.execute('SELECT 1 FROM success_locks WHERE attempt_id=?', (attempt['attempt_id'],)).fetchone():
+            return  # A retained successful lock is immutable, including on late callbacks.
         self.db.execute("UPDATE attempts SET state='BLOCKED',outcome='UNKNOWN',error_code=? WHERE attempt_id=?", (code, attempt['attempt_id']))
         self.db.execute("UPDATE requests SET request_state='BLOCKED' WHERE request_id=?", (attempt['request_id'],))
         run = self.db.execute('SELECT * FROM runs WHERE registration_id=?', (attempt['registration_id'],)).fetchone()
-        if run and run['workspace_epoch'] == attempt['workspace_epoch']:
+        if (run and run['workspace_epoch'] == attempt['workspace_epoch'] and
+                run['source_revision'] == attempt['source_revision'] and run['source_sha256'] == attempt['source_sha256']):
             self.db.execute("UPDATE runs SET state='DUMMY_BLOCKED' WHERE registration_id=?", (run['registration_id'],))
             run = self.db.execute('SELECT * FROM runs WHERE registration_id=?', (run['registration_id'],)).fetchone()
             self.db.execute('UPDATE requests SET snapshot_json=? WHERE request_id=?', (canonical(self.snapshot(run)), attempt['request_id']))
@@ -460,7 +509,22 @@ class Lab:
             if (not isinstance(result, dict) or result.get('attempt_id') != attempt['attempt_id'] or
                     result.get('source_sha256') != attempt['source_sha256'] or
                     result.get('simulation') is not True or result.get('lean_executed') is not False or
+                    not isinstance(result.get('outcome'), str) or
                     result.get('outcome') not in {'PASS', 'FAIL'}):
+                return None, 'INVALID_COMPILER_RESPONSE'
+            results = result.get('compiler_results')
+            if not isinstance(results, dict) or set(results) != set(COMPILERS):
+                return None, 'INVALID_COMPILER_RESPONSE'
+            for name in COMPILERS:
+                item = results[name]
+                if (not isinstance(item, dict) or set(item) != {'attempt_id', 'source_sha256', 'outcome'} or
+                        item['attempt_id'] != attempt['attempt_id'] or
+                        item['source_sha256'] != attempt['source_sha256'] or
+                        not isinstance(item['outcome'], str) or
+                        item['outcome'] not in {'PASS', 'FAIL'}):
+                    return None, 'INVALID_COMPILER_RESPONSE'
+            expected_outcome = 'PASS' if all(results[name]['outcome'] == 'PASS' for name in COMPILERS) else 'FAIL'
+            if result['outcome'] != expected_outcome:
                 return None, 'INVALID_COMPILER_RESPONSE'
             for key in ['compiler_1_tail', 'compiler_2_tail']:
                 tail = result.get(key)
@@ -471,7 +535,7 @@ class Lab:
         except (APIError, OSError, ValueError, urllib.error.URLError):
             return None, 'COMPILER_UNAVAILABLE_OR_INVALID'
 
-    def enqueue_artifact(self, run, attempt, result):
+    def enqueue_artifact(self, run, attempt, result, success_lock):
         # Called inside the same transaction as the simulated terminal event.
         # This is a JSON evidence/source artifact, never a compiled Lean binary.
         payload = {
@@ -480,6 +544,7 @@ class Lab:
             'source_revision': run['source_revision'], 'source_sha256': run['source_sha256'],
             'attempt_id': attempt['attempt_id'], 'source_utf8': run['source_utf8'],
             'compiler_1_tail': result['compiler_1_tail'], 'compiler_2_tail': result['compiler_2_tail'],
+            'compiler_results': result['compiler_results'], 'success_lock': success_lock,
             **FLAGS}
         payload_json = canonical(payload)
         payload_bytes = payload_json.encode('utf-8')
@@ -608,7 +673,9 @@ class Lab:
                     attempt = self.db.execute("SELECT * FROM attempts WHERE state='QUEUED' ORDER BY rowid LIMIT 1").fetchone()
                     if attempt:
                         run = self.db.execute('SELECT * FROM runs WHERE registration_id=?', (attempt['registration_id'],)).fetchone()
-                        if (not run or run['workspace_epoch'] != attempt['workspace_epoch'] or
+                        active = self.active()
+                        if (not run or not active or active['registration_id'] != attempt['registration_id'] or
+                                run['state'] != 'DUMMY_ACTIVE' or run['workspace_epoch'] != attempt['workspace_epoch'] or
                                 run['source_revision'] != attempt['source_revision'] or run['source_sha256'] != attempt['source_sha256']):
                             self.block_attempt(attempt, 'STALE_ATTEMPT')
                             attempt = None
@@ -624,7 +691,10 @@ class Lab:
                 with self.lock, self.db:
                     current = self.db.execute('SELECT * FROM attempts WHERE attempt_id=?', (attempt['attempt_id'],)).fetchone()
                     run = self.db.execute('SELECT * FROM runs WHERE registration_id=?', (attempt['registration_id'],)).fetchone()
-                    if (current['state'] != 'RUNNING' or run['workspace_epoch'] != attempt['workspace_epoch'] or
+                    active = self.active()
+                    if (not current or not run or not active or active['registration_id'] != attempt['registration_id'] or
+                            current['state'] != 'RUNNING' or run['state'] != 'DUMMY_ACTIVE' or
+                            run['workspace_epoch'] != attempt['workspace_epoch'] or
                             run['source_revision'] != attempt['source_revision'] or run['source_sha256'] != attempt['source_sha256']):
                         self.block_attempt(attempt, 'STALE_ATTEMPT_RESULT')
                         continue
@@ -633,14 +703,19 @@ class Lab:
                         continue
                     self.db.execute("UPDATE attempts SET state='FINISHED',outcome=?,compiler_1_tail=?,compiler_2_tail=? WHERE attempt_id=?",
                                     (result['outcome'], canonical(result['compiler_1_tail']), canonical(result['compiler_2_tail']), attempt['attempt_id']))
+                    self.db.execute('INSERT INTO attempt_compiler_results VALUES (?,?)',
+                                    (attempt['attempt_id'], canonical(result['compiler_results'])))
                     self.db.execute("UPDATE requests SET request_state='FINISHED' WHERE request_id=?", (attempt['request_id'],))
-                    self.event(run, attempt['request_id'], 'DUMMY_ATTEMPT_FINISHED', attempt['attempt_id'], {'outcome': result['outcome']})
-                    if result['outcome'] == 'PASS':
+                    self.event(run, attempt['request_id'], 'DUMMY_ATTEMPT_FINISHED', attempt['attempt_id'],
+                               {'outcome': result['outcome'], 'compiler_results': result['compiler_results']})
+                    if all(result['compiler_results'][name]['outcome'] == 'PASS' for name in COMPILERS):
                         if (run['submission_index'] == 12 and run['source_sha256'] == 'sha256:' + self.fixture['final_source_sha256']):
+                            success_lock = self.snap_success_lock(run, attempt, result)
                             self.db.execute("UPDATE runs SET state='DUMMY_COMPLETE',terminal_event=? WHERE registration_id=?", (TERMINAL, run['registration_id']))
                             self.event(run, attempt['request_id'], TERMINAL, attempt['attempt_id'],
-                                       {'source_sha256': run['source_sha256'], 'source_revision': run['source_revision'], **FLAGS})
-                            self.enqueue_artifact(run, attempt, result)
+                                       {'source_sha256': run['source_sha256'], 'source_revision': run['source_revision'],
+                                        'success_lock': success_lock, **FLAGS})
+                            self.enqueue_artifact(run, attempt, result, success_lock)
                         else:
                             self.db.execute("UPDATE runs SET state='DUMMY_BLOCKED' WHERE registration_id=?", (run['registration_id'],))
                             self.db.execute("UPDATE requests SET request_state='BLOCKED' WHERE request_id=?", (attempt['request_id'],))

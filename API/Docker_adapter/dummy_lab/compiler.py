@@ -53,27 +53,33 @@ def simulate(request):
     fault_lines = [number for number, line in enumerate(source.split('\n'), 1)
                    if any(marker in line for marker in FAULT_MARKERS)]
     matches_expected = request['source_sha256'] == request['expected_final_sha256']
-    passed = matches_expected and not fault_lines
-    if passed:
-        compiler_1 = ['SIMULATED PASS: exact expected fixture bytes restored.']
-    else:
-        compiler_1 = ['SIMULATED FAIL: candidate differs from the expected repaired fixture.']
-        compiler_1 += [f'SIMULATED line {number}: intentional Test01 fault marker present.'
-                       for number in fault_lines[:13]]
-        if matches_expected:
-            compiler_1.append('SIMULATED FAIL: a fault marker forbids a simulated pass.')
+    no_fault_markers = not fault_lines
+    passed = matches_expected and no_fault_markers
+    outcomes = {'compiler_1': 'PASS' if matches_expected else 'FAIL',
+                'compiler_2': 'PASS' if no_fault_markers else 'FAIL'}
+    compiler_1 = [
+        'SIMULATED compiler_1 ' + outcomes['compiler_1'] + ': exact expected fixture hash comparison.',
+        'SIMULATED: no Lean parser, elaborator or kernel was invoked.'
+    ]
+    compiler_2 = [
+        'SIMULATED compiler_2 ' + outcomes['compiler_2'] + ': fixed Test01 fault-marker check.'
+    ]
+    compiler_2 += [f'SIMULATED line {number}: intentional Test01 fault marker present.'
+                   for number in fault_lines[:12]]
+    compiler_2.append('SIMULATED: theorem correctness and production SUCCESS_SNAP are not established.')
     return {
         'attempt_id': request['attempt_id'],
         'source_sha256': request['source_sha256'],
         'outcome': 'PASS' if passed else 'FAIL',
+        'compiler_results': {
+            name: {'attempt_id': request['attempt_id'],
+                   'source_sha256': request['source_sha256'], 'outcome': outcome}
+            for name, outcome in outcomes.items()
+        },
         'simulation': True,
         'lean_executed': False,
         'compiler_1_tail': compiler_1[-15:],
-        'compiler_2_tail': [
-            'SIMULATED: this service compares source bytes and fixed fixture markers only.',
-            'SIMULATED: no Lean parser, elaborator or kernel was invoked.',
-            'SIMULATED: theorem correctness and production SUCCESS_SNAP are not established.'
-        ]
+        'compiler_2_tail': compiler_2[-15:]
     }
 
 

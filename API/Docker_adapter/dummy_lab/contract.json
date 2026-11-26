@@ -63,7 +63,8 @@
         "status_processing_sequence",
         "ordering_domain",
         "ordering_semantics",
-        "artifact"
+        "artifact",
+        "success_lock"
       ],
       "read_only_for_work": true,
       "side_effect": "Journal manager processing of the observation; never process compilation or closure",
@@ -93,7 +94,7 @@
     }
   },
   "terminal_event": "DUMMY_SUCCESS_SNAP_SIMULATED",
-  "terminal_side_effects": "Durable simulated event plus atomically queued DUMMY JSON snapshot archival to the persistent store; no real certificate, Lean binary, certified database admission or GitHub publication",
+  "terminal_side_effects": "Atomically persist the two-pass success_lock, DUMMY_SUCCESS_LOCK_SNAPPED and simulated terminal event, then enqueue DUMMY JSON snapshot archival; no real certificate, Lean binary, certified database admission or GitHub publication",
   "request_replay": "Same authenticated request ID and canonical operation/body returns the original POST response; conflicting reuse returns409",
   "source_policy": "Only the twelve predetermined CASE016 patches; exact SHA256 and source-revision CAS",
   "state_store": "SQLite WAL, full synchronous commits; one background compiler attempt per active registration",
@@ -116,5 +117,59 @@
     "event": "DUMMY_ARTIFACT_STORED",
     "classification": "DUMMY",
     "eligible_for_supply": false
+  },
+  "compiler_results": {
+    "location": "STATUS.attempt.compiler_results; null for unavailable or legacy evidence",
+    "required_keys": [
+      "compiler_1",
+      "compiler_2"
+    ],
+    "each_result": {
+      "required_fields": [
+        "attempt_id",
+        "source_sha256",
+        "outcome"
+      ],
+      "outcome": [
+        "PASS",
+        "FAIL"
+      ]
+    },
+    "matching": "Each attempt_id/source_sha256 equals the queued immutable attempt. Its registration/epoch/revision binding is retained by the API. Aggregate outcome must equal the conjunction; missing, unknown, stale or inconsistent results block the attempt.",
+    "compiler_1": "Text-only exact expected fixture SHA256 agreement",
+    "compiler_2": "Text-only absence of deliberate Test01 fault markers",
+    "execution": "Two logical simulator checks in the same Netcup compiler Docker container; no Lean invocation"
+  },
+  "success_lock": {
+    "location": "STATUS.success_lock",
+    "states": [
+      "OPEN",
+      "SNAPPED",
+      "UNKNOWN"
+    ],
+    "common_fields": [
+      "state",
+      "registration_id",
+      "workspace_epoch",
+      "source_revision",
+      "source_sha256",
+      "attempt_id",
+      "simulation"
+    ],
+    "snapped_fields": [
+      "compiler_results",
+      "snapped_at"
+    ],
+    "predicate": "Both compiler_results values PASS and match the same current attempt/source/fence. Exactly one lock per registration/workspace_epoch.",
+    "event": "DUMMY_SUCCESS_LOCK_SNAPPED",
+    "atomic_with": [
+      "DUMMY_SUCCESS_SNAP_SIMULATED",
+      "DUMMY artifact outbox enqueue"
+    ],
+    "legacy": "Existing completed PASS rows without dual-compiler evidence expose UNKNOWN with reason LEGACY_COMPILER_EVIDENCE_UNAVAILABLE; no lock is backfilled.",
+    "blocked": "Missing/stale/invalid evidence yields a BLOCKED/UNKNOWN attempt with OPEN lock. Valid FAIL yields a FINISHED/FAIL attempt with OPEN lock.",
+    "history": "Persist and return the original matched lock after restart/replay; include the exact lock and compiler_results in the archived snapshot.",
+    "proof_verified": false,
+    "lean_executed": false
   }
 }
