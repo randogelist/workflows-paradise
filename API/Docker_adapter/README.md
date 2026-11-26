@@ -90,3 +90,10 @@ API's stored-result outbox with a separate internal credential. It publishes
 only to the frozen Testboke test branch and reports verified Git readbacks.
 GitHub credentials stay on the Netcup host. This is DUMMY end-to-end publication;
 all production certificate and supply requirements remain unchanged.
+
+## Test02 real Lean binary profile
+
+The isolated [real Lean lab](lean_lab/README.md) uses actual Netcup Docker compilation
+and carries exact locked output bytes through the database, fresh import and a new
+Testboke binary branch. It retains UNVERIFIED classification and disabled certified
+supply. Current deployment and run evidence are recorded in CURRENT_STATE.json.

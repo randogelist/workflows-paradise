@@ -221,6 +221,24 @@ def main():
     assert services['api']['environment']['TESTBOKE_POLICY_FILE'] == '/run/secrets/testboke_policy'
     assert 'publisher_token' not in services['compiler']['secrets']
     print('TESTBOKE_PUBLISHER_STATIC_INSPECTION=PASS; GITHUB_PUBLICATION=NOT_RUN_LOCALLY')
+    real_lab = ROOT / 'API/Docker_adapter/lean_lab'
+    for script in real_lab.glob('*.py'):
+        ast.parse(script.read_text())
+    real_compose = yaml.safe_load((real_lab / 'compose.yaml').read_text())
+    assert set(real_compose['services']) == {'api', 'compiler'}
+    assert real_compose['services']['api']['ports'] == ['127.0.0.1:19450:8080']
+    assert not real_compose['services']['compiler'].get('ports')
+    assert real_compose['services']['compiler']['secrets'] == ['compiler_token']
+    assert real_compose['networks']['backend']['internal'] is True
+    assert 'docker.sock' not in (real_lab / 'compose.yaml').read_text()
+    allowed = {line[1:] for line in (real_lab / '.dockerignore').read_text().splitlines() if line.startswith('!')}
+    for name in ['Dockerfile.api', 'Dockerfile.compiler']:
+        for line in (real_lab / name).read_text().splitlines():
+            if line.startswith('COPY '):
+                assert all(path in allowed and (real_lab / path).is_file() for path in shlex.split(line)[1:-1])
+    assert (real_lab / 'Audit.lean').is_file()
+    assert state['test02']['certified_admission'] is False
+    print('TEST02_STATIC_INSPECTION=PASS; LEAN_EXECUTION=NOT_RUN_LOCALLY')
     print('DUMMY_LAB_STATIC_INSPECTION=PASS; DUMMY_RUNTIME=NOT_RUN_LOCALLY')
     print('NETCUP_OBSERVER_STATIC_INSPECTION=PASS; OBSERVER_EXECUTION=NOT_RUN_LOCALLY')
     subprocess.run(['python3', str(ROOT / 'API/spec/testbase/validate.py')], check=True)

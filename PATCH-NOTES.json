@@ -208,6 +208,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-26T02:15:03.917292+00:00",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0027",
+      "correction": "Implement and run Testboke Test02 as an isolated real-Lean binary integration profile. Two genuine current compiler/audit passes on the registered Netcup Docker instance durably freeze selected output bytes before success_lock and its finalization outbox. Automatically package exact compiled artifacts, store as UNVERIFIED, import them on a fresh compatible worker without target source/cache/rebuild, then create test/binary-case016-<registration-id> with identical binary.tar bytes and verified GitHub readbacks. Preserve Test01, existing evidence and the persistent store. This test profile does not enable production SUCCESS_SNAP, certified admission or unconditional supply. Validate all fourteen isolated fault scenarios with explicit injection scope, no-poll autonomy and live API/delivery restart history.",
+      "scope": "TESTBOKE_REAL_LEAN_BINARY_V1",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-26T03:08:03.404924+00:00",
+      "cleared_at_utc": null
     }
   ]
 }

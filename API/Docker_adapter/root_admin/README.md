@@ -130,3 +130,29 @@ reports only toolchain paths, project pins/cache counts and the image working
 directory, Python path and OS ID/version. No image environment variables, credentials or Lean processes are read
 or executed. This discovers cached toolchains inside Docker without installing
 anything or changing existing containers.
+
+### Real Lean Test02 deployment and run
+
+`DEPLOY_TEST02_LAB` and `RUN_TEST02_E2E` each require exact provider and Testboke
+commits. Both verify `testcase02.json` has that provider pin and explicitly enabled
+execution. They fetch only the two fixed repositories using existing root Git
+credentials; no interactive authentication or credential output is permitted.
+
+Deployment invokes the pinned `lean_lab/deploy.sh` and verifies the actual compiler
+preflight, healthy API/compiler containers, pinned environment digests and the
+separately authenticated delivery service. It does not claim a testcase pass.
+The client run invokes only `client/test02.py`, then the pinned fault harness using
+the completed run's immutable job and reuse receipt. It restarts the isolated
+Test02 API and delivery service, verifies fresh matching health and performs
+read-only history validation against the retained happy report. These are separate root jobs
+because the installed administration service enforces a 600-second job ceiling.
+
+Only allowlisted `TEST02_PREFLIGHT`, `TEST02_DEPLOYMENT`, `TEST02_E2E_REPORT` and
+`TEST02_FAULT_REPORT` fields reach the runner log. Raw source, binary bytes, compiler
+logs, commands, headers and credentials are excluded. A successful run requires
+matching lock/storage/reuse/GitHub bindings, actual binary publication, no-poll
+publication ordering all fourteen explicitly scoped failure cases, and a matching post-restart history
+receipt proving no mutation was sent. Independent stage flags preserve passed
+evidence even if a later stage fails; full Test02 verification requires every stage
+and the root job itself to succeed. A real Lean
+test still reports `certified_admission: false` and no production SUCCESS_SNAP.

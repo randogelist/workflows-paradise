@@ -25,7 +25,7 @@ Lean, Lake and kernel audits execute only on authorized Netcup. The prompt obser
 
 ## Status
 
-Provider layout **2.6.0**; production joint runtime **not implemented or verified**.
+Provider layout **2.7.0**; production joint runtime **not implemented or verified**.
 The [API, dummy compiler and persistent binary store](API/Docker_adapter/dummy_lab/README.md)
 are deployed on Netcup. The authenticated root API deployment passed 346 workflow
 checks, 28 storage checks and 16 transport checks, including restart history and
@@ -73,3 +73,7 @@ Its first run passed 119 client checks. The API automatically created the
 [Retained evidence](API/Docker_adapter/dummy_lab/last-testboke-e2e.json) binds the source pins, locked snapshot, stored artifact
 and published commit. Publication recovery passed 152 checks and publisher collision/replay
 behavior passed 13 checks.
+
+[Test02 real Lean binary lab](API/Docker_adapter/lean_lab/README.md) implements the next
+isolated integration profile. Its run status and exact evidence are recorded in
+CURRENT_STATE.json; prepared code does not establish compiled or published binaries.

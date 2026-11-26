@@ -1,0 +1,82 @@
+name: spinal-test02-real-v1
+services:
+  compiler:
+    image: ${TEST02_COMPILER_IMAGE:?pinned compiler image required}
+    labels:
+      io.spinal.profile: TESTBOKE_REAL_LEAN_BINARY_V1
+      io.spinal.source_revision: ${TEST02_PROVIDER_COMMIT:?provider required}
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:size=2g,mode=1777"]
+    mem_limit: 6g
+    cpus: 2
+    pids_limit: 256
+    restart: unless-stopped
+    environment:
+      TEST02_EXECUTION_HOST: v2202607376101477840
+      ENVIRONMENT_ROOT: /environment
+      LEAN_TOOLCHAIN_ROOT: /toolchain
+      COMPILER_TOKEN_FILE: /run/secrets/compiler_token
+    secrets: [compiler_token]
+    volumes:
+      - ${TEST02_TOOLCHAIN_DIR:?toolchain required}:/toolchain:ro
+      - ${TEST02_ENVIRONMENT_DIR:?environment required}:/environment:ro
+    networks: [backend]
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+  api:
+    image: ${TEST02_API_IMAGE:?pinned API image required}
+    labels:
+      io.spinal.profile: TESTBOKE_REAL_LEAN_BINARY_V1
+      io.spinal.source_revision: ${TEST02_PROVIDER_COMMIT:?provider required}
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:size=128m,mode=1777"]
+    mem_limit: 768m
+    cpus: 1
+    pids_limit: 128
+    restart: unless-stopped
+    depends_on:
+      compiler: {condition: service_healthy}
+    ports: ["127.0.0.1:19450:8080"]
+    environment:
+      API_TOKEN_FILE: /run/secrets/api_token
+      COMPILER_TOKEN_FILE: /run/secrets/compiler_token
+      PUBLISHER_TOKEN_FILE: /run/secrets/publisher_token
+      POLICY_PATH: /run/secrets/test02_policy
+      ENVIRONMENT_PATH: /environment/environment.json
+      DEP_LOCK_PATH: /environment/dependency-lock.json
+      FIXTURE_PATH: /fixtures/fixture.json
+      LICENSE_PATH: /fixtures/LICENSE.mathlib
+      PROVENANCE_PATH: /fixtures/provenance.json
+      COMPILER_URL: http://compiler:8081
+      STATE_PATH: /data/api.sqlite
+      BIND_HOST: 0.0.0.0
+      PORT: "8080"
+    secrets: [api_token, compiler_token, publisher_token, test02_policy]
+    volumes:
+      - ${TEST02_STATE_DIR:?state required}/api-data:/data
+      - ${TEST02_ENVIRONMENT_DIR:?environment required}:/environment:ro
+      - ${TEST02_STATE_DIR:?state required}/fixtures:/fixtures:ro
+    networks: [frontend, backend]
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+networks:
+  frontend: {}
+  backend:
+    internal: true
+secrets:
+  api_token:
+    file: ${TEST02_STATE_DIR:?state required}/secrets/api_token
+  compiler_token:
+    file: ${TEST02_STATE_DIR:?state required}/secrets/compiler_token
+  publisher_token:
+    file: ${TEST02_STATE_DIR:?state required}/secrets/publisher_token
+  test02_policy:
+    file: ${TEST02_STATE_DIR:?state required}/secrets/test02_policy

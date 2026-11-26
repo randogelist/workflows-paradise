@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "2.6.0",
+    "version": "2.7.0",
     "status": "PRODUCTION_SPECIFICATION_WITH_DUMMY_LAB"
   },
   "specification": "API/spec/workflow.json",
@@ -261,5 +261,21 @@
     "independent_github_readback_checks": 17,
     "evidence": "API/Docker_adapter/dummy_lab/last-testboke-e2e.json",
     "publisher_service": "spinal-testboke-publisher.service"
+  },
+  "test02": {
+    "repository": "randogelist/Testboke",
+    "spec": "https://github.com/randogelist/Testboke/blob/main/spec/TEST02-lock-binary-github.json",
+    "profile": "TESTBOKE_REAL_LEAN_BINARY_V1",
+    "status": "IMPLEMENTATION_PREPARED_NOT_RUN",
+    "api_bind": "127.0.0.1:19450",
+    "compiler_execution": "AUTHORIZED_NETCUP_DOCKER_ONLY",
+    "foundation_image": "sha256:e26ea40a60ac33aa560df302b1d2c23f2eefdd275bca49354ee61244a0d4eb38",
+    "candidate_mathlib_commit": "db584cd6d46c92f209a44c0f1c829460d327499d",
+    "candidate_toolchain": "leanprover/lean4:v4.33.0",
+    "lean_executed": false,
+    "binary_published": false,
+    "certified_admission": false,
+    "eligible_for_supply": false,
+    "candidate_path": "API/Docker_adapter/lean_lab"
   }
 }

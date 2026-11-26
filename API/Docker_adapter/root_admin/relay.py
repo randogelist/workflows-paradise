@@ -140,6 +140,45 @@ export TEST02_CLIENT_DIR="$testboke_dir"
 export API_TOKEN_FILE=/opt/spinal-test02/secrets/api_token
 export TEST02_REPORT_PATH="/opt/spinal-test02/reports/$revision.test02.json"
 python3 "$testboke_dir/client/test02.py"
+export TEST02_FAULT_REPORT_PATH="/opt/spinal-test02/reports/$revision.faults.json"
+python3 - "$TEST02_REPORT_PATH" "$source_dir/API/Docker_adapter/lean_lab/test_faults.py" <<'PY_TEST02_FAULTS'
+import json,os,pathlib,re,subprocess,sys
+value=json.loads(pathlib.Path(sys.argv[1]).read_text())
+lock=value.get('success_lock', {})
+attempt=(lock.get('binding') or lock.get('common_binding') or {}).get('attempt_id','')
+if value.get('status')!='PASS' or not re.fullmatch(r'[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}',attempt):
+ raise SystemExit('TEST02_HAPPY_SEED_NOT_VERIFIED')
+seed=pathlib.Path('/opt/spinal-test02/delivery')/attempt
+raise SystemExit(subprocess.call(['/usr/bin/python3',sys.argv[2],'--seed-job',str(seed/'job.json'),'--reuse-receipt',str(seed/'reuse.json'),'--negative-audits',str(pathlib.Path('/opt/spinal-test02/reports')/os.environ['TEST02_PROVIDER_COMMIT']/'preflight/negative-audits.json')]))
+PY_TEST02_FAULTS
+docker --host unix:///var/run/docker.sock restart spinal-test02-real-v1-api-1 >/dev/null
+systemctl restart spinal-test02-delivery.service
+python3 - <<'PY_TEST02_RESTART'
+import datetime,json,os,pathlib,subprocess,time,urllib.request
+opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+for attempt in range(120):
+ try:
+  with opener.open('http://127.0.0.1:19450/healthz',timeout=2) as response:
+   health=json.loads(response.read(8192))
+  status=subprocess.check_output(['docker','--host','unix:///var/run/docker.sock','inspect','--format','{{.State.Health.Status}}','spinal-test02-real-v1-api-1'],text=True).strip()
+  delivery=json.loads(pathlib.Path('/opt/spinal-test02/delivery/health.json').read_text())
+  pid=int(subprocess.check_output(['systemctl','show','spinal-test02-delivery.service','-p','MainPID','--value'],text=True).strip())
+  active=subprocess.run(['systemctl','is-active','--quiet','spinal-test02-delivery.service'],check=False).returncode==0
+  age=(datetime.datetime.now(datetime.timezone.utc)-datetime.datetime.fromisoformat(delivery['observed_at'])).total_seconds()
+  if (health.get('status')=='ok' and health.get('service')=='test02-api' and status=='healthy' and
+      health.get('provider_commit')==os.environ['TEST02_PROVIDER_COMMIT'] and
+      delivery.get('status')=='ok' and delivery.get('service')=='test02-delivery' and
+      delivery.get('provider_commit')==os.environ['TEST02_PROVIDER_COMMIT'] and
+      delivery.get('api_authenticated') is True and active and pid>0 and delivery.get('pid')==pid and 0<=age<10):
+   break
+ except Exception:
+  pass
+ time.sleep(0.25)
+else:raise SystemExit('TEST02_RESTART_HEALTH_NOT_ESTABLISHED')
+print('TEST02_RESTART_VERIFICATION='+json.dumps({'status':'PASS','source_revision':os.environ['TEST02_PROVIDER_COMMIT'],
+ 'testboke_base_commit':os.environ['TEST02_BASE_COMMIT'],'api_healthy':True,'delivery_healthy':True,'api_authenticated':True}))
+PY_TEST02_RESTART
+python3 "$testboke_dir/client/test02.py" --verify-history "$TEST02_REPORT_PATH"
 '''
 
 
@@ -705,14 +744,233 @@ def environment_summary(value, revision):
     return clean
 
 
+TEST02_BOOLEAN_FIELDS = {
+    'simulation', 'lean_executed', 'proof_verified', 'real_success_snap', 'certified_admission',
+    'binary_published', 'github_published', 'e2e_pass', 'client_github_access',
+    'publisher_trigger_requested', 'compiled_binary_observed', 'certified', 'eligible_for_supply',
+    'readback_verified', 'binary_readback_verified', 'import_pass', 'target_recompiled',
+    'target_is_theorem', 'origins_verified', 'passed', 'mocked', 'uses_mock_callbacks',
+    'actual_github_publication', 'read_only', 'api_authenticated', 'runtime_ready',
+    'target_cache_absent', 'network_disabled', 'healthy', 'real_lean_seed', 'real_seed_verified', 'live_github_mutated',
+    'api_healthy', 'delivery_healthy', 'history_verified', 'mutation_sent', 'target_rebuilt', 'original_target_source_visible',
+    'rebound_receipts_are_transport_fixtures', 'live_verified_results_modified',
+}
+TEST02_INTEGER_FIELDS = {
+    'source_revision', 'workspace_epoch', 'lease_generation', 'size_bytes', 'binary_size_bytes',
+    'exit_code', 'consumer_exit_code', 'checks', 'checks_passed', 'retry_count', 'submission_index',
+    'compiler_1_tail_lines', 'compiler_2_tail_lines', 'lock_sequence', 'stored_sequence',
+    'reuse_sequence', 'published_sequence', 'snapped_sequence', 'final_feed_accepted_sequence',
+    'first_status_arrival_after_final_feed_sequence', 'no_poll_seconds', 'deadline_seconds',
+    'service_pid', 'olean_count', 'member_count', 'cases', 'compile_exit_code',
+}
+TEST02_STRING_FIELDS = {
+    'schema', 'test_id', 'status', 'state', 'outcome', 'verdict', 'classification', 'completion_signal', 'audit_status',
+    'registration_id', 'attempt_id', 'lease_id', 'worker_instance_id', 'container_identity',
+    'workspace_id', 'compiler_id', 'job_id', 'prompt_id', 'ordering_domain', 'publication_id', 'operation_id',
+    'source_revision', 'provider_commit', 'testboke_base_commit', 'base_commit', 'commit_sha',
+    'tree_sha', 'manifest_blob_sha', 'repository', 'branch', 'base_branch', 'target_name',
+    'target_id', 'module', 'id', 'case', 'scope', 'name', 'kind', 'service', 'user', 'health',
+    'media_type', 'mode', 'stage', 'image', 'api_url', 'source_sha256', 'sha256', 'actual_git_scope',
+    'artifact_id', 'object_sha256', 'archive_sha256', 'receipt_sha256', 'payload_sha256',
+    'success_lock_sha256', 'selected_output_inventory_sha256', 'selected_inventory_sha256',
+    'imported_inventory_sha256', 'environment_sha256', 'dependency_lock_sha256',
+    'target_type_sha256', 'compiler_image_sha256', 'compiler_sha256', 'package_manifest_sha256', 'toolchain', 'image_digest', 'container_id',
+    'compiler_1_receipt_sha256', 'compiler_2_receipt_sha256', 'registration_binding_sha256',
+    'observed_at_utc', 'created_at', 'snapped_at', 'path', 'check', 'exception_type', 'error_code',
+}
+TEST02_OBJECT_FIELDS = {
+    'binding', 'common_binding', 'compiler_results', 'compiler_1', 'compiler_2', 'audit',
+    'success_lock', 'artifact', 'reuse_receipt', 'publication', 'receipt', 'manifest', 'metadata',
+    'chronology', 'autonomy', 'preflight', 'regression', 'delivery', 'failure', 'environment',
+}
+TEST02_LIST_FIELDS = {
+    'output_inventory', 'selected_output_inventory', 'imported_inventory', 'observed_attempts',
+    'scenarios', 'containers', 'checks', 'axioms', 'allowed_axioms', 'negative_audit_cases',
+}
+
+
+def test02_project(value, depth=0):
+    """Bounded allowlist; no raw source, binary bytes, commands, headers or compiler logs."""
+    if not isinstance(value, dict) or depth > 8:
+        return {}
+    clean = {}
+    for name, item in value.items():
+        if name in TEST02_BOOLEAN_FIELDS and type(item) is bool:
+            clean[name] = item
+        elif name in TEST02_INTEGER_FIELDS and type(item) is int and -1000 <= item <= 10**15:
+            clean[name] = item
+        elif name in TEST02_STRING_FIELDS and isinstance(item, str):
+            if len(item) <= 512 and re.fullmatch(r'[A-Za-z0-9_./:+@= -]{1,512}', item):
+                clean[name] = item
+        elif name in TEST02_OBJECT_FIELDS and isinstance(item, dict):
+            clean[name] = test02_project(item, depth + 1)
+        elif name in TEST02_LIST_FIELDS and isinstance(item, list) and len(item) <= 256:
+            if name == 'checks':
+                clean['checks'] = len(item)
+                clean['checks_passed'] = sum(isinstance(x, dict) and x.get('passed') is True for x in item)
+            elif name in {'axioms', 'allowed_axioms'}:
+                clean[name] = [x for x in item if x in {'propext', 'Classical.choice', 'Quot.sound', 'sorryAx'}]
+            else:
+                clean[name] = [test02_project(x, depth + 1) for x in item if isinstance(x, dict)]
+    return clean
+
+
+def test02_marker(marker, value, revision):
+    if value.get('source_revision') != revision:
+        return None
+    clean = test02_project(value)
+    clean['source_revision'] = revision
+    clean['relay_projection'] = True
+    return clean
+
+
+def test02_checks_pass(value):
+    return (isinstance(value, dict) and value.get('status') == 'PASS' and
+            type(value.get('checks')) is int and value['checks'] > 0 and
+            value.get('checks_passed') == value['checks'])
+
+
+def test02_deployment_verified(markers, request):
+    value = markers.get('TEST02_DEPLOYMENT', {})
+    preflight, delivery = value.get('preflight', {}), value.get('delivery', {})
+    containers = value.get('containers', [])
+    return (value.get('status') == 'PASS' and value.get('source_revision') == request['source_revision'] and
+            value.get('testboke_base_commit') == request['testboke_revision'] and
+            value.get('api_url') == 'http://127.0.0.1:19450' and
+            value.get('simulation') is False and value.get('certified_admission') is False and
+            all(source_digest(value.get(key)) for key in ['environment_sha256', 'dependency_lock_sha256',
+                'target_type_sha256', 'compiler_image_sha256']) and
+            preflight.get('status') == 'PASS' and preflight.get('lean_executed') is True and
+            preflight.get('simulation') is False and
+            delivery.get('state') == 'healthy' and delivery.get('api_authenticated') is True and
+            len(containers) == 2 and {x.get('service') for x in containers} == {'api', 'compiler'} and
+            all(x.get('state') == 'running' and x.get('health') == 'healthy' for x in containers))
+
+
+def test02_faults_verified(markers, request):
+    value = markers.get('TEST02_FAULT_REPORT', {})
+    cases = value.get('scenarios', [])
+    return (test02_checks_pass(value) and value.get('source_revision') == request['source_revision'] and
+            value.get('real_seed_verified') is True and value.get('actual_git_scope') == 'ISOLATED_BARE_REMOTES' and
+            value.get('github_published') is False and value.get('proof_verified') is False and
+            value.get('certified_admission') is False and len(cases) == 14 and {x.get('id') for x in cases} == {'F%02d' % x for x in range(1, 15)} and
+            all(x.get('status') == 'PASS' and isinstance(x.get('scope'), str) and x['scope'] and
+                type(x.get('mocked')) is bool for x in cases))
+
+
+def test02_history_verified(markers, request):
+    value = markers.get('TEST02_HISTORY_REPORT', {})
+    restart = markers.get('TEST02_RESTART_VERIFICATION', {})
+    happy = markers.get('TEST02_E2E_REPORT', {})
+    lock, artifact = happy.get('success_lock', {}), happy.get('artifact', {})
+    receipt = happy.get('publication', {}).get('receipt', {})
+    return (test02_checks_pass(value) and value.get('history_verified') is True and
+            value.get('mutation_sent') is False and restart.get('status') == 'PASS' and
+            restart.get('api_healthy') is True and restart.get('delivery_healthy') is True and
+            restart.get('api_authenticated') is True and
+            all(item.get('source_revision') == request['source_revision'] and
+                item.get('testboke_base_commit') == request['testboke_revision'] for item in [value, restart]) and
+            uuid_value(value.get('registration_id')) and value.get('registration_id') == happy.get('registration_id') and
+            source_digest(value.get('success_lock_sha256')) and
+            value.get('success_lock_sha256') == lock.get('success_lock_sha256') and
+            HEX64.fullmatch(value.get('artifact_id', '')) is not None and
+            HEX64.fullmatch(value.get('object_sha256', '')) is not None and
+            value.get('artifact_id') == artifact.get('artifact_id') and
+            value.get('object_sha256') == artifact.get('object_sha256') and
+            HEX40.fullmatch(value.get('commit_sha', '')) is not None and
+            value.get('commit_sha') == receipt.get('commit_sha'))
+
+
+def test02_e2e_verified(markers, request):
+    value = markers.get('TEST02_E2E_REPORT', {})
+    lock, artifact = value.get('success_lock', {}), value.get('artifact', {})
+    binding = lock.get('binding') or lock.get('common_binding') or {}
+    reuse, publication = value.get('reuse_receipt', {}), value.get('publication', {})
+    receipt = publication.get('receipt', {})
+    chronology, autonomy = value.get('chronology', {}), value.get('autonomy', {})
+    sequences = [chronology.get(x) for x in ['lock_sequence', 'stored_sequence', 'reuse_sequence', 'published_sequence']]
+    attempts = value.get('observed_attempts', [])
+    if not all(type(x) is int for x in sequences) or not all(a < b for a, b in zip(sequences, sequences[1:])):
+        return False
+    if not uuid_value(binding.get('attempt_id')) or not uuid_value(value.get('registration_id')):
+        return False
+    return (test02_checks_pass(value) and value.get('source_revision') == request['source_revision'] and
+            value.get('testboke_base_commit') == request['testboke_revision'] and
+            value.get('simulation') is False and value.get('lean_executed') is True and
+            value.get('proof_verified') is False and value.get('real_success_snap') is False and
+            value.get('certified_admission') is False and value.get('compiled_binary_observed') is True and
+            value.get('binary_published') is True and value.get('github_published') is True and
+            value.get('e2e_pass') is True and value.get('client_github_access') is False and
+            value.get('publisher_trigger_requested') is False and
+            lock.get('state') == 'SNAPPED' and source_digest(lock.get('success_lock_sha256')) and
+            binding.get('registration_id') == value['registration_id'] and
+            all(source_digest(binding.get(x)) for x in ['source_sha256', 'environment_sha256',
+                'dependency_lock_sha256', 'target_type_sha256']) and
+            all(source_digest(lock.get(x)) for x in ['compiler_1_receipt_sha256', 'compiler_2_receipt_sha256',
+                'selected_output_inventory_sha256']) and
+            artifact.get('state') == 'STORED' and artifact.get('classification') == 'UNVERIFIED' and
+            artifact.get('certified') is False and artifact.get('eligible_for_supply') is False and
+            HEX64.fullmatch(artifact.get('artifact_id', '')) is not None and
+            HEX64.fullmatch(artifact.get('object_sha256', '')) is not None and
+            type(artifact.get('size_bytes')) is int and 0 < artifact['size_bytes'] <= 20971520 and
+            artifact.get('success_lock_sha256') == lock['success_lock_sha256'] and
+            artifact.get('source_sha256') == binding['source_sha256'] and
+            artifact.get('selected_output_inventory_sha256') == lock['selected_output_inventory_sha256'] and
+            artifact.get('readback_verified') is True and
+            reuse.get('import_pass') is True and reuse.get('lean_executed') is True and
+            reuse.get('simulation') is False and reuse.get('exit_code') == 0 and
+            reuse.get('target_recompiled') is False and reuse.get('target_cache_absent') is True and
+            reuse.get('original_target_source_visible') is False and
+            reuse.get('binding') == binding and reuse.get('success_lock_sha256') == lock['success_lock_sha256'] and
+            reuse.get('archive_sha256') == 'sha256:' + artifact['object_sha256'] and
+            reuse.get('imported_inventory_sha256') == lock['selected_output_inventory_sha256'] and
+            all(reuse.get(x) == binding[x] for x in ['environment_sha256', 'dependency_lock_sha256', 'target_type_sha256']) and
+            publication.get('state') == 'PUBLISHED' and publication.get('repository') == 'randogelist/Testboke' and
+            publication.get('base_commit') == request['testboke_revision'] and
+            publication.get('provider_commit') == request['source_revision'] and
+            publication.get('branch') == 'test/binary-case016-' + value['registration_id'] and
+            all(receipt.get(x) == publication[x] for x in ['repository', 'branch', 'base_commit']) and
+            all(receipt.get(x) == artifact[x] for x in ['artifact_id', 'object_sha256']) and
+            receipt.get('success_lock_sha256') == lock['success_lock_sha256'] and
+            receipt.get('source_sha256') == binding['source_sha256'] and
+            receipt.get('readback_verified') is True and receipt.get('binary_readback_verified') is True and
+            HEX40.fullmatch(receipt.get('commit_sha', '')) is not None and
+            HEX40.fullmatch(receipt.get('tree_sha', '')) is not None and
+            autonomy.get('verdict') == 'ESTABLISHED' and
+            type(autonomy.get('first_status_arrival_after_final_feed_sequence')) is int and
+            autonomy.get('published_sequence') == sequences[-1] and
+            sequences[-1] < autonomy['first_status_arrival_after_final_feed_sequence'] and
+            uuid_value(chronology.get('ordering_domain')) and
+            autonomy.get('ordering_domain') == chronology['ordering_domain'] and len(attempts) == 12 and
+            [x.get('submission_index') for x in attempts] == list(range(1, 13)) and
+            [x.get('outcome') for x in attempts] == ['FAIL'] * 11 + ['PASS'] and
+            attempts[-1].get('attempt_id') == binding['attempt_id'] and
+            attempts[-1].get('source_sha256') == binding['source_sha256'])
+
+
 def projected_marker(marker, value, revision):
     if not isinstance(value, dict):
         return None
     projected = {'relay_projection': True}
+    if marker == 'TEST02_DEPLOYMENT_FAILURE':
+        if value.get('stage') not in {'setup', 'foundation', 'images', 'dependencies', 'preflight', 'services', 'delivery', 'verification'} or type(value.get('exit_code')) is not int:
+            return None
+        return {'relay_projection': True, 'source_revision': revision, 'stage': value['stage'], 'exit_code': value['exit_code']}
+    if marker == 'TEST02_COMPILER_PREFLIGHT':
+        result = test02_project(value)
+        result.update(relay_projection=True, source_revision=revision)
+        if value.get('status') == 'FAIL' and value.get('stage') == 'reference_probe':
+            lines = value.get('tail')
+            if isinstance(lines, list) and len(lines) <= 15 and all(isinstance(x, str) and len(x) <= 2000 and '\n' not in x and '\r' not in x for x in lines):
+                result['tail'] = lines
+        return result
     if marker in {'DUMMY_LAB_TRANSPORT', 'DUMMY_LAB_DEPLOYMENT', 'TESTBOKE_E2E_REPORT'}:
         if value.get('source_revision') != revision:
             return None
         projected['source_revision'] = revision
+    if marker in {'TEST02_DEPLOYMENT', 'TEST02_PREFLIGHT', 'TEST02_E2E_REPORT', 'TEST02_FAULT_REPORT',
+                  'TEST02_RESTART_VERIFICATION', 'TEST02_HISTORY_REPORT'}:
+        return test02_marker(marker, value, revision)
     if marker == 'TEST02_ENVIRONMENT':
         return environment_summary(value, revision)
     if marker == 'SUCCESS_LOCK_TEST_REPORT':
@@ -774,7 +1032,9 @@ def emit_markers(output, revision):
     allowed = {'DUMMY_LAB_DEPLOYMENT', 'DUMMY_LAB_TRANSPORT',
                'DUMMY_RUNTIME_ARCHIVE_STORED', 'BINARY_STORE_TEST_REPORT', 'SUCCESS_LOCK_TEST_REPORT',
                'TESTBOKE_E2E_REPORT', 'PUBLICATION_TEST_REPORT', 'TESTBOKE_PUBLISHER_TEST_REPORT',
-               'TEST02_ENVIRONMENT'}
+               'TEST02_ENVIRONMENT', 'TEST02_DEPLOYMENT', 'TEST02_PREFLIGHT',
+               'TEST02_E2E_REPORT', 'TEST02_FAULT_REPORT', 'TEST02_RESTART_VERIFICATION', 'TEST02_HISTORY_REPORT',
+               'TEST02_COMPILER_PREFLIGHT', 'TEST02_DEPLOYMENT_FAILURE'}
     emitted = {}
     for line in output.splitlines():
         name, separator, raw = line.partition('=')
@@ -963,6 +1223,17 @@ def main():
                 observation.get('source_revision') == request['source_revision'] and observation.get('read_only') is True and
                 observation.get('lean_executed') is False and observation.get('host') == 'v2202607376101477840')
             complete = receipt['environment_probe_verified']
+        if request['operation'] == 'DEPLOY_TEST02_LAB':
+            receipt['test02_deployment_verified'] = bool(succeeded and test02_deployment_verified(markers, request))
+            receipt['deployment_verified'] = receipt['test02_deployment_verified']
+            complete = receipt['test02_deployment_verified']
+        elif request['operation'] == 'RUN_TEST02_E2E':
+            receipt['test02_happy_verified'] = bool(test02_e2e_verified(markers, request))
+            receipt['test02_faults_verified'] = bool(test02_faults_verified(markers, request))
+            receipt['test02_history_verified'] = bool(test02_history_verified(markers, request))
+            receipt['test02_verified'] = bool(succeeded and receipt['test02_happy_verified'] and
+                receipt['test02_faults_verified'] and receipt['test02_history_verified'])
+            complete = receipt['test02_verified']
         if not succeeded:
             receipt['diagnostic'] = failure_projection(result)
         if succeeded and not complete:
