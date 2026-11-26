@@ -248,6 +248,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-26T04:17:20.400712+00:00",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0032",
+      "correction": "Record verified Test03 SETUP_READY at runtime provider a61094b28387b20e820de5f6aafdf566749f81a1 and executed consumer 1edc3b1ce725565dbfbd9fadb22eeb01c8ae454e. Authenticated Netcup relay run 45754538138 observed six healthy API/compiler pairs and six concurrent ARMED registrations with 136 passing registration checks; deployment took 241.930811 seconds and registration verification 3.32948 seconds. Retain parallel_lab/last-setup.json, disable the completed one-time root dispatch and keep services/registrations in place. FEED remains disabled, with zero compilation attempts, locks, finalizations and binary publications; frozen Test02 remains preserved. NOTE-0031 retains its historical prepared-state wording. Before any later proof-delivery stage, revise the setup adapter and add read-only shared deps/native mounts to the fresh binary-reuse container, then validate execution admission and resources on Netcup. Flipping only execution_enabled cannot activate this setup; readiness does not establish concurrent compilation capacity or certified supply.",
+      "scope": "TEST03_PARALLEL_SETUP_V1",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-26T04:26:49.420300+00:00",
+      "cleared_at_utc": null
     }
   ]
 }

@@ -1,9 +1,18 @@
 # Test03 six-worker registration setup
 
-Status: **PREPARED_NOT_RUN**. This candidate prepares six independent API/compiler
-pairs on authorized Netcup. Deployment, registration and readiness still require
-matching Netcup receipts. No Test03 compilation, lock, binary or publication is
-claimed by prepared files or static checks.
+Status: **SETUP_READY**. The [retained Netcup report](last-setup.json) records six
+healthy API/compiler pairs and six simultaneous `ARMED` registrations, with all
+**136 registration checks** passing. Deployment took **241.930811 seconds**;
+registration verification took **3.32948 seconds**. FEED submissions, compilation
+attempts, finalizations, success locks and binary publications all remained zero.
+
+The verified runtime is pinned to provider
+`a61094b28387b20e820de5f6aafdf566749f81a1` and executed Testboke consumer
+`1edc3b1ce725565dbfbd9fadb22eeb01c8ae454e`.
+[Relay run 45754538138](https://github.com/randogelist/workflows-paradise/actions/runs/45754538138)
+completed successfully. The one-time root dispatch is disabled after this setup;
+the services and registrations remain in place. This evidence establishes ready
+registrations; concurrent proof compilation has not been tested.
 
 The new profile is `TEST03_PARALLEL_SETUP_V1`. It copies the API and evidence
 validators from frozen Test02 provider
@@ -40,7 +49,11 @@ accepted-FEED, attempt and finalization counts. The setup client uses only
 no finalization jobs. Changing only the policy boolean cannot enable execution.
 Startup also rejects state containing earlier FEED requests, attempts or
 finalizations. A later execution stage requires a separately reviewed adapter and
-assignment; `ARMED` here establishes registration readiness only.
+assignment. Before enabling proof delivery, its fresh binary-reuse container must
+also mount the shared `deps` and `native` directories read-only: the current
+per-worker environment metadata directory does not contain those dependency
+bytes. Execution admission and aggregate resource use then require Netcup
+validation. `ARMED` here establishes registration readiness only.
 
 | Component | Responsibility |
 | --- | --- |
@@ -62,11 +75,13 @@ container envelope, not a whole-server memory bound; host delivery services and
 existing labs are outside it. A single frozen dependency cache and toolchain are
 mounted read-only across workers. The new compiler adapter hashes inventory files
 in 1 MiB chunks to avoid loading entire large files during readiness verification.
-This prepares bounded startup; concurrent compilation capacity remains untested.
+The recorded startup passed within this configuration; concurrent compilation
+capacity remains untested.
 
-The authenticated Netcup relay must supply exact provider and Testboke consumer
-commits plus the enabled setup assignment. The deployment verifies the existing
-frozen Test02 container identities and startup times remain unchanged. The
+A future explicitly requested setup replay must supply exact provider and Testboke
+consumer commits plus an enabled setup assignment. The completed deployment
+verified that frozen Test02 container identities and startup times remained
+unchanged. The
 [Test03 test specification](https://github.com/randogelist/Testboke/blob/main/spec/TEST03-six-worker-setup.json)
 and [setup client](https://github.com/randogelist/Testboke/blob/main/client/test03_setup.py)
 define the matching registration evidence.
