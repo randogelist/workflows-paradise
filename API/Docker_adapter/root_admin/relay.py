@@ -80,6 +80,79 @@ python3 "$source_dir/API/Docker_adapter/root_admin/probe_lean.py" "$revision"
 '''
 
 
+TEST02_DIAGNOSE_SCRIPT = r'''set -euo pipefail
+test "$(hostname -s)" = v2202607376101477840
+test "$(id -u)" = 0
+python3 - "$1" <<'PY_TEST02_DIAGNOSE'
+import hashlib,json,pathlib,re,subprocess,sys
+revision=sys.argv[1]
+if not re.fullmatch(r'[0-9a-f]{40}',revision):raise SystemExit('TEST02_DIAGNOSTIC_PIN_INVALID')
+docker=['docker','--host','unix:///var/run/docker.sock']
+def run(args):
+ return subprocess.run(docker+args,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=15,check=False)
+def diagnostics(raw):
+ lines=raw.decode('utf-8','replace').splitlines()[-80:]
+ result=[]
+ for line in lines:
+  if line.startswith('TEST02_COMPILER_FAILURE='):
+   try:
+    value=json.loads(line.split('=',1)[1])
+    if (value.get('status')=='FAIL' and value.get('stage') in {'preflight','reuse','serve','startup'} and
+        re.fullmatch(r'[A-Z0-9_]{1,80}',value.get('error_code','')) and
+        re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]{0,60}',value.get('operation',''))):
+     item={key:value[key] for key in ('status','stage','error_code','operation')}
+     if type(value.get('errno')) is int:item['errno']=value['errno']
+     if item not in result:result.append(item)
+   except (ValueError,TypeError):pass
+  match=re.fullmatch(r'  File "(/app/(?:compiler|api|shared)\.py)", line ([0-9]{1,6}), in ([A-Za-z_][A-Za-z0-9_]{0,60}|<module>)',line)
+  if match:
+   item={'path':match[1],'line':int(match[2]),'function':match[3]}
+   if item not in result:result.append(item)
+  match=re.fullmatch(r'([A-Za-z_][A-Za-z0-9_]*(?:Error|Exception))(?:: (.*))?',line)
+  if match:
+   item={'exception_type':match[1]}
+   message=match[2] or ''
+   if re.fullmatch(r'[A-Z0-9_]{1,100}',message):item['error_code']=message
+   errno=re.match(r'\[Errno ([0-9]{1,4})\]',message)
+   if errno:item['errno']=int(errno[1])
+   for path in ['/app/compiler.py','/app/api.py','/app/shared.py','/environment/environment.json','/environment/dependency-lock.json','/run/secrets/compiler_token','/run/secrets/api_token','/data/api.sqlite']:
+    if repr(path) in message:item['path']=path
+   module=re.fullmatch(r"No module named '([A-Za-z_][A-Za-z0-9_.]{0,80})'",message)
+   if module:item['module']=module[1]
+   if item not in result:result.append(item)
+ return result[-30:]
+containers=[]
+for service in ('api','compiler'):
+ name='spinal-test02-real-v1-'+service+'-1'
+ observed=run(['inspect',name])
+ item={'service':service,'container':name,'inspect_exit_code':observed.returncode}
+ if observed.returncode==0:
+  data=json.loads(observed.stdout)[0]
+  state=data['State'];labels=data['Config'].get('Labels') or {}
+  item.update(state=state['Status'],health=state.get('Health',{}).get('Status','absent'),
+   exit_code=state.get('ExitCode'),restart_count=data.get('RestartCount'),image=data.get('Image'),
+   state_started_at=state.get('StartedAt'),state_finished_at=state.get('FinishedAt'),
+   source_revision=labels.get('io.spinal.source_revision'),user=data['Config'].get('User'),
+   read_only=data['HostConfig'].get('ReadonlyRootfs'))
+  item['health_checks']=[{'exit_code':check.get('ExitCode'),
+   'output_sha256':hashlib.sha256(check.get('Output','').encode()).hexdigest(),
+   'diagnostics':diagnostics(check.get('Output','').encode())} for check in state.get('Health',{}).get('Log',[])[-3:]]
+  logs=run(['logs','--tail','80',name])
+  combined=logs.stdout+logs.stderr
+  item.update(logs_exit_code=logs.returncode,log_bytes=len(combined),
+   log_sha256=hashlib.sha256(combined).hexdigest(),diagnostics=diagnostics(combined))
+ containers.append(item)
+value={'schema':'test02-service-diagnostic-v1','status':'PASS','source_revision':revision,
+ 'read_only':True,'lean_executed':False,'containers':containers,
+ 'matching_source':all(x.get('source_revision')==revision for x in containers)}
+for key,name in [('environment_manifest_bytes','environment.json'),('dependency_lock_bytes','dependency-lock.json')]:
+ try:value[key]=(pathlib.Path('/opt/spinal-test02/environments')/revision/name).stat().st_size
+ except OSError:pass
+print('TEST02_SERVICE_DIAGNOSTIC='+json.dumps(value,sort_keys=True))
+PY_TEST02_DIAGNOSE
+'''
+
+
 TEST02_DEPLOY_SCRIPT = '''set -euo pipefail
 export GIT_TERMINAL_PROMPT=0
 revision=$1
@@ -221,7 +294,7 @@ def request_file():
     require(isinstance(value, dict) and required <= set(value) and
             not set(value) - required - {'observe_only', 'testboke_revision'}, 'REQUEST_SHAPE')
     require(value['schema'] == 'user-root-admin-request-v1' and
-            value['operation'] in {'DEPLOY_DUMMY_LAB', 'RUN_TESTBOKE_E2E', 'PROBE_TEST02_ENVIRONMENT', 'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E'} and type(value['enabled']) is bool,
+            value['operation'] in {'DEPLOY_DUMMY_LAB', 'RUN_TESTBOKE_E2E', 'PROBE_TEST02_ENVIRONMENT', 'DIAGNOSE_TEST02_LAB', 'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E'} and type(value['enabled']) is bool,
             'REQUEST_PROFILE')
     require(type(value.get('observe_only', False)) is bool, 'REQUEST_OBSERVATION_FLAG')
     require(isinstance(value['request_id'], str) and
@@ -369,6 +442,9 @@ class Client:
 
 
 def deployment_body(request):
+    if request['operation'] == 'DIAGNOSE_TEST02_LAB':
+        return {'request_id': request['request_id'], 'argv': ['/bin/bash', '-c', TEST02_DIAGNOSE_SCRIPT,
+                'root-test02-diagnose', request['source_revision']], 'cwd': '/root', 'timeout_seconds': 120}
     if request['operation'] in {'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E'}:
         script = TEST02_DEPLOY_SCRIPT if request['operation'] == 'DEPLOY_TEST02_LAB' else TEST02_RUN_SCRIPT
         return {'request_id': request['request_id'], 'argv': ['/bin/bash', '-c', script,
@@ -964,10 +1040,50 @@ def test02_e2e_verified(markers, request):
             attempts[-1].get('source_sha256') == binding['source_sha256'])
 
 
+def service_diagnostic_summary(value, revision):
+    if (value.get('source_revision') != revision or value.get('status') != 'PASS' or
+            value.get('read_only') is not True or value.get('lean_executed') is not False):
+        return None
+    integers = {'inspect_exit_code', 'exit_code', 'restart_count', 'logs_exit_code', 'log_bytes', 'errno', 'line'}
+    strings = {'service', 'container', 'state', 'health', 'image', 'source_revision', 'user',
+               'output_sha256', 'log_sha256', 'status', 'stage', 'error_code', 'operation',
+               'path', 'function', 'exception_type', 'module', 'state_started_at', 'state_finished_at'}
+    booleans = {'read_only'}
+    def clean(item, depth=0):
+        if not isinstance(item, dict) or depth > 4:
+            return {}
+        result = {}
+        for key, val in item.items():
+            if key in integers and type(val) is int and -1000 <= val <= 10**9:
+                result[key] = val
+            elif key in strings and isinstance(val, str) and re.fullmatch(r'[A-Za-z0-9_./:+<>-]{1,200}', val):
+                result[key] = val
+            elif key in booleans and type(val) is bool:
+                result[key] = val
+            elif key in {'diagnostics', 'health_checks'} and isinstance(val, list):
+                result[key] = [clean(x, depth + 1) for x in val[:30]]
+        return result
+    containers = value.get('containers')
+    if not isinstance(containers, list) or len(containers) != 2:
+        return None
+    if {x.get('service') for x in containers if isinstance(x, dict)} != {'api', 'compiler'}:
+        return None
+    result = {'schema': 'test02-service-diagnostic-v1', 'relay_projection': True, 'status': 'PASS',
+            'source_revision': revision, 'read_only': True, 'lean_executed': False,
+            'matching_source': value.get('matching_source') is True,
+            'containers': [clean(x) for x in containers]}
+    for name in ['environment_manifest_bytes', 'dependency_lock_bytes']:
+        if type(value.get(name)) is int and 0 <= value[name] <= 10**9:
+            result[name] = value[name]
+    return result
+
+
 def projected_marker(marker, value, revision):
     if not isinstance(value, dict):
         return None
     projected = {'relay_projection': True}
+    if marker == 'TEST02_SERVICE_DIAGNOSTIC':
+        return service_diagnostic_summary(value, revision)
     if marker == 'TEST02_COMPILER_FAILURE':
         if (value.get('status') != 'FAIL' or value.get('stage') not in
                 {'preflight', 'reuse', 'serve', 'startup'} or
@@ -1063,7 +1179,8 @@ def emit_markers(output, revision):
                'TESTBOKE_E2E_REPORT', 'PUBLICATION_TEST_REPORT', 'TESTBOKE_PUBLISHER_TEST_REPORT',
                'TEST02_ENVIRONMENT', 'TEST02_DEPLOYMENT', 'TEST02_PREFLIGHT',
                'TEST02_E2E_REPORT', 'TEST02_FAULT_REPORT', 'TEST02_RESTART_VERIFICATION', 'TEST02_HISTORY_REPORT',
-               'TEST02_COMPILER_PREFLIGHT', 'TEST02_COMPILER_FAILURE', 'TEST02_DEPLOYMENT_FAILURE'}
+               'TEST02_COMPILER_PREFLIGHT', 'TEST02_COMPILER_FAILURE', 'TEST02_DEPLOYMENT_FAILURE',
+               'TEST02_SERVICE_DIAGNOSTIC'}
     emitted = {}
     for line in output.splitlines():
         name, separator, raw = line.partition('=')
@@ -1193,6 +1310,8 @@ def main():
             receipt['testboke_verified'] = False
         if request['operation'] == 'PROBE_TEST02_ENVIRONMENT':
             receipt['environment_probe_verified'] = False
+        if request['operation'] == 'DIAGNOSE_TEST02_LAB':
+            receipt['service_diagnostic_verified'] = False
         if request['operation'] in {'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E'}:
             receipt['testboke_revision'] = request['testboke_revision']
             receipt['test02_verified'] = False
@@ -1256,6 +1375,12 @@ def main():
             receipt['test02_deployment_verified'] = bool(succeeded and test02_deployment_verified(markers, request))
             receipt['deployment_verified'] = receipt['test02_deployment_verified']
             complete = receipt['test02_deployment_verified']
+        elif request['operation'] == 'DIAGNOSE_TEST02_LAB':
+            diagnostic = markers.get('TEST02_SERVICE_DIAGNOSTIC', {})
+            receipt['service_diagnostic_verified'] = bool(succeeded and diagnostic.get('status') == 'PASS' and
+                diagnostic.get('source_revision') == request['source_revision'] and
+                diagnostic.get('read_only') is True and diagnostic.get('lean_executed') is False)
+            complete = receipt['service_diagnostic_verified']
         elif request['operation'] == 'RUN_TEST02_E2E':
             receipt['test02_happy_verified'] = bool(test02_e2e_verified(markers, request))
             receipt['test02_faults_verified'] = bool(test02_faults_verified(markers, request))
