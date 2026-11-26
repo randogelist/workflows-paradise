@@ -1,0 +1,116 @@
+{
+  "schema": "netcup-connectivity-evidence-v1",
+  "source": {
+    "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45730297532",
+    "job_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45730297532/job/139610352247",
+    "run_id": 45730297532,
+    "job_id": 139610352247,
+    "run_attempt": 1,
+    "head_sha": "a480c095ab309748cef20b33932ea4d1d91e7239",
+    "conclusion": "success"
+  },
+  "observation": {
+    "api_admission_verified": false,
+    "github_event": "push",
+    "github_run_attempt": "1",
+    "github_run_id": "45730297532",
+    "host": "v2202607376101477840",
+    "host_configuration_changed": false,
+    "http": [
+      {
+        "authentication_sent": false,
+        "curl_exit": 7,
+        "http_status": null,
+        "probe": "LOOPBACK_API",
+        "tls_verification_disabled": false
+      },
+      {
+        "authentication_sent": false,
+        "curl_exit": 7,
+        "http_status": null,
+        "probe": "LOOPBACK_HTTPS",
+        "tls_verification_disabled": false
+      }
+    ],
+    "lean_executed": false,
+    "loopback_tcp": [
+      {
+        "host": "127.0.0.1",
+        "port": 22,
+        "state": "ACCEPTED"
+      },
+      {
+        "host": "127.0.0.1",
+        "port": 443,
+        "state": "REFUSED"
+      },
+      {
+        "host": "127.0.0.1",
+        "port": 19434,
+        "state": "ACCEPTED"
+      },
+      {
+        "host": "127.0.0.1",
+        "port": 19435,
+        "state": "REFUSED"
+      }
+    ],
+    "observation_complete": true,
+    "observed_at_utc": "2026-11-26T00:39:42.449008+00:00",
+    "proof_evidence": false,
+    "provider_commit": "a480c095ab309748cef20b33932ea4d1d91e7239",
+    "request_id": "NETCUP-CONNECTIVITY-20261126-01",
+    "request_sha256": "sha256:d3b7c21c48f84b0aa9f1463719190c969d7d355bf9c8d004764fe3137ee2e9e7",
+    "runner_discovery_exit": 0,
+    "runner_name": "v2202607376101477840",
+    "runner_services": [
+      {
+        "command_exit": 0,
+        "properties": {
+          "ActiveState": "active",
+          "Id": "actions.runner.randogelist-workflows-paradise.v2202607376101477840.service",
+          "LoadState": "loaded",
+          "SubState": "running"
+        },
+        "unit": "actions.runner.randogelist-workflows-paradise.v2202607376101477840.service"
+      }
+    ],
+    "schema": "netcup-connectivity-observation-v1",
+    "services": [
+      {
+        "command_exit": 0,
+        "properties": {
+          "ActiveState": "inactive",
+          "Id": "spinal-native-api.service",
+          "LoadState": "not-found",
+          "SubState": "dead"
+        },
+        "unit": "spinal-native-api.service"
+      },
+      {
+        "command_exit": 0,
+        "properties": {
+          "ActiveState": "inactive",
+          "Id": "spinal-native-https.service",
+          "LoadState": "not-found",
+          "SubState": "dead"
+        },
+        "unit": "spinal-native-https.service"
+      },
+      {
+        "command_exit": 0,
+        "properties": {
+          "ActiveState": "active",
+          "Id": "ssh.service",
+          "LoadState": "loaded",
+          "SubState": "running"
+        },
+        "unit": "ssh.service"
+      }
+    ],
+    "trust": "GitHub workflow observation only; not a signed manager registration or proof receipt.",
+    "uid": 1002,
+    "unix_user": "spinal-runner"
+  },
+  "scope": "Verified read-only GitHub observation on the designated host. Not authenticated API access, deployment, ARMED or proof certification."
+}

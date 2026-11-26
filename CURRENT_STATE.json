@@ -71,9 +71,11 @@
   "infrastructure_observation": {
     "workflow": ".github/workflows/netcup-connectivity.yml",
     "request": "API/Docker_adapter/recovery/request.json",
-    "status": "REQUESTED_NOT_VERIFIED",
+    "status": "READ_ONLY_OBSERVATION_VERIFIED",
     "host_configuration_changes": false,
     "api_ready": false,
-    "run_url": null
+    "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45730297532",
+    "evidence": "API/Docker_adapter/recovery/last-observation.json",
+    "observed_at_utc": "2026-11-26T00:39:42.449008+00:00"
   }
 }

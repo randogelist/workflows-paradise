@@ -36,3 +36,14 @@ or unreachable. A missing/queued run is not connectivity evidence.
 This is not an implementation of the five worker routes, an ARMED registration,
 a manager-signed receipt or a SUCCESS_SNAP. Full API deployment and admission
 remain pending. Historical relay tooling remains archived.
+
+## Recorded recovery result
+
+[Run 45730297532](https://github.com/randogelist/workflows-paradise/actions/runs/45730297532)
+completed on the designated Netcup host at 2026-11-26T00:39:42Z. The
+[retained observation](last-observation.json) binds the exact source commit and
+request hash. SSH and the workflows-paradise runner were active; the named
+native API/HTTPS units were absent. Loopback ports 22 and 19434 accepted TCP;
+443 and 19435 refused it. Port 19434 reachability is not authenticated gateway
+readiness. Read-only observation access is restored; the public API remains
+unavailable at the tested local endpoints.
