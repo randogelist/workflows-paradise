@@ -93,7 +93,7 @@
     "process_integration_checks": 224,
     "process_integration_evidence": "API/Docker_adapter/dummy_lab/last-process-integration.json",
     "deployment_attempt_evidence": "API/Docker_adapter/dummy_lab/last-deployment-attempt.json",
-    "retry_status": "STORAGE_BUILD_CONTEXT_FIXED; ROOT_ADMIN_BOOTSTRAP_PENDING",
+    "retry_status": "ROOT_API_DEPLOYMENT_REQUESTED",
     "deployed_source_revision": "2e3fdccd5f7a222e8822f607371ab224a9bb33af",
     "container_test_status": "PASS_224_CHECKS_WITH_RESTART_HISTORY",
     "api_outbound_network_policy": "NORMAL_FRONTEND_BRIDGE; NOT_EGRESS_ISOLATED",
@@ -134,15 +134,15 @@
     "build_failure_evidence": "API/Docker_adapter/dummy_lab/last-storage-build-attempt.json"
   },
   "root_administration": {
-    "status": "PORT_CONFLICT_CORRECTION_STATICALLY_VERIFIED",
+    "status": "BOOTSTRAP_HEALTHY_FROM_OPERATOR_OUTPUT",
     "authorization": "USER_EXPLICIT_FULL_ROOT_API_ACCESS_ON_DUMMY_SERVER",
-    "bind": "127.0.0.1:<recorded-port>",
+    "bind": "127.0.0.1:19439",
     "service": "spinal-lab-admin.service",
     "host": "v2202607376101477840",
     "execution_uid": 0,
     "public_domain_enabled": false,
     "credential_scope": "SEPARATE_ROOT_ADMIN_TOKEN",
-    "bootstrap": "PREVIOUS_ATTEMPT_BLOCKED_BEFORE_INSTALL; RETRY_PENDING",
+    "bootstrap": "COMPLETE",
     "worker_operations_changed": false,
     "request": "API/Docker_adapter/root_admin/request.json",
     "allowed_ports": [
@@ -157,6 +157,9 @@
       19446,
       19447
     ],
-    "port_file": "/etc/spinal-lab-admin/port"
+    "port_file": "/etc/spinal-lab-admin/port",
+    "installed_source_revision": "d19e180cf3420efdbda4fcfdc682514e580c27f9",
+    "bootstrap_evidence": "API/Docker_adapter/root_admin/last-bootstrap.json",
+    "relay": "DEPLOYMENT_REQUESTED"
   }
 }

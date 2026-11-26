@@ -1,0 +1,16 @@
+{
+  "schema": "root-admin-bootstrap-evidence-v1",
+  "evidence_source": "OPERATOR_SSH_OUTPUT",
+  "bind": "127.0.0.1:19439",
+  "credential_group": "spinal-runner",
+  "credential_reader": "spinal-runner",
+  "host": "v2202607376101477840",
+  "port_file": "/etc/spinal-lab-admin/port",
+  "public_endpoint": false,
+  "root_execution": true,
+  "service": "spinal-lab-admin.service",
+  "service_pid": 3516568,
+  "source_revision": "d19e180cf3420efdbda4fcfdc682514e580c27f9",
+  "state": "healthy",
+  "token_path": "/etc/spinal-lab-admin/token"
+}

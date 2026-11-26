@@ -1,7 +1,7 @@
 {
   "schema": "user-root-admin-request-v1",
   "request_id": "ROOT-ADMIN-DEPLOY-20261126-01",
-  "enabled": false,
+  "enabled": true,
   "operation": "DEPLOY_DUMMY_LAB",
-  "source_revision": null
+  "source_revision": "d19e180cf3420efdbda4fcfdc682514e580c27f9"
 }
