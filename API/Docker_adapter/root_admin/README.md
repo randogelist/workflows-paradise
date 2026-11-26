@@ -173,3 +173,21 @@ success locks or binaries. Execution remains disabled. The bounded public marker
 are `TEST03_SETUP_DEPLOYMENT`, `TEST03_REGISTRATION_REPORT`, and
 `TEST03_SETUP_FAILURE`; they exclude credentials and raw subprocess logs. This
 operation leaves the frozen Test02 command bodies unchanged.
+
+`PROBE_TEST03_EXECUTION`, `DEPLOY_TEST03_EXECUTION`, and `RUN_TEST03_E2E`
+separately preflight, deploy, and execute the authorized `TEST03-RUN-20261126-01`
+candidate. Each requires exact provider and consumer pins matching
+`testcase03-execution.json`. The probe runs real Lean on Netcup and verifies the
+worker image and enforced memory limits. Deployment validates the retained probe
+before starting the six workers. Protocol submissions occur only in the separate
+E2E job; each root job has a 600-second limit.
+
+The E2E gate requires all six workers to complete the twelve submissions, close
+their matching locks, store and import their binaries, and publish to distinct
+`Test_branches_XX_result_<registration>` refs from the pinned admission commits.
+The relay verifies the full final compiler receipt hashes before removing logs
+from its public projection. It independently intersects all six actual Lean
+process intervals using the common Netcup monotonic clock. A successful
+concurrency claim therefore requires positive simultaneous overlap, along with
+matching attempt IDs, compiler job IDs and lock receipt hashes. The full report
+is retained at `/opt/spinal-test03/executions/TEST03-RUN-20261126-01/reports/e2e.json`.

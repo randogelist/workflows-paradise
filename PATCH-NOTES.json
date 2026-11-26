@@ -256,6 +256,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-26T04:26:49.420300+00:00",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0033",
+      "correction": "Prepare the user-authorized actual Test03 run under TEST03_PARALLEL_EXECUTION_V1 with fresh per-run state and one new registration per slot, preserving setup receipts/state and the frozen Test02 baseline. Pin six Testboke admission branches and submit twelve 25-line batches per worker in six concurrent streams. Require a Netcup-only genuine compiler-pair resource probe at 1536 MiB before admission, in a separate bounded root job before replacing ready setup services; deployment and the end-to-end test use their own bounded root jobs. Measure actual compiler-process overlap from bound receipts. Each success_lock requires both current Docker-local compiler/audit checks PASS for the same exact attempt and durable selected bytes. Automatic delivery waits for all six locks with no compiler inflight, then serializes the complete payload/package/store/fresh binary-reuse/GitHub pipeline under the aggregate container budget. Fresh consumers mount compatible shared deps/native/toolchain bytes read-only and exclude target source/cache/recompilation. Publish only to the reserved Test_branches_<slot>_result_<registration_uuid> branches; preserve admission branches. Require a 360-second post-final-FEED no-STATUS interval, 600-second observation deadline and 180-second recovery allowance. Status is PREPARED_NOT_RUN until matching Netcup execution receipts; produced artifacts remain UNVERIFIED and certified supply stays disabled.",
+      "scope": "TEST03_PARALLEL_EXECUTION_V1",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-26T04:36:45.816970+00:00",
+      "cleared_at_utc": null
     }
   ]
 }

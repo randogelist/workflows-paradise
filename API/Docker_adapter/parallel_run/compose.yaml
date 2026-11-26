@@ -1,0 +1,92 @@
+name: spinal-test03-${TEST03_SLOT:?slot required}
+services:
+  compiler:
+    image: ${TEST03_COMPILER_IMAGE:?compiler image required}
+    labels:
+      io.spinal.profile: TEST03_PARALLEL_EXECUTION_V1
+      io.spinal.source_revision: ${TEST03_PROVIDER_COMMIT:?provider required}
+      io.spinal.slot: ${TEST03_SLOT}
+      io.spinal.run_id: ${TEST03_RUN_ID:?run required}
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cgroup_parent: spinal-test03.slice
+    mem_limit: 1536m
+    cpus: 1
+    pids_limit: 256
+    tmpfs: ["/tmp:size=512m,mode=1777"]
+    restart: unless-stopped
+    environment:
+      TEST02_EXECUTION_HOST: v2202607376101477840
+      ENVIRONMENT_ROOT: /environment
+      LEAN_TOOLCHAIN_ROOT: /toolchain
+      COMPILER_TOKEN_FILE: /run/secrets/compiler_token
+    secrets: [compiler_token]
+    volumes:
+      - ${TEST03_TOOLCHAIN_DIR:?toolchain required}:/toolchain:ro
+      - ${TEST03_WORKER_ROOT:?worker required}/environment:/environment:ro
+      - ${TEST03_SHARED_ENV:?dependencies required}/deps:/environment/deps:ro
+      - ${TEST03_SHARED_ENV}/native:/environment/native:ro
+    networks: [backend]
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+  api:
+    image: ${TEST03_API_IMAGE:?api image required}
+    labels:
+      io.spinal.profile: TEST03_PARALLEL_EXECUTION_V1
+      io.spinal.source_revision: ${TEST03_PROVIDER_COMMIT}
+      io.spinal.slot: ${TEST03_SLOT}
+      io.spinal.run_id: ${TEST03_RUN_ID:?run required}
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cgroup_parent: spinal-test03.slice
+    mem_limit: 512m
+    cpus: 0.25
+    pids_limit: 128
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    restart: unless-stopped
+    depends_on:
+      compiler: {condition: service_healthy}
+    ports: ["127.0.0.1:${TEST03_API_PORT:?port required}:8080"]
+    environment:
+      TEST03_SLOT: ${TEST03_SLOT}
+      TEST03_RUN_ID: ${TEST03_RUN_ID:?run required}
+      API_TOKEN_FILE: /run/secrets/api_token
+      COMPILER_TOKEN_FILE: /run/secrets/compiler_token
+      PUBLISHER_TOKEN_FILE: /run/secrets/publisher_token
+      POLICY_PATH: /run/secrets/test03_execution_policy
+      ENVIRONMENT_PATH: /environment/environment.json
+      DEP_LOCK_PATH: /environment/dependency-lock.json
+      FIXTURE_PATH: /fixtures/fixture.json
+      LICENSE_PATH: /fixtures/LICENSE.mathlib
+      PROVENANCE_PATH: /fixtures/provenance.json
+      COMPILER_URL: http://compiler:8081
+      STATE_PATH: /data/api.sqlite
+      BIND_HOST: 0.0.0.0
+      PORT: "8080"
+    secrets: [api_token, compiler_token, publisher_token, test03_execution_policy]
+    volumes:
+      - ${TEST03_WORKER_ROOT}/api-data:/data
+      - ${TEST03_WORKER_ROOT}/environment:/environment:ro
+      - ${TEST03_FIXTURES:?fixtures required}:/fixtures:ro
+    networks: [frontend, backend]
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+networks:
+  frontend: {}
+  backend:
+    internal: true
+secrets:
+  api_token:
+    file: ${TEST03_WORKER_ROOT}/secrets/api_token.container
+  compiler_token:
+    file: ${TEST03_WORKER_ROOT}/secrets/compiler_token.container
+  publisher_token:
+    file: ${TEST03_WORKER_ROOT}/secrets/publisher_token.container
+  test03_execution_policy:
+    file: ${TEST03_WORKER_ROOT}/secrets/test03_execution_policy

@@ -98,3 +98,10 @@ FEED remains disabled; no Test03 Lean compilation or binary publication occurred
 The one-time dispatch is disabled while services remain available. Test02 stays
 frozen; a future execution stage requires an adapter change and complete dependency
 mounts for fresh binary reuse, beyond changing the policy boolean.
+
+[Test03 concurrent execution](API/Docker_adapter/parallel_run/README.md) is
+**PREPARED_NOT_RUN**: six fresh registrations submit twelve batches each, then
+automatic delivery waits for all six locks before serial packaging, storage,
+fresh binary reuse and test-branch publication. A Netcup resource probe precedes
+admission; clients allow 360 seconds without STATUS after their final feeds.
+The setup receipts and frozen Test02 baseline are preserved.

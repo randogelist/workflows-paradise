@@ -359,6 +359,108 @@ python3 "$testboke_dir/client/test03_setup.py"
 '''
 
 
+TEST03_EXECUTION_PROBE_SCRIPT = r'''set -euo pipefail
+export GIT_TERMINAL_PROMPT=0
+revision=$1
+testboke_revision=$2
+[[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+[[ "$testboke_revision" =~ ^[0-9a-f]{40}$ ]]
+test "$(hostname -s)" = v2202607376101477840
+test "$(id -u)" = 0
+source_dir=$(mktemp -d /root/spinal-test03-execution-provider.XXXXXX)
+git -C "$source_dir" init -q
+git -C "$source_dir" -c core.hooksPath=/dev/null fetch -q --depth=1 https://github.com/randogelist/workflows-paradise.git "$revision"
+test "$(git -C "$source_dir" rev-parse FETCH_HEAD)" = "$revision"
+git -C "$source_dir" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
+testboke_dir=$(mktemp -d /root/spinal-test03-execution-client.XXXXXX)
+git -C "$testboke_dir" init -q
+git -C "$testboke_dir" -c core.hooksPath=/dev/null fetch -q --depth=1 https://github.com/randogelist/Testboke.git "$testboke_revision"
+test "$(git -C "$testboke_dir" rev-parse FETCH_HEAD)" = "$testboke_revision"
+git -C "$testboke_dir" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
+python3 - "$testboke_dir/testcase03-execution.json" "$revision" <<'PY_TEST03_EXECUTION_PIN'
+import json,pathlib,sys
+value=json.loads(pathlib.Path(sys.argv[1]).read_text())
+if (value.get('provider_commit')!=sys.argv[2] or value.get('execution_enabled') is not True or
+ value.get('profile')!='TEST03_PARALLEL_EXECUTION_V1' or value.get('run_id')!='TEST03-RUN-20261126-01'):
+ raise SystemExit('TEST03_EXECUTION_PIN_OR_POLICY_MISMATCH')
+PY_TEST03_EXECUTION_PIN
+export TEST03_PROVIDER_COMMIT="$revision"
+export TEST03_CLIENT_DIR="$testboke_dir"
+export TEST03_CONSUMER_COMMIT="$testboke_revision"
+export TEST03_RUN_ID=TEST03-RUN-20261126-01
+export TEST03_REPORT_PATH="/opt/spinal-test03/executions/$TEST03_RUN_ID/reports/e2e.json"
+export TEST03_PHASE=probe
+bash "$source_dir/API/Docker_adapter/parallel_run/deploy.sh"
+'''
+
+TEST03_EXECUTION_DEPLOY_SCRIPT = r'''set -euo pipefail
+export GIT_TERMINAL_PROMPT=0
+revision=$1
+testboke_revision=$2
+[[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+[[ "$testboke_revision" =~ ^[0-9a-f]{40}$ ]]
+test "$(hostname -s)" = v2202607376101477840
+test "$(id -u)" = 0
+source_dir=$(mktemp -d /root/spinal-test03-execution-provider.XXXXXX)
+git -C "$source_dir" init -q
+git -C "$source_dir" -c core.hooksPath=/dev/null fetch -q --depth=1 https://github.com/randogelist/workflows-paradise.git "$revision"
+test "$(git -C "$source_dir" rev-parse FETCH_HEAD)" = "$revision"
+git -C "$source_dir" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
+testboke_dir=$(mktemp -d /root/spinal-test03-execution-client.XXXXXX)
+git -C "$testboke_dir" init -q
+git -C "$testboke_dir" -c core.hooksPath=/dev/null fetch -q --depth=1 https://github.com/randogelist/Testboke.git "$testboke_revision"
+test "$(git -C "$testboke_dir" rev-parse FETCH_HEAD)" = "$testboke_revision"
+git -C "$testboke_dir" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
+python3 - "$testboke_dir/testcase03-execution.json" "$revision" <<'PY_TEST03_EXECUTION_PIN'
+import json,pathlib,sys
+value=json.loads(pathlib.Path(sys.argv[1]).read_text())
+if (value.get('provider_commit')!=sys.argv[2] or value.get('execution_enabled') is not True or
+ value.get('profile')!='TEST03_PARALLEL_EXECUTION_V1' or value.get('run_id')!='TEST03-RUN-20261126-01'):
+ raise SystemExit('TEST03_EXECUTION_PIN_OR_POLICY_MISMATCH')
+PY_TEST03_EXECUTION_PIN
+export TEST03_PROVIDER_COMMIT="$revision"
+export TEST03_CLIENT_DIR="$testboke_dir"
+export TEST03_CONSUMER_COMMIT="$testboke_revision"
+export TEST03_RUN_ID=TEST03-RUN-20261126-01
+export TEST03_REPORT_PATH="/opt/spinal-test03/executions/$TEST03_RUN_ID/reports/e2e.json"
+export TEST03_PHASE=deploy
+bash "$source_dir/API/Docker_adapter/parallel_run/deploy.sh"
+'''
+
+TEST03_E2E_SCRIPT = r'''set -euo pipefail
+export GIT_TERMINAL_PROMPT=0
+revision=$1
+testboke_revision=$2
+[[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+[[ "$testboke_revision" =~ ^[0-9a-f]{40}$ ]]
+test "$(hostname -s)" = v2202607376101477840
+test "$(id -u)" = 0
+source_dir=$(mktemp -d /root/spinal-test03-execution-provider.XXXXXX)
+git -C "$source_dir" init -q
+git -C "$source_dir" -c core.hooksPath=/dev/null fetch -q --depth=1 https://github.com/randogelist/workflows-paradise.git "$revision"
+test "$(git -C "$source_dir" rev-parse FETCH_HEAD)" = "$revision"
+git -C "$source_dir" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
+testboke_dir=$(mktemp -d /root/spinal-test03-execution-client.XXXXXX)
+git -C "$testboke_dir" init -q
+git -C "$testboke_dir" -c core.hooksPath=/dev/null fetch -q --depth=1 https://github.com/randogelist/Testboke.git "$testboke_revision"
+test "$(git -C "$testboke_dir" rev-parse FETCH_HEAD)" = "$testboke_revision"
+git -C "$testboke_dir" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
+python3 - "$testboke_dir/testcase03-execution.json" "$revision" <<'PY_TEST03_EXECUTION_PIN'
+import json,pathlib,sys
+value=json.loads(pathlib.Path(sys.argv[1]).read_text())
+if (value.get('provider_commit')!=sys.argv[2] or value.get('execution_enabled') is not True or
+ value.get('profile')!='TEST03_PARALLEL_EXECUTION_V1' or value.get('run_id')!='TEST03-RUN-20261126-01'):
+ raise SystemExit('TEST03_EXECUTION_PIN_OR_POLICY_MISMATCH')
+PY_TEST03_EXECUTION_PIN
+export TEST03_PROVIDER_COMMIT="$revision"
+export TEST03_CLIENT_DIR="$testboke_dir"
+export TEST03_CONSUMER_COMMIT="$testboke_revision"
+export TEST03_RUN_ID=TEST03-RUN-20261126-01
+export TEST03_REPORT_PATH="/opt/spinal-test03/executions/$TEST03_RUN_ID/reports/e2e.json"
+python3 "$testboke_dir/client/test03.py"
+'''
+
+
 class Obstruction(Exception):
     """Fixed public diagnostic code, never raw server or subprocess text."""
 
@@ -398,7 +500,7 @@ def request_file():
     require(isinstance(value, dict) and required <= set(value) and
             not set(value) - required - {'observe_only', 'testboke_revision'}, 'REQUEST_SHAPE')
     require(value['schema'] == 'user-root-admin-request-v1' and
-            value['operation'] in {'DEPLOY_DUMMY_LAB', 'RUN_TESTBOKE_E2E', 'PROBE_TEST02_ENVIRONMENT', 'DIAGNOSE_TEST02_LAB', 'OBSERVE_TEST02_TIMINGS', 'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E', 'DEPLOY_TEST03_SETUP'} and type(value['enabled']) is bool,
+            value['operation'] in {'DEPLOY_DUMMY_LAB', 'RUN_TESTBOKE_E2E', 'PROBE_TEST02_ENVIRONMENT', 'DIAGNOSE_TEST02_LAB', 'OBSERVE_TEST02_TIMINGS', 'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E', 'DEPLOY_TEST03_SETUP', 'PROBE_TEST03_EXECUTION', 'DEPLOY_TEST03_EXECUTION', 'RUN_TEST03_E2E'} and type(value['enabled']) is bool,
             'REQUEST_PROFILE')
     require(type(value.get('observe_only', False)) is bool, 'REQUEST_OBSERVATION_FLAG')
     require(isinstance(value['request_id'], str) and
@@ -406,7 +508,7 @@ def request_file():
     revision = value['source_revision']
     require((revision is None and not value['enabled']) or
             (isinstance(revision, str) and HEX40.fullmatch(revision)), 'EXACT_SOURCE_REVISION_REQUIRED')
-    if value['operation'] in {'RUN_TESTBOKE_E2E', 'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E', 'DEPLOY_TEST03_SETUP'}:
+    if value['operation'] in {'RUN_TESTBOKE_E2E', 'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E', 'DEPLOY_TEST03_SETUP', 'PROBE_TEST03_EXECUTION', 'DEPLOY_TEST03_EXECUTION', 'RUN_TEST03_E2E'}:
         require(isinstance(value.get('testboke_revision'), str) and
                 HEX40.fullmatch(value['testboke_revision']), 'EXACT_TESTBOKE_REVISION_REQUIRED')
     else:
@@ -546,6 +648,13 @@ class Client:
 
 
 def deployment_body(request):
+    if request['operation'] in {'PROBE_TEST03_EXECUTION', 'DEPLOY_TEST03_EXECUTION', 'RUN_TEST03_E2E'}:
+        script = {'PROBE_TEST03_EXECUTION': TEST03_EXECUTION_PROBE_SCRIPT,
+                  'DEPLOY_TEST03_EXECUTION': TEST03_EXECUTION_DEPLOY_SCRIPT,
+                  'RUN_TEST03_E2E': TEST03_E2E_SCRIPT}[request['operation']]
+        return {'request_id': request['request_id'], 'argv': ['/bin/bash', '-c', script,
+                'root-test03-execution', request['source_revision'], request['testboke_revision']],
+                'cwd': '/root', 'timeout_seconds': 600}
     if request['operation'] == 'DEPLOY_TEST03_SETUP':
         return {'request_id': request['request_id'], 'argv': ['/bin/bash', '-c', TEST03_SETUP_SCRIPT,
                 'root-test03-setup', request['source_revision'], request['testboke_revision']],
@@ -1085,7 +1194,7 @@ def test02_history_verified(markers, request):
             value.get('commit_sha') == receipt.get('commit_sha'))
 
 
-def test02_e2e_verified(markers, request):
+def test02_e2e_verified(markers, request, publication_branch=None):
     value = markers.get('TEST02_E2E_REPORT', {})
     lock, artifact = value.get('success_lock', {}), value.get('artifact', {})
     binding = lock.get('binding') or lock.get('common_binding') or {}
@@ -1132,7 +1241,7 @@ def test02_e2e_verified(markers, request):
             publication.get('state') == 'PUBLISHED' and publication.get('repository') == 'randogelist/Testboke' and
             publication.get('base_commit') == request['testboke_revision'] and
             publication.get('provider_commit') == request['source_revision'] and
-            publication.get('branch') == 'test/binary-case016-' + value['registration_id'] and
+            publication.get('branch') == (publication_branch or 'test/binary-case016-' + value['registration_id']) and
             all(receipt.get(x) == publication[x] for x in ['repository', 'branch', 'base_commit']) and
             all(receipt.get(x) == artifact[x] for x in ['artifact_id', 'object_sha256']) and
             receipt.get('success_lock_sha256') == lock['success_lock_sha256'] and
@@ -1273,6 +1382,45 @@ def test03_project(value, depth=0):
     return result
 
 
+
+def test03_execution_project(value, depth=0):
+    """Combine the existing binary evidence allowlist with parallel-run metadata."""
+    if not isinstance(value, dict) or depth > 9:
+        return {}
+    clean = test02_project(value)
+    clean.update(test03_project(value))
+    strings = {'run_id', 'shared_ordering_clock', 'evidence', 'api_origin', 'admission_branch',
+               'admission_commit', 'worker_id', 'slot', 'started_at', 'finished_at',
+               'process_started_at', 'process_finished_at', 'frozen_environment_sha256',
+               'resource_slice', 'measurement', 'started_at_utc', 'finished_at_utc', 'clock_domain', 'failure_code'}
+    booleans = {'execution_enabled', 'all_six_overlap', 'concurrent_compilation_tested',
+                'protocol_feeds_sent', 'preflight_only', 'oom_killed', 'includes_file_cache',
+                'container_limits_verified', 'reference_pair_pass', 'complete_lifetime_peak', 'fault_suite_repeated'}
+    integers = {'peak_compilers', 'feed_count', 'started_monotonic_ns', 'finished_monotonic_ns',
+                'process_started_monotonic_ns', 'process_finished_monotonic_ns', 'memory_limit_bytes',
+                'memory_swap_limit_bytes', 'tmpfs_limit_bytes', 'lean_heap_limit_mib',
+                'parent_memory_limit_bytes', 'elapsed_ms', 'container_exit_code', 'peak_bytes',
+                'sampled_peak_current_bytes', 'samples', 'started_monotonic_ms', 'finished_monotonic_ms', 'process_id'}
+    durations = {'overlap_duration_seconds', 'elapsed_seconds'}
+    objects = TEST02_OBJECT_FIELDS | {'concurrency', 'final_compiler_1', 'final_compiler_2', 'timings', 'resource_peak', 'compile_timing'}
+    lists = TEST02_LIST_FIELDS | {'workers', 'compiler_intervals'}
+    for key, item in value.items():
+        if key in strings and isinstance(item, str) and re.fullmatch(r'[A-Za-z0-9_./:+@= -]{1,512}', item):
+            clean[key] = item
+        elif key in booleans and type(item) is bool:
+            clean[key] = item
+        elif key in integers and type(item) is int and 0 <= item <= 10**21:
+            clean[key] = item
+        elif key in durations and type(item) in {float, int} and 0 <= item <= 86400:
+            clean[key] = item
+        elif key in objects and isinstance(item, dict):
+            clean[key] = test03_execution_project(item, depth + 1)
+        elif key in lists and isinstance(item, list) and len(item) <= 256:
+            if key not in {'axioms', 'allowed_axioms', 'checks'}:
+                clean[key] = [test03_execution_project(row, depth + 1) for row in item]
+    return clean
+
+
 def test03_deployment_verified(markers, request):
     value = markers.get('TEST03_SETUP_DEPLOYMENT', {})
     workers = value.get('workers', [])
@@ -1317,10 +1465,144 @@ def test03_registration_verified(markers, request):
                source_digest(row.get('registration_binding_sha256')) for row in workers)
 
 
+
+def test03_resource_probe_verified(probe, request, image):
+    cases = probe.get('preflight', {}).get('negative_audit_cases', [])
+    return (source_digest(image) and probe.get('image_digest') == image and
+            probe.get('schema') == 'test03-resource-probe-v1' and probe.get('status') == 'PASS' and
+            probe.get('source_revision') == request['source_revision'] and probe.get('simulation') is False and
+            probe.get('lean_executed') is True and probe.get('protocol_feeds_sent') is False and
+            probe.get('preflight_only') is True and probe.get('certified_admission') is False and
+            probe.get('container_limits_verified') is True and
+            probe.get('container_exit_code') == 0 and probe.get('oom_killed') is False and
+            probe.get('memory_limit_bytes') == 1610612736 and probe.get('memory_swap_limit_bytes') == 1610612736 and
+            probe.get('tmpfs_limit_bytes') == 536870912 and probe.get('lean_heap_limit_mib') == 1024 and
+            probe.get('resource_slice') == 'spinal-test03.slice' and probe.get('parent_memory_limit_bytes') == 12884901888 and
+            all(source_digest(probe.get(key)) for key in ['frozen_environment_sha256', 'environment_sha256',
+                'dependency_lock_sha256', 'target_type_sha256']) and probe.get('preflight', {}).get('status') == 'PASS' and
+            probe.get('preflight', {}).get('reference_pair_pass') is True and
+            len(cases) == 2 and {case.get('case') for case in cases} == {'missing_target', 'sorry_target'} and
+            all(case.get('passed') is True and case.get('compile_exit_code') == 0 and case.get('audit_status') == 'FAIL'
+                for case in cases))
+
+
+def test03_execution_deployment_verified(markers, request):
+    value = markers.get('TEST03_EXECUTION_DEPLOYMENT', {})
+    probe = markers.get('TEST03_RESOURCE_PROBE', {})
+    workers = value.get('workers', [])
+    return (value.get('schema') == 'test03-execution-deployment-v1' and value.get('status') == 'PASS' and
+            value.get('source_revision') == request['source_revision'] and
+            value.get('testboke_revision') == request['testboke_revision'] and
+            value.get('run_id') == 'TEST03-RUN-20261126-01' and value.get('execution_enabled') is True and
+            value.get('lean_executed') is True and value.get('protocol_feeds_sent') is False and
+            value.get('preflight_only') is True and len(workers) == 6 and
+            {row.get('slot') for row in workers} == {f'{i:02}' for i in range(1, 7)} and
+            all(row.get('state') == 'healthy' and row.get('execution_enabled') is True and
+                row.get('api_url') == 'http://127.0.0.1:' + str(19459 + int(row['slot'])) and
+                row.get('admission_branch') == 'Test_branches_' + row['slot'] and
+                HEX40.fullmatch(row.get('admission_commit', '')) and source_digest(row.get('api_image')) and
+                source_digest(row.get('compiler_image')) and row['compiler_image'] == probe.get('image_digest')
+                for row in workers) and
+            test03_resource_probe_verified(probe, request, workers[0].get('compiler_image')))
+
+
+def test03_execution_preflight_verified(markers, request):
+    value = markers.get('TEST03_EXECUTION_PREFLIGHT', {})
+    return (value.get('schema') == 'test03-execution-preflight-v1' and value.get('status') == 'PASS' and
+            value.get('source_revision') == request['source_revision'] and
+            value.get('testboke_revision') == request['testboke_revision'] and
+            value.get('run_id') == 'TEST03-RUN-20261126-01' and value.get('lean_executed') is True and
+            value.get('protocol_feeds_sent') is False and
+            test03_resource_probe_verified(markers.get('TEST03_RESOURCE_PROBE', {}), request, value.get('compiler_image')))
+
+
+def test03_e2e_verified(markers, request):
+    value = markers.get('TEST03_E2E_REPORT', {})
+    workers = value.get('workers', [])
+    concurrency = value.get('concurrency', {})
+    intervals = concurrency.get('compiler_intervals', [])
+    if (value.get('schema') != 'test03-concurrent-e2e-v1' or not test02_checks_pass(value) or
+            value.get('source_revision') != request['source_revision'] or
+            value.get('testboke_revision') != request['testboke_revision'] or
+            value.get('run_id') != 'TEST03-RUN-20261126-01' or value.get('execution_enabled') is not True or
+            value.get('lean_executed') is not True or value.get('simulation') is not False or value.get('e2e_pass') is not True or
+            value.get('worker_checks', 0) <= 0 or value.get('worker_checks_passed') != value['worker_checks'] or
+            len(workers) != 6 or {row.get('slot') for row in workers} != {f'{i:02}' for i in range(1, 7)} or
+            len(intervals) != 6 or {row.get('slot') for row in intervals} != {f'{i:02}' for i in range(1, 7)} or
+            concurrency.get('shared_ordering_clock') != 'authorized-netcup-host-monotonic' or
+            concurrency.get('evidence') != 'AUTHENTICATED_COMPILER_PROCESS_INTERVALS' or
+            concurrency.get('compiler_id') != 'compiler_1' or concurrency.get('submission_index') != 12 or
+            concurrency.get('peak_compilers') != 6 or concurrency.get('all_six_overlap') is not True):
+        return False
+    starts, finishes, identities = [], [], {key: set() for key in ['registration', 'lease', 'worker', 'attempt',
+        'job', 'branch', 'container', 'environment', 'lock', 'artifact', 'object', 'commit']}
+    by_slot = {row['slot']: row for row in workers}
+    for interval in intervals:
+        row = by_slot[interval['slot']]
+        slot = row['slot']
+        lock = row.get('success_lock', {})
+        binding = lock.get('common_binding') or lock.get('binding') or {}
+        publication = row.get('publication', {})
+        compiler = row.get('final_compiler_1', {})
+        timing = interval.get('compile_timing', {})
+        branch = 'Test_branches_' + slot + '_result_' + row.get('registration_id', '')
+        expected = {'source_revision': request['source_revision'], 'testboke_revision': row.get('admission_commit')}
+        if (not test02_e2e_verified({'TEST02_E2E_REPORT': row}, expected, publication_branch=branch) or
+                row.get('feed_count') != 12 or row.get('admission_branch') != 'Test_branches_' + slot or
+                not HEX40.fullmatch(row.get('admission_commit', '')) or
+                row.get('api_url') != 'http://127.0.0.1:' + str(19459 + int(slot)) or
+                publication.get('base_branch') != row['admission_branch'] or
+                publication.get('run_id') != value['run_id'] or
+                publication.get('receipt', {}).get('base_branch') != row['admission_branch'] or
+                publication.get('receipt', {}).get('run_id') != value['run_id'] or
+                binding.get('worker_instance_id') != row.get('worker_id') or
+                not isinstance(binding.get('container_identity'), str) or not binding['container_identity'] or
+                not uuid_value(binding.get('lease_id')) or
+                interval.get('attempt_id') != binding.get('attempt_id') or
+                interval.get('job_id') != compiler.get('job_id') or not uuid_value(interval.get('job_id')) or
+                interval.get('receipt_sha256') != lock.get('compiler_1_receipt_sha256') or
+                interval.get('receipt_sha256') != compiler.get('receipt_sha256') or
+                compiler.get('receipt_hash_verified') is not True or compiler.get('binding') != binding or
+                compiler.get('compiler_id') != 'compiler_1' or compiler.get('outcome') != 'PASS' or
+                timing != compiler.get('compile_timing') or
+                timing.get('clock_domain') != 'authorized-netcup-host-monotonic'):
+            return False
+        start, finish = timing.get('started_monotonic_ms'), timing.get('finished_monotonic_ms')
+        if type(start) is not int or type(finish) is not int or not 0 < start < finish:
+            return False
+        starts.append(start); finishes.append(finish)
+        for key, identity in [('registration', row['registration_id']), ('lease', binding['lease_id']),
+                ('worker', row['worker_id']), ('attempt', binding['attempt_id']), ('job', interval['job_id']), ('branch', branch),
+                ('container', binding['container_identity']), ('environment', binding['environment_sha256']),
+                ('lock', lock['success_lock_sha256']), ('artifact', row['artifact']['artifact_id']),
+                ('object', row['artifact']['object_sha256']), ('commit', publication['receipt']['commit_sha'])]:
+            identities[key].add(identity)
+    overlap = (min(finishes) - max(starts)) / 1000
+    reported = concurrency.get('overlap_duration_seconds')
+    return (all(len(values) == 6 for values in identities.values()) and overlap > 0 and
+            type(reported) in {float, int} and abs(reported - overlap) <= 0.000001)
+
+
 def projected_marker(marker, value, revision):
     if not isinstance(value, dict):
         return None
     projected = {'relay_projection': True}
+    if marker in {'TEST03_EXECUTION_DEPLOYMENT', 'TEST03_E2E_REPORT', 'TEST03_EXECUTION_FAILURE', 'TEST03_RESOURCE_PROBE', 'TEST03_EXECUTION_PREFLIGHT'}:
+        if marker != 'TEST03_EXECUTION_FAILURE' and value.get('source_revision') != revision:
+            return None
+        result = test03_execution_project(value)
+        result.update(relay_projection=True, source_revision=revision)
+        if marker == 'TEST03_E2E_REPORT':
+            for raw, projected in zip(value.get('workers', []), result.get('workers', [])):
+                raw_receipt = raw.get('final_compiler_1', {}) if isinstance(raw, dict) else {}
+                clean_receipt = projected.get('final_compiler_1', {})
+                verified = False
+                if isinstance(raw_receipt, dict) and isinstance(clean_receipt, dict):
+                    payload = {key: item for key, item in raw_receipt.items() if key != 'receipt_sha256'}
+                    verified = raw_receipt.get('receipt_sha256') == 'sha256:' + hashlib.sha256(canonical(payload)).hexdigest()
+                    clean_receipt['receipt_hash_verified'] = verified
+                    projected['final_compiler_1'] = clean_receipt
+        return result
     if marker in {'TEST03_SETUP_DEPLOYMENT', 'TEST03_REGISTRATION_REPORT', 'TEST03_SETUP_FAILURE'}:
         if marker != 'TEST03_SETUP_FAILURE' and value.get('source_revision') != revision:
             return None
@@ -1428,7 +1710,8 @@ def emit_markers(output, revision):
                'TEST02_E2E_REPORT', 'TEST02_FAULT_REPORT', 'TEST02_RESTART_VERIFICATION', 'TEST02_HISTORY_REPORT',
                'TEST02_COMPILER_PREFLIGHT', 'TEST02_COMPILER_FAILURE', 'TEST02_DEPLOYMENT_FAILURE',
                'TEST02_SERVICE_DIAGNOSTIC', 'TEST02_TIMING_OBSERVATION',
-               'TEST03_SETUP_DEPLOYMENT', 'TEST03_REGISTRATION_REPORT', 'TEST03_SETUP_FAILURE'}
+               'TEST03_SETUP_DEPLOYMENT', 'TEST03_REGISTRATION_REPORT', 'TEST03_SETUP_FAILURE',
+               'TEST03_EXECUTION_DEPLOYMENT', 'TEST03_E2E_REPORT', 'TEST03_EXECUTION_FAILURE', 'TEST03_RESOURCE_PROBE', 'TEST03_EXECUTION_PREFLIGHT'}
     emitted = {}
     for line in output.splitlines():
         name, separator, raw = line.partition('=')
@@ -1566,6 +1849,10 @@ def main():
             receipt.update(testboke_revision=request['testboke_revision'], test03_setup_verified=False,
                            test03_deployment_verified=False, test03_registration_verified=False,
                            test03_execution_enabled=False)
+        if request['operation'] in {'PROBE_TEST03_EXECUTION', 'DEPLOY_TEST03_EXECUTION', 'RUN_TEST03_E2E'}:
+            receipt.update(testboke_revision=request['testboke_revision'], test03_execution_deployment_verified=False,
+                           test03_execution_preflight_verified=False, test03_e2e_verified=False, test03_execution_enabled=True,
+                           test03_run_id='TEST03-RUN-20261126-01')
         if request['operation'] in {'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E'}:
             receipt['testboke_revision'] = request['testboke_revision']
             receipt['test02_verified'] = False
@@ -1656,6 +1943,16 @@ def main():
                                                     receipt['test03_registration_verified'])
             receipt['deployment_verified'] = receipt['test03_deployment_verified']
             complete = receipt['test03_setup_verified']
+        elif request['operation'] == 'PROBE_TEST03_EXECUTION':
+            receipt['test03_execution_preflight_verified'] = bool(succeeded and test03_execution_preflight_verified(markers, request))
+            complete = receipt['test03_execution_preflight_verified']
+        elif request['operation'] == 'DEPLOY_TEST03_EXECUTION':
+            receipt['test03_execution_deployment_verified'] = bool(succeeded and test03_execution_deployment_verified(markers, request))
+            receipt['deployment_verified'] = receipt['test03_execution_deployment_verified']
+            complete = receipt['test03_execution_deployment_verified']
+        elif request['operation'] == 'RUN_TEST03_E2E':
+            receipt['test03_e2e_verified'] = bool(succeeded and test03_e2e_verified(markers, request))
+            complete = receipt['test03_e2e_verified']
         if not succeeded:
             receipt['diagnostic'] = failure_projection(result)
         if succeeded and not complete:
