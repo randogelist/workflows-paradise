@@ -1,7 +1,7 @@
 {
   "schema": "user-root-admin-request-v1",
   "request_id": "ROOT-ADMIN-DEPLOY-20261126-20",
-  "enabled": true,
+  "enabled": false,
   "operation": "CHECK_FEED_CONTRACT",
   "source_revision": "428afdb925e14f4cf8f4475a87a73d01c41da6c4",
   "observe_only": false

@@ -5,6 +5,8 @@ One theorem, one registered Leaner, three internal GPT reasoning microgoals, fiv
 FEED submits Lean source and its request/source/lease bindings. Microgoals are
 GPT-side planning and are not required API input. The updated contract and runtime
 candidate are separate from the frozen, already-deployed Test02/Test03 revisions.
+[Isolated Netcup contract validation](API/Docker_adapter/parallel_run/last-feed-contract.json)
+passed 129 checks without Lean execution or deployed-worker changes.
 
 | Location | Responsibility |
 | --- | --- |

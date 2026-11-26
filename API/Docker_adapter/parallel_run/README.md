@@ -4,6 +4,9 @@ Current source amendment: FEED no longer requires microgoal metadata. The three
 microgoals belong to GPT reasoning. Legacy metadata remains accepted without a
 goal-count or plan-state gate. This candidate is separate from the frozen run
 below; its deployed containers and historical evidence retain their exact pins.
+The [isolated Netcup contract regression](last-feed-contract.json) passed 129 checks
+at provider `428afdb925e14f4cf8f4475a87a73d01c41da6c4`. It used compiler transport test doubles and executed no
+Lean. This validates API acceptance and retained gates, not a new proof cohort.
 
 Status: **PASS** for `TEST03-RUN-20261126-01`. The
 [retained execution evidence](last-e2e.json) records **1337 passing checks**:

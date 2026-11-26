@@ -326,10 +326,13 @@
   },
   "feed_contract_amendment": {
     "scope": "GPT_MICROGOALS_INTERNAL_ONLY",
-    "status": "CANDIDATE_PENDING_NETCUP_REGRESSION",
+    "status": "ISOLATED_NETCUP_CONTRACT_PASS_NOT_DEPLOYED",
     "microgoal_submission_required": false,
     "candidate_runtime": "API/Docker_adapter/parallel_run",
     "deployed_runtime_changed": false,
-    "frozen_test02_test03_preserved": true
+    "frozen_test02_test03_preserved": true,
+    "validated_source_revision": "428afdb925e14f4cf8f4475a87a73d01c41da6c4",
+    "checks": 129,
+    "evidence": "API/Docker_adapter/parallel_run/last-feed-contract.json"
   }
 }

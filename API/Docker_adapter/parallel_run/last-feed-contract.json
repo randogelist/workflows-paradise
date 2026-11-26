@@ -1,0 +1,51 @@
+{
+  "schema": "optional-microgoals-contract-validation-v1",
+  "status": "PASS",
+  "source_revision": "428afdb925e14f4cf8f4475a87a73d01c41da6c4",
+  "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45762835341",
+  "scope": "Isolated Netcup HTTP/API contract regression using test doubles; no Lean execution, deployed worker mutation or new theorem evidence.",
+  "static_validation": {
+    "provider": "PASS",
+    "wire_schemas": 60,
+    "conformance_vectors": 119,
+    "scope": "JSON schema, AST, source-text and hash inspection only"
+  },
+  "contract": {
+    "checks": 129,
+    "checks_passed": 129,
+    "isolated_state": true,
+    "lean_executed": false,
+    "relay_projection": true,
+    "runtime_changed": false,
+    "schema": "feed-contract-regression-v1",
+    "source_revision": "428afdb925e14f4cf8f4475a87a73d01c41da6c4",
+    "status": "PASS",
+    "uses_test_doubles": true
+  },
+  "relay": {
+    "admin_origin": "http://127.0.0.1:19439",
+    "admin_source_revision": "d19e180cf3420efdbda4fcfdc682514e580c27f9",
+    "credentials_logged": false,
+    "deployment_verified": false,
+    "emitted_markers": [
+      "FEED_CONTRACT_REGRESSION"
+    ],
+    "exit_code": 0,
+    "feed_contract_verified": true,
+    "github_run_attempt": "1",
+    "github_run_id": "45762835341",
+    "observe_only": false,
+    "operation": "CHECK_FEED_CONTRACT",
+    "output_truncated": false,
+    "relay_commit": "85d551220b08c0fd06bdaf1cbabe177693f07f69",
+    "request_file_sha256": "64e43064d4de4ea9e264e007c37b32e0ef272355acdab04e095a2bc41278b6e6",
+    "request_id": "ROOT-ADMIN-DEPLOY-20261126-20",
+    "request_sha256": "8990e9ee5146b4b1d61f07039932e8ff9d850031337075bb4c83b7979875921e",
+    "root_probe_request_sha256": "2f182b46d17bb23c538996d697cc9715359f522d5ba41bd893484bc1b6a5215d",
+    "root_probe_verified": true,
+    "schema": "root-admin-relay-v1",
+    "source_revision": "428afdb925e14f4cf8f4475a87a73d01c41da6c4",
+    "state": "SUCCEEDED",
+    "timed_out": false
+  }
+}
