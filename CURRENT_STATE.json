@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "2.0.2",
+    "version": "2.0.3",
     "status": "SPECIFICATION_ONLY"
   },
   "specification": "API/spec/workflow.json",
@@ -47,6 +47,16 @@
       "initial_status": "UNARMED",
       "actual_registrations": 0,
       "completed": 0
+    },
+    "first_test": {
+      "id": "TEST01-MIXED-FEED-CASE016",
+      "protocol": "API/spec/testbase/test01-mixed-feed/protocol.json",
+      "status": "PREPARED_NOT_RUN",
+      "batches": 12,
+      "batch_lines": 25,
+      "wrong_batches": 6,
+      "correct_batches": 6,
+      "e2e_pass": false
     }
   }
 }

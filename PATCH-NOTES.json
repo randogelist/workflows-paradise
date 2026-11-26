@@ -88,6 +88,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-25T23:52:44.333754Z",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0012",
+      "correction": "First API test: CASE016, one exact endpoint, real ARMED registration, six wrong and six correct 25-line replacement batches. Correct patches repair the same windows; only final full-module/exact-target success may trigger snap. The 50/50 payload split is not a 50/50 compiler pass split. End-to-end pass requires real certification, publication and release evidence.",
+      "scope": "API_TESTBASE_TEST01",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-26T00:00:00.917909Z",
+      "cleared_at_utc": null
     }
   ]
 }

@@ -2,6 +2,8 @@
 """Validate source fixtures statically. This script never invokes Lean or Lake."""
 import hashlib
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 from source_metrics import analyze
@@ -83,6 +85,7 @@ def main():
     assert manifest['statistics']['min_code_lines'] == min(counts)
     assert manifest['statistics']['max_code_lines'] == max(counts)
     assert manifest['classification'] == 'EXEMPLARY_SOURCE_FIXTURES_NOT_CERTIFIED_SUPPLY'
+    subprocess.run([sys.executable, str(ROOT / 'test01-mixed-feed/validate.py')], check=True)
     print(f'TESTBASE_STATIC_VALIDATION=PASS; CASES=100; CODE_LINES={min(counts)}..{max(counts)}')
     print('LEAN_EXECUTION=NONE; NETCUP_COMPILATION=NOT_RUN')
     print('SNAP_CONTRACTS=100; INITIAL_STATE=UNARMED; ACTUAL_SUCCESS_SNAPS=0')

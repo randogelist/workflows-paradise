@@ -31,6 +31,10 @@ Netcup certificate, database admission, GitHub source/binary/flag readbacks,
 and the signed terminal receipt. Only the designated theorem is admitted.
 Actual run state remains separate from these immutable fixture templates.
 
+## First end-to-end test piece
+
+[Test 01: mixed 25-line feed](test01-mixed-feed/README.md) registers CASE016, sends six wrong and six correct replacement batches, and requires actual automatic closure after the final repair. It is prepared, not run.
+
 ## Frozen foundation
 
 - Source: `leanprover-community/mathlib4` at `db584cd6d46c92f209a44c0f1c829460d327499d`.
