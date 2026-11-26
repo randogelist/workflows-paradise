@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Fixed two-container lab deployment. Execute only on the authorized Netcup host.
+set -euo pipefail
+unset DOCKER_CONTEXT DOCKER_TLS_VERIFY DOCKER_CERT_PATH
+export DOCKER_HOST=unix:///var/run/docker.sock
+test "$(hostname -s)" = v2202607376101477840
+test "$(id -u)" = 0 || test "$(id -un)" = spinal-runner
+docker info --format '{{.ServerVersion}}' >/dev/null
+docker compose version >/dev/null
+
+script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+repo_dir=$(cd -- "$script_dir/../../.." && pwd)
+LAB_REVISION=$(git -C "$repo_dir" rev-parse HEAD)
+[[ "$LAB_REVISION" =~ ^[0-9a-f]{40}$ ]]
+if test "$(id -u)" = 0; then
+  LAB_STATE_DIR=/opt/spinal-dummy-lab
+else
+  LAB_STATE_DIR=/home/spinal-runner/.local/share/spinal-dummy-lab
+fi
+export LAB_STATE_DIR LAB_REVISION
+
+python3 - <<'PY'
+import os,pathlib,re,secrets,socket,subprocess
+root=pathlib.Path(os.environ['LAB_STATE_DIR'])
+if root.is_symlink():raise SystemExit('Refusing symlink state directory')
+root.mkdir(mode=0o700,parents=True,exist_ok=True)
+if root.stat().st_uid!=os.getuid():raise SystemExit('State directory has unexpected owner')
+root.chmod(0o700)
+secret_dir=root/'secrets'
+if secret_dir.is_symlink():raise SystemExit('Refusing symlink secrets directory')
+secret_dir.mkdir(mode=0o700,exist_ok=True)
+secret_dir.chmod(0o700)
+for name in ['api_token','compiler_token']:
+ p=secret_dir/name
+ if p.is_symlink():raise SystemExit('Refusing symlink secret')
+ if not p.exists():
+  fd=os.open(p,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o644)
+  with os.fdopen(fd,'w') as f:f.write(secrets.token_hex(32)+'\n')
+ if p.stat().st_uid!=os.getuid() or not re.fullmatch(r'[0-9a-f]{64}\n?',p.read_text()):
+  raise SystemExit('Existing secret format/owner mismatch')
+ # Parent0700 protects host access; file0444 is readable via its container secret bind mount.
+ p.chmod(0o444)
+existing=subprocess.check_output(['docker','--host','unix:///var/run/docker.sock','ps','-aq','--filter','label=com.docker.compose.project=spinal-system-dummy-v1'],text=True).split()
+for cid in existing:
+ label=subprocess.check_output(['docker','--host','unix:///var/run/docker.sock','inspect','--format','{{index .Config.Labels "io.spinal.profile"}}',cid],text=True).strip()
+ if label!='system-joint-dummy-api-v1':raise SystemExit('Compose project collision; no changes applied')
+ state_label=subprocess.check_output(['docker','--host','unix:///var/run/docker.sock','inspect','--format','{{index .Config.Labels "io.spinal.state_dir"}}',cid],text=True).strip()
+ if state_label!=str(root):raise SystemExit('Existing lab belongs to a different state directory; refusing secret replacement')
+volume=subprocess.run(['docker','--host','unix:///var/run/docker.sock','volume','inspect','spinal-system-dummy-v1_api_state'],capture_output=True,text=True)
+if volume.returncode==0:
+ import json
+ labels=json.loads(volume.stdout)[0].get('Labels') or {}
+ if labels.get('io.spinal.profile')!='system-joint-dummy-api-v1' or labels.get('io.spinal.state_dir')!=str(root):
+  raise SystemExit('Existing lab state volume has a different owner/profile; no replacement allowed')
+if not existing:
+ with socket.socket() as s:
+  try:s.bind(('127.0.0.1',19436))
+  except OSError:raise SystemExit('Port19436 is occupied; refusing to replace its listener')
+PY
+
+python3 "$script_dir/package.py" --revision "$LAB_REVISION" --output "$LAB_STATE_DIR/releases"
+bundle="$LAB_STATE_DIR/releases/$LAB_REVISION"
+compose=(docker compose --project-name spinal-system-dummy-v1 --project-directory "$bundle" -f "$bundle/compose.yaml")
+"${compose[@]}" config --quiet
+"${compose[@]}" build
+"${compose[@]}" up -d --wait --wait-timeout 90
+
+mkdir -p "$LAB_STATE_DIR/reports" "$LAB_STATE_DIR/images"
+export API_URL=http://127.0.0.1:19436
+export API_TOKEN_FILE="$LAB_STATE_DIR/secrets/api_token"
+export FIXTURE_PATH="$bundle/fixture.json"
+export REPORT_PATH="$LAB_STATE_DIR/reports/$LAB_REVISION.json"
+python3 "$bundle/test_e2e.py"
+"${compose[@]}" restart api
+"${compose[@]}" up -d --wait --wait-timeout 90
+python3 "$bundle/test_e2e.py" --verify-history "$REPORT_PATH"
+
+archive="$LAB_STATE_DIR/images/system-dummy-lab-$LAB_REVISION.docker.tar.gz"
+docker image save "spinal-dummy-api:$LAB_REVISION" "spinal-dummy-compiler:$LAB_REVISION" | gzip -n > "$archive.tmp"
+mv "$archive.tmp" "$archive"
+sha256sum "$archive" > "$archive.sha256"
+python3 - <<'PY'
+import json,os,pathlib,subprocess
+root=pathlib.Path(os.environ['LAB_STATE_DIR']);revision=os.environ['LAB_REVISION']
+items=[]
+ids=subprocess.check_output(['docker','--host','unix:///var/run/docker.sock','ps','-q','--filter','label=com.docker.compose.project=spinal-system-dummy-v1'],text=True).split()
+for cid in ids:
+ d=json.loads(subprocess.check_output(['docker','--host','unix:///var/run/docker.sock','inspect',cid],text=True))[0]
+ items.append({'service':d['Config']['Labels'].get('com.docker.compose.service'),'container_id':cid,'image':d['Image'],
+               'state':d['State']['Status'],'health':d['State'].get('Health',{}).get('Status'),
+               'user':d['Config']['User'],'read_only':d['HostConfig']['ReadonlyRootfs'],
+               'ports':d['NetworkSettings']['Ports']})
+assert len(items)==2 and all(x['state']=='running' and x['health']=='healthy' for x in items)
+report={'schema':'system-dummy-lab-deployment-v1','source_revision':revision,'simulation':True,'lean_executed':False,
+        'real_success_snap':False,'api_url':'http://127.0.0.1:19436','containers':items,
+        'api_token_file':str(root/'secrets/api_token'),'test_report':str(root/'reports'/f'{revision}.json'),
+        'docker_image_archive':str(root/'images'/f'system-dummy-lab-{revision}.docker.tar.gz')}
+(root/'deployment.json').write_text(json.dumps(report,indent=2)+'\n')
+print('DUMMY_LAB_DEPLOYMENT='+json.dumps(report,sort_keys=True))
+PY

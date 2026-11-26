@@ -1,0 +1,11 @@
+{
+  "schema": "system-dummy-lab-deployment-request-v1",
+  "request_id": "SYSTEM-DUMMY-LAB-20261126-01",
+  "host": "v2202607376101477840",
+  "profile": "system-joint-dummy-api-v1",
+  "purpose": "User-requested API container connected to a separate dummy Lean compiler container",
+  "real_lean": false,
+  "production_admission": false,
+  "deploy_only_with_existing_docker_authority": true,
+  "public_domain": false
+}

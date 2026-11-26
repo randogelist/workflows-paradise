@@ -1,0 +1,46 @@
+name: "[NETCUP][DUMMY-API][TWO-SERVICE-LAB]"
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - API/Docker_adapter/dummy_lab/deployment-request.json
+permissions:
+  contents: read
+concurrency:
+  group: netcup-system-dummy-lab
+  cancel-in-progress: false
+jobs:
+  lab:
+    if: github.repository == 'randogelist/workflows-paradise' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, x64, spinal-relay]
+    timeout-minutes: 15
+    steps:
+      - name: Verify the designated Netcup runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(hostname -s)" = v2202607376101477840
+          test "$(id -un)" = spinal-runner
+          test "$(id -u)" != 0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          path: dummy-lab-${{ github.run_id }}-${{ github.run_attempt }}
+          sparse-checkout: |
+            API/Docker_adapter/dummy_lab
+            API/spec/testbase/test01-mixed-feed
+      - name: Inspect existing Docker authority
+        id: preflight
+        run: python3 "dummy-lab-${{ github.run_id }}-${{ github.run_attempt }}/API/Docker_adapter/dummy_lab/preflight.py"
+      - name: Package exact source without credentials
+        run: python3 "dummy-lab-${{ github.run_id }}-${{ github.run_attempt }}/API/Docker_adapter/dummy_lab/package.py" --revision "${{ github.sha }}" --output "${{ runner.temp }}/spinal-dummy-packages-${{ github.run_id }}-${{ github.run_attempt }}"
+      - name: Run simulated HTTP workflow and restart checks on Netcup
+        run: python3 "dummy-lab-${{ github.run_id }}-${{ github.run_attempt }}/API/Docker_adapter/dummy_lab/run_on_netcup.py"
+      - name: Deploy isolated Docker lab using existing authority
+        if: steps.preflight.outputs.docker_access == 'true'
+        run: bash "dummy-lab-${{ github.run_id }}-${{ github.run_attempt }}/API/Docker_adapter/dummy_lab/deploy.sh"
+      - name: Report operator deployment requirement
+        if: steps.preflight.outputs.docker_access != 'true'
+        run: echo 'DUMMY_DOCKER_DEPLOYMENT=BLOCKED_EXISTING_DOCKER_AUTHORITY; package and process integration do not establish container deployment.'

@@ -112,6 +112,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-26T00:37:25.416004Z",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0015",
+      "correction": "User-requested isolated API plus dummy compiler lab: separate system-joint-dummy-api-v1 wire profile, two Docker services, Netcup-only execution. Permit explicit lab-request-triggered HTTP simulation, packaging and deployment using existing Docker authority; do not expand runner privileges or activate archived production deployments. The dummy compiler compares bytes/markers only. DUMMY_ARMED and DUMMY_SUCCESS_SNAP_SIMULATED never establish Lean closure, certified supply, real SUCCESS_SNAP or GitHub theorem publication.",
+      "scope": "SYSTEM_DUMMY_LAB_V1",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-26T00:54:21.992490Z",
+      "cleared_at_utc": null
     }
   ]
 }

@@ -1,0 +1,105 @@
+{
+  "wire_version": "system-joint-dummy-api-v1",
+  "profile": "ISOLATED_TRANSPORT_AND_STATE_SIMULATION",
+  "production_compatible": false,
+  "simulation": true,
+  "proof_verified": false,
+  "lean_executed": false,
+  "authentication": "Bearer token from a mounted host-created secret file; independent internal compiler token",
+  "target": "CASE016",
+  "operations": {
+    "RESET_TARGET": {
+      "method": "POST",
+      "path": "/api/v1/reset_target",
+      "required": [
+        "wire_version",
+        "request_id",
+        "target_id",
+        "mode"
+      ],
+      "target_id": "CASE016",
+      "mode": "DUMMY",
+      "success_http": 201,
+      "state": "DUMMY_ARMED",
+      "clear": "target_id:null additionally requires exact registration_id/workspace_epoch; safe idle run only"
+    },
+    "FEED": {
+      "method": "POST",
+      "path": "/api/v1/feed",
+      "required": [
+        "wire_version",
+        "request_id",
+        "registration_id",
+        "workspace_epoch",
+        "source_revision",
+        "source_sha256",
+        "submission_index",
+        "patch",
+        "microgoals"
+      ],
+      "patch_fields": [
+        "path",
+        "start_line",
+        "line_count",
+        "replacement_utf8",
+        "replacement_sha256",
+        "expected_result_sha256"
+      ],
+      "microgoals": "Exactly ordered [{id:M1,goal:string},{id:M2,goal:string},{id:M3,goal:string}]",
+      "line_count": 25,
+      "success_http": 202,
+      "acceptance_is_compiler_pass": false
+    },
+    "STATUS": {
+      "method": "GET",
+      "path": "/api/v1/status/{request_id}",
+      "success_http": 200,
+      "fields": [
+        "accepted",
+        "request_state",
+        "run",
+        "attempt",
+        "events",
+        "status_processing_sequence",
+        "ordering_domain",
+        "ordering_semantics"
+      ],
+      "read_only_for_work": true,
+      "side_effect": "Journal manager processing of the observation; never process compilation or closure",
+      "snapshot": "The original operation resulting snapshot, not an unrelated current workspace or its input fence"
+    },
+    "RESET_LOCAL": {
+      "method": "POST",
+      "path": "/api/v1/reset_local",
+      "required": [
+        "wire_version",
+        "request_id",
+        "registration_id",
+        "workspace_epoch"
+      ],
+      "success_http": 200,
+      "behavior": "Idle/nonclosed run only; same registration, next epoch, source baseline restored; old history retained"
+    },
+    "SUPPLY_IDENTITY": {
+      "method": "POST",
+      "path": "/api/v1/supply_identity",
+      "required": [
+        "wire_version",
+        "request_id"
+      ],
+      "http": 409,
+      "error": "DUMMY_SUPPLY_DISABLED"
+    }
+  },
+  "terminal_event": "DUMMY_SUCCESS_SNAP_SIMULATED",
+  "terminal_side_effects": "Durable simulated event only; no real certificate, theorem binary, database supply admission or GitHub publication",
+  "request_replay": "Same authenticated request ID and canonical operation/body returns the original POST response; conflicting reuse returns409",
+  "source_policy": "Only the twelve predetermined CASE016 patches; exact SHA256 and source-revision CAS",
+  "state_store": "SQLite WAL, full synchronous commits; one background compiler attempt per active registration",
+  "compiler_failure": "Accepted source remains current; FAIL is a simulated compiler outcome, not HTTP rejection",
+  "infrastructure_failure": "BLOCKED/UNKNOWN; never PASS",
+  "body_limit_bytes": 1048576,
+  "compiler_tail_lines": 15,
+  "public_domain_enabled": false,
+  "ordering_semantics": "MANAGER_PROCESSING_ORDER_NOT_HTTP_INGRESS"
+}

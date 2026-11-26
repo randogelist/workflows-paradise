@@ -116,7 +116,7 @@ def main():
                 assert relative.startswith(legacy + '/') and relative[len(legacy) + 1:] in source_paths, \
                     f'broken link: {path.relative_to(ROOT)} -> {target}'
     workflows = {p.name: p for p in (ROOT / '.github/workflows').glob('*')}
-    assert set(workflows) == {'validate-provider.yml', 'netcup-connectivity.yml'}
+    assert set(workflows) == {'validate-provider.yml', 'netcup-connectivity.yml', 'netcup-dummy-lab.yml'}
     workflow = workflows['validate-provider.yml'].read_text()
     assert 'workflow_dispatch:' in workflow and 'python3 API/spec/validate.py' in workflow
     assert 'persist-credentials: false' in workflow and 'contents: read' in workflow
@@ -146,6 +146,26 @@ def main():
     assert "'127.0.0.1'" in observer_code and "'--noproxy', '*'" in observer_code
     assert "['/usr/bin/curl', '-q', '--noproxy'" in observer_code
     assert 'shell=True' not in observer_code and 'sudo' not in observer_code
+    lab = ROOT / 'API/Docker_adapter/dummy_lab'
+    for script in lab.glob('*.py'):
+        ast.parse(script.read_text())
+    for name in ['Dockerfile.api', 'Dockerfile.compiler']:
+        dockerfile = (lab / name).read_text()
+        assert 'python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64' in dockerfile
+        assert 'USER 10001:10001' in dockerfile
+    compose = (lab / 'compose.yaml').read_text()
+    assert '127.0.0.1:19436:8080' in compose and 'internal: true' in compose
+    assert compose.count('read_only: true') == 2 and compose.count('cap_drop: [ALL]') == 2
+    assert 'docker.sock' not in compose and 'privileged:' not in compose
+    lab_workflow = workflows['netcup-dummy-lab.yml'].read_text()
+    assert 'paths:\n      - API/Docker_adapter/dummy_lab/deployment-request.json' in lab_workflow
+    assert "steps.preflight.outputs.docker_access == 'true'" in lab_workflow
+    assert 'runs-on: [self-hosted, linux, x64, spinal-relay]' in lab_workflow
+    assert 'persist-credentials: false' in lab_workflow and 'contents: read' in lab_workflow
+    assert 'sudo' not in lab_workflow and 'secrets.' not in lab_workflow
+    assert not re.search(r'^\s*(pull_request|pull_request_target|schedule):', lab_workflow, re.M)
+    assert read_json(lab / 'contract.json')['production_compatible'] is False
+    print('DUMMY_LAB_STATIC_INSPECTION=PASS; DUMMY_RUNTIME=NOT_RUN_LOCALLY')
     print('NETCUP_OBSERVER_STATIC_INSPECTION=PASS; OBSERVER_EXECUTION=NOT_RUN_LOCALLY')
     subprocess.run(['python3', str(ROOT / 'API/spec/testbase/validate.py')], check=True)
     subprocess.run(['python3', str(ROOT / 'API/spec/check_api.py')], check=True)

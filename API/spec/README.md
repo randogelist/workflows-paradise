@@ -90,3 +90,10 @@ checkout, not from relocated snapshot paths. Root CI performs static checks and 
 [connectivity observer](../Docker_adapter/recovery/README.md). The proposed wire schemas and static checks are supplied here. Runtime
 client/manager integration, signature verification, deployment and live
 verification remain implementation work. No service origin is asserted.
+
+## Executable dummy profile
+
+The [two-container lab](../Docker_adapter/dummy_lab/README.md) implements
+`system-joint-dummy-api-v1` for transport, source retention, queue and replay
+testing. Its simulated terminal event is not a production receipt and does not
+implement the full OpenAPI contract above. Production admission remains disabled.

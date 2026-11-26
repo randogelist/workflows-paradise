@@ -1,8 +1,10 @@
 # Netcup Docker adapter
 
-This directory defines the execution boundary for the proposed
-[joint workflow](../spec/workflow.json). It does not install an adapter, start
-a container, enable admission or establish a verified environment.
+The production adapter described here defines the execution boundary for the
+proposed [joint workflow](../spec/workflow.json). Its live integration remains
+pending. The separate [dummy lab](dummy_lab/README.md) provides an API and
+simulator in two Docker containers; it cannot enable production admission or
+provide Lean proof evidence.
 
 ## Ownership
 
@@ -14,7 +16,8 @@ promote a compiler result into proof evidence.
 
 Lean, Lake and kernel checks execute only on authorized Netcup workers.
 The local workspace performs static preparation/checks only. Root GitHub CI
-also permits the read-only connectivity observation described below.
+also permits the connectivity observation below and explicitly requested
+Netcup-only dummy HTTP integration/container packaging. Neither runs Lean.
 Unavailable Netcup execution produces a retained candidate and an obstruction;
 there is no local or CI compilation fallback.
 
@@ -61,3 +64,9 @@ The [read-only recovery observer](recovery/README.md) uses the existing Netcup
 GitHub runner for fixed service/loopback checks. It is an infrastructure
 observation exception to static-only root CI; all runtime deployment, admission
 and compiler integration requirements above remain unchanged.
+
+## Isolated dummy lab
+
+[API + dummy compiler](dummy_lab/README.md) is a separate runnable test profile.
+The five route names remain familiar; its wire version, state, terminal event
+and credentials are deliberately separate from the production specification.

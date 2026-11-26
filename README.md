@@ -25,11 +25,16 @@ Lean, Lake and kernel audits execute only on authorized Netcup. The prompt obser
 
 ## Status
 
-Provider layout **2.1.1**; joint runtime **not implemented or verified**. This repository change deploys nothing, changes no downstream pin and creates no proof evidence. [CURRENT_STATE.json](CURRENT_STATE.json) records that boundary.
+Provider layout **2.2.0**; production joint runtime **not implemented or verified**. The isolated [API + dummy compiler lab](API/Docker_adapter/dummy_lab/README.md)
+is executable; its simulated results do not establish production readiness or proof.
+No downstream pin is changed. [CURRENT_STATE.json](CURRENT_STATE.json) records that boundary.
 
 The complete former tree is retained byte-for-byte in [the legacy snapshot](API/Docker_adapter/legacy/README.md). Old operational workflows are archived rather than activated against moved paths. Existing exact provider commits remain available. Root CI performs static specification validation and the explicitly requested
 [read-only Netcup connectivity observation](API/Docker_adapter/recovery/README.md).
-The observer changes no host configuration and does not enable the API.
+The observer changes no host configuration and does not enable the API. A separate
+explicit [dummy-lab request](API/Docker_adapter/dummy_lab/deployment-request.json)
+authorizes Netcup-only simulation tests and the isolated two-container deployment
+when Docker authority is available.
 
 ## Authority
 

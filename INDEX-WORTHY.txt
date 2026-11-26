@@ -1,4 +1,4 @@
-WORKFLOWS_PARADISE 2.1.1
+WORKFLOWS_PARADISE 2.2.0
 GPT behavior: GPT/spec/GPT.txt
 GPT outline: GPT/spec/README.md
 Shared architecture: API/spec/workflow.json
@@ -19,3 +19,6 @@ Work pass != final certificate != database admission != GitHub publication.
 
 CONNECTIVITY_OBSERVER := API/Docker_adapter/recovery/README.md
 CONNECTIVITY_SCOPE := READ_ONLY_HOST_OBSERVATION; NOT_API_OR_PROOF_READINESS
+
+DUMMY_API_LAB := API/Docker_adapter/dummy_lab/README.md
+DUMMY_API_WIRE := system-joint-dummy-api-v1; NO_LEAN_NO_PROOF

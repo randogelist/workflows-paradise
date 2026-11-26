@@ -1,6 +1,6 @@
 # GPT workflow specification
 
-Provider version **2.1.1**. The runtime is unimplemented and unverified; these files define the intended behavior.
+Provider version **2.2.0**. The runtime is unimplemented and unverified; these files define the intended behavior.
 
 [workflow.json](../../API/spec/workflow.json) is the canonical machine policy. [GPT.txt](GPT.txt) is its concise prompt contract; the repository-root GPT.txt forwards here. Read both from the consumer's exact adopted provider commit. Existing pins retain their original rules. The current [wire blueprint](../../API/spec/openapi.json) and [protocol rules](../../API/spec/PROTOCOL.md) define message shapes and semantic gates; they do not establish a running API.
 
