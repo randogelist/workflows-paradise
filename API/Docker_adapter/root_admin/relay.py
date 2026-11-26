@@ -386,7 +386,7 @@ def deployment_body(request):
 
 
 def failure_projection(result):
-    """Classify fixed error patterns without revealing stderr fragments or paths."""
+    """Classify fixed errors; reveal only enumerated application paths and errno."""
     stderr = result['stderr'].lower()
     patterns = {
         'GIT_AUTHENTICATION_REQUIRED': ['could not read username', 'could not read password',
@@ -410,6 +410,22 @@ def failure_projection(result):
     if result['state'] in {'FAILED', 'UNKNOWN'} and not classes:
         classes = ['UNCLASSIFIED_FAILURE']
     value = {'classifiers': classes}
+    file_errors = []
+    # Match the complete interpreter diagnostic, never arbitrary stderr fragments.
+    # These application paths are public source destinations, not host secrets.
+    for line in result['stderr'].splitlines():
+        match = re.fullmatch(
+            r"(?:/usr/bin/|/usr/local/bin/)?python3?: can't open file "
+            r"'(/app/(?:compiler|api|shared)\.py)': \[Errno (2|13)\] "
+            r"(No such file or directory|Permission denied)", line)
+        if match and ((match[2], match[3]) in {
+                ('2', 'No such file or directory'), ('13', 'Permission denied')}):
+            item = {'error_code': 'APPLICATION_SOURCE_UNREADABLE' if match[2] == '13'
+                    else 'APPLICATION_SOURCE_MISSING', 'path': match[1], 'errno': int(match[2])}
+            if item not in file_errors:
+                file_errors.append(item)
+    if file_errors:
+        value['application_file_errors'] = file_errors
     for name in ['stdout', 'stderr']:
         raw = result[name].encode('utf-8')
         value[name + '_utf8_bytes'] = len(raw)
@@ -952,6 +968,19 @@ def projected_marker(marker, value, revision):
     if not isinstance(value, dict):
         return None
     projected = {'relay_projection': True}
+    if marker == 'TEST02_COMPILER_FAILURE':
+        if (value.get('status') != 'FAIL' or value.get('stage') not in
+                {'preflight', 'reuse', 'serve', 'startup'} or
+                not isinstance(value.get('error_code'), str) or
+                not re.fullmatch(r'[A-Z0-9_]{1,80}', value['error_code']) or
+                not isinstance(value.get('operation'), str) or
+                not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]{0,60}', value['operation'])):
+            return None
+        clean = {name: value[name] for name in ['status', 'stage', 'error_code', 'operation']}
+        clean.update(relay_projection=True, source_revision=revision)
+        if type(value.get('errno')) is int and 0 <= value['errno'] <= 4096:
+            clean['errno'] = value['errno']
+        return clean
     if marker == 'TEST02_DEPLOYMENT_FAILURE':
         if value.get('stage') not in {'setup', 'foundation', 'images', 'dependencies', 'preflight', 'services', 'delivery', 'verification'} or type(value.get('exit_code')) is not int:
             return None
@@ -1034,7 +1063,7 @@ def emit_markers(output, revision):
                'TESTBOKE_E2E_REPORT', 'PUBLICATION_TEST_REPORT', 'TESTBOKE_PUBLISHER_TEST_REPORT',
                'TEST02_ENVIRONMENT', 'TEST02_DEPLOYMENT', 'TEST02_PREFLIGHT',
                'TEST02_E2E_REPORT', 'TEST02_FAULT_REPORT', 'TEST02_RESTART_VERIFICATION', 'TEST02_HISTORY_REPORT',
-               'TEST02_COMPILER_PREFLIGHT', 'TEST02_DEPLOYMENT_FAILURE'}
+               'TEST02_COMPILER_PREFLIGHT', 'TEST02_COMPILER_FAILURE', 'TEST02_DEPLOYMENT_FAILURE'}
     emitted = {}
     for line in output.splitlines():
         name, separator, raw = line.partition('=')

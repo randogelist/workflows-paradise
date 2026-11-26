@@ -11,8 +11,10 @@ import shutil
 import signal
 import socket
 import subprocess
+import sys
 import tempfile
 import threading
+import traceback
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -540,5 +542,14 @@ if __name__ == '__main__':
     except Exception as error:
         code = str(error)
         if not re.fullmatch(r'[A-Z0-9_]{1,80}', code):
-            code = type(error).__name__
+            code = type(error).__name__.upper()
+        frames = traceback.extract_tb(error.__traceback__)
+        location = frames[-1].name if frames else 'unknown'
+        if not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]{0,60}', location):
+            location = 'unknown'
+        stage = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in {'preflight', 'reuse', 'serve'} else 'startup'
+        marker = {'status': 'FAIL', 'stage': stage, 'error_code': code, 'operation': location}
+        if isinstance(error, OSError) and isinstance(error.errno, int):
+            marker['errno'] = error.errno
+        print('TEST02_COMPILER_FAILURE=' + json.dumps(marker, sort_keys=True), flush=True)
         raise SystemExit('TEST02_COMPILER_BLOCKED:' + code) from None

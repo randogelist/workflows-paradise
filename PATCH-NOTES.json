@@ -216,6 +216,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-26T03:08:03.404924+00:00",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0028",
+      "correction": "Set explicit readable ownership and modes for Test02 container application files so restrictive root checkout permissions cannot block the non-root API or compiler. Retain fixed credential-free diagnostics for failed preflight stages.",
+      "scope": "TESTBOKE_REAL_LEAN_BINARY_V1",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-26T03:19:00.231926+00:00",
+      "cleared_at_utc": null
     }
   ]
 }
