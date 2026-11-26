@@ -1,0 +1,4 @@
+FROM spinal-test02-api:410c42874f5190621c570fe61872ce01f97b6afa
+COPY --chown=10001:10001 --chmod=0444 api.py shared.py /app/
+USER 10001:10001
+ENTRYPOINT ["python3", "/app/api.py"]

@@ -156,3 +156,20 @@ receipt proving no mutation was sent. Independent stage flags preserve passed
 evidence even if a later stage fails; full Test02 verification requires every stage
 and the root job itself to succeed. A real Lean
 test still reports `certified_admission: false` and no production SUCCESS_SNAP.
+
+### Test03 six-worker setup
+
+`DEPLOY_TEST03_SETUP` requires exact provider and Testboke commits. It verifies the
+consumer's `testcase03.json` names that provider and disables execution, deploys
+the pinned `parallel_lab/deploy.sh`, then runs `client/test03_setup.py` on Netcup.
+The registration report is retained at
+`/opt/spinal-test03/reports/<provider>.registration.json`.
+
+The relay separately verifies deployment and registration. Complete setup requires
+six healthy API/compiler pairs on localhost ports 19460–19465, exact admission
+branches `Test_branches_01`–`Test_branches_06`, six distinct registered worker and
+lease identities, and ARMED registrations with zero FEED requests, attempts,
+success locks or binaries. Execution remains disabled. The bounded public markers
+are `TEST03_SETUP_DEPLOYMENT`, `TEST03_REGISTRATION_REPORT`, and
+`TEST03_SETUP_FAILURE`; they exclude credentials and raw subprocess logs. This
+operation leaves the frozen Test02 command bodies unchanged.

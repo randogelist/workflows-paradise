@@ -89,3 +89,8 @@ Test02 is now [frozen at exact verified pins](https://github.com/randogelist/Tes
 from registration to publication; the full test job took 222.486 seconds including
 the deliberate no-poll interval, fault scenarios and restart checks. Current test
 dispatch is disabled; running services are preserved.
+
+[Test03 six-worker setup](API/Docker_adapter/parallel_lab/README.md) is **PREPARED_NOT_RUN**:
+six isolated API/compiler pairs register against `Test_branches_01` through
+`Test_branches_06`, with FEED disabled and a shared 12 GiB container envelope.
+It uses a new setup profile; the frozen Test02 baseline remains unchanged.

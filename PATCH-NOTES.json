@@ -240,6 +240,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-26T03:56:59.160529+00:00",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0031",
+      "correction": "Prepare the user-authorized Test03 six-worker registration setup under TEST03_PARALLEL_SETUP_V1. Give each Netcup worker its own API/compiler pair, state, credentials, private backend and exact Testboke admission branch Test_branches_01 through Test_branches_06. Real REGISTERING-to-ARMED requires live compiler identity and remote exact-base/absent-result checks; reserve only the future name Test_branches_<slot>_result_<registration_uuid>, without changing admission branches. Require execution_enabled:false, reject FEED and run no compilation or finalization queue. Preserve the frozen Test02 source, services and evidence. Bound the twelve new containers to a 12 GiB aggregate envelope, share the frozen cache/toolchain read-only and stream inventory hashing in the new compiler adapter. Status is PREPARED_NOT_RUN until matching Netcup setup receipts exist; registration readiness is not compilation, success_lock, binary publication, concurrent execution validation or certified supply.",
+      "scope": "TEST03_PARALLEL_SETUP_V1",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-26T04:17:20.400712+00:00",
+      "cleared_at_utc": null
     }
   ]
 }
