@@ -83,7 +83,7 @@
     "wire_version": "system-joint-dummy-api-v1",
     "implementation": "NETCUP_DOCKER_VERIFIED",
     "process_integration": "PASS",
-    "docker_deployment": "THREE_SERVICE_DUAL_COMPILER_LOCK_VERIFIED",
+    "docker_deployment": "THREE_SERVICE_AND_TESTBOKE_PUBLICATION_VERIFIED",
     "api_bind": "127.0.0.1:19436",
     "public_domain_enabled": false,
     "simulation": true,
@@ -94,23 +94,23 @@
     "process_integration_evidence": "API/Docker_adapter/dummy_lab/last-process-integration.json",
     "deployment_attempt_evidence": "API/Docker_adapter/dummy_lab/last-deployment-attempt.json",
     "retry_status": "COMPLETE",
-    "deployed_source_revision": "b78e8249dc0737e8ea84dfbfd435aa2c834b8b02",
+    "deployed_source_revision": "ccbb635ad27c331479e8075b837a6300ee32e2f3",
     "container_test_status": "PASS_346_CHECKS_WITH_DUAL_COMPILER_LOCK_AND_RESTART_HISTORY",
     "api_outbound_network_policy": "NORMAL_FRONTEND_BRIDGE; NOT_EGRESS_ISOLATED",
     "compiler_network_policy": "INTERNAL_BACKEND_ONLY",
-    "successful_deployment_evidence": "API/Docker_adapter/dummy_lab/last-success-lock-deployment.json",
+    "successful_deployment_evidence": "API/Docker_adapter/dummy_lab/last-testboke-e2e.json",
     "latest_health_observation": {
       "source": "AUTHENTICATED_ROOT_API_DEPLOYMENT_TRANSPORT",
-      "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45739825782",
-      "observed_at_utc": "2026-11-26T02:04:18.9896704Z",
+      "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45742102802",
+      "observed_at_utc": "2026-11-26T02:24:51.9589026Z",
       "api_health": true,
       "store_health": true,
       "transport_checks": 16,
-      "evidence": "API/Docker_adapter/dummy_lab/last-success-lock-deployment.json"
+      "evidence": "API/Docker_adapter/dummy_lab/last-testboke-e2e.json"
     },
     "container_test_checks": 346,
     "transport_checks": 16,
-    "deployment_run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45739825782",
+    "deployment_run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45742102802",
     "success_lock_upgrade": {
       "status": "DEPLOYED_VERIFIED",
       "predicate": "compiler_1.PASS AND compiler_2.PASS with matching attempt and source fence",
@@ -169,33 +169,43 @@
     "process_outage_recovery": "PASS",
     "process_restart_history": "PASS",
     "build_failure_evidence": "API/Docker_adapter/dummy_lab/last-storage-build-attempt.json",
-    "deployed_source_revision": "b78e8249dc0737e8ea84dfbfd435aa2c834b8b02",
+    "deployed_source_revision": "ccbb635ad27c331479e8075b837a6300ee32e2f3",
     "docker_storage_checks": 28,
     "docker_workflow_archival_checks": 346,
     "docker_restart_history": "PASS",
     "runtime_archive": {
-      "artifact_id": "423faaffc158e6f46fe8fe9fb48105ff9d2f11abc9b08fb3183f572dd26ccf0a",
+      "artifact_id": "6de6fb16dc5085d3e6f4d17b09bf4bd91a765ae92353e93b51a9642cde44afa1",
       "certified": false,
       "classification": "DUMMY",
       "eligible_for_supply": false,
-      "object_sha256": "549627332d2846b7bf449c7b92716927aa560bdb318b025efaaf6b95469b12ad",
+      "object_sha256": "86d46eacfeefa13e71b59811e8f966759071594e1d1b52d9112ade3101078e17",
       "readback_verified": true,
-      "size_bytes": 44917786,
+      "size_bytes": 44919246,
       "status": "PASS"
     },
     "snapshot_artifact": {
-      "artifact_id": "d8b81cebb46e70ccc3ce5034d5d8be903f4e45468cc5be9480e2abc67fbf1789",
-      "object_sha256": "cb319fbf62314f94e33b0d2692ef4ef54e1c5dab2201b455b9752da9e1e39452"
+      "artifact_id": "a900b061a5ca177d625c5693764411b9220c51f0764a2802cd8ba5849d442210",
+      "object_sha256": "30d7d474b383a2e31166974011734e8e6980ca0e31b322735b74e13ff48ec8fd"
     },
-    "deployment_evidence": "API/Docker_adapter/dummy_lab/last-success-lock-deployment.json",
+    "deployment_evidence": "API/Docker_adapter/dummy_lab/last-testboke-e2e.json",
     "latest_health_observation": {
       "source": "AUTHENTICATED_ROOT_API_DEPLOYMENT_TRANSPORT",
-      "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45739825782",
-      "observed_at_utc": "2026-11-26T02:04:18.9896704Z",
+      "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45742102802",
+      "observed_at_utc": "2026-11-26T02:24:51.9589026Z",
       "api_health": true,
       "store_health": true,
       "transport_checks": 16,
-      "evidence": "API/Docker_adapter/dummy_lab/last-success-lock-deployment.json"
+      "evidence": "API/Docker_adapter/dummy_lab/last-testboke-e2e.json"
+    },
+    "testboke_snapshot_artifact": {
+      "artifact_id": "e2631ead8be692c1131cfdb5d0504107f407f1cf2ed149f2e262724999f517a6",
+      "attempt_id": "752af086-02f1-46d7-a31f-b54fb1e349a8",
+      "certified": false,
+      "classification": "DUMMY",
+      "eligible_for_supply": false,
+      "object_sha256": "b4c98ade2a1dbbc62d18e9844ebdabfaa5ba172123ade423a696005cfda8938f",
+      "size_bytes": 7020,
+      "state": "STORED"
     }
   },
   "root_administration": {
@@ -226,20 +236,30 @@
     "installed_source_revision": "d19e180cf3420efdbda4fcfdc682514e580c27f9",
     "bootstrap_evidence": "API/Docker_adapter/root_admin/last-bootstrap.json",
     "relay": "PASS",
-    "relay_evidence": "API/Docker_adapter/dummy_lab/last-success-lock-deployment.json",
+    "relay_evidence": "API/Docker_adapter/dummy_lab/last-testboke-e2e.json",
     "failure_observation": "API/Docker_adapter/root_admin/last-failure-observation.json",
-    "verified_request_id": "ROOT-ADMIN-DEPLOY-20261126-04"
+    "verified_request_id": "ROOT-ADMIN-DEPLOY-20261126-05"
   },
   "testboke": {
     "repository": "randogelist/Testboke",
     "branch": "main",
-    "status": "RUN_REQUESTED",
+    "status": "NETCUP_E2E_AND_GITHUB_READBACK_VERIFIED",
     "profile": "DUMMY",
-    "real_github_publication": false,
+    "real_github_publication": true,
     "compiler_simulation": true,
     "certified_admission": false,
     "provider_commit": "ccbb635ad27c331479e8075b837a6300ee32e2f3",
     "base_commit": "cdfa27932250a825834da3076f22df88e4b3d79d",
-    "request_id": "ROOT-ADMIN-DEPLOY-20261126-05"
+    "request_id": "ROOT-ADMIN-DEPLOY-20261126-05",
+    "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45742102802",
+    "result_branch": "test/case016-7ffc8c77-02dd-4e4e-bdf2-4978c7bae52d",
+    "result_commit": "2eea6c63725c6a2409986a15a41615bff5effcda",
+    "registration_id": "7ffc8c77-02dd-4e4e-bdf2-4978c7bae52d",
+    "client_checks": 119,
+    "publication_regression_checks": 152,
+    "publisher_regression_checks": 13,
+    "independent_github_readback_checks": 17,
+    "evidence": "API/Docker_adapter/dummy_lab/last-testboke-e2e.json",
+    "publisher_service": "spinal-testboke-publisher.service"
   }
 }

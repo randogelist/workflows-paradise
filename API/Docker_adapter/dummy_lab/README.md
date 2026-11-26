@@ -132,8 +132,8 @@ Do not put it in Git, build arguments, reports or workflow logs.
 
 ## Current persistent deployment
 
-The [dual-compiler deployment](last-success-lock-deployment.json) completed through
-the authenticated root API at exact source `b78e8249dc0737e8ea84dfbfd435aa2c834b8b02`.
+The [Testboke deployment](last-testboke-e2e.json) completed through
+the authenticated root API at exact source `ccbb635ad27c331479e8075b837a6300ee32e2f3`.
 All three containers are healthy. The 11-case gate matrix passed 299 checks;
 Docker workflow/replay/history passed 346 checks, storage passed 28 and transport
 passed 16. Both matching compiler results passed and one `success_lock` snapped.
@@ -159,3 +159,10 @@ The [Testboke repository](https://github.com/randogelist/Testboke) owns the test
 client and fixture. Lean source submissions and compiler tails remain simulated;
 GitHub test-branch publication is real and does not certify a theorem. The latest
 run state is recorded in [CURRENT_STATE.json](../../../CURRENT_STATE.json).
+
+The first Testboke run passed 119 client checks and published
+[`test/case016-7ffc8c77-02dd-4e4e-bdf2-4978c7bae52d`](https://github.com/randogelist/Testboke/tree/test/case016-7ffc8c77-02dd-4e4e-bdf2-4978c7bae52d).
+Both compiler checks passed on submission 12, the lock snapped once, the snapshot
+was stored, and the persistent publisher created commit `2eea6c63725c6a2409986a15a41615bff5effcda`.
+Independent GitHub readback verified the frozen parent, exact source and manifest.
+Publication regression passed 152 checks; publisher recovery/collision passed 13.

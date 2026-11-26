@@ -30,7 +30,7 @@ The [API, dummy compiler and persistent binary store](API/Docker_adapter/dummy_l
 are deployed on Netcup. The authenticated root API deployment passed 346 workflow
 checks, 28 storage checks and 16 transport checks, including restart history and
 hash-verified retrieval of the 44.9 MB Docker image archive.
-[Deployment evidence](API/Docker_adapter/dummy_lab/last-success-lock-deployment.json)
+[Deployment evidence](API/Docker_adapter/dummy_lab/last-testboke-e2e.json)
 binds the exact source revision, root job and GitHub run.
 `success_lock` snaps once when both matching Docker-local compiler checks PASS,
 then queues automatic archival. All 11 gate scenarios passed 299 checks, including
@@ -39,7 +39,7 @@ The API listens on localhost19436, storage on localhost19437 and root administra
 on localhost19439. Stored artifacts are DUMMY/UNVERIFIED; no Lean was executed and
 certified admission remains disabled. [CURRENT_STATE.json](CURRENT_STATE.json)
 records the production and simulation boundaries.
-No downstream pin is changed.
+Existing consumer pins are retained. Testboke explicitly pins the tested provider commit.
 
 The complete former tree is retained byte-for-byte in [the legacy snapshot](API/Docker_adapter/legacy/README.md). Old operational workflows are archived rather than activated against moved paths. Existing exact provider commits remain available. Root CI performs static specification validation and the explicitly requested
 [read-only Netcup connectivity observation](API/Docker_adapter/recovery/README.md).
@@ -68,4 +68,8 @@ credential. The root bootstrap and authenticated administrative relay are verifi
 [Testboke](https://github.com/randogelist/Testboke) is the end-to-end test repository:
 Leaner registration, twelve Lean fixture submissions, compiler observation,
 dual-pass success_lock, persistent storage and automatic test-branch publication.
-Its first publication run is being prepared; see CURRENT_STATE.json for evidence.
+Its first run passed 119 client checks. The API automatically created the
+[result branch](https://github.com/randogelist/Testboke/tree/test/case016-7ffc8c77-02dd-4e4e-bdf2-4978c7bae52d); independent GitHub readback passed 17 checks.
+[Retained evidence](API/Docker_adapter/dummy_lab/last-testboke-e2e.json) binds the source pins, locked snapshot, stored artifact
+and published commit. Publication recovery passed 152 checks and publisher collision/replay
+behavior passed 13 checks.

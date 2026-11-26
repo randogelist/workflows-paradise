@@ -1,0 +1,771 @@
+{
+  "schema": "testboke-retained-e2e-evidence-v1",
+  "status": "PASS",
+  "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45742102802",
+  "github_run_id": 45742102802,
+  "github_job_id": 139649330280,
+  "observed_at_utc": "2026-11-26T02:24:51.9589026Z",
+  "source_revision": "ccbb635ad27c331479e8075b837a6300ee32e2f3",
+  "testboke_base_commit": "cdfa27932250a825834da3076f22df88e4b3d79d",
+  "result_branch_url": "https://github.com/randogelist/Testboke/tree/test/case016-7ffc8c77-02dd-4e4e-bdf2-4978c7bae52d",
+  "reports_are_sanitized_relay_projections": true,
+  "markers": [
+    {
+      "marker": "SUCCESS_LOCK_TEST_REPORT",
+      "observed_at": "2026-11-26T02:24:51.9518383Z",
+      "value": {
+        "cases": [
+          {
+            "attempt_state": "FINISHED",
+            "case": "both_fail",
+            "durable_lock_count": 0,
+            "outbox_count": 0,
+            "outcome": "FAIL",
+            "passed": true,
+            "success_lock": "OPEN"
+          },
+          {
+            "attempt_state": "FINISHED",
+            "case": "first_only",
+            "durable_lock_count": 0,
+            "outbox_count": 0,
+            "outcome": "FAIL",
+            "passed": true,
+            "success_lock": "OPEN"
+          },
+          {
+            "attempt_state": "FINISHED",
+            "case": "second_only",
+            "durable_lock_count": 0,
+            "outbox_count": 0,
+            "outcome": "FAIL",
+            "passed": true,
+            "success_lock": "OPEN"
+          },
+          {
+            "attempt_state": "BLOCKED",
+            "case": "missing_second",
+            "durable_lock_count": 0,
+            "outbox_count": 0,
+            "outcome": "UNKNOWN",
+            "passed": true,
+            "success_lock": "OPEN"
+          },
+          {
+            "attempt_state": "BLOCKED",
+            "case": "stale_second_source",
+            "durable_lock_count": 0,
+            "outbox_count": 0,
+            "outcome": "UNKNOWN",
+            "passed": true,
+            "success_lock": "OPEN"
+          },
+          {
+            "attempt_state": "BLOCKED",
+            "case": "stale_second_attempt",
+            "durable_lock_count": 0,
+            "outbox_count": 0,
+            "outcome": "UNKNOWN",
+            "passed": true,
+            "success_lock": "OPEN"
+          },
+          {
+            "attempt_state": "BLOCKED",
+            "case": "unknown_second",
+            "durable_lock_count": 0,
+            "outbox_count": 0,
+            "outcome": "UNKNOWN",
+            "passed": true,
+            "success_lock": "OPEN"
+          },
+          {
+            "attempt_state": "BLOCKED",
+            "case": "inconsistent_aggregate_pass",
+            "durable_lock_count": 0,
+            "outbox_count": 0,
+            "outcome": "UNKNOWN",
+            "passed": true,
+            "success_lock": "OPEN"
+          },
+          {
+            "attempt_state": "BLOCKED",
+            "case": "inconsistent_aggregate_fail",
+            "durable_lock_count": 0,
+            "outbox_count": 0,
+            "outcome": "UNKNOWN",
+            "passed": true,
+            "success_lock": "OPEN"
+          },
+          {
+            "attempt_state": "FINISHED",
+            "case": "early_dual_pass",
+            "durable_lock_count": 0,
+            "outbox_count": 0,
+            "outcome": "PASS",
+            "passed": true,
+            "success_lock": "OPEN"
+          },
+          {
+            "attempt_state": "FINISHED",
+            "case": "both_pass",
+            "durable_lock_count": 1,
+            "outbox_count": 1,
+            "outcome": "PASS",
+            "passed": true,
+            "success_lock": "SNAPPED"
+          }
+        ],
+        "checks": 299,
+        "checks_passed": 299,
+        "lean_executed": false,
+        "proof_verified": false,
+        "real_success_snap": false,
+        "relay_projection": true,
+        "simulation": true,
+        "status": "PASS"
+      }
+    },
+    {
+      "marker": "PUBLICATION_TEST_REPORT",
+      "observed_at": "2026-11-26T02:24:51.9523728Z",
+      "value": {
+        "checks": 152,
+        "checks_passed": 152,
+        "lean_executed": false,
+        "proof_verified": false,
+        "real_success_snap": false,
+        "relay_projection": true,
+        "simulation": true,
+        "status": "PASS"
+      }
+    },
+    {
+      "marker": "TESTBOKE_PUBLISHER_TEST_REPORT",
+      "observed_at": "2026-11-26T02:24:51.9524605Z",
+      "value": {
+        "checks": 13,
+        "checks_passed": 13,
+        "lean_executed": false,
+        "proof_verified": false,
+        "relay_projection": true,
+        "simulation": true,
+        "status": "PASS"
+      }
+    },
+    {
+      "marker": "DUMMY_LAB_TRANSPORT",
+      "observed_at": "2026-11-26T02:24:51.9525680Z",
+      "value": {
+        "checks": 16,
+        "checks_passed": 16,
+        "lean_executed": false,
+        "proof_verified": false,
+        "relay_projection": true,
+        "simulation": true,
+        "source_revision": "ccbb635ad27c331479e8075b837a6300ee32e2f3",
+        "status": "PASS"
+      }
+    },
+    {
+      "marker": "BINARY_STORE_TEST_REPORT",
+      "observed_at": "2026-11-26T02:24:51.9527096Z",
+      "value": {
+        "artifact_binding": {
+          "artifact_id": "8b1b48a2dad822cb6de0fde623f0a9169cbad72eee2cd24686da20772bd8f54e",
+          "object_sha256": "764097107aa52c2dd409070cad90b920aeb424f1cbc7b52d7b327ed4b8ed508a"
+        },
+        "certified_admission": false,
+        "checks": 23,
+        "checks_passed": 23,
+        "lean_executed": false,
+        "proof_verified": false,
+        "relay_projection": true,
+        "simulation": true,
+        "status": "PASS"
+      }
+    },
+    {
+      "marker": "DUMMY_LAB_TRANSPORT",
+      "observed_at": "2026-11-26T02:24:51.9528687Z",
+      "value": {
+        "checks": 16,
+        "checks_passed": 16,
+        "lean_executed": false,
+        "proof_verified": false,
+        "relay_projection": true,
+        "simulation": true,
+        "source_revision": "ccbb635ad27c331479e8075b837a6300ee32e2f3",
+        "status": "PASS"
+      }
+    },
+    {
+      "marker": "BINARY_STORE_TEST_REPORT",
+      "observed_at": "2026-11-26T02:24:51.9530210Z",
+      "value": {
+        "artifact_binding": {
+          "artifact_id": "8b1b48a2dad822cb6de0fde623f0a9169cbad72eee2cd24686da20772bd8f54e",
+          "object_sha256": "764097107aa52c2dd409070cad90b920aeb424f1cbc7b52d7b327ed4b8ed508a"
+        },
+        "certified_admission": false,
+        "checks": 28,
+        "checks_passed": 28,
+        "history_verification": "PASS",
+        "lean_executed": false,
+        "proof_verified": false,
+        "relay_projection": true,
+        "simulation": true,
+        "status": "PASS"
+      }
+    },
+    {
+      "marker": "DUMMY_RUNTIME_ARCHIVE_STORED",
+      "observed_at": "2026-11-26T02:24:51.9532766Z",
+      "value": {
+        "artifact_id": "6de6fb16dc5085d3e6f4d17b09bf4bd91a765ae92353e93b51a9642cde44afa1",
+        "certified": false,
+        "classification": "DUMMY",
+        "eligible_for_supply": false,
+        "lean_executed": false,
+        "object_sha256": "86d46eacfeefa13e71b59811e8f966759071594e1d1b52d9112ade3101078e17",
+        "proof_verified": false,
+        "readback_verified": true,
+        "real_success_snap": false,
+        "relay_projection": true,
+        "simulation": true,
+        "size_bytes": 44919246,
+        "source_revision": "ccbb635ad27c331479e8075b837a6300ee32e2f3",
+        "status": "PASS"
+      }
+    },
+    {
+      "marker": "DUMMY_LAB_DEPLOYMENT",
+      "observed_at": "2026-11-26T02:24:51.9548486Z",
+      "value": {
+        "api_url": "http://127.0.0.1:19436",
+        "binary_store": {
+          "certified_admission": false,
+          "runtime_archive": {
+            "artifact_id": "6de6fb16dc5085d3e6f4d17b09bf4bd91a765ae92353e93b51a9642cde44afa1",
+            "certified": false,
+            "classification": "DUMMY",
+            "eligible_for_supply": false,
+            "object_sha256": "86d46eacfeefa13e71b59811e8f966759071594e1d1b52d9112ade3101078e17",
+            "readback_verified": true,
+            "size_bytes": 44919246,
+            "status": "PASS"
+          },
+          "test_result": {
+            "artifact_binding": {
+              "artifact_id": "8b1b48a2dad822cb6de0fde623f0a9169cbad72eee2cd24686da20772bd8f54e",
+              "object_sha256": "764097107aa52c2dd409070cad90b920aeb424f1cbc7b52d7b327ed4b8ed508a"
+            },
+            "checks": 28,
+            "history_verification": "PASS",
+            "status": "PASS"
+          },
+          "url": "http://127.0.0.1:19437"
+        },
+        "containers": [
+          {
+            "health": "healthy",
+            "image": "sha256:b34d9cb4ec4b177533eb4b34b719443e80ab5617c5be386b5474863a19ad0bb4",
+            "read_only": true,
+            "service": "api",
+            "state": "running",
+            "user": "10001:10001"
+          },
+          {
+            "health": "healthy",
+            "image": "sha256:7e0550bb8333573f2a862dc2709ef9d3b80603271a6436802dd9f8ed3428793e",
+            "read_only": true,
+            "service": "binary-store",
+            "state": "running",
+            "user": "10001:10001"
+          },
+          {
+            "health": "healthy",
+            "image": "sha256:a44a5c57b96d17bbb9c86b790978ac45e53d5ac37ff106874282389aedc1f023",
+            "read_only": true,
+            "service": "compiler",
+            "state": "running",
+            "user": "10001:10001"
+          }
+        ],
+        "docker_image_archive_sha256": "86d46eacfeefa13e71b59811e8f966759071594e1d1b52d9112ade3101078e17",
+        "lean_executed": false,
+        "publication_test": {
+          "checks": 152,
+          "checks_passed": 152,
+          "status": "PASS"
+        },
+        "publisher_test": {
+          "checks": 13,
+          "checks_passed": 13,
+          "status": "PASS"
+        },
+        "real_success_snap": false,
+        "relay_projection": true,
+        "simulation": true,
+        "source_revision": "ccbb635ad27c331479e8075b837a6300ee32e2f3",
+        "success_lock_test": {
+          "cases": [
+            {
+              "attempt_state": "FINISHED",
+              "case": "both_fail",
+              "durable_lock_count": 0,
+              "outbox_count": 0,
+              "outcome": "FAIL",
+              "passed": true,
+              "success_lock": "OPEN"
+            },
+            {
+              "attempt_state": "FINISHED",
+              "case": "first_only",
+              "durable_lock_count": 0,
+              "outbox_count": 0,
+              "outcome": "FAIL",
+              "passed": true,
+              "success_lock": "OPEN"
+            },
+            {
+              "attempt_state": "FINISHED",
+              "case": "second_only",
+              "durable_lock_count": 0,
+              "outbox_count": 0,
+              "outcome": "FAIL",
+              "passed": true,
+              "success_lock": "OPEN"
+            },
+            {
+              "attempt_state": "BLOCKED",
+              "case": "missing_second",
+              "durable_lock_count": 0,
+              "outbox_count": 0,
+              "outcome": "UNKNOWN",
+              "passed": true,
+              "success_lock": "OPEN"
+            },
+            {
+              "attempt_state": "BLOCKED",
+              "case": "stale_second_source",
+              "durable_lock_count": 0,
+              "outbox_count": 0,
+              "outcome": "UNKNOWN",
+              "passed": true,
+              "success_lock": "OPEN"
+            },
+            {
+              "attempt_state": "BLOCKED",
+              "case": "stale_second_attempt",
+              "durable_lock_count": 0,
+              "outbox_count": 0,
+              "outcome": "UNKNOWN",
+              "passed": true,
+              "success_lock": "OPEN"
+            },
+            {
+              "attempt_state": "BLOCKED",
+              "case": "unknown_second",
+              "durable_lock_count": 0,
+              "outbox_count": 0,
+              "outcome": "UNKNOWN",
+              "passed": true,
+              "success_lock": "OPEN"
+            },
+            {
+              "attempt_state": "BLOCKED",
+              "case": "inconsistent_aggregate_pass",
+              "durable_lock_count": 0,
+              "outbox_count": 0,
+              "outcome": "UNKNOWN",
+              "passed": true,
+              "success_lock": "OPEN"
+            },
+            {
+              "attempt_state": "BLOCKED",
+              "case": "inconsistent_aggregate_fail",
+              "durable_lock_count": 0,
+              "outbox_count": 0,
+              "outcome": "UNKNOWN",
+              "passed": true,
+              "success_lock": "OPEN"
+            },
+            {
+              "attempt_state": "FINISHED",
+              "case": "early_dual_pass",
+              "durable_lock_count": 0,
+              "outbox_count": 0,
+              "outcome": "PASS",
+              "passed": true,
+              "success_lock": "OPEN"
+            },
+            {
+              "attempt_state": "FINISHED",
+              "case": "both_pass",
+              "durable_lock_count": 1,
+              "outbox_count": 1,
+              "outcome": "PASS",
+              "passed": true,
+              "success_lock": "SNAPPED"
+            }
+          ],
+          "checks": 299,
+          "checks_passed": 299,
+          "status": "PASS"
+        },
+        "test_result": {
+          "artifact_binding": {
+            "artifact_id": "a900b061a5ca177d625c5693764411b9220c51f0764a2802cd8ba5849d442210",
+            "object_sha256": "30d7d474b383a2e31166974011734e8e6980ca0e31b322735b74e13ff48ec8fd"
+          },
+          "checks": 346,
+          "history_verification": "PASS",
+          "outcomes": [
+            "FAIL",
+            "FAIL",
+            "FAIL",
+            "FAIL",
+            "FAIL",
+            "FAIL",
+            "FAIL",
+            "FAIL",
+            "FAIL",
+            "FAIL",
+            "FAIL",
+            "PASS"
+          ],
+          "status": "PASS",
+          "success_lock": {
+            "attempt_id": "50d5205e-7b72-4de7-8b09-62291f7734b1",
+            "compiler_results": {
+              "compiler_1": {
+                "attempt_id": "50d5205e-7b72-4de7-8b09-62291f7734b1",
+                "outcome": "PASS",
+                "source_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d"
+              },
+              "compiler_2": {
+                "attempt_id": "50d5205e-7b72-4de7-8b09-62291f7734b1",
+                "outcome": "PASS",
+                "source_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d"
+              }
+            },
+            "registration_id": "59dbc199-cf38-45d5-81de-7a4ff7428ab3",
+            "simulation": true,
+            "source_revision": 12,
+            "source_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d",
+            "state": "SNAPPED",
+            "workspace_epoch": 1
+          },
+          "terminal_event": "DUMMY_SUCCESS_SNAP_SIMULATED"
+        }
+      }
+    },
+    {
+      "marker": "TESTBOKE_E2E_REPORT",
+      "observed_at": "2026-11-26T02:24:51.9572958Z",
+      "value": {
+        "artifact": {
+          "artifact_id": "e2631ead8be692c1131cfdb5d0504107f407f1cf2ed149f2e262724999f517a6",
+          "attempt_id": "752af086-02f1-46d7-a31f-b54fb1e349a8",
+          "certified": false,
+          "classification": "DUMMY",
+          "eligible_for_supply": false,
+          "object_sha256": "b4c98ade2a1dbbc62d18e9844ebdabfaa5ba172123ade423a696005cfda8938f",
+          "size_bytes": 7020,
+          "state": "STORED"
+        },
+        "binary_published": false,
+        "checks": 119,
+        "checks_passed": 119,
+        "chronology": {
+          "artifact_stored_sequence": 374,
+          "ordering_domain": "f7ed3454-f917-4de7-9978-9d8c4e533ac7",
+          "publication_queued_sequence": 375,
+          "published_sequence": 389,
+          "success_lock_sequence": 372,
+          "terminal_sequence": 373
+        },
+        "client_github_access": false,
+        "e2e_pass": true,
+        "github_published": true,
+        "lean_executed": false,
+        "observed_attempts": [
+          {
+            "attempt_id": "8f733445-6cd3-47d1-9fb4-6d49c2ce8915",
+            "compiler_1_tail_lines": 2,
+            "compiler_2_tail_lines": 8,
+            "outcome": "FAIL",
+            "source_sha256": "sha256:75cb49a65cfe72dcf817ce9b310d1045795bc5c860338927a84ac0ce1f141944",
+            "submission_index": 1
+          },
+          {
+            "attempt_id": "35e61521-a461-4b13-9f69-9bde99cd1548",
+            "compiler_1_tail_lines": 2,
+            "compiler_2_tail_lines": 7,
+            "outcome": "FAIL",
+            "source_sha256": "sha256:681136c6d71f554bb99a49cf5807a300d5288103f389586303282c4e7b57a23a",
+            "submission_index": 2
+          },
+          {
+            "attempt_id": "21f8c37c-6eee-446d-b04c-ebaf61181c6f",
+            "compiler_1_tail_lines": 2,
+            "compiler_2_tail_lines": 7,
+            "outcome": "FAIL",
+            "source_sha256": "sha256:c5a80124d92710f061f032485e68ed319c2ea3aacbe969f59f050bec7ff928ca",
+            "submission_index": 3
+          },
+          {
+            "attempt_id": "54332091-be19-46ea-aaa6-31c0934161f0",
+            "compiler_1_tail_lines": 2,
+            "compiler_2_tail_lines": 6,
+            "outcome": "FAIL",
+            "source_sha256": "sha256:9e30a825588e0230b9e4630ece95541d0bea7ce70a8c9872b5b8c71e7ca5f9a6",
+            "submission_index": 4
+          },
+          {
+            "attempt_id": "7d05b23b-1271-46ed-81c1-629352a68180",
+            "compiler_1_tail_lines": 2,
+            "compiler_2_tail_lines": 6,
+            "outcome": "FAIL",
+            "source_sha256": "sha256:82738963992db695866c025614adbf71fa1b22fc6c895fed8344cdc74f494e35",
+            "submission_index": 5
+          },
+          {
+            "attempt_id": "fa3ba1dd-bc3b-43f6-acb2-69dbeb1bf2cd",
+            "compiler_1_tail_lines": 2,
+            "compiler_2_tail_lines": 5,
+            "outcome": "FAIL",
+            "source_sha256": "sha256:1aa27280e5c94e2770782fe3b27ac795b1e726d7480d7db19afd29407ac2e8dc",
+            "submission_index": 6
+          },
+          {
+            "attempt_id": "bfbafb5c-98ad-4e92-8440-070bcbc22bd4",
+            "compiler_1_tail_lines": 2,
+            "compiler_2_tail_lines": 5,
+            "outcome": "FAIL",
+            "source_sha256": "sha256:3fd7f4400e2bff179cf613c2e731c85afb9ab07aece5707bcf56f769b979b2ad",
+            "submission_index": 7
+          },
+          {
+            "attempt_id": "45bdb3df-29da-4d9f-b1d7-ce432254a67c",
+            "compiler_1_tail_lines": 2,
+            "compiler_2_tail_lines": 4,
+            "outcome": "FAIL",
+            "source_sha256": "sha256:838a6e751d6b251ad669a2ab1accb77a235812fd0091d7a25da223d6e12644dd",
+            "submission_index": 8
+          },
+          {
+            "attempt_id": "b7802150-bf65-45a3-854e-22a59e2b3004",
+            "compiler_1_tail_lines": 2,
+            "compiler_2_tail_lines": 4,
+            "outcome": "FAIL",
+            "source_sha256": "sha256:ee1130d3c16f6e59dc813a5efbcb4b84731798253b290e2dbb7d25e559c9fe1e",
+            "submission_index": 9
+          },
+          {
+            "attempt_id": "48b11d07-a658-4fb5-bcec-144b52677b27",
+            "compiler_1_tail_lines": 2,
+            "compiler_2_tail_lines": 3,
+            "outcome": "FAIL",
+            "source_sha256": "sha256:21d2f025b0491f91ea2725afb3a8dc94f9dc2cbef07113a62bc42844afeaf5ff",
+            "submission_index": 10
+          },
+          {
+            "attempt_id": "d8b733cd-8a1a-41aa-8059-767794528721",
+            "compiler_1_tail_lines": 2,
+            "compiler_2_tail_lines": 3,
+            "outcome": "FAIL",
+            "source_sha256": "sha256:9461df1c463139c862fd718c03e57d42459ffb71041e07e1b7ff7abd71bf84c2",
+            "submission_index": 11
+          },
+          {
+            "attempt_id": "752af086-02f1-46d7-a31f-b54fb1e349a8",
+            "compiler_1_tail_lines": 2,
+            "compiler_2_tail_lines": 2,
+            "outcome": "PASS",
+            "source_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d",
+            "submission_index": 12
+          }
+        ],
+        "prompt_id": "gpt-testboke-0d60c201701e45e6826f58ef91b7cfdc",
+        "proof_verified": false,
+        "publication": {
+          "base_branch": "main",
+          "base_commit": "cdfa27932250a825834da3076f22df88e4b3d79d",
+          "branch": "test/case016-7ffc8c77-02dd-4e4e-bdf2-4978c7bae52d",
+          "payload_sha256": "sha256:1a6db8066cd556b41335eab4600070d1cde94cfd8b872b7c328350f073506d85",
+          "provider_commit": "ccbb635ad27c331479e8075b837a6300ee32e2f3",
+          "publication_id": "752af086-02f1-46d7-a31f-b54fb1e349a8",
+          "receipt": {
+            "artifact_id": "e2631ead8be692c1131cfdb5d0504107f407f1cf2ed149f2e262724999f517a6",
+            "base_commit": "cdfa27932250a825834da3076f22df88e4b3d79d",
+            "branch": "test/case016-7ffc8c77-02dd-4e4e-bdf2-4978c7bae52d",
+            "commit_sha": "2eea6c63725c6a2409986a15a41615bff5effcda",
+            "readback_verified": true,
+            "repository": "randogelist/Testboke",
+            "source_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d",
+            "tree_sha": "e9911ddd961675954ff52512362f2ad7e092e7a3"
+          },
+          "repository": "randogelist/Testboke",
+          "retry_count": 0,
+          "state": "PUBLISHED"
+        },
+        "publisher_trigger_requested": false,
+        "real_success_snap": false,
+        "registration_binding_sha256": "sha256:cc113e572988e0c38cdfa7502e0ec1027c5e4e5d80fc1fe9d3fce181e7e22804",
+        "registration_id": "7ffc8c77-02dd-4e4e-bdf2-4978c7bae52d",
+        "relay_projection": true,
+        "simulation": true,
+        "source_revision": "ccbb635ad27c331479e8075b837a6300ee32e2f3",
+        "status": "PASS",
+        "success_lock": {
+          "attempt_id": "752af086-02f1-46d7-a31f-b54fb1e349a8",
+          "compiler_results": {
+            "compiler_1": {
+              "attempt_id": "752af086-02f1-46d7-a31f-b54fb1e349a8",
+              "outcome": "PASS",
+              "source_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d"
+            },
+            "compiler_2": {
+              "attempt_id": "752af086-02f1-46d7-a31f-b54fb1e349a8",
+              "outcome": "PASS",
+              "source_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d"
+            }
+          },
+          "registration_id": "7ffc8c77-02dd-4e4e-bdf2-4978c7bae52d",
+          "simulation": true,
+          "source_revision": 12,
+          "source_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d",
+          "state": "SNAPPED",
+          "workspace_epoch": 1
+        },
+        "testboke_base_commit": "cdfa27932250a825834da3076f22df88e4b3d79d"
+      }
+    },
+    {
+      "marker": "ROOT_ADMIN_RELAY",
+      "observed_at": "2026-11-26T02:24:51.9589026Z",
+      "value": {
+        "admin_origin": "http://127.0.0.1:19439",
+        "admin_source_revision": "d19e180cf3420efdbda4fcfdc682514e580c27f9",
+        "credentials_logged": false,
+        "deployment_verified": true,
+        "emitted_markers": [
+          "BINARY_STORE_TEST_REPORT",
+          "DUMMY_LAB_DEPLOYMENT",
+          "DUMMY_LAB_TRANSPORT",
+          "DUMMY_RUNTIME_ARCHIVE_STORED",
+          "PUBLICATION_TEST_REPORT",
+          "SUCCESS_LOCK_TEST_REPORT",
+          "TESTBOKE_E2E_REPORT",
+          "TESTBOKE_PUBLISHER_TEST_REPORT"
+        ],
+        "exit_code": 0,
+        "github_run_attempt": "1",
+        "github_run_id": "45742102802",
+        "observe_only": false,
+        "operation": "RUN_TESTBOKE_E2E",
+        "output_truncated": false,
+        "relay_commit": "87ac24c558de78900e7ddd9f7b6ff8c8220166b4",
+        "request_file_sha256": "48c104571ceb848c03bae69d4290baa3673a40b8acd5e6adbc008f18d7226cc7",
+        "request_id": "ROOT-ADMIN-DEPLOY-20261126-05",
+        "request_sha256": "b5d2fc168a33f6350b56720628dac4e85d582ee446ce44d1c58ab7b29fbc25aa",
+        "root_probe_request_sha256": "04a3bdad3ff90b9883cf9fd26a2ca3534536e8b04791af0eed80ae5a5e1c87bd",
+        "root_probe_verified": true,
+        "schema": "root-admin-relay-v1",
+        "source_revision": "ccbb635ad27c331479e8075b837a6300ee32e2f3",
+        "state": "SUCCEEDED",
+        "testboke_revision": "cdfa27932250a825834da3076f22df88e4b3d79d",
+        "testboke_verified": true,
+        "timed_out": false
+      }
+    }
+  ],
+  "independent_github_readback": {
+    "schema": "testboke-independent-github-readback-v1",
+    "status": "PASS",
+    "method": "GitHub connector ref, commit, recursive tree and immutable file readback",
+    "branch": "test/case016-7ffc8c77-02dd-4e4e-bdf2-4978c7bae52d",
+    "commit": "2eea6c63725c6a2409986a15a41615bff5effcda",
+    "tree": "e9911ddd961675954ff52512362f2ad7e092e7a3",
+    "base_commit": "cdfa27932250a825834da3076f22df88e4b3d79d",
+    "source_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d",
+    "checks": [
+      {
+        "check": "remote_ref_matches_receipt",
+        "passed": true
+      },
+      {
+        "check": "remote_commit_exact_frozen_parent",
+        "passed": true
+      },
+      {
+        "check": "remote_tree_matches_receipt",
+        "passed": true
+      },
+      {
+        "check": "base_files_unchanged",
+        "passed": true
+      },
+      {
+        "check": "only_two_result_files_added",
+        "passed": true
+      },
+      {
+        "check": "source_bytes_match_receipt_and_reference",
+        "passed": true
+      },
+      {
+        "check": "manifest_source_matches",
+        "passed": true
+      },
+      {
+        "check": "publication_payload_digest_matches",
+        "passed": true
+      },
+      {
+        "check": "registration_identity_digest_matches",
+        "passed": true
+      },
+      {
+        "check": "prompt_worker_binding_matches",
+        "passed": true
+      },
+      {
+        "check": "job_source_pins_match",
+        "passed": true
+      },
+      {
+        "check": "lock_matches_report",
+        "passed": true
+      },
+      {
+        "check": "both_compilers_match_locked_source",
+        "passed": true
+      },
+      {
+        "check": "artifact_matches_stored_receipt",
+        "passed": true
+      },
+      {
+        "check": "artifact_manifest_digest_matches",
+        "passed": true
+      },
+      {
+        "check": "dummy_evidence_boundary",
+        "passed": true
+      },
+      {
+        "check": "publisher_commit_identity",
+        "passed": true
+      }
+    ],
+    "proof_verified": false,
+    "lean_executed": false
+  },
+  "simulation": true,
+  "real_github_publication": true,
+  "lean_executed": false,
+  "proof_verified": false,
+  "certified_admission": false
+}
