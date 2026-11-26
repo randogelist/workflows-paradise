@@ -1,0 +1,151 @@
+{
+  "schema": "post-deployment-health-evidence-v1",
+  "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45738246284",
+  "observation": {
+    "api_admission_verified": false,
+    "binary_store_health": {
+      "authentication_sent": false,
+      "curl_exit": 0,
+      "health_verified": true,
+      "http_status": 200,
+      "probe": "LOOPBACK_BINARY_STORE_HEALTH",
+      "response_fields": {
+        "certified_admission": false,
+        "persistent": true,
+        "service": "binary-store",
+        "status": "ok"
+      },
+      "response_limit_exceeded": false,
+      "scope": "Storage service transport health only; not artifact integrity or certification."
+    },
+    "dummy_lab_health": {
+      "authentication_sent": false,
+      "curl_exit": 0,
+      "health_verified": true,
+      "http_status": 200,
+      "probe": "LOOPBACK_DUMMY_LAB_HEALTH",
+      "response_fields": {
+        "binary_published": false,
+        "github_published": false,
+        "lean_executed": false,
+        "proof_verified": false,
+        "service": "dummy-api",
+        "simulation": true,
+        "status": "ok",
+        "worker_alive": true
+      },
+      "response_limit_exceeded": false,
+      "scope": "Dummy service transport health only; not worker admission or proof."
+    },
+    "github_event": "push",
+    "github_run_attempt": "1",
+    "github_run_id": "45738246284",
+    "host": "v2202607376101477840",
+    "host_configuration_changed": false,
+    "http": [
+      {
+        "authentication_sent": false,
+        "curl_exit": 7,
+        "http_status": null,
+        "probe": "LOOPBACK_API",
+        "tls_verification_disabled": false
+      },
+      {
+        "authentication_sent": false,
+        "curl_exit": 7,
+        "http_status": null,
+        "probe": "LOOPBACK_HTTPS",
+        "tls_verification_disabled": false
+      }
+    ],
+    "lean_executed": false,
+    "loopback_tcp": [
+      {
+        "host": "127.0.0.1",
+        "port": 22,
+        "state": "ACCEPTED"
+      },
+      {
+        "host": "127.0.0.1",
+        "port": 443,
+        "state": "REFUSED"
+      },
+      {
+        "host": "127.0.0.1",
+        "port": 19434,
+        "state": "ACCEPTED"
+      },
+      {
+        "host": "127.0.0.1",
+        "port": 19435,
+        "state": "REFUSED"
+      },
+      {
+        "host": "127.0.0.1",
+        "port": 19436,
+        "state": "ACCEPTED"
+      },
+      {
+        "host": "127.0.0.1",
+        "port": 19437,
+        "state": "ACCEPTED"
+      }
+    ],
+    "observation_complete": true,
+    "observed_at_utc": "2026-11-26T01:48:47.525526+00:00",
+    "proof_evidence": false,
+    "provider_commit": "8b3049215dd2796745842714468d2b98029d77df",
+    "request_id": "NETCUP-CONNECTIVITY-20261126-04",
+    "request_sha256": "sha256:1576e00187730a6e7a319988417f424df4586c55e1fee43770cd544c02b92d37",
+    "runner_discovery_exit": 0,
+    "runner_name": "v2202607376101477840",
+    "runner_services": [
+      {
+        "command_exit": 0,
+        "properties": {
+          "ActiveState": "active",
+          "Id": "actions.runner.randogelist-workflows-paradise.v2202607376101477840.service",
+          "LoadState": "loaded",
+          "SubState": "running"
+        },
+        "unit": "actions.runner.randogelist-workflows-paradise.v2202607376101477840.service"
+      }
+    ],
+    "schema": "netcup-connectivity-observation-v1",
+    "services": [
+      {
+        "command_exit": 0,
+        "properties": {
+          "ActiveState": "inactive",
+          "Id": "spinal-native-api.service",
+          "LoadState": "not-found",
+          "SubState": "dead"
+        },
+        "unit": "spinal-native-api.service"
+      },
+      {
+        "command_exit": 0,
+        "properties": {
+          "ActiveState": "inactive",
+          "Id": "spinal-native-https.service",
+          "LoadState": "not-found",
+          "SubState": "dead"
+        },
+        "unit": "spinal-native-https.service"
+      },
+      {
+        "command_exit": 0,
+        "properties": {
+          "ActiveState": "active",
+          "Id": "ssh.service",
+          "LoadState": "loaded",
+          "SubState": "running"
+        },
+        "unit": "ssh.service"
+      }
+    ],
+    "trust": "GitHub workflow observation only; not a signed manager registration or proof receipt.",
+    "uid": 1002,
+    "unix_user": "spinal-runner"
+  }
+}

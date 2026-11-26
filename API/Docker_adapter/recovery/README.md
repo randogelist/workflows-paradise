@@ -61,3 +61,9 @@ native API/HTTPS units were absent. Loopback ports 22 and 19434 accepted TCP;
 443 and 19435 refused it. Port 19434 reachability is not authenticated gateway
 readiness. Read-only observation access is restored; the public API remains
 unavailable at the tested local endpoints.
+
+After the persistent deployment, [run45738246284](https://github.com/randogelist/workflows-paradise/actions/runs/45738246284)
+independently observed HTTP200 and matching health identities for both localhost19436
+and19437. The [retained result](../dummy_lab/last-health-observation.json) is a
+transport observation; the separate deployment evidence establishes the workflow,
+storage and restart checks.
