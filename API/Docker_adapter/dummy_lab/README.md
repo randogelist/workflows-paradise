@@ -10,6 +10,11 @@ checks its deliberate fault markers. Neither service evaluates submitted source.
 | `api` | `127.0.0.1:19436` on Netcup | Authenticated worker routes, source CAS, durable queue/history and simulated completion |
 | `compiler` | Internal Docker network only | Authenticated hash/marker simulation and two diagnostic tails |
 
+The API joins a normal frontend bridge for localhost port publication and the
+internal backend for compiler traffic. The compiler joins only the internal
+backend. The API therefore has normal outbound routing; API egress isolation
+is not claimed. The published binding remains strictly `127.0.0.1:19436`.
+
 Both containers use a digest-pinned Python image, UID/GID10001, a read-only root
 filesystem, dropped capabilities and bounded resources. The compiler has no host
 port, shared state volume or API credential. Neither container receives the
@@ -61,12 +66,17 @@ The [Netcup process integration report](last-process-integration.json) records
 twelve submissions and history recovery after API restart. These temporary test
 processes were stopped after the run.
 
-The [first Docker attempt](last-deployment-attempt.json), reported by the root
-operator, built both images but failed before container startup. An unquoted
-comma split a temporary-filesystem mount into two YAML list entries. Both mounts
-are now quoted, and deployment checks the parsed Compose model before building.
-The corrected configuration has not yet been verified in running containers.
-Retry from the new exact commit; retain the existing network, volume and secrets.
+The [latest Docker attempt](last-deployment-attempt.json), reported by the root
+operator at source `617ef62d9f79915b0f7c588f75e715116f315d90`, started both
+containers healthy. Host HTTP failed before the first request could return:
+Docker had not published port19436 because the API joined only an internal
+network. The earlier tmpfs parsing problem was already corrected.
+
+The API now joins a normal frontend bridge as well as the internal backend.
+[check_transport.py](check_transport.py) verifies actual localhost-only binding,
+compiler isolation and the host health response before tests and after restart.
+These corrections await a new Netcup deployment. Retry from the new exact
+commit; retain the existing volume and secrets.
 
 ## Packaging and deployment
 
@@ -75,8 +85,9 @@ from the exact checked-out Git blobs, not mutable working-tree contents. It perf
 [deploy.sh](deploy.sh) runs only on the designated Netcup host with existing Docker
 authority over the fixed local Unix Docker socket. It does not install Docker, add runner privileges, alter other projects
 or enable the public domain. It refuses a conflicting project or occupied API
-port, builds the two images, starts the lab, runs Test01, restarts only this lab's
-API, verifies history, and exports a compressed Docker image archive plus SHA256.
+port, builds the two images, starts the lab, verifies actual network/port bindings
+and host health, runs Test01, restarts only this lab's API, rechecks transport and
+history, and exports a compressed Docker image archive plus SHA256.
 
 From an exact approved repository checkout **on Netcup**:
 
@@ -88,7 +99,7 @@ For a root operator, state, secrets, reports and image archives are under
 `/opt/spinal-dummy-lab`. If the designated runner already has Docker authority,
 its isolated state path is `/home/spinal-runner/.local/share/spinal-dummy-lab`.
 The deployment records its actual source revision, image IDs and healthy containers
-in `deployment.json`. It keeps both services running with `unless-stopped` restart
+in `deployment.json`, including the workflow/restart result and image archive hash. It keeps both services running with `unless-stopped` restart
 policy. A failure retains this project's state for inspection; no global cleanup
 or volume deletion occurs.
 

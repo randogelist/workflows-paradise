@@ -11,7 +11,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 FILES = ['api.py', 'compiler.py', 'Dockerfile.api', 'Dockerfile.compiler', 'compose.yaml',
-         '.dockerignore', 'test_e2e.py', 'README.md', 'contract.json']
+         '.dockerignore', 'test_e2e.py', 'check_transport.py', 'README.md', 'contract.json']
 
 
 def main():

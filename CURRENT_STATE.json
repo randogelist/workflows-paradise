@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "2.2.1",
+    "version": "2.2.2",
     "status": "PRODUCTION_SPECIFICATION_WITH_DUMMY_LAB"
   },
   "specification": "API/spec/workflow.json",
@@ -83,7 +83,7 @@
     "wire_version": "system-joint-dummy-api-v1",
     "implementation": "PROCESS_INTEGRATION_VERIFIED",
     "process_integration": "PASS",
-    "docker_deployment": "START_FAILED_FIX_PREPARED",
+    "docker_deployment": "CONTAINERS_HEALTHY_HOST_PORT_UNPUBLISHED",
     "api_bind": "127.0.0.1:19436",
     "public_domain_enabled": false,
     "simulation": true,
@@ -93,6 +93,10 @@
     "process_integration_checks": 224,
     "process_integration_evidence": "API/Docker_adapter/dummy_lab/last-process-integration.json",
     "deployment_attempt_evidence": "API/Docker_adapter/dummy_lab/last-deployment-attempt.json",
-    "retry_status": "CORRECTED_TMPFS_CONFIGURATION_AWAITS_NETCUP_DEPLOYMENT"
+    "retry_status": "API_FRONTEND_NETWORK_AND_TRANSPORT_CHECKS_PREPARED",
+    "deployed_source_revision": "617ef62d9f79915b0f7c588f75e715116f315d90",
+    "container_test_status": "BLOCKED_BEFORE_FIRST_HTTP_RESPONSE",
+    "api_outbound_network_policy": "NORMAL_FRONTEND_BRIDGE; NOT_EGRESS_ISOLATED",
+    "compiler_network_policy": "INTERNAL_BACKEND_ONLY"
   }
 }

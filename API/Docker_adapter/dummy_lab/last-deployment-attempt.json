@@ -1,21 +1,40 @@
 {
   "schema": "dummy-lab-deployment-attempt-v1",
   "provenance": "USER_PASTED_NETCUP_ROOT_OUTPUT",
-  "source_revision": "d914e06817228bc3b1dec727f803d2ce170ecbe9",
-  "source_package_sha256": "63e0751e4153a8105f948b9e7cb9fe920797410af6bed46eccf105397b654cbc",
-  "status": "IMAGE_BUILD_SUCCEEDED_CONTAINER_CREATE_FAILED",
-  "images_built": [
-    "spinal-dummy-api:d914e06817228bc3b1dec727f803d2ce170ecbe9",
-    "spinal-dummy-compiler:d914e06817228bc3b1dec727f803d2ce170ecbe9"
-  ],
-  "created_resources": [
-    "spinal-system-dummy-v1_backend",
-    "spinal-system-dummy-v1_api_state"
-  ],
-  "error": "invalid mount path: 'mode=1777' mount path must be absolute",
-  "cause": "The unquoted comma in a YAML flow sequence split one tmpfs mount into two strings.",
+  "source_revision": "617ef62d9f79915b0f7c588f75e715116f315d90",
+  "source_package_sha256": "c60e50863f18c902438be6cc2c959fb54c8d5472e88c255a0878305df07f010b",
+  "status": "CONTAINERS_HEALTHY_HOST_PORT_UNPUBLISHED",
+  "api": {
+    "health": "healthy",
+    "docker_ps_ports": "8080/tcp"
+  },
+  "compiler": {
+    "health": "healthy",
+    "docker_ps_ports": "8081/tcp"
+  },
+  "host_health": {
+    "url": "http://127.0.0.1:19436/healthz",
+    "curl_exit": 7,
+    "state": "CONNECTION_REFUSED"
+  },
+  "test_report": {
+    "started_at": "2026-11-26T01:04:37.409820+00:00",
+    "finished_at": "2026-11-26T01:04:37.419136+00:00",
+    "status": "FAIL",
+    "passed_checks": [
+      "fixture_twelve_balanced_batches",
+      "fixture_source_path",
+      "fixture_exact_25_line_payloads"
+    ],
+    "observed_attempts": [],
+    "failure": {
+      "kind": "HARNESS_OBSTRUCTION",
+      "exception_type": "URLError"
+    }
+  },
+  "diagnosis": "API connected only to an internal network; Docker did not install the requested host port mapping.",
+  "diagnosis_reference": "https://github.com/moby/moby/discussions/53256",
   "docker_deployment_verified": false,
-  "container_tests": "NOT_RUN",
   "docker_image_archive": "NOT_CREATED",
   "simulation": true,
   "lean_executed": false,

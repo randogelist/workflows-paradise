@@ -57,11 +57,12 @@ services:
       STATE_PATH: /data/lab.sqlite
     secrets: [api_token, compiler_token]
     volumes: [api_state:/data]
-    networks: [backend]
+    networks: [frontend, backend]
     logging:
       driver: json-file
       options: {max-size: "5m", max-file: "2"}
 networks:
+  frontend: {}
   backend:
     internal: true
 volumes:

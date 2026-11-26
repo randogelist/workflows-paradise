@@ -25,10 +25,10 @@ Lean, Lake and kernel audits execute only on authorized Netcup. The prompt obser
 
 ## Status
 
-Provider layout **2.2.1**; production joint runtime **not implemented or verified**. The isolated [API + dummy compiler lab](API/Docker_adapter/dummy_lab/README.md)
-passed 224 process integration checks on Netcup. The first Docker attempt built both
-images but failed at container creation; the corrected mount configuration awaits
-redeployment. These simulated results do not establish production readiness or proof.
+Provider layout **2.2.2**; production joint runtime **not implemented or verified**. The isolated [API + dummy compiler lab](API/Docker_adapter/dummy_lab/README.md)
+passed 224 process integration checks on Netcup. Both containers started healthy after
+the mount correction, but the host port was not published. The API frontend
+network correction and host transport checks await redeployment. These simulated results do not establish production readiness or proof.
 No downstream pin is changed. [CURRENT_STATE.json](CURRENT_STATE.json) records that boundary.
 
 The complete former tree is retained byte-for-byte in [the legacy snapshot](API/Docker_adapter/legacy/README.md). Old operational workflows are archived rather than activated against moved paths. Existing exact provider commits remain available. Root CI performs static specification validation and the explicitly requested

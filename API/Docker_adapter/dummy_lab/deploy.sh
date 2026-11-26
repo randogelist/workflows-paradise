@@ -64,18 +64,26 @@ compose=(docker compose --project-name spinal-system-dummy-v1 --project-director
 # Inspect the parsed model: valid YAML can still split a mount at an unquoted comma.
 "${compose[@]}" config --format json | python3 -c '
 import json,sys
-services=json.load(sys.stdin)["services"]
+model=json.load(sys.stdin)
+services=model["services"]
 if set(services)!={"api","compiler"}:
  raise SystemExit("Unexpected lab services")
 for name,service in services.items():
  if service.get("tmpfs") != ["/tmp:size=16m,mode=1777"]:
   raise SystemExit(name+": expected one complete /tmp mount with size and mode options")
+if (set(services["api"]["networks"])!={"frontend","backend"} or
+    set(services["compiler"]["networks"])!={"backend"} or
+    model["networks"]["backend"].get("internal") is not True or
+    model["networks"]["frontend"].get("internal",False)):
+ raise SystemExit("Expected API frontend and isolated compiler backend")
 print("DUMMY_LAB_MOUNT_CONFIGURATION=PASS")
 '
 "${compose[@]}" build
 "${compose[@]}" up -d --wait --wait-timeout 90
 
 mkdir -p "$LAB_STATE_DIR/reports" "$LAB_STATE_DIR/images"
+export TRANSPORT_REPORT_PATH="$LAB_STATE_DIR/reports/$LAB_REVISION.transport.json"
+python3 "$bundle/check_transport.py"
 export API_URL=http://127.0.0.1:19436
 export API_TOKEN_FILE="$LAB_STATE_DIR/secrets/api_token"
 export FIXTURE_PATH="$bundle/fixture.json"
@@ -83,6 +91,7 @@ export REPORT_PATH="$LAB_STATE_DIR/reports/$LAB_REVISION.json"
 python3 "$bundle/test_e2e.py"
 "${compose[@]}" restart api
 "${compose[@]}" up -d --wait --wait-timeout 90
+python3 "$bundle/check_transport.py"
 python3 "$bundle/test_e2e.py" --verify-history "$REPORT_PATH"
 
 archive="$LAB_STATE_DIR/images/system-dummy-lab-$LAB_REVISION.docker.tar.gz"
@@ -92,6 +101,15 @@ sha256sum "$archive" > "$archive.sha256"
 python3 - <<'PY'
 import json,os,pathlib,subprocess
 root=pathlib.Path(os.environ['LAB_STATE_DIR']);revision=os.environ['LAB_REVISION']
+test_path=root/'reports'/f'{revision}.json'
+test_report=json.loads(test_path.read_text())
+assert test_report['status']=='PASS' and test_report['e2e_pass'] is True and test_report['history_verification']['status']=='PASS'
+test_report.update({'provider_commit':revision,'execution_environment':'NETCUP_DOCKER_COMPOSE','docker_deployment_verified':True})
+test_path.write_text(json.dumps(test_report,indent=2)+'\n')
+test_result={'status':test_report['status'],'checks':len(test_report['checks']),
+             'outcomes':[x['outcome'] for x in test_report['observed_attempts']],
+             'history_verification':test_report['history_verification']['status'],
+             'terminal_event':test_report['history_binding']['terminal_event']}
 items=[]
 ids=subprocess.check_output(['docker','--host','unix:///var/run/docker.sock','ps','-q','--filter','label=com.docker.compose.project=spinal-system-dummy-v1'],text=True).split()
 for cid in ids:
@@ -103,8 +121,11 @@ for cid in ids:
 assert len(items)==2 and all(x['state']=='running' and x['health']=='healthy' for x in items)
 report={'schema':'system-dummy-lab-deployment-v1','source_revision':revision,'simulation':True,'lean_executed':False,
         'real_success_snap':False,'api_url':'http://127.0.0.1:19436','containers':items,
+        'transport':json.loads(pathlib.Path(os.environ['TRANSPORT_REPORT_PATH']).read_text()),
+        'test_result':test_result,
         'api_token_file':str(root/'secrets/api_token'),'test_report':str(root/'reports'/f'{revision}.json'),
-        'docker_image_archive':str(root/'images'/f'system-dummy-lab-{revision}.docker.tar.gz')}
+        'docker_image_archive':str(root/'images'/f'system-dummy-lab-{revision}.docker.tar.gz'),
+        'docker_image_archive_sha256':(root/'images'/f'system-dummy-lab-{revision}.docker.tar.gz.sha256').read_text().split()[0]}
 (root/'deployment.json').write_text(json.dumps(report,indent=2)+'\n')
 print('DUMMY_LAB_DEPLOYMENT='+json.dumps(report,sort_keys=True))
 PY

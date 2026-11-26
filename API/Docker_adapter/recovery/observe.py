@@ -76,6 +76,61 @@ def unique_object(pairs):
     return result
 
 
+def dummy_lab_health():
+    # Fixed public health route only: never send a token or request worker state.
+    args = ['/usr/bin/curl', '-q', '--noproxy', '*', '--connect-timeout', '3',
+            '--max-time', '7', '--max-filesize', '4096', '--max-redirs', '0',
+            '--proto', '=http', '-sS', '-w', '\n%{http_code}',
+            '-H', 'Accept: application/json', 'http://127.0.0.1:19436/healthz']
+    result = {'probe': 'LOOPBACK_DUMMY_LAB_HEALTH', 'curl_exit': None,
+              'http_status': None, 'authentication_sent': False,
+              'response_fields': {}, 'response_limit_exceeded': False, 'health_verified': False,
+              'scope': 'Dummy service transport health only; not worker admission or proof.'}
+    process = None
+    try:
+        process = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        # Bound Python memory even if the local listener ignores Content-Length.
+        # curl's own maximum duration bounds this read; no redirect is followed.
+        output = process.stdout.read(4101)  # body<=4096 plus newline/status<=4
+        if len(output) > 4100:
+            process.kill()
+            result['curl_exit'] = process.wait(timeout=2)
+            result['response_limit_exceeded'] = True
+            return result
+        result['curl_exit'] = process.wait(timeout=2)
+        body, separator, status = output.rpartition(b'\n')
+        if separator and re.fullmatch(rb'[1-5][0-9]{2}', status):
+            result['http_status'] = int(status)
+        if result['curl_exit'] != 0 or len(body) > 4096:
+            return result
+        value = json.loads(body, object_pairs_hook=unique_object)
+        flags = {'simulation': True, 'proof_verified': False, 'lean_executed': False,
+                 'binary_published': False, 'github_published': False}
+        if (not isinstance(value, dict) or value.get('service') != 'dummy-api' or
+                value.get('status') not in {'ok', 'blocked'} or
+                type(value.get('worker_alive')) is not bool or
+                any(value.get(key) is not expected for key, expected in flags.items())):
+            return result
+        result['response_fields'] = {key: value[key] for key in
+                                     ['status', 'service', 'worker_alive', *flags]}
+        result['health_verified'] = (result['http_status'] == 200 and
+                                     value['status'] == 'ok' and value['worker_alive'] is True)
+    except subprocess.TimeoutExpired:
+        result['curl_exit'] = 124
+    except OSError:
+        result['curl_exit'] = 127
+    except (ValueError, UnicodeError, TypeError, RecursionError):
+        pass  # Unknown or malformed bodies are never echoed into the report.
+    finally:
+        if process is not None:
+            if process.poll() is None:
+                process.kill()
+                process.wait(timeout=2)
+            if process.stdout is not None:
+                process.stdout.close()
+    return result
+
+
 def main():
     host = socket.gethostname().split('.')[0]
     user = pwd.getpwuid(os.getuid()).pw_name
@@ -124,8 +179,9 @@ def main():
                                                'spinal-native-https.service', 'ssh.service']],
         'runner_discovery_exit': runner_code,
         'runner_services': [service(unit) for unit in runner_units[:8]],
-        'loopback_tcp': [tcp(port) for port in [22, 443, 19434, 19435]],
+        'loopback_tcp': [tcp(port) for port in [22, 443, 19434, 19435, 19436]],
         'http': [http(False), http(True)],
+        'dummy_lab_health': dummy_lab_health(),
         'observation_complete': True,
         'host_configuration_changed': False,
         'api_admission_verified': False,

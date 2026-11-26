@@ -17,9 +17,13 @@ Only the designated host and non-root `spinal-runner` user are accepted.
 Read-only reruns are permitted and remain separately identified by run attempt.
 
 [observe.py](observe.py) has fixed operations: host identity, selected systemd
-service states, four loopback TCP probes, and two unauthenticated local HTTP
-status probes. It emits only selected metadata and status codes. It never
-outputs credentials, environment dumps, API bodies, service logs or source files.
+service states, five loopback TCP probes, two unauthenticated local HTTP
+status probes, and a fixed unauthenticated `http://127.0.0.1:19436/healthz` probe
+for the dummy API lab. The health probe follows no redirects, ignores curl
+configuration and proxies, bounds response size and duration, and emits only
+validated `status`, `service`, `worker_alive` and the exact simulation flags.
+Unexpected response fields and malformed bodies are discarded. It never outputs
+credentials, environment dumps, raw API bodies, service logs or source files.
 The TLS probe retains certificate verification and resolves only to loopback.
 
 The workflow uses a fresh per-run checkout directory and read-only repository
@@ -32,6 +36,10 @@ Find `NETCUP_CONNECTIVITY_OBSERVATION=` in the job log. Match the request digest
 exact provider commit, GitHub run/attempt and designated host. A successful job
 means the bounded observation finished; individual services may still be absent
 or unreachable. A missing/queued run is not connectivity evidence.
+`dummy_lab_health.health_verified` confirms only the loopback dummy API health
+response. It does not verify compiler communication, authenticated worker routes,
+an end-to-end test, production readiness or proof. `api_admission_verified`
+remains false independently of lab health.
 
 This is not an implementation of the five worker routes, an ARMED registration,
 a manager-signed receipt or a SUCCESS_SNAP. Full API deployment and admission
