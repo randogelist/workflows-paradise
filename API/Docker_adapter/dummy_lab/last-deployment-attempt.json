@@ -1,0 +1,23 @@
+{
+  "schema": "dummy-lab-deployment-attempt-v1",
+  "provenance": "USER_PASTED_NETCUP_ROOT_OUTPUT",
+  "source_revision": "d914e06817228bc3b1dec727f803d2ce170ecbe9",
+  "source_package_sha256": "63e0751e4153a8105f948b9e7cb9fe920797410af6bed46eccf105397b654cbc",
+  "status": "IMAGE_BUILD_SUCCEEDED_CONTAINER_CREATE_FAILED",
+  "images_built": [
+    "spinal-dummy-api:d914e06817228bc3b1dec727f803d2ce170ecbe9",
+    "spinal-dummy-compiler:d914e06817228bc3b1dec727f803d2ce170ecbe9"
+  ],
+  "created_resources": [
+    "spinal-system-dummy-v1_backend",
+    "spinal-system-dummy-v1_api_state"
+  ],
+  "error": "invalid mount path: 'mode=1777' mount path must be absolute",
+  "cause": "The unquoted comma in a YAML flow sequence split one tmpfs mount into two strings.",
+  "docker_deployment_verified": false,
+  "container_tests": "NOT_RUN",
+  "docker_image_archive": "NOT_CREATED",
+  "simulation": true,
+  "lean_executed": false,
+  "real_success_snap": false
+}

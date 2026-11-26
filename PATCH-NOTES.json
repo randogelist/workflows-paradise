@@ -120,6 +120,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-26T00:54:21.992490Z",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0016",
+      "correction": "Quote each complete dummy-lab tmpfs mount so YAML cannot split comma-separated mount options. Check the parsed Compose model before image building and during static validation. Preserve existing lab state on retry. Record Netcup process integration separately from image builds, container startup and Docker deployment verification.",
+      "scope": "SYSTEM_DUMMY_LAB_V1",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-26T01:02:19.501617+00:00",
+      "cleared_at_utc": null
     }
   ]
 }

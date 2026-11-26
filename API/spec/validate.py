@@ -8,6 +8,8 @@ import re
 import subprocess
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[2]
 EXPECTED_ROUTES = {
     ('POST', '/api/v1/reset_target'), ('POST', '/api/v1/feed'),
@@ -154,6 +156,11 @@ def main():
         assert 'python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64' in dockerfile
         assert 'USER 10001:10001' in dockerfile
     compose = (lab / 'compose.yaml').read_text()
+    services = yaml.safe_load(compose)['services']
+    assert set(services) == {'api', 'compiler'}
+    for service, config in services.items():
+        mounts = config.get('tmpfs')
+        assert mounts == ['/tmp:size=16m,mode=1777'], service + ': split or invalid tmpfs mount'
     assert '127.0.0.1:19436:8080' in compose and 'internal: true' in compose
     assert compose.count('read_only: true') == 2 and compose.count('cap_drop: [ALL]') == 2
     assert 'docker.sock' not in compose and 'privileged:' not in compose

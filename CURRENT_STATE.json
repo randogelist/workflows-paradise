@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "2.2.0",
+    "version": "2.2.1",
     "status": "PRODUCTION_SPECIFICATION_WITH_DUMMY_LAB"
   },
   "specification": "API/spec/workflow.json",
@@ -81,13 +81,18 @@
   "dummy_lab": {
     "path": "API/Docker_adapter/dummy_lab",
     "wire_version": "system-joint-dummy-api-v1",
-    "implementation": "READY_FOR_NETCUP_TEST",
-    "process_integration": "NOT_RUN",
-    "docker_deployment": "NOT_RUN",
+    "implementation": "PROCESS_INTEGRATION_VERIFIED",
+    "process_integration": "PASS",
+    "docker_deployment": "START_FAILED_FIX_PREPARED",
     "api_bind": "127.0.0.1:19436",
     "public_domain_enabled": false,
     "simulation": true,
     "lean_executed": false,
-    "real_success_snap": false
+    "real_success_snap": false,
+    "tested_source_revision": "d914e06817228bc3b1dec727f803d2ce170ecbe9",
+    "process_integration_checks": 224,
+    "process_integration_evidence": "API/Docker_adapter/dummy_lab/last-process-integration.json",
+    "deployment_attempt_evidence": "API/Docker_adapter/dummy_lab/last-deployment-attempt.json",
+    "retry_status": "CORRECTED_TMPFS_CONFIGURATION_AWAITS_NETCUP_DEPLOYMENT"
   }
 }

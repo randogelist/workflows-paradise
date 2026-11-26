@@ -61,7 +61,17 @@ PY
 python3 "$script_dir/package.py" --revision "$LAB_REVISION" --output "$LAB_STATE_DIR/releases"
 bundle="$LAB_STATE_DIR/releases/$LAB_REVISION"
 compose=(docker compose --project-name spinal-system-dummy-v1 --project-directory "$bundle" -f "$bundle/compose.yaml")
-"${compose[@]}" config --quiet
+# Inspect the parsed model: valid YAML can still split a mount at an unquoted comma.
+"${compose[@]}" config --format json | python3 -c '
+import json,sys
+services=json.load(sys.stdin)["services"]
+if set(services)!={"api","compiler"}:
+ raise SystemExit("Unexpected lab services")
+for name,service in services.items():
+ if service.get("tmpfs") != ["/tmp:size=16m,mode=1777"]:
+  raise SystemExit(name+": expected one complete /tmp mount with size and mode options")
+print("DUMMY_LAB_MOUNT_CONFIGURATION=PASS")
+'
 "${compose[@]}" build
 "${compose[@]}" up -d --wait --wait-timeout 90
 

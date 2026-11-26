@@ -54,6 +54,20 @@ acceptance subcheck.
 An interrupted in-flight compiler request becomes BLOCKED/UNKNOWN on API restart;
 it is not silently replayed. An explicit safe reset can restore that lab baseline.
 
+## Recorded execution
+
+The [Netcup process integration report](last-process-integration.json) records
+224 passing checks at source `d914e06817228bc3b1dec727f803d2ce170ecbe9`, including
+twelve submissions and history recovery after API restart. These temporary test
+processes were stopped after the run.
+
+The [first Docker attempt](last-deployment-attempt.json), reported by the root
+operator, built both images but failed before container startup. An unquoted
+comma split a temporary-filesystem mount into two YAML list entries. Both mounts
+are now quoted, and deployment checks the parsed Compose model before building.
+The corrected configuration has not yet been verified in running containers.
+Retry from the new exact commit; retain the existing network, volume and secrets.
+
 ## Packaging and deployment
 
 [package.py](package.py) builds a deterministic secret-free source tar and manifest
