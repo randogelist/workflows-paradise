@@ -77,3 +77,12 @@ Actual results, rather than prepared code, determine deployment status in
 Re-running the pinned deployment preserves both named data volumes and existing
 tokens. Its final `DUMMY_LAB_DEPLOYMENT` record includes storage test results and
 the runtime archive's artifact ID. No database volume is removed by deployment.
+
+The [Netcup integration record](last-storage-integration.json), from
+[source d2287d9](https://github.com/randogelist/workflows-paradise/commit/d2287d92763093399d165e9b4fde4bd6b11a22b2),
+passed 265 workflow/archival checks and28 storage checks. The test stopped storage,
+observed pending archival, restarted the API, then verified automatic recovery
+and retained history after further restarts. These were temporary unprivileged
+processes on Netcup; they were cleaned up and do not establish persistent Docker
+deployment. The runner reported Docker permission denied, so the tested upgrade
+requires the prepared root deployment command.

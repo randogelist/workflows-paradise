@@ -1,0 +1,16 @@
+{
+  "schema": "dummy-lab-build-attempt-v1",
+  "provenance": "USER_PASTED_NETCUP_ROOT_OUTPUT",
+  "source_revision": "d2287d92763093399d165e9b4fde4bd6b11a22b2",
+  "source_package_sha256": "2f8d37ce19e2c8d56c827214701f633d207be2fb91875ad668dd015629b86cf3",
+  "status": "DOCKER_BUILD_FAILED",
+  "service": "binary-store",
+  "error": "COPY binary_store.py: file excluded from Docker build context",
+  "diagnosis": "The existing .dockerignore allowlist did not include binary_store.py or Dockerfile.store.",
+  "correction": "Include the new store files and validate all Dockerfile COPY sources against the package and build-context allowlist.",
+  "container_upgrade_started": false,
+  "previous_two_service_deployment_preserved": true,
+  "persistent_store_deployment_verified": false,
+  "lean_executed": false,
+  "proof_verified": false
+}

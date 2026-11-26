@@ -30,7 +30,8 @@ they do not accept caller-selected shell commands, images, mounts, host paths,
 privileges or compiler flags. Final operation schemas are implementation work.
 
 Use authenticated local transport with verified peer identity. Do not expose
-the Docker socket or an administrator API to GPT or the public network.
+the Docker socket or administrator credentials to compiler workers or the public
+network. The user-authorized administration path below is separate.
 Keep publishing credentials and signing authority outside compiler containers;
 the publisher independently verifies scope and evidence before GitHub writes.
 
@@ -70,3 +71,14 @@ and compiler integration requirements above remain unchanged.
 [API + dummy compiler](dummy_lab/README.md) is a separate runnable test profile.
 The five route names remain familiar; its wire version, state, terminal event
 and credentials are deliberately separate from the production specification.
+
+## User-authorized root administration
+
+The user explicitly authorizes full root API access on this dummy Netcup host.
+The separate [root administration API](root_admin/README.md) binds only to
+localhost19438, uses its own credential, and executes authenticated administrative
+jobs as UID0. The designated runner relays these jobs after a one-time root
+bootstrap. This is an explicit administrative privilege grant, independent of the
+five theorem-worker operations. Compiler and artifact-store credentials cannot
+access it. Existing restrictions on where Lean executes and what establishes
+proof remain unchanged.

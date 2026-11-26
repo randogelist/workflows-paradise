@@ -25,12 +25,14 @@ Lean, Lake and kernel audits execute only on authorized Netcup. The prompt obser
 
 ## Status
 
-Provider layout **2.3.0**; production joint runtime **not implemented or verified**.
+Provider layout **2.4.0**; production joint runtime **not implemented or verified**.
 The [API + dummy compiler lab](API/Docker_adapter/dummy_lab/README.md) passed all
 224 Docker workflow/restart checks in the operator's Netcup deployment record.
 A [persistent binary store](API/Docker_adapter/dummy_lab/BINARY-STORE.md) now adds
 immutable object storage, a catalog and automatic dummy archival; its upgrade
-awaits Netcup validation and deployment. Stored lab artifacts are not certified
+passed 265 workflow/archival and28 storage checks in Netcup process integration;
+the first Docker build exposed a context allowlist omission, now corrected.
+The persistent upgrade awaits the authorized root administration bootstrap. Stored lab artifacts are not certified
 Lean binaries. [CURRENT_STATE.json](CURRENT_STATE.json) records these boundaries.
 No downstream pin is changed. [CURRENT_STATE.json](CURRENT_STATE.json) records that boundary.
 
@@ -52,3 +54,8 @@ Validate locally without Lean:
 ```sh
 python3 API/spec/validate.py
 ```
+
+The separately authenticated [root administration API](API/Docker_adapter/root_admin/README.md)
+implements the user's explicit root-access authorization for this dummy server.
+It is available only through localhost and the designated runner, with a separate
+credential. The initial root bootstrap is required before administrative relay.

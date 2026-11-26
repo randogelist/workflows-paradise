@@ -1,0 +1,374 @@
+#!/usr/bin/env python3
+"""Relay one explicit deployment to the authorized localhost root administration API."""
+import hashlib
+import json
+import os
+import pwd
+import re
+import socket
+import stat
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ORIGIN = 'http://127.0.0.1:19438'
+TOKEN_FILE = Path('/etc/spinal-lab-admin/token')
+MAX_RESPONSE = 2 * 1024 * 1024
+MAX_OUTPUT = 262144
+STATES = {'QUEUED', 'RUNNING', 'SUCCEEDED', 'FAILED', 'UNKNOWN'}
+HEX40 = re.compile(r'[0-9a-f]{40}\Z')
+HEX64 = re.compile(r'[0-9a-f]{64}\Z')
+DEPLOY_SCRIPT = '''set -euo pipefail
+revision=$1
+[[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+test "$(hostname -s)" = v2202607376101477840
+test "$(id -u)" = 0
+source_dir=$(mktemp -d /root/spinal-api-deploy.XXXXXX)
+git -C "$source_dir" init -q
+git -C "$source_dir" -c credential.helper= -c core.hooksPath=/dev/null fetch -q --depth=1 https://github.com/randogelist/workflows-paradise.git "$revision"
+test "$(git -C "$source_dir" rev-parse FETCH_HEAD)" = "$revision"
+git -C "$source_dir" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
+bash "$source_dir/API/Docker_adapter/dummy_lab/deploy.sh"
+'''
+
+
+class Obstruction(Exception):
+    """Fixed public diagnostic code, never raw server or subprocess text."""
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def canonical(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')
+
+
+def unique_object(pairs):
+    value = {}
+    for key, item in pairs:
+        if key in value:
+            raise Obstruction('DUPLICATE_JSON_FIELD')
+        value[key] = item
+    return value
+
+
+def require(condition, code):
+    if not condition:
+        raise Obstruction(code)
+
+
+def request_file():
+    path = Path(__file__).with_name('request.json')
+    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    with os.fdopen(descriptor, 'rb') as stream:
+        require(stat.S_ISREG(os.fstat(stream.fileno()).st_mode), 'REQUEST_NOT_REGULAR')
+        raw = stream.read(4097)
+    require(len(raw) <= 4096, 'REQUEST_TOO_LARGE')
+    value = json.loads(raw.decode('utf-8'), object_pairs_hook=unique_object)
+    require(isinstance(value, dict) and set(value) ==
+            {'schema', 'request_id', 'enabled', 'operation', 'source_revision'}, 'REQUEST_SHAPE')
+    require(value['schema'] == 'user-root-admin-request-v1' and
+            value['operation'] == 'DEPLOY_DUMMY_LAB' and type(value['enabled']) is bool,
+            'REQUEST_PROFILE')
+    require(isinstance(value['request_id'], str) and
+            re.fullmatch(r'ROOT-ADMIN-DEPLOY-[0-9]{8}-[0-9]{2}', value['request_id']), 'REQUEST_ID')
+    revision = value['source_revision']
+    require((revision is None and not value['enabled']) or
+            (isinstance(revision, str) and HEX40.fullmatch(revision)), 'EXACT_SOURCE_REVISION_REQUIRED')
+    return value, hashlib.sha256(raw).hexdigest()
+
+
+def read_token():
+    parent = TOKEN_FILE.parent.lstat()
+    expected_group = pwd.getpwnam('spinal-runner').pw_gid
+    require(stat.S_ISDIR(parent.st_mode) and parent.st_uid == 0 and
+            parent.st_gid == expected_group and not parent.st_mode & 0o027,
+            'UNSAFE_ADMIN_CREDENTIAL_DIRECTORY')
+    descriptor = os.open(TOKEN_FILE, os.O_RDONLY | os.O_NOFOLLOW)
+    with os.fdopen(descriptor, 'rb') as stream:
+        info = os.fstat(stream.fileno())
+        require(stat.S_ISREG(info.st_mode) and info.st_uid == 0 and
+                info.st_gid == expected_group and not info.st_mode & 0o027,
+                'UNSAFE_ADMIN_CREDENTIAL_FILE')
+        raw = stream.read(4097)
+    require(len(raw) <= 4096, 'INVALID_ADMIN_CREDENTIAL')
+    raw = raw.strip()
+    require(32 <= len(raw) <= 4096 and all(33 <= byte <= 126 for byte in raw),
+            'INVALID_ADMIN_CREDENTIAL')
+    return raw.decode('ascii')
+
+
+class Client:
+    def __init__(self, token):
+        self.token = token
+        self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+
+    def http(self, method, path, body=None, authenticated=True):
+        headers = {'Accept': 'application/json'}
+        if authenticated:
+            headers['Authorization'] = 'Bearer ' + self.token
+        raw = None if body is None else canonical(body)
+        if raw is not None:
+            headers['Content-Type'] = 'application/json'
+        request = urllib.request.Request(ORIGIN + path, data=raw, headers=headers, method=method)
+        try:
+            response = self.opener.open(request, timeout=5)
+        except urllib.error.HTTPError as error:
+            response = error
+        with response:
+            code, raw = response.status, response.read(MAX_RESPONSE + 1)
+        require(len(raw) <= MAX_RESPONSE, 'ADMIN_RESPONSE_TOO_LARGE')
+        value = json.loads(raw.decode('utf-8'), object_pairs_hook=unique_object)
+        require(isinstance(value, dict), 'ADMIN_RESPONSE_SHAPE')
+        return code, value
+
+    def submit(self, body):
+        expected = {'request_id': body['request_id'],
+                    'request_sha256': hashlib.sha256(canonical(body)).hexdigest(), 'state': 'QUEUED'}
+        for attempt in range(5):
+            try:
+                code, value = self.http('POST', '/admin/v1/jobs', body)
+                if code == 503 and attempt < 4:
+                    time.sleep(1)
+                    continue
+                require(code == 202, 'ADMIN_SUBMISSION_REJECTED')
+                require(value == expected, 'ADMIN_ACCEPTANCE_BINDING_MISMATCH')
+                return expected
+            except (OSError, urllib.error.URLError):
+                if attempt == 4:
+                    raise Obstruction('ADMIN_SUBMISSION_UNAVAILABLE') from None
+                time.sleep(1)
+        raise Obstruction('ADMIN_SUBMISSION_UNAVAILABLE')
+
+    def observe(self, accepted, seconds):
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            try:
+                code, value = self.http('GET', '/admin/v1/jobs/' + accepted['request_id'])
+                if code == 503:
+                    time.sleep(1)
+                    continue
+                require(code == 200, 'ADMIN_JOB_STATUS_UNAVAILABLE')
+                require(value.get('request_id') == accepted['request_id'] and
+                        value.get('request_sha256') == accepted['request_sha256'] and
+                        value.get('state') in STATES, 'ADMIN_JOB_STATUS_BINDING_MISMATCH')
+                if value['state'] in {'SUCCEEDED', 'FAILED', 'UNKNOWN'}:
+                    require(type(value.get('timed_out')) is bool and
+                            type(value.get('output_truncated')) is bool and
+                            isinstance(value.get('stdout'), str) and isinstance(value.get('stderr'), str),
+                            'ADMIN_JOB_OUTPUT_SHAPE')
+                    require(len(value['stdout'].encode('utf-8')) + len(value['stderr'].encode('utf-8')) <=
+                            MAX_OUTPUT * 3, 'ADMIN_JOB_OUTPUT_LIMIT')
+                    # UTF-8 replacement characters may expand a bounded byte capture.
+                    require(value.get('exit_code') is None or type(value['exit_code']) is int,
+                            'ADMIN_JOB_EXIT_SHAPE')
+                    require(isinstance(value.get('source_revision'), str) and
+                            HEX40.fullmatch(value['source_revision']), 'ADMIN_SERVER_REVISION_MISSING')
+                    return value
+            except (OSError, urllib.error.URLError):
+                pass  # Observation retries never submit a second command identity.
+            time.sleep(1)
+        raise Obstruction('ADMIN_OBSERVATION_DEADLINE_JOB_MAY_STILL_RUN')
+
+
+def digest_fields(value, fields):
+    if not isinstance(value, dict):
+        return {}
+    return {name: value[name] for name in fields if isinstance(value.get(name), str) and
+            HEX64.fullmatch(value[name])}
+
+
+def test_summary(value):
+    if not isinstance(value, dict):
+        return {}
+    summary = {}
+    if value.get('status') in {'PASS', 'FAIL'}:
+        summary['status'] = value['status']
+    checks = value.get('checks')
+    if isinstance(checks, list):
+        summary['checks'] = len(checks)
+        summary['checks_passed'] = sum(isinstance(c, dict) and c.get('passed') is True for c in checks)
+    elif type(checks) is int and 0 <= checks <= 100000:
+        summary['checks'] = checks
+    history = value.get('history_verification')
+    history = history.get('status') if isinstance(history, dict) else history
+    if history in {'PASS', 'FAIL'}:
+        summary['history_verification'] = history
+    binding = digest_fields(value.get('artifact_binding'), ['artifact_id', 'object_sha256'])
+    if binding:
+        summary['artifact_binding'] = binding
+    if value.get('terminal_event') == 'DUMMY_SUCCESS_SNAP_SIMULATED':
+        summary['terminal_event'] = value['terminal_event']
+    outcomes = value.get('outcomes')
+    if isinstance(outcomes, list) and len(outcomes) == 12 and all(x in {'PASS', 'FAIL'} for x in outcomes):
+        summary['outcomes'] = outcomes
+    return summary
+
+
+def archive_summary(value):
+    summary = digest_fields(value, ['artifact_id', 'object_sha256'])
+    if not isinstance(value, dict):
+        return summary
+    if value.get('status') in {'PASS', 'FAIL'}:
+        summary['status'] = value['status']
+    if type(value.get('size_bytes')) is int and 0 <= value['size_bytes'] <= 536870912:
+        summary['size_bytes'] = value['size_bytes']
+    for name in ['certified', 'eligible_for_supply', 'readback_verified']:
+        if type(value.get(name)) is bool:
+            summary[name] = value[name]
+    if value.get('classification') == 'DUMMY':
+        summary['classification'] = 'DUMMY'
+    return summary
+
+
+def projected_marker(marker, value, revision):
+    if not isinstance(value, dict):
+        return None
+    projected = {'relay_projection': True}
+    if marker in {'DUMMY_LAB_TRANSPORT', 'DUMMY_LAB_DEPLOYMENT'}:
+        if value.get('source_revision') != revision:
+            return None
+        projected['source_revision'] = revision
+    if marker in {'DUMMY_LAB_TRANSPORT', 'BINARY_STORE_TEST_REPORT'}:
+        projected.update(test_summary(value))
+    elif marker == 'DUMMY_RUNTIME_ARCHIVE_STORED':
+        if value.get('source_revision') != revision:
+            return None
+        projected['source_revision'] = revision
+        projected.update(archive_summary(value))
+    elif marker == 'DUMMY_LAB_DEPLOYMENT':
+        projected['test_result'] = test_summary(value.get('test_result'))
+        projected.update(digest_fields(value, ['docker_image_archive_sha256']))
+        if value.get('api_url') == 'http://127.0.0.1:19436':
+            projected['api_url'] = value['api_url']
+        containers = []
+        if isinstance(value.get('containers'), list):
+            for item in value['containers'][:3]:
+                if not isinstance(item, dict) or item.get('service') not in {'api', 'compiler', 'binary-store'}:
+                    continue
+                clean = {'service': item['service']}
+                for name, choices in [('state', {'running', 'exited', 'created', 'restarting'}),
+                                      ('health', {'healthy', 'unhealthy', 'starting'}),
+                                      ('user', {'10001:10001'})]:
+                    if item.get(name) in choices:
+                        clean[name] = item[name]
+                if type(item.get('read_only')) is bool:
+                    clean['read_only'] = item['read_only']
+                if isinstance(item.get('image'), str) and re.fullmatch(r'sha256:[0-9a-f]{64}', item['image']):
+                    clean['image'] = item['image']
+                containers.append(clean)
+        projected['containers'] = containers
+        store = value.get('binary_store')
+        if isinstance(store, dict):
+            projected['binary_store'] = {'test_result': test_summary(store.get('test_result')),
+                                         'runtime_archive': archive_summary(store.get('runtime_archive'))}
+            if store.get('url') == 'http://127.0.0.1:19437':
+                projected['binary_store']['url'] = store['url']
+            if store.get('certified_admission') is False:
+                projected['binary_store']['certified_admission'] = False
+    for name in ['simulation', 'lean_executed', 'real_success_snap', 'proof_verified', 'certified_admission']:
+        if type(value.get(name)) is bool:
+            projected[name] = value[name]
+    return projected
+
+
+def emit_markers(output, revision):
+    allowed = {'DUMMY_LAB_DEPLOYMENT', 'DUMMY_LAB_TRANSPORT',
+               'DUMMY_RUNTIME_ARCHIVE_STORED', 'BINARY_STORE_TEST_REPORT'}
+    emitted = {}
+    for line in output.splitlines():
+        name, separator, raw = line.partition('=')
+        if not separator or name not in allowed:
+            continue
+        try:
+            value = json.loads(raw, object_pairs_hook=unique_object)
+            projected = projected_marker(name, value, revision)
+        except (ValueError, TypeError, Obstruction):
+            continue
+        if projected is not None:
+            print(name + '=' + json.dumps(projected, sort_keys=True))
+            emitted[name] = projected
+    return emitted
+
+
+def deployment_verified(markers):
+    value = markers.get('DUMMY_LAB_DEPLOYMENT', {})
+    workflow = value.get('test_result', {})
+    store = value.get('binary_store', {})
+    storage_test = store.get('test_result', {})
+    archive = store.get('runtime_archive', {})
+    containers = value.get('containers', [])
+    return (workflow.get('status') == 'PASS' and workflow.get('history_verification') == 'PASS' and
+            storage_test.get('status') == 'PASS' and storage_test.get('history_verification') == 'PASS' and
+            archive.get('status') == 'PASS' and archive.get('readback_verified') is True and
+            archive.get('certified') is False and archive.get('eligible_for_supply') is False and
+            store.get('certified_admission') is False and value.get('lean_executed') is False and
+            value.get('real_success_snap') is False and len(containers) == 3 and
+            {item['service'] for item in containers} == {'api', 'compiler', 'binary-store'} and
+            all(item.get('state') == 'running' and item.get('health') == 'healthy' for item in containers) and
+            HEX64.fullmatch(value.get('docker_image_archive_sha256', '')) is not None)
+
+
+def main():
+    receipt = {'schema': 'root-admin-relay-v1', 'state': 'OBSTRUCTED',
+               'root_probe_verified': False, 'deployment_verified': False, 'credentials_logged': False}
+    try:
+        require(socket.gethostname().split('.')[0] == 'v2202607376101477840' and
+                pwd.getpwuid(os.getuid()).pw_name == 'spinal-runner' and os.getuid() != 0,
+                'DESIGNATED_NETCUP_RUNNER_REQUIRED')
+        commit = os.environ.get('ROOT_ADMIN_RELAY_COMMIT', '')
+        run_id = os.environ.get('ROOT_ADMIN_RELAY_RUN_ID', '')
+        attempt = os.environ.get('ROOT_ADMIN_RELAY_RUN_ATTEMPT', '')
+        require(HEX40.fullmatch(commit) and run_id.isdecimal() and attempt.isdecimal() and
+                os.environ.get('ROOT_ADMIN_RELAY_EVENT') in {'push', 'workflow_dispatch'},
+                'AUTHENTICATED_WORKFLOW_CONTEXT_REQUIRED')
+        receipt.update(relay_commit=commit, github_run_id=run_id, github_run_attempt=attempt)
+        request, request_digest = request_file()
+        receipt.update(request_id=request['request_id'], request_file_sha256=request_digest,
+                       source_revision=request['source_revision'])
+        if not request['enabled']:
+            receipt['state'] = 'DISABLED'
+            print('ROOT_ADMIN_RELAY=' + json.dumps(receipt, sort_keys=True))
+            return 0
+        client = Client(read_token())
+        probe = {'request_id': request['request_id'] + '-root-check',
+                 'argv': ['/usr/bin/id', '-u'], 'cwd': '/root', 'timeout_seconds': 10}
+        code, _ = client.http('GET', '/admin/v1/jobs/' + probe['request_id'], authenticated=False)
+        require(code == 401, 'ADMIN_AUTHENTICATION_GATE_FAILED')
+        acceptance = client.submit(probe)
+        result = client.observe(acceptance, 45)
+        require(result['state'] == 'SUCCEEDED' and result['exit_code'] == 0 and
+                result['timed_out'] is False and result['stdout'].strip() == '0' and
+                result['output_truncated'] is False, 'ROOT_EXECUTION_PROBE_FAILED')
+        require(client.submit(probe) == acceptance, 'ROOT_PROBE_REPLAY_MISMATCH')
+        receipt['root_probe_verified'] = True
+        receipt['root_probe_request_sha256'] = acceptance['request_sha256']
+        body = {'request_id': request['request_id'], 'argv': ['/bin/bash', '-c', DEPLOY_SCRIPT,
+                'root-lab-deploy', request['source_revision']], 'cwd': '/root', 'timeout_seconds': 600}
+        acceptance = client.submit(body)
+        receipt['request_sha256'] = acceptance['request_sha256']
+        result = client.observe(acceptance, 660)
+        receipt.update({name: result[name] for name in ['state', 'exit_code', 'timed_out', 'output_truncated']})
+        receipt['admin_source_revision'] = result['source_revision']
+        markers = emit_markers(result['stdout'], request['source_revision'])
+        receipt['emitted_markers'] = sorted(markers)
+        succeeded = result['state'] == 'SUCCEEDED' and result['exit_code'] == 0 and not result['timed_out']
+        receipt['deployment_verified'] = bool(succeeded and deployment_verified(markers))
+        if succeeded and not receipt['deployment_verified']:
+            receipt['obstruction'] = 'DEPLOYMENT_EVIDENCE_MISSING_OR_INCOMPLETE'
+        print('ROOT_ADMIN_RELAY=' + json.dumps(receipt, sort_keys=True))
+        return 0 if receipt['deployment_verified'] else 1
+    except Obstruction as error:
+        receipt['obstruction'] = str(error)
+    except Exception as error:
+        receipt['obstruction'] = 'ROOT_ADMIN_RELAY_UNAVAILABLE'
+        receipt['exception_type'] = type(error).__name__
+    print('ROOT_ADMIN_RELAY=' + json.dumps(receipt, sort_keys=True))
+    return 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

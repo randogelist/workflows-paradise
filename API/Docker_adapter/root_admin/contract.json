@@ -1,0 +1,30 @@
+{
+  "schema": "root-admin-jobs-v1",
+  "scope": "EXPLICITLY_AUTHORIZED_HOST_ROOT_ADMINISTRATION",
+  "host": "v2202607376101477840",
+  "bind": "127.0.0.1:19438",
+  "authentication": "Separate bearer token at /etc/spinal-lab-admin/token; root and the runner's existing primary group, mode0440",
+  "routes": [
+    {"method": "GET", "path": "/healthz", "authentication": false},
+    {"method": "POST", "path": "/admin/v1/jobs", "authentication": true, "success_http": 202},
+    {"method": "GET", "path": "/admin/v1/jobs/{request_id}", "authentication": true, "success_http": 200}
+  ],
+  "request": {
+    "required_fields": ["request_id", "argv", "cwd", "timeout_seconds"],
+    "request_id": "1..128 ASCII letters/digits/underscore/dot/colon/hyphen; starts alphanumeric",
+    "argv": "1..128 strings; argv[0] absolute; no NUL; executed directly without implicit shell",
+    "cwd": "Absolute path, maximum4096 characters",
+    "timeout_seconds": "Integer1..600"
+  },
+  "request_sha256": "Lowercase SHA256 of UTF-8 JSON, sorted keys, compact separators, ensure_ascii=false",
+  "acceptance": {"fields": ["request_id", "request_sha256", "state"], "state": "QUEUED"},
+  "states": ["QUEUED", "RUNNING", "SUCCEEDED", "FAILED", "UNKNOWN"],
+  "replay": "Exact request ID plus canonical body returns original202 acceptance; conflicting reuse409",
+  "execution": "One background host-root process group at a time; STATUS never executes work",
+  "crash_recovery": "Previously RUNNING jobs become UNKNOWN and are not automatically rerun; QUEUED jobs resume",
+  "limits": {"body_bytes": 32768, "combined_retained_output_bytes": 262144, "pending_jobs": 32, "http_threads": 16},
+  "persistence": "Root-owned SQLite WAL/FULL database at /var/lib/spinal-lab-admin/jobs.sqlite",
+  "worker_operations_changed": false,
+  "proof_or_certified_admission": false,
+  "public_endpoint": false
+}

@@ -5,6 +5,7 @@ import ast
 import hashlib
 import json
 import re
+import shlex
 import subprocess
 from pathlib import Path
 
@@ -118,7 +119,7 @@ def main():
                 assert relative.startswith(legacy + '/') and relative[len(legacy) + 1:] in source_paths, \
                     f'broken link: {path.relative_to(ROOT)} -> {target}'
     workflows = {p.name: p for p in (ROOT / '.github/workflows').glob('*')}
-    assert set(workflows) == {'validate-provider.yml', 'netcup-connectivity.yml', 'netcup-dummy-lab.yml'}
+    assert set(workflows) == {'validate-provider.yml', 'netcup-connectivity.yml', 'netcup-dummy-lab.yml', 'netcup-root-admin.yml'}
     workflow = workflows['validate-provider.yml'].read_text()
     assert 'workflow_dispatch:' in workflow and 'python3 API/spec/validate.py' in workflow
     assert 'persist-credentials: false' in workflow and 'contents: read' in workflow
@@ -151,10 +152,17 @@ def main():
     lab = ROOT / 'API/Docker_adapter/dummy_lab'
     for script in lab.glob('*.py'):
         ast.parse(script.read_text())
+    dockerignore = (lab / '.dockerignore').read_text().splitlines()
+    assert dockerignore[0] == '*' and all(re.fullmatch(r'![A-Za-z0-9_.-]+', line) for line in dockerignore[1:])
+    build_context_files = {line[1:] for line in dockerignore[1:]}
     for name in ['Dockerfile.api', 'Dockerfile.compiler', 'Dockerfile.store']:
         dockerfile = (lab / name).read_text()
         assert 'python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64' in dockerfile
         assert 'USER 10001:10001' in dockerfile
+        for line in dockerfile.splitlines():
+            if line.startswith('COPY '):
+                copy_paths = [part for part in shlex.split(line)[1:] if not part.startswith('--')]
+                assert all(path in build_context_files for path in copy_paths[:-1]), name + ': COPY source excluded by .dockerignore'
     compose = (lab / 'compose.yaml').read_text()
     compose_model = yaml.safe_load(compose)
     services = compose_model['services']
@@ -189,6 +197,19 @@ def main():
     assert store_contract['eligible_for_supply'] is False
     assert store_contract['manifest']['classification'] == ['DUMMY', 'UNVERIFIED']
     assert store_contract['worker_operations_changed'] is False
+    admin = ROOT / 'API/Docker_adapter/root_admin'
+    for script in admin.glob('*.py'):
+        ast.parse(script.read_text())
+    admin_workflow = workflows['netcup-root-admin.yml'].read_text()
+    assert 'branches: [main]' in admin_workflow
+    assert 'API/Docker_adapter/root_admin/request.json' in admin_workflow
+    assert 'runs-on: [self-hosted, linux, x64, spinal-relay]' in admin_workflow
+    assert 'persist-credentials: false' in admin_workflow and 'contents: read' in admin_workflow
+    assert not re.search(r'^\s*(pull_request|pull_request_target|schedule):', admin_workflow, re.M)
+    assert 'secrets.' not in admin_workflow
+    assert state['root_administration']['public_domain_enabled'] is False
+    assert state['root_administration']['worker_operations_changed'] is False
+    print('ROOT_ADMIN_STATIC_INSPECTION=PASS; ROOT_EXECUTION=NOT_RUN_LOCALLY')
     print('DUMMY_LAB_STATIC_INSPECTION=PASS; DUMMY_RUNTIME=NOT_RUN_LOCALLY')
     print('NETCUP_OBSERVER_STATIC_INSPECTION=PASS; OBSERVER_EXECUTION=NOT_RUN_LOCALLY')
     subprocess.run(['python3', str(ROOT / 'API/spec/testbase/validate.py')], check=True)

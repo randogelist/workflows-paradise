@@ -1,6 +1,8 @@
 *
 !api.py
 !compiler.py
+!binary_store.py
 !fixture.json
 !Dockerfile.api
 !Dockerfile.compiler
+!Dockerfile.store

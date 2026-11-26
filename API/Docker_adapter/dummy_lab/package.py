@@ -5,6 +5,7 @@ import hashlib
 import io
 import json
 import re
+import shlex
 import subprocess
 import tarfile
 from pathlib import Path
@@ -30,6 +31,16 @@ def main():
         return subprocess.check_output(['git', '-C', str(repository), 'show', args.revision + ':' + path])
     data = {name: committed('API/Docker_adapter/dummy_lab/' + name) for name in FILES}
     data['fixture.json'] = committed('API/spec/testbase/test01-mixed-feed/fixture.json')
+    ignore_lines = data['.dockerignore'].decode().splitlines()
+    if not ignore_lines or ignore_lines[0] != '*' or any(not re.fullmatch(r'![A-Za-z0-9_.-]+', line) for line in ignore_lines[1:]):
+        raise SystemExit('Expected an explicit Docker build-context allowlist')
+    included = {line[1:] for line in ignore_lines[1:]}
+    for dockerfile in ['Dockerfile.api', 'Dockerfile.compiler', 'Dockerfile.store']:
+        for line in data[dockerfile].decode().splitlines():
+            if line.startswith('COPY '):
+                paths = [part for part in shlex.split(line)[1:] if not part.startswith('--')]
+                if any(path not in data or path not in included for path in paths[:-1]):
+                    raise SystemExit(dockerfile + ': COPY source missing or excluded from build context')
     manifest = {'schema': 'system-dummy-lab-package-v1', 'source_revision': args.revision,
                 'wire_version': 'system-joint-dummy-api-v1', 'simulation': True, 'lean_included': False,
                 'files': {name: hashlib.sha256(raw).hexdigest() for name, raw in sorted(data.items())}}

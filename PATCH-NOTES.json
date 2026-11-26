@@ -144,6 +144,22 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-26T01:18:36.426482+00:00",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0019",
+      "correction": "The user explicitly authorizes full root access through the API on this dummy Netcup server. Implement a separate authenticated localhost root-administration API and allow the designated runner to use its scoped credential for root jobs. This supersedes the earlier prohibition on expanding administrative privilege for this authorized administration path only. Preserve separate compiler/artifact credentials and all Netcup-only Lean restrictions. Root job completion is infrastructure evidence, never proof certification.",
+      "scope": "USER_AUTHORIZED_NETCUP_ROOT_ADMIN",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-26T01:27:02.592218+00:00",
+      "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0020",
+      "correction": "Include binary_store.py and Dockerfile.store in the Docker build-context allowlist. Check every Dockerfile COPY source against both the packaged files and the build-context allowlist before building; a process integration pass does not verify the Docker build context.",
+      "scope": "SYSTEM_DUMMY_LAB_BINARY_STORE_V1",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-26T01:27:02.592228+00:00",
+      "cleared_at_utc": null
     }
   ]
 }

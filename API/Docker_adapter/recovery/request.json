@@ -1,6 +1,6 @@
 {
   "schema": "netcup-connectivity-request-v1",
-  "request_id": "NETCUP-CONNECTIVITY-20261126-02",
+  "request_id": "NETCUP-CONNECTIVITY-20261126-03",
   "expected_host": "v2202607376101477840",
   "expected_user": "spinal-runner",
   "read_only": true,
@@ -10,5 +10,5 @@
     "LOOPBACK_TCP",
     "LOOPBACK_HTTP"
   ],
-  "purpose": "Read-only recheck of the user-reported healthy dummy API on localhost19436 while preparing persistent binary storage."
+  "purpose": "Read-only observation of current localhost19436 API and19437 binary-store health during user-authorized persistent storage deployment."
 }
