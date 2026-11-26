@@ -1,9 +1,9 @@
 {
   "schema": "user-root-admin-request-v1",
-  "request_id": "ROOT-ADMIN-DEPLOY-20261126-16",
+  "request_id": "ROOT-ADMIN-DEPLOY-20261126-17",
   "enabled": true,
-  "operation": "DIAGNOSE_TEST03_EXECUTION",
-  "source_revision": "d3d1d893a44bb7acffd81e6ebacb28a62f4c43d9",
-  "testboke_revision": "e5ffb25948e1fc882ef22c102eba8fa1d2fa9452",
+  "operation": "PROBE_TEST03_EXECUTION",
+  "source_revision": "5cb295ab4a32e0bab7da32e9020994b3afb31dbd",
+  "testboke_revision": "c73ac5a339d0cae49635eadad7cc52ac0bdd6ad4",
   "observe_only": false
 }
