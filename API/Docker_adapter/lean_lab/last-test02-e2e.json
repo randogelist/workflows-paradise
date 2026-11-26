@@ -1,0 +1,533 @@
+{
+  "schema": "test02-verified-execution-evidence-v1",
+  "status": "PASS",
+  "provider_commit": "410c42874f5190621c570fe61872ce01f97b6afa",
+  "testboke_base_commit": "5672905bf65ae6e1a197a564a4f462dff87ede0c",
+  "deployment_run": "https://github.com/randogelist/workflows-paradise/actions/runs/45749330379",
+  "execution_run": "https://github.com/randogelist/workflows-paradise/actions/runs/45749830067",
+  "result_branch": "https://github.com/randogelist/Testboke/tree/test/binary-case016-e2b788eb-8f07-4827-8720-0215613c8c03",
+  "result_commit": "https://github.com/randogelist/Testboke/commit/64149945ca9bd0d5ec2f0099e89bb2c69daaf427",
+  "classification": "UNVERIFIED",
+  "certified_admission": false,
+  "eligible_for_supply": false,
+  "markers": {
+    "TEST02_FAULT_REPORT": {
+      "actual_git_scope": "ISOLATED_BARE_REMOTES",
+      "certified_admission": false,
+      "checks": 65,
+      "checks_passed": 65,
+      "github_published": false,
+      "live_verified_results_modified": false,
+      "proof_verified": false,
+      "real_seed_verified": true,
+      "rebound_receipts_are_transport_fixtures": true,
+      "relay_projection": true,
+      "scenarios": [
+        {
+          "checks": 3,
+          "id": "F01",
+          "mocked": true,
+          "scope": "API state and compiler receipt fixtures",
+          "status": "PASS"
+        },
+        {
+          "checks": 8,
+          "id": "F02",
+          "mocked": true,
+          "scope": "Compiler receipt scope validation fixtures",
+          "status": "PASS"
+        },
+        {
+          "checks": 8,
+          "id": "F03",
+          "mocked": true,
+          "scope": "Actual Netcup negative Lean audit evidence and rebound API receipt fixtures",
+          "status": "PASS"
+        },
+        {
+          "checks": 2,
+          "id": "F04",
+          "mocked": true,
+          "scope": "Actual isolated durable staging corruption and API rejection",
+          "status": "PASS"
+        },
+        {
+          "checks": 4,
+          "id": "F05",
+          "mocked": true,
+          "scope": "Persistent API restart and injected store outage with isolated Git recovery",
+          "status": "PASS"
+        },
+        {
+          "checks": 2,
+          "id": "F06",
+          "mocked": true,
+          "scope": "Store readback byte corruption transport fixture",
+          "status": "PASS"
+        },
+        {
+          "checks": 5,
+          "id": "F07",
+          "mocked": true,
+          "scope": "Fresh Docker contaminated cache rejection and reuse scope fixtures",
+          "status": "PASS"
+        },
+        {
+          "checks": 3,
+          "id": "F08",
+          "mocked": true,
+          "scope": "Injected publisher outage and actual isolated Git retry",
+          "status": "PASS"
+        },
+        {
+          "checks": 4,
+          "id": "F09",
+          "mocked": true,
+          "scope": "Actual isolated Git push and crash before API acknowledgement",
+          "status": "PASS"
+        },
+        {
+          "checks": 3,
+          "id": "F10",
+          "mocked": true,
+          "scope": "Actual isolated bare Git branch collision",
+          "status": "PASS"
+        },
+        {
+          "checks": 3,
+          "id": "F11",
+          "mocked": true,
+          "scope": "Actual bare Git fetch with corrupted readback transport fixture",
+          "status": "PASS"
+        },
+        {
+          "checks": 6,
+          "id": "F12",
+          "mocked": true,
+          "scope": "Actual API persistence and request callback replay with isolated Git",
+          "status": "PASS"
+        },
+        {
+          "checks": 6,
+          "id": "F13",
+          "mocked": true,
+          "scope": "Actual package parser and member validation fixtures",
+          "status": "PASS"
+        },
+        {
+          "checks": 4,
+          "id": "F14",
+          "mocked": true,
+          "scope": "Actual loopback HTTP authorization and dummy receipt rejection",
+          "status": "PASS"
+        }
+      ],
+      "schema": "test02-fault-report-v1",
+      "source_revision": "410c42874f5190621c570fe61872ce01f97b6afa",
+      "status": "PASS"
+    },
+    "TEST02_RESTART_VERIFICATION": {
+      "api_authenticated": true,
+      "api_healthy": true,
+      "delivery_healthy": true,
+      "relay_projection": true,
+      "source_revision": "410c42874f5190621c570fe61872ce01f97b6afa",
+      "status": "PASS",
+      "testboke_base_commit": "5672905bf65ae6e1a197a564a4f462dff87ede0c"
+    },
+    "TEST02_HISTORY_REPORT": {
+      "artifact_id": "fcbc8bdfd6d00c5328b6b5b82af8d426764a5be921e5f2fe3dc1fc7077610dd2",
+      "checks": 53,
+      "checks_passed": 53,
+      "commit_sha": "64149945ca9bd0d5ec2f0099e89bb2c69daaf427",
+      "history_verified": true,
+      "mutation_sent": false,
+      "object_sha256": "36985db11e424e7e41a4cc6ad95b1d800e9ce39012fe3bd56ea9d70b97953376",
+      "registration_id": "e2b788eb-8f07-4827-8720-0215613c8c03",
+      "relay_projection": true,
+      "schema": "test02-history-report-v1",
+      "source_revision": "410c42874f5190621c570fe61872ce01f97b6afa",
+      "status": "PASS",
+      "success_lock_sha256": "sha256:295f1837e347fb243b1a28932756f605fe713369c69ccb708ed6ed8cc8939d53",
+      "testboke_base_commit": "5672905bf65ae6e1a197a564a4f462dff87ede0c"
+    },
+    "ROOT_ADMIN_RELAY": {
+      "admin_origin": "http://127.0.0.1:19439",
+      "admin_source_revision": "d19e180cf3420efdbda4fcfdc682514e580c27f9",
+      "credentials_logged": false,
+      "deployment_verified": false,
+      "emitted_markers": [
+        "TEST02_E2E_REPORT",
+        "TEST02_FAULT_REPORT",
+        "TEST02_HISTORY_REPORT",
+        "TEST02_RESTART_VERIFICATION"
+      ],
+      "exit_code": 0,
+      "github_run_attempt": "1",
+      "github_run_id": "45749830067",
+      "observe_only": false,
+      "operation": "RUN_TEST02_E2E",
+      "output_truncated": false,
+      "relay_commit": "b8cfa28826c9af4e10e5e80b482fee78edecdaf4",
+      "request_file_sha256": "aaa2b53aa3f236ce3e3adb73850fe4e6cdb3a03909abdf07ea00ca6250b77d8d",
+      "request_id": "ROOT-ADMIN-DEPLOY-20261126-12",
+      "request_sha256": "6865567c5537c73d82b18011e5a666187a94d12441070dc461251429f0afe145",
+      "root_probe_request_sha256": "908b149ddab87afa592bfcdbd3dbffe39d8a4286650d2d9e0e7eadb08cf5109e",
+      "root_probe_verified": true,
+      "schema": "root-admin-relay-v1",
+      "source_revision": "410c42874f5190621c570fe61872ce01f97b6afa",
+      "state": "SUCCEEDED",
+      "test02_faults_verified": true,
+      "test02_happy_verified": true,
+      "test02_history_verified": true,
+      "test02_verified": true,
+      "testboke_revision": "5672905bf65ae6e1a197a564a4f462dff87ede0c",
+      "timed_out": false
+    },
+    "TEST02_E2E_REPORT": {
+      "artifact": {
+        "artifact_id": "fcbc8bdfd6d00c5328b6b5b82af8d426764a5be921e5f2fe3dc1fc7077610dd2",
+        "certified": false,
+        "classification": "UNVERIFIED",
+        "eligible_for_supply": false,
+        "manifest": {
+          "classification": "UNVERIFIED",
+          "media_type": "application/x-tar",
+          "metadata": {
+            "attempt_id": "f10958ec-ea54-45d1-8555-33e669b17e10",
+            "dependency_lock_sha256": "sha256:6b397864209bfc0385b41f14f3f2ceca7df7be7bc9efda672c1adce205b0175b",
+            "environment_sha256": "sha256:44056092dbc9843573274a58c4c94ca0c233c6d8cf1853c6c432cd97ed8b0b90",
+            "kind": "TEST02_COMPILED_LEAN_PACKAGE",
+            "package_manifest_sha256": "sha256:bcf287c94d608aa68d9c623567f289bfa35a56c07136faafd99a1f3bf14d4ca0",
+            "registration_id": "e2b788eb-8f07-4827-8720-0215613c8c03",
+            "selected_output_inventory_sha256": "sha256:c24748d647aa7250602871a3869f750ed6e9a933fa620617c8d89cb57234bf89",
+            "source_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d",
+            "success_lock_sha256": "sha256:295f1837e347fb243b1a28932756f605fe713369c69ccb708ed6ed8cc8939d53",
+            "target_id": "CASE016"
+          },
+          "object_sha256": "36985db11e424e7e41a4cc6ad95b1d800e9ce39012fe3bd56ea9d70b97953376",
+          "schema": "binary-artifact-manifest-v1",
+          "size_bytes": 18698240
+        },
+        "object_sha256": "36985db11e424e7e41a4cc6ad95b1d800e9ce39012fe3bd56ea9d70b97953376",
+        "readback_verified": true,
+        "selected_output_inventory_sha256": "sha256:c24748d647aa7250602871a3869f750ed6e9a933fa620617c8d89cb57234bf89",
+        "size_bytes": 18698240,
+        "source_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d",
+        "state": "STORED",
+        "success_lock_sha256": "sha256:295f1837e347fb243b1a28932756f605fe713369c69ccb708ed6ed8cc8939d53"
+      },
+      "autonomy": {
+        "final_feed_accepted_sequence": 178,
+        "first_status_arrival_after_final_feed_sequence": 187,
+        "ordering_domain": "f374158e-8256-4f7d-94ed-baf3c6a3e283",
+        "published_sequence": 186,
+        "verdict": "ESTABLISHED"
+      },
+      "binary_published": true,
+      "certified_admission": false,
+      "checks": 150,
+      "checks_passed": 150,
+      "chronology": {
+        "lock_sequence": 181,
+        "ordering_domain": "f374158e-8256-4f7d-94ed-baf3c6a3e283",
+        "published_sequence": 186,
+        "reuse_sequence": 184,
+        "stored_sequence": 183
+      },
+      "client_github_access": false,
+      "compiled_binary_observed": true,
+      "completion_signal": "TEST02_REAL_BINARY_E2E_PASS",
+      "e2e_pass": true,
+      "github_published": true,
+      "lean_executed": true,
+      "observed_attempts": [
+        {
+          "attempt_id": "f74b3184-8503-4e47-9260-519a4366fac6",
+          "compiler_1_tail_lines": 3,
+          "compiler_2_tail_lines": 3,
+          "outcome": "FAIL",
+          "source_sha256": "sha256:75cb49a65cfe72dcf817ce9b310d1045795bc5c860338927a84ac0ce1f141944",
+          "state": "FINISHED",
+          "submission_index": 1
+        },
+        {
+          "attempt_id": "3beff7bc-46f6-404f-896e-6248b8b7fb7f",
+          "compiler_1_tail_lines": 15,
+          "compiler_2_tail_lines": 15,
+          "outcome": "FAIL",
+          "source_sha256": "sha256:681136c6d71f554bb99a49cf5807a300d5288103f389586303282c4e7b57a23a",
+          "state": "FINISHED",
+          "submission_index": 2
+        },
+        {
+          "attempt_id": "951e587a-d7ba-49f9-9687-77dee261bb06",
+          "compiler_1_tail_lines": 15,
+          "compiler_2_tail_lines": 15,
+          "outcome": "FAIL",
+          "source_sha256": "sha256:c5a80124d92710f061f032485e68ed319c2ea3aacbe969f59f050bec7ff928ca",
+          "state": "FINISHED",
+          "submission_index": 3
+        },
+        {
+          "attempt_id": "b9b9577c-7dc7-44fd-bfef-6929ba84d472",
+          "compiler_1_tail_lines": 15,
+          "compiler_2_tail_lines": 15,
+          "outcome": "FAIL",
+          "source_sha256": "sha256:9e30a825588e0230b9e4630ece95541d0bea7ce70a8c9872b5b8c71e7ca5f9a6",
+          "state": "FINISHED",
+          "submission_index": 4
+        },
+        {
+          "attempt_id": "baeca664-0caf-4973-b14d-c92463b4efb0",
+          "compiler_1_tail_lines": 15,
+          "compiler_2_tail_lines": 15,
+          "outcome": "FAIL",
+          "source_sha256": "sha256:82738963992db695866c025614adbf71fa1b22fc6c895fed8344cdc74f494e35",
+          "state": "FINISHED",
+          "submission_index": 5
+        },
+        {
+          "attempt_id": "947fa0a2-28dc-4ecf-a698-8d37981adaff",
+          "compiler_1_tail_lines": 15,
+          "compiler_2_tail_lines": 15,
+          "outcome": "FAIL",
+          "source_sha256": "sha256:1aa27280e5c94e2770782fe3b27ac795b1e726d7480d7db19afd29407ac2e8dc",
+          "state": "FINISHED",
+          "submission_index": 6
+        },
+        {
+          "attempt_id": "9967ccd5-fa08-48e3-83ab-c52e099d2b2a",
+          "compiler_1_tail_lines": 15,
+          "compiler_2_tail_lines": 15,
+          "outcome": "FAIL",
+          "source_sha256": "sha256:3fd7f4400e2bff179cf613c2e731c85afb9ab07aece5707bcf56f769b979b2ad",
+          "state": "FINISHED",
+          "submission_index": 7
+        },
+        {
+          "attempt_id": "57c518c6-0f8d-4b27-a5f3-be8a241e403a",
+          "compiler_1_tail_lines": 13,
+          "compiler_2_tail_lines": 13,
+          "outcome": "FAIL",
+          "source_sha256": "sha256:838a6e751d6b251ad669a2ab1accb77a235812fd0091d7a25da223d6e12644dd",
+          "state": "FINISHED",
+          "submission_index": 8
+        },
+        {
+          "attempt_id": "f1763adc-b445-43e0-9989-8970a76d9362",
+          "compiler_1_tail_lines": 13,
+          "compiler_2_tail_lines": 13,
+          "outcome": "FAIL",
+          "source_sha256": "sha256:ee1130d3c16f6e59dc813a5efbcb4b84731798253b290e2dbb7d25e559c9fe1e",
+          "state": "FINISHED",
+          "submission_index": 9
+        },
+        {
+          "attempt_id": "82c67d03-7859-435f-812a-5525dd705cc6",
+          "compiler_1_tail_lines": 6,
+          "compiler_2_tail_lines": 6,
+          "outcome": "FAIL",
+          "source_sha256": "sha256:21d2f025b0491f91ea2725afb3a8dc94f9dc2cbef07113a62bc42844afeaf5ff",
+          "state": "FINISHED",
+          "submission_index": 10
+        },
+        {
+          "attempt_id": "b38bf57b-fefd-4a19-9d09-b9f5b111658f",
+          "compiler_1_tail_lines": 6,
+          "compiler_2_tail_lines": 6,
+          "outcome": "FAIL",
+          "source_sha256": "sha256:9461df1c463139c862fd718c03e57d42459ffb71041e07e1b7ff7abd71bf84c2",
+          "state": "FINISHED",
+          "submission_index": 11
+        },
+        {
+          "attempt_id": "f10958ec-ea54-45d1-8555-33e669b17e10",
+          "compiler_1_tail_lines": 1,
+          "compiler_2_tail_lines": 1,
+          "outcome": "PASS",
+          "source_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d",
+          "state": "FINISHED",
+          "submission_index": 12
+        }
+      ],
+      "proof_verified": false,
+      "publication": {
+        "base_branch": "main",
+        "base_commit": "5672905bf65ae6e1a197a564a4f462dff87ede0c",
+        "branch": "test/binary-case016-e2b788eb-8f07-4827-8720-0215613c8c03",
+        "operation_id": "f10958ec-ea54-45d1-8555-33e669b17e10",
+        "payload_sha256": "sha256:c15dc16909f2b58e837939ac4efac9c2b02d8d7a6c0f7130e29bbf69b89ca255",
+        "provider_commit": "410c42874f5190621c570fe61872ce01f97b6afa",
+        "receipt": {
+          "artifact_id": "fcbc8bdfd6d00c5328b6b5b82af8d426764a5be921e5f2fe3dc1fc7077610dd2",
+          "base_commit": "5672905bf65ae6e1a197a564a4f462dff87ede0c",
+          "binary_readback_verified": true,
+          "binary_size_bytes": 18698240,
+          "branch": "test/binary-case016-e2b788eb-8f07-4827-8720-0215613c8c03",
+          "commit_sha": "64149945ca9bd0d5ec2f0099e89bb2c69daaf427",
+          "manifest_blob_sha": "2586c59c0c6db524e6bee5cc61978e024f6a8787",
+          "object_sha256": "36985db11e424e7e41a4cc6ad95b1d800e9ce39012fe3bd56ea9d70b97953376",
+          "readback_verified": true,
+          "repository": "randogelist/Testboke",
+          "source_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d",
+          "success_lock_sha256": "sha256:295f1837e347fb243b1a28932756f605fe713369c69ccb708ed6ed8cc8939d53",
+          "tree_sha": "b9f0fdb73c416284d8687eb2ef759c5805364f43"
+        },
+        "repository": "randogelist/Testboke",
+        "retry_count": 0,
+        "state": "PUBLISHED"
+      },
+      "publisher_trigger_requested": false,
+      "real_success_snap": false,
+      "registration_binding_sha256": "sha256:87f502e033ab9efcf288046a468f2f3e728f1f0c66ca623249b8615707745ef9",
+      "registration_id": "e2b788eb-8f07-4827-8720-0215613c8c03",
+      "relay_projection": true,
+      "reuse_receipt": {
+        "archive_sha256": "sha256:36985db11e424e7e41a4cc6ad95b1d800e9ce39012fe3bd56ea9d70b97953376",
+        "artifact_id": "fcbc8bdfd6d00c5328b6b5b82af8d426764a5be921e5f2fe3dc1fc7077610dd2",
+        "audit": {
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "consumer_exit_code": 0,
+          "imported_inventory_sha256": "sha256:c24748d647aa7250602871a3869f750ed6e9a933fa620617c8d89cb57234bf89",
+          "origins_verified": true,
+          "status": "PASS",
+          "target_is_theorem": true,
+          "target_name": "SimpleGraph.mulCayley_compl_singleton_one",
+          "target_type_sha256": "sha256:59dc703911dc46825324a6eaba4b1b7818ba52753f3a20de24b29c4a3560f802"
+        },
+        "binding": {
+          "attempt_id": "f10958ec-ea54-45d1-8555-33e669b17e10",
+          "container_identity": "ac0949f536e1",
+          "dependency_lock_sha256": "sha256:6b397864209bfc0385b41f14f3f2ceca7df7be7bc9efda672c1adce205b0175b",
+          "environment_sha256": "sha256:44056092dbc9843573274a58c4c94ca0c233c6d8cf1853c6c432cd97ed8b0b90",
+          "lease_generation": 1,
+          "lease_id": "54d0ebc9-ffcb-4eba-8968-a985c548e3a3",
+          "registration_id": "e2b788eb-8f07-4827-8720-0215613c8c03",
+          "source_revision": 12,
+          "source_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d",
+          "target_type_sha256": "sha256:59dc703911dc46825324a6eaba4b1b7818ba52753f3a20de24b29c4a3560f802",
+          "worker_instance_id": "test02-real-compiler-v1",
+          "workspace_epoch": 1
+        },
+        "dependency_lock_sha256": "sha256:6b397864209bfc0385b41f14f3f2ceca7df7be7bc9efda672c1adce205b0175b",
+        "environment_sha256": "sha256:44056092dbc9843573274a58c4c94ca0c233c6d8cf1853c6c432cd97ed8b0b90",
+        "exit_code": 0,
+        "import_pass": true,
+        "imported_inventory": [
+          {
+            "path": "Mathlib/Combinatorics/SimpleGraph/Cayley.ilean",
+            "sha256": "sha256:a252bb857b5bffcb75d717a02c79b720de031c600c836ba0733b78cfcd39930c",
+            "size_bytes": 17524
+          },
+          {
+            "path": "Mathlib/Combinatorics/SimpleGraph/Cayley.ir",
+            "sha256": "sha256:9e2d5602229621157543ad58e405ac198ec10e8fcd68a1e66b29ebf63ca29796",
+            "size_bytes": 15072
+          },
+          {
+            "path": "Mathlib/Combinatorics/SimpleGraph/Cayley.ir.sig",
+            "sha256": "sha256:9545868aea6fb2c64385d6ee9da0141d69f665b7479c2227d26ccafb602ca9cb",
+            "size_bytes": 176
+          },
+          {
+            "path": "Mathlib/Combinatorics/SimpleGraph/Cayley.olean",
+            "sha256": "sha256:d9057c91c97945f87b94f6b7598a3fa824b4a1a3d4bb749104d33d4d86bf7840",
+            "size_bytes": 124088
+          },
+          {
+            "path": "Mathlib/Combinatorics/SimpleGraph/Cayley.olean.private",
+            "sha256": "sha256:f4a40b9531fa3a5791937eea36c082a7fc9c0af927fad0a4ee5f337e8f7706cf",
+            "size_bytes": 237104
+          },
+          {
+            "path": "Mathlib/Combinatorics/SimpleGraph/Cayley.olean.server",
+            "sha256": "sha256:710fe1f4f61fd5c8f0c758b9eadae7a2285a7512f4f75be70c22e19999578d1f",
+            "size_bytes": 10224
+          }
+        ],
+        "imported_inventory_sha256": "sha256:c24748d647aa7250602871a3869f750ed6e9a933fa620617c8d89cb57234bf89",
+        "lean_executed": true,
+        "object_sha256": "36985db11e424e7e41a4cc6ad95b1d800e9ce39012fe3bd56ea9d70b97953376",
+        "original_target_source_visible": false,
+        "schema": "test02-reuse-receipt-v1",
+        "simulation": false,
+        "status": "PASS",
+        "success_lock_sha256": "sha256:295f1837e347fb243b1a28932756f605fe713369c69ccb708ed6ed8cc8939d53",
+        "target_cache_absent": true,
+        "target_rebuilt": false,
+        "target_recompiled": false,
+        "target_type_sha256": "sha256:59dc703911dc46825324a6eaba4b1b7818ba52753f3a20de24b29c4a3560f802"
+      },
+      "schema": "test02-e2e-report-v1",
+      "simulation": false,
+      "source_revision": "410c42874f5190621c570fe61872ce01f97b6afa",
+      "status": "PASS",
+      "success_lock": {
+        "attempt_id": "f10958ec-ea54-45d1-8555-33e669b17e10",
+        "common_binding": {
+          "attempt_id": "f10958ec-ea54-45d1-8555-33e669b17e10",
+          "container_identity": "ac0949f536e1",
+          "dependency_lock_sha256": "sha256:6b397864209bfc0385b41f14f3f2ceca7df7be7bc9efda672c1adce205b0175b",
+          "environment_sha256": "sha256:44056092dbc9843573274a58c4c94ca0c233c6d8cf1853c6c432cd97ed8b0b90",
+          "lease_generation": 1,
+          "lease_id": "54d0ebc9-ffcb-4eba-8968-a985c548e3a3",
+          "registration_id": "e2b788eb-8f07-4827-8720-0215613c8c03",
+          "source_revision": 12,
+          "source_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d",
+          "target_type_sha256": "sha256:59dc703911dc46825324a6eaba4b1b7818ba52753f3a20de24b29c4a3560f802",
+          "worker_instance_id": "test02-real-compiler-v1",
+          "workspace_epoch": 1
+        },
+        "compiler_1_receipt_sha256": "sha256:b5aaae4310a21f70926372c4c707a1d4b1f33e95a1e6b9c28dcf0094d5256f02",
+        "compiler_2_receipt_sha256": "sha256:58ba10c0e416b03bdf2c193f82a61167188a5c13fa00bff84b14a524b606822f",
+        "registration_id": "e2b788eb-8f07-4827-8720-0215613c8c03",
+        "selected_output_inventory_sha256": "sha256:c24748d647aa7250602871a3869f750ed6e9a933fa620617c8d89cb57234bf89",
+        "snapped_at": "2026-11-26T03:35:42.288807+00:00",
+        "snapped_sequence": 181,
+        "source_revision": 12,
+        "source_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d",
+        "state": "SNAPPED",
+        "success_lock_sha256": "sha256:295f1837e347fb243b1a28932756f605fe713369c69ccb708ed6ed8cc8939d53",
+        "workspace_epoch": 1
+      },
+      "test_id": "TEST02-REAL-LEAN-LOCK-BINARY-GITHUB",
+      "testboke_base_commit": "5672905bf65ae6e1a197a564a4f462dff87ede0c"
+    }
+  },
+  "github_observation": {
+    "schema": "test02-independent-github-observation-v1",
+    "commit_sha": "64149945ca9bd0d5ec2f0099e89bb2c69daaf427",
+    "tree_sha": "b9f0fdb73c416284d8687eb2ef759c5805364f43",
+    "parents": [
+      "5672905bf65ae6e1a197a564a4f462dff87ede0c"
+    ],
+    "files": [
+      {
+        "path": "test-results/e2b788eb-8f07-4827-8720-0215613c8c03/Target.lean",
+        "status": "added",
+        "git_blob_sha1": "1c16c88849526e1d0ce17b05274cac94a127688c"
+      },
+      {
+        "path": "test-results/e2b788eb-8f07-4827-8720-0215613c8c03/binary.tar",
+        "status": "added",
+        "git_blob_sha1": "85b109b406d56a5ea1d7e40549b9ad0d40bd8154"
+      },
+      {
+        "path": "test-results/e2b788eb-8f07-4827-8720-0215613c8c03/manifest.json",
+        "status": "added",
+        "git_blob_sha1": "2586c59c0c6db524e6bee5cc61978e024f6a8787"
+      }
+    ],
+    "observed_through": "GitHub connector",
+    "archive_bytes_verification": "Netcup publisher independently fetched complete GitHub binary.tar and compared bytes with the persistent-store object; authenticated receipt recorded below.",
+    "archive_fetched_in_chat_workspace": false,
+    "status": "PASS",
+    "commit_source_manifest_bindings_verified": true,
+    "full_archive_byte_verification_authority": "Authenticated Netcup publisher receipt"
+  }
+}

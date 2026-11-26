@@ -74,6 +74,12 @@ Its first run passed 119 client checks. The API automatically created the
 and published commit. Publication recovery passed 152 checks and publisher collision/replay
 behavior passed 13 checks.
 
-[Test02 real Lean binary lab](API/Docker_adapter/lean_lab/README.md) implements the next
-isolated integration profile. Its run status and exact evidence are recorded in
-CURRENT_STATE.json; prepared code does not establish compiled or published binaries.
+[Test02 real Lean binary lab](API/Docker_adapter/lean_lab/README.md) passed 150 end-to-end checks,
+14 isolated fault scenarios (65 checks), and 53 history checks after restarting the API
+and delivery service. Both real Lean compiler/audit jobs passed; the locked 18,698,240-byte
+archive was stored, imported on a fresh worker without recompiling the target, and
+[published automatically](https://github.com/randogelist/Testboke/commit/64149945ca9bd0d5ec2f0099e89bb2c69daaf427)
+before the first STATUS request after the final feed.
+[Retained evidence](API/Docker_adapter/lean_lab/last-test02-e2e.json) records exact pins,
+receipts, hashes and fault-injection scope. The test artifact remains `UNVERIFIED`;
+production certification and unconditional supply remain disabled.

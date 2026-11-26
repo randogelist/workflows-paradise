@@ -1,0 +1,118 @@
+{
+  "TEST02_COMPILER_PREFLIGHT": {
+    "dependency_lock_sha256": "sha256:6b397864209bfc0385b41f14f3f2ceca7df7be7bc9efda672c1adce205b0175b",
+    "environment_sha256": "sha256:44056092dbc9843573274a58c4c94ca0c233c6d8cf1853c6c432cd97ed8b0b90",
+    "image_digest": "sha256:be710f6beadbfee1241a5170a03af0da632ed4db4d851955ef8954226c94c1b8",
+    "lean_executed": true,
+    "negative_audit_cases": [
+      {
+        "audit_status": "FAIL",
+        "case": "missing_target",
+        "compile_exit_code": 0,
+        "passed": true
+      },
+      {
+        "audit_status": "FAIL",
+        "case": "sorry_target",
+        "compile_exit_code": 0,
+        "passed": true
+      }
+    ],
+    "relay_projection": true,
+    "simulation": false,
+    "source_revision": "410c42874f5190621c570fe61872ce01f97b6afa",
+    "status": "PASS",
+    "target_type_sha256": "sha256:59dc703911dc46825324a6eaba4b1b7818ba52753f3a20de24b29c4a3560f802"
+  },
+  "TEST02_DEPLOYMENT": {
+    "api_url": "http://127.0.0.1:19450",
+    "certified_admission": false,
+    "compiler_image_sha256": "sha256:be710f6beadbfee1241a5170a03af0da632ed4db4d851955ef8954226c94c1b8",
+    "containers": [
+      {
+        "container_id": "9f3a6579fbe118911607cdd00da4a60ec6ae1ca7fc7df17e8c9bb1a4664a7e6b",
+        "health": "healthy",
+        "image": "sha256:598d46c84e9e9b98cc585e3316a80845f5ce5ff5240b6b4e8cb3169bda577fed",
+        "read_only": true,
+        "service": "api",
+        "state": "running",
+        "user": "10001:10001"
+      },
+      {
+        "container_id": "ac0949f536e1164fa0b5fe8f4c4682c6d8676e73186f98e6bca96c80d82cd3f1",
+        "health": "healthy",
+        "image": "sha256:be710f6beadbfee1241a5170a03af0da632ed4db4d851955ef8954226c94c1b8",
+        "read_only": true,
+        "service": "compiler",
+        "state": "running",
+        "user": "10001:10001"
+      }
+    ],
+    "delivery": {
+      "api_authenticated": true,
+      "service": "spinal-test02-delivery.service",
+      "state": "healthy"
+    },
+    "dependency_lock_sha256": "sha256:6b397864209bfc0385b41f14f3f2ceca7df7be7bc9efda672c1adce205b0175b",
+    "eligible_for_supply": false,
+    "environment_sha256": "sha256:44056092dbc9843573274a58c4c94ca0c233c6d8cf1853c6c432cd97ed8b0b90",
+    "lean_executed": true,
+    "observed_at_utc": "2026-11-26T03:34:02.316886+00:00",
+    "preflight": {
+      "lean_executed": true,
+      "negative_audit_cases": [
+        {
+          "audit_status": "FAIL",
+          "case": "missing_target",
+          "compile_exit_code": 0,
+          "passed": true
+        },
+        {
+          "audit_status": "FAIL",
+          "case": "sorry_target",
+          "compile_exit_code": 0,
+          "passed": true
+        }
+      ],
+      "simulation": false,
+      "status": "PASS"
+    },
+    "relay_projection": true,
+    "schema": "test02-deployment-v1",
+    "simulation": false,
+    "source_revision": "410c42874f5190621c570fe61872ce01f97b6afa",
+    "status": "PASS",
+    "target_type_sha256": "sha256:59dc703911dc46825324a6eaba4b1b7818ba52753f3a20de24b29c4a3560f802",
+    "testboke_base_commit": "5672905bf65ae6e1a197a564a4f462dff87ede0c"
+  },
+  "ROOT_ADMIN_RELAY": {
+    "admin_origin": "http://127.0.0.1:19439",
+    "admin_source_revision": "d19e180cf3420efdbda4fcfdc682514e580c27f9",
+    "credentials_logged": false,
+    "deployment_verified": true,
+    "emitted_markers": [
+      "TEST02_COMPILER_PREFLIGHT",
+      "TEST02_DEPLOYMENT"
+    ],
+    "exit_code": 0,
+    "github_run_attempt": "1",
+    "github_run_id": "45749330379",
+    "observe_only": false,
+    "operation": "DEPLOY_TEST02_LAB",
+    "output_truncated": false,
+    "relay_commit": "8db0fdebe3cf910423d3b1ac806fdc9634e3b1a8",
+    "request_file_sha256": "9ef3f66ac6f9609b6bd6864a1a509cbf6c467d79e58969b4f576c1721350ccbf",
+    "request_id": "ROOT-ADMIN-DEPLOY-20261126-11",
+    "request_sha256": "3742c55bb1819fb185730d58eed931502cfaa5b10303b5408218b9d32af87fea",
+    "root_probe_request_sha256": "3c7501ca02557079abc8c6cf2f56787be5afad9a4f50593a33322e2508054d31",
+    "root_probe_verified": true,
+    "schema": "root-admin-relay-v1",
+    "source_revision": "410c42874f5190621c570fe61872ce01f97b6afa",
+    "state": "SUCCEEDED",
+    "test02_deployment_verified": true,
+    "test02_verified": false,
+    "testboke_revision": "5672905bf65ae6e1a197a564a4f462dff87ede0c",
+    "timed_out": false
+  }
+}
+

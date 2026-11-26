@@ -37,3 +37,14 @@ inspection only. GitHub Actions relays the request; Lean runs only in Netcup Doc
 `CURRENT_STATE.json` records actual deployment/test evidence. Prepared code or a
 healthy service is not a passing Test02 run. Even after real compilation succeeds,
 this test profile does not enable production certification or unconditional supply.
+
+Validated run: [45749830067](https://github.com/randogelist/workflows-paradise/actions/runs/45749830067).
+The real workflow passed 150 checks, all fourteen isolated fault scenarios passed
+65 checks, and live restart/history verification passed 53 checks. Publication
+sequence 186 preceded the first STATUS arrival after the final feed at sequence 187.
+The publisher independently compared all 18,698,240 archive bytes retrieved from
+GitHub with the persistent-store object. [Execution evidence](last-test02-e2e.json)
+and [deployment evidence](last-test02-deployment.json) preserve the receipts.
+
+Archive SHA256: `36985db11e424e7e41a4cc6ad95b1d800e9ce39012fe3bd56ea9d70b97953376`.
+Result commit: [`64149945ca9bd0d5ec2f0099e89bb2c69daaf427`](https://github.com/randogelist/Testboke/commit/64149945ca9bd0d5ec2f0099e89bb2c69daaf427).
