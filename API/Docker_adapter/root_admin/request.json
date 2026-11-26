@@ -1,7 +1,7 @@
 {
   "schema": "user-root-admin-request-v1",
   "request_id": "ROOT-ADMIN-DEPLOY-20261126-13",
-  "enabled": true,
+  "enabled": false,
   "operation": "OBSERVE_TEST02_TIMINGS",
   "source_revision": "410c42874f5190621c570fe61872ce01f97b6afa",
   "observe_only": false

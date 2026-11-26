@@ -48,3 +48,10 @@ and [deployment evidence](last-test02-deployment.json) preserve the receipts.
 
 Archive SHA256: `36985db11e424e7e41a4cc6ad95b1d800e9ce39012fe3bd56ea9d70b97953376`.
 Result commit: [`64149945ca9bd0d5ec2f0099e89bb2c69daaf427`](https://github.com/randogelist/Testboke/commit/64149945ca9bd0d5ec2f0099e89bb2c69daaf427).
+
+The approved baseline is frozen as `TEST02-REAL-LEAN-BINARY-V1-20261126`.
+[Immutable freeze manifest](https://github.com/randogelist/Testboke/blob/886ff1012b537b9fb0b3cbd21e449e52ebbd23ac/frozen/test02-v1.json) and
+[measured per-stage/per-batch timings](https://github.com/randogelist/Testboke/blob/886ff1012b537b9fb0b3cbd21e449e52ebbd23ac/reports/test02-timings.md)
+preserve the exact passing setup. Do not change its behavioral source/environment
+pins; create a new baseline version for changes. Current dispatch is disabled while
+services stay available. Timings were recovered read-only from the original run.

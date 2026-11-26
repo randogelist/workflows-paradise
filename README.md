@@ -83,3 +83,9 @@ before the first STATUS request after the final feed.
 [Retained evidence](API/Docker_adapter/lean_lab/last-test02-e2e.json) records exact pins,
 receipts, hashes and fault-injection scope. The test artifact remains `UNVERIFIED`;
 production certification and unconditional supply remain disabled.
+
+Test02 is now [frozen at exact verified pins](https://github.com/randogelist/Testboke/blob/886ff1012b537b9fb0b3cbd21e449e52ebbd23ac/frozen/test02-v1.json).
+[Historical step timings](https://github.com/randogelist/Testboke/blob/886ff1012b537b9fb0b3cbd21e449e52ebbd23ac/reports/test02-timings.md) show 86.019 seconds
+from registration to publication; the full test job took 222.486 seconds including
+the deliberate no-poll interval, fault scenarios and restart checks. Current test
+dispatch is disabled; running services are preserved.

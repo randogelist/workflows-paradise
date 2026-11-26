@@ -232,6 +232,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-26T03:29:06.381127+00:00",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0030",
+      "correction": "Freeze passing Test02 as TEST02-REAL-LEAN-BINARY-V1-20261126: provider410c42874f5190621c570fe61872ce01f97b6afa, executed consumer5672905bf65ae6e1a197a564a4f462dff87ede0c, exact image/environment/artifact pins and result64149945ca9bd0d5ec2f0099e89bb2c69daaf427. Current consumer assignment and root dispatch are disabled; existing Netcup services and historical evidence remain intact. Behavioral changes require a new baseline version; reviewed replay uses a new run identity. Timing observation reads historical SQLite/report timestamps without API calls, recompilation or runtime mutation. This is a versioned baseline freeze, not administrative branch protection or a server snapshot.",
+      "scope": "TESTBOKE_REAL_LEAN_BINARY_V1",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-26T03:56:59.160529+00:00",
+      "cleared_at_utc": null
     }
   ]
 }

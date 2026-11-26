@@ -297,6 +297,31 @@
     "classification": "UNVERIFIED",
     "evidence": "API/Docker_adapter/lean_lab/last-test02-e2e.json",
     "deployment_evidence": "API/Docker_adapter/lean_lab/last-test02-deployment.json",
-    "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45749830067"
+    "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45749830067",
+    "freeze": {
+      "status": "FROZEN_PASS",
+      "baseline_id": "TEST02-REAL-LEAN-BINARY-V1-20261126",
+      "manifest": "https://github.com/randogelist/Testboke/blob/886ff1012b537b9fb0b3cbd21e449e52ebbd23ac/frozen/test02-v1.json",
+      "manifest_canonical_sha256": "7ef4e246ecb34b6fe49da9d64e0d360b4d4d36947e8499563af1af3175c9586d",
+      "assignment_execution_enabled_on_main": false,
+      "running_services_preserved": true,
+      "source_behavior_unchanged": true,
+      "timing_report": "https://github.com/randogelist/Testboke/blob/886ff1012b537b9fb0b3cbd21e449e52ebbd23ac/reports/test02-timings.md",
+      "timing_observation_run": 45751715306
+    },
+    "timings_seconds": {
+      "registration_to_published": 86.018898,
+      "final_compiler_pair_cycle": 7.480819,
+      "package_store_and_readback": 2.386661,
+      "fresh_worker_verify_import": 35.207799,
+      "github_publish_and_readback": 7.453537,
+      "all_twelve_compiler_pair_cycles": 37.305977,
+      "happy_client_including_no_poll": 153.583677,
+      "fault_suite": 50.664226,
+      "restart_health_transition_interval": 16.054202,
+      "history_verification": 0.126981,
+      "complete_root_test_job": 222.485511,
+      "successful_deployment_existing_foundation": 217.622861
+    }
   }
 }
