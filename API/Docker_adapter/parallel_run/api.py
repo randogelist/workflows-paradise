@@ -313,7 +313,7 @@ class Manager:
 
     def feed(self, body):
         fields(body, {'wire_version', 'request_id', 'registration_id', 'workspace_epoch', 'source_revision',
-                      'source_sha256', 'submission_index', 'patch', 'microgoals'})
+                      'source_sha256', 'submission_index', 'patch'}, optional={'microgoals'})
         run = self.active()
         if not run or run['registration_id'] != body['registration_id'] or type(body['workspace_epoch']) is not int or body['workspace_epoch'] != 1:
             reject(409, 'STALE_FENCE')
@@ -332,13 +332,9 @@ class Manager:
                     'expected_result_sha256': 'sha256:' + batch['expected_after_source_sha256']}
         if body['patch'] != expected:
             reject(422, 'FIXTURE_PATCH_MISMATCH')
-        goals = body['microgoals']
-        if not isinstance(goals, list) or len(goals) != 3:
-            reject(422, 'THREE_MICROGOALS_REQUIRED')
-        for index, goal in enumerate(goals, 1):
-            fields(goal, {'id', 'goal'})
-            if goal['id'] != 'M' + str(index) or not isinstance(goal['goal'], str) or not 1 <= len(goal['goal']) <= 1000:
-                reject(422, 'MICROGOAL_INVALID')
+        # Optional opaque client metadata. Microgoals guide GPT reasoning and
+        # never enter the compiler binding, source transition or success lock.
+        # Full-request hashing still protects exact idempotent retries.
         lines = run['source_utf8'].splitlines(keepends=True)
         start = expected['start_line'] - 1
         lines[start:start + 25] = expected['replacement_utf8'].splitlines(keepends=True)

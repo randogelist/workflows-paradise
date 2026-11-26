@@ -599,6 +599,21 @@ PY_TEST03_DIAGNOSTIC
 '''
 
 
+FEED_CONTRACT_SCRIPT = r'''set -euo pipefail
+export GIT_TERMINAL_PROMPT=0
+revision=$1
+[[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+test "$(hostname -s)" = v2202607376101477840
+test "$(id -u)" = 0
+source_dir=$(mktemp -d /root/spinal-feed-contract.XXXXXX)
+git -C "$source_dir" init -q
+git -C "$source_dir" -c core.hooksPath=/dev/null fetch -q --depth=1 https://github.com/randogelist/workflows-paradise.git "$revision"
+test "$(git -C "$source_dir" rev-parse FETCH_HEAD)" = "$revision"
+git -C "$source_dir" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
+python3 "$source_dir/API/Docker_adapter/parallel_run/test_feed_contract.py" --provider "$revision"
+'''
+
+
 class Obstruction(Exception):
     """Fixed public diagnostic code, never raw server or subprocess text."""
 
@@ -638,7 +653,7 @@ def request_file():
     require(isinstance(value, dict) and required <= set(value) and
             not set(value) - required - {'observe_only', 'testboke_revision'}, 'REQUEST_SHAPE')
     require(value['schema'] == 'user-root-admin-request-v1' and
-            value['operation'] in {'DEPLOY_DUMMY_LAB', 'RUN_TESTBOKE_E2E', 'PROBE_TEST02_ENVIRONMENT', 'DIAGNOSE_TEST02_LAB', 'OBSERVE_TEST02_TIMINGS', 'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E', 'DEPLOY_TEST03_SETUP', 'PROBE_TEST03_EXECUTION', 'DEPLOY_TEST03_EXECUTION', 'RUN_TEST03_E2E', 'DIAGNOSE_TEST03_EXECUTION'} and type(value['enabled']) is bool,
+            value['operation'] in {'DEPLOY_DUMMY_LAB', 'RUN_TESTBOKE_E2E', 'PROBE_TEST02_ENVIRONMENT', 'DIAGNOSE_TEST02_LAB', 'OBSERVE_TEST02_TIMINGS', 'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E', 'DEPLOY_TEST03_SETUP', 'PROBE_TEST03_EXECUTION', 'DEPLOY_TEST03_EXECUTION', 'RUN_TEST03_E2E', 'DIAGNOSE_TEST03_EXECUTION', 'CHECK_FEED_CONTRACT'} and type(value['enabled']) is bool,
             'REQUEST_PROFILE')
     require(type(value.get('observe_only', False)) is bool, 'REQUEST_OBSERVATION_FLAG')
     require(isinstance(value['request_id'], str) and
@@ -786,6 +801,9 @@ class Client:
 
 
 def deployment_body(request):
+    if request['operation'] == 'CHECK_FEED_CONTRACT':
+        return {'request_id': request['request_id'], 'argv': ['/bin/bash', '-c', FEED_CONTRACT_SCRIPT,
+                'root-feed-contract', request['source_revision']], 'cwd': '/root', 'timeout_seconds': 120}
     if request['operation'] == 'DIAGNOSE_TEST03_EXECUTION':
         return {'request_id': request['request_id'], 'argv': ['/bin/bash', '-c', TEST03_DIAGNOSTIC_SCRIPT,
                 'root-test03-diagnostic', request['source_revision'], request['testboke_revision']],
@@ -1814,6 +1832,18 @@ def projected_marker(marker, value, revision):
     if not isinstance(value, dict):
         return None
     projected = {'relay_projection': True}
+    if marker == 'FEED_CONTRACT_REGRESSION':
+        if value.get('schema') != 'feed-contract-regression-v1' or value.get('source_revision') != revision:
+            return None
+        result = test_summary(value)
+        result.update(relay_projection=True, schema='feed-contract-regression-v1', source_revision=revision)
+        for key in ['lean_executed', 'runtime_changed', 'isolated_state', 'uses_test_doubles']:
+            if type(value.get(key)) is bool:
+                result[key] = value[key]
+        failure = safe_failure(value)
+        if failure:
+            result['failure'] = failure
+        return result
     if marker == 'TEST03_EXECUTION_DIAGNOSTIC':
         return test03_execution_diagnostic_summary(value, revision)
     if marker in {'TEST03_EXECUTION_DEPLOYMENT', 'TEST03_E2E_REPORT', 'TEST03_EXECUTION_FAILURE', 'TEST03_RESOURCE_PROBE', 'TEST03_EXECUTION_PREFLIGHT', 'TEST03_EXECUTION_MEMORY'}:
@@ -1941,7 +1971,7 @@ def emit_markers(output, revision):
                'TEST02_SERVICE_DIAGNOSTIC', 'TEST02_TIMING_OBSERVATION',
                'TEST03_SETUP_DEPLOYMENT', 'TEST03_REGISTRATION_REPORT', 'TEST03_SETUP_FAILURE',
                'TEST03_EXECUTION_DEPLOYMENT', 'TEST03_E2E_REPORT', 'TEST03_EXECUTION_FAILURE', 'TEST03_RESOURCE_PROBE', 'TEST03_EXECUTION_PREFLIGHT',
-               'TEST03_EXECUTION_DIAGNOSTIC', 'TEST03_EXECUTION_MEMORY'}
+               'TEST03_EXECUTION_DIAGNOSTIC', 'TEST03_EXECUTION_MEMORY', 'FEED_CONTRACT_REGRESSION'}
     emitted = {}
     for line in output.splitlines():
         name, separator, raw = line.partition('=')
@@ -2075,6 +2105,8 @@ def main():
             receipt['service_diagnostic_verified'] = False
         if request['operation'] == 'OBSERVE_TEST02_TIMINGS':
             receipt['timing_observation_verified'] = False
+        if request['operation'] == 'CHECK_FEED_CONTRACT':
+            receipt['feed_contract_verified'] = False
         if request['operation'] == 'DIAGNOSE_TEST03_EXECUTION':
             receipt.update(testboke_revision=request['testboke_revision'], test03_execution_diagnostic_verified=False)
         if request['operation'] == 'DEPLOY_TEST03_SETUP':
@@ -2176,6 +2208,15 @@ def main():
                                                     receipt['test03_registration_verified'])
             receipt['deployment_verified'] = receipt['test03_deployment_verified']
             complete = receipt['test03_setup_verified']
+        elif request['operation'] == 'CHECK_FEED_CONTRACT':
+            contract = markers.get('FEED_CONTRACT_REGRESSION', {})
+            receipt['feed_contract_verified'] = bool(succeeded and
+                contract.get('schema') == 'feed-contract-regression-v1' and contract.get('status') == 'PASS' and
+                contract.get('source_revision') == request['source_revision'] and contract.get('checks', 0) > 0 and
+                contract.get('checks_passed') == contract.get('checks') and contract.get('lean_executed') is False and
+                contract.get('runtime_changed') is False and contract.get('isolated_state') is True and
+                contract.get('uses_test_doubles') is True)
+            complete = receipt['feed_contract_verified']
         elif request['operation'] == 'DIAGNOSE_TEST03_EXECUTION':
             diagnostic = markers.get('TEST03_EXECUTION_DIAGNOSTIC', {})
             receipt['test03_execution_diagnostic_verified'] = bool(succeeded and diagnostic.get('status') == 'PASS' and

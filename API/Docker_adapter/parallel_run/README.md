@@ -1,5 +1,10 @@
 # Test03 concurrent execution
 
+Current source amendment: FEED no longer requires microgoal metadata. The three
+microgoals belong to GPT reasoning. Legacy metadata remains accepted without a
+goal-count or plan-state gate. This candidate is separate from the frozen run
+below; its deployed containers and historical evidence retain their exact pins.
+
 Status: **PASS** for `TEST03-RUN-20261126-01`. The
 [retained execution evidence](last-e2e.json) records **1337 passing checks**:
 11 cohort checks and 221 checks for each of six workers. All **72 FEED submissions**
@@ -93,7 +98,8 @@ check. Per-container probe success alone cannot establish six-worker capacity.
 Delivery remains serial after all six locks.
 
 Each Leaner registers through `RESET_TARGET`, waits for genuine `ARMED`, and
-submits twelve 25-line replacement batches with exactly three microgoals. Six
+submitted twelve 25-line replacement batches carrying three microgoals under
+the earlier frozen contract. The current candidate does not require those fields. Six
 batches contain wrong Lean and six contain correct repairs, giving 72
 submissions across the cohort in the recorded run. Each stream observes request-bound compiler
 results through `STATUS` before advancing. Actual compiler process timings are

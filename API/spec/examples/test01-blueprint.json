@@ -200,52 +200,6 @@
             }
           }
         },
-        "expected_microgoal_plan_revision": {
-          "$slot": "confirmed_microgoal_plan_revision",
-          "schema": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          }
-        },
-        "microgoal_plan": {
-          "revision": {
-            "$slot": "submitted_microgoal_plan_revision",
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            }
-          },
-          "plan_sha256": {
-            "$slot": "computed_plan_sha256",
-            "schema": "../openapi.json#/components/schemas/Digest"
-          },
-          "assignment_sha256": {
-            "$slot": "assignment_sha256",
-            "schema": "../openapi.json#/components/schemas/Digest"
-          },
-          "goals": [
-            {
-              "id": "M1",
-              "goal": "Repair windows 1–2: imports and Cayley graph definition.",
-              "state": "READY",
-              "evidence": null
-            },
-            {
-              "id": "M2",
-              "goal": "Repair windows 3–4: order and monotonicity arguments.",
-              "state": "READY",
-              "evidence": null
-            },
-            {
-              "id": "M3",
-              "goal": "Repair windows 5–6 and close the exact complete-Cayley-graph theorem.",
-              "state": "READY",
-              "evidence": null
-            }
-          ]
-        },
         "feed_profile": "TEST01_MIXED_FEED_25_V1",
         "patch": {
           "path": "Mathlib/Combinatorics/SimpleGraph/Cayley.lean",
@@ -636,11 +590,11 @@
     },
     {
       "step": 5,
-      "action": "Instantiate one 25-line replacement and exactly M1/M2/M3. Bind expected_microgoal_plan_revision to the confirmed prior operation resulting_microgoal_plan_revision (or initial_microgoal_plan_revision from signed registration). Set submitted plan revision to that value plus 1. Goals may remain READY in this minimal scenario; do not mark VERIFIED without actual matching evidence."
+      "action": "Maintain M1/M2/M3 inside GPT reasoning. Instantiate the 25-line source replacement and required request/fence fields only; no microgoal plan, revision or evidence upload is required."
     },
     {
       "step": 6,
-      "action": "Compute plan_sha256 over canonical plan body excluding only its own top-level plan_sha256. Compute request_sha256 over canonical complete request excluding only its own top-level request_sha256. Hash exact decoded source UTF-8 separately. Validate schema and semantic fixture mapping before dispatch."
+      "action": "Compute request_sha256 over the canonical complete request excluding only its own top-level request_sha256. Hash exact decoded source UTF-8 separately. Validate schema and semantic fixture mapping before dispatch. Optional legacy metadata, if included, participates only in whole-request hashing and idempotent replay."
     },
     {
       "step": 7,
@@ -684,5 +638,23 @@
     "release_receipt": null,
     "poll_independence": "NOT_OBSERVED",
     "e2e_pass": false
+  },
+  "gpt_reasoning": {
+    "microgoals": [
+      {
+        "id": "M1",
+        "goal": "Repair windows 1–2: imports and Cayley graph definition."
+      },
+      {
+        "id": "M2",
+        "goal": "Repair windows 3–4: order and monotonicity arguments."
+      },
+      {
+        "id": "M3",
+        "goal": "Repair windows 5–6 and close the exact complete-Cayley-graph theorem."
+      }
+    ],
+    "submission_required": false,
+    "scope": "Internal GPT reasoning only; never included in the default API request templates or used as an API admission, source-CAS, compiler or success_lock condition."
   }
 }

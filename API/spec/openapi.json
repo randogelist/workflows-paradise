@@ -3,8 +3,8 @@
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "info": {
     "title": "System joint Lean API blueprint",
-    "version": "1.1.0-DESIGN",
-    "description": "Proposed SYSTEM_JOINT_NATIVE_V1 wire contract. Five worker routes, one theorem, three microgoals. No server/deployment/registration/proof result is implied. Normative semantics: PROTOCOL.md; lifecycle: workflow.json."
+    "version": "1.1.1-DESIGN",
+    "description": "Proposed SYSTEM_JOINT_NATIVE_V1 wire contract. Five worker routes, one theorem; three microgoals stay in GPT reasoning and are not required API submissions. No server/deployment/registration/proof result is implied. Normative semantics: PROTOCOL.md; lifecycle: workflow.json."
   },
   "x-wire-version": "system-joint-api-v1",
   "x-status": "PROPOSED_NOT_IMPLEMENTED",
@@ -269,7 +269,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Microgoals are maintained within GPT reasoning. Neither a microgoal plan nor a microgoal revision is required for FEED."
       }
     },
     "/api/v1/reset_local": {
@@ -397,7 +398,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Reset source and workspace state under the exact fence. No microgoal plan or revision is required."
       }
     },
     "/api/v1/supply_identity": {
@@ -822,7 +824,8 @@
           "sha256": {
             "$ref": "#/components/schemas/Digest"
           }
-        }
+        },
+        "description": "Reference to manager-verifiable workflow evidence. The legacy MICROGOAL kind is deprecated metadata and cannot establish readiness, a compiler pass, success_lock, certification or publication."
       },
       "RegisterRequest": {
         "type": "object",
@@ -899,162 +902,12 @@
         ]
       },
       "Microgoal": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "goal",
-          "state",
-          "evidence"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "enum": [
-              "M1",
-              "M2",
-              "M3"
-            ]
-          },
-          "goal": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 2000
-          },
-          "state": {
-            "type": "string",
-            "enum": [
-              "READY",
-              "SUBMITTED",
-              "BLOCKED",
-              "VERIFIED",
-              "NOT_NEEDED"
-            ]
-          },
-          "evidence": {
-            "oneOf": [
-              {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/EvidenceReference"
-                  },
-                  {
-                    "properties": {
-                      "kind": {
-                        "const": "MICROGOAL"
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "allOf": [
-          {
-            "if": {
-              "properties": {
-                "state": {
-                  "const": "VERIFIED"
-                }
-              }
-            },
-            "then": {
-              "properties": {
-                "evidence": {
-                  "allOf": [
-                    {
-                      "$ref": "#/components/schemas/EvidenceReference"
-                    },
-                    {
-                      "properties": {
-                        "kind": {
-                          "const": "MICROGOAL"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        ]
+        "deprecated": true,
+        "description": "Legacy opaque JSON annotation only. This schema imposes no goal, plan, revision, digest or evidence requirements. Current GPT microgoals are internal reasoning state and are not API proof evidence."
       },
       "MicrogoalPlan": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "revision",
-          "plan_sha256",
-          "assignment_sha256",
-          "goals"
-        ],
-        "properties": {
-          "revision": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "plan_sha256": {
-            "$ref": "#/components/schemas/Digest"
-          },
-          "assignment_sha256": {
-            "$ref": "#/components/schemas/Digest"
-          },
-          "goals": {
-            "type": "array",
-            "minItems": 3,
-            "maxItems": 3,
-            "prefixItems": [
-              {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/Microgoal"
-                  },
-                  {
-                    "properties": {
-                      "id": {
-                        "const": "M1"
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/Microgoal"
-                  },
-                  {
-                    "properties": {
-                      "id": {
-                        "const": "M2"
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "allOf": [
-                  {
-                    "$ref": "#/components/schemas/Microgoal"
-                  },
-                  {
-                    "properties": {
-                      "id": {
-                        "const": "M3"
-                      }
-                    }
-                  }
-                ]
-              }
-            ],
-            "items": false
-          }
-        }
+        "deprecated": true,
+        "description": "Legacy opaque JSON annotation only. This schema imposes no goal, plan, revision, digest or evidence requirements. Current GPT microgoals are internal reasoning state and are not API proof evidence."
       },
       "ReplaceLines": {
         "type": "object",
@@ -1148,8 +1001,6 @@
           "request_id",
           "request_sha256",
           "fence",
-          "expected_microgoal_plan_revision",
-          "microgoal_plan",
           "feed_profile",
           "patch"
         ],
@@ -1167,12 +1018,12 @@
             "$ref": "#/components/schemas/Fence"
           },
           "expected_microgoal_plan_revision": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
+            "deprecated": true,
+            "description": "Deprecated optional legacy metadata. May be ignored or recorded without validating goal count, order, state, evidence, plan digest or revision. Never an admission, source-CAS, compiler, success_lock or publication condition; contributes only to whole-request or receipt hashing when present."
           },
           "microgoal_plan": {
-            "$ref": "#/components/schemas/MicrogoalPlan"
+            "deprecated": true,
+            "description": "Deprecated optional legacy metadata. May be ignored or recorded without validating goal count, order, state, evidence, plan digest or revision. Never an admission, source-CAS, compiler, success_lock or publication condition; contributes only to whole-request or receipt hashing when present."
           },
           "feed_profile": {
             "const": "REPLACE_LINES_V1"
@@ -1180,7 +1031,8 @@
           "patch": {
             "$ref": "#/components/schemas/ReplaceLines"
           }
-        }
+        },
+        "description": "Submit the authorized source patch and exact fence. GPT microgoals are private reasoning state and need not be submitted; legacy metadata has no workflow effect."
       },
       "Test01FeedRequest": {
         "type": "object",
@@ -1190,8 +1042,6 @@
           "request_id",
           "request_sha256",
           "fence",
-          "expected_microgoal_plan_revision",
-          "microgoal_plan",
           "feed_profile",
           "patch",
           "test_context"
@@ -1210,12 +1060,12 @@
             "$ref": "#/components/schemas/Fence"
           },
           "expected_microgoal_plan_revision": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
+            "deprecated": true,
+            "description": "Deprecated optional legacy metadata. May be ignored or recorded without validating goal count, order, state, evidence, plan digest or revision. Never an admission, source-CAS, compiler, success_lock or publication condition; contributes only to whole-request or receipt hashing when present."
           },
           "microgoal_plan": {
-            "$ref": "#/components/schemas/MicrogoalPlan"
+            "deprecated": true,
+            "description": "Deprecated optional legacy metadata. May be ignored or recorded without validating goal count, order, state, evidence, plan digest or revision. Never an admission, source-CAS, compiler, success_lock or publication condition; contributes only to whole-request or receipt hashing when present."
           },
           "feed_profile": {
             "const": "TEST01_MIXED_FEED_25_V1"
@@ -1245,7 +1095,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Submit the authorized source patch and exact fence. GPT microgoals are private reasoning state and need not be submitted; legacy metadata has no workflow effect."
       },
       "FeedRequest": {
         "oneOf": [
@@ -1279,7 +1130,8 @@
           "fence": {
             "$ref": "#/components/schemas/Fence"
           }
-        }
+        },
+        "description": "Restore the registered baseline using only the required request identity and exact active fence. No microgoal plan or revision is submitted, checked, reset or advanced by this operation."
       },
       "SupplySelector": {
         "oneOf": [
@@ -2023,8 +1875,7 @@
           "tier",
           "test_profile",
           "provider_pin",
-          "publication",
-          "initial_microgoal_plan_revision"
+          "publication"
         ],
         "properties": {
           "wire_version": {
@@ -2095,9 +1946,8 @@
             "$ref": "#/components/schemas/PublicationPlan"
           },
           "initial_microgoal_plan_revision": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
+            "deprecated": true,
+            "description": "Deprecated optional legacy metadata. May be ignored or recorded without validating goal count, order, state, evidence, plan digest or revision. Never an admission, source-CAS, compiler, success_lock or publication condition; contributes only to whole-request or receipt hashing when present."
           }
         },
         "allOf": [
@@ -3204,7 +3054,6 @@
           "supply",
           "release_state",
           "release",
-          "resulting_microgoal_plan_revision",
           "autonomy"
         ],
         "properties": {
@@ -3353,16 +3202,8 @@
             ]
           },
           "resulting_microgoal_plan_revision": {
-            "oneOf": [
-              {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "deprecated": true,
+            "description": "Deprecated optional legacy metadata. May be ignored or recorded without validating goal count, order, state, evidence, plan digest or revision. Never an admission, source-CAS, compiler, success_lock or publication condition; contributes only to whole-request or receipt hashing when present."
           },
           "autonomy": {
             "oneOf": [

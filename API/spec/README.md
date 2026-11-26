@@ -22,14 +22,22 @@ for authorized runtime values, not requests ready to send or real receipts.
 | Method | Path | Purpose |
 | --- | --- | --- |
 | POST | `/api/v1/reset_target` | Bind a provisioned, authorized assignment digest; null clears after safe cancellation. |
-| POST | `/api/v1/feed` | Submit hashed source amendments and the three microgoal slots. |
+| POST | `/api/v1/feed` | Submit hashed source amendments under the exact active fence. |
 | GET | `/api/v1/status/{request_id}` | Read registration, compiler 1/2 tails, blockers and durable evidence. |
-| POST | `/api/v1/reset_local` | Restore the same target baseline and advance the workspace epoch. |
+| POST | `/api/v1/reset_local` | Restore the same target baseline and advance the workspace epoch; no microgoal plan or revision required. |
 | POST | `/api/v1/supply_identity` | Attach exact compatible certified supply read-only, without recompilation. |
 
 A trusted coordinator provisions and authorizes the immutable assignment before
 `RESET_TARGET`. Assignment provisioning is not a sixth worker route. There is
 no public commit, snap, Docker, deployment or arbitrary shell operation.
+
+Three microgoals remain in GPT reasoning. API submission is not required, and
+neither FEED nor RESET_LOCAL depends on a microgoal plan or revision. ARMED and
+STATUS receipts likewise require no microgoal revision. Retained legacy fields
+are deprecated optional metadata, never admission, source-CAS, compiler or
+success-lock conditions; complete-request hashing and replay rules still cover
+them when present. This design update does not change frozen Test02/Test03
+runtimes, requests or historical receipts.
 
 ## Registration and work
 

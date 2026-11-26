@@ -1,8 +1,8 @@
 {
   "document": "SYSTEM_WORKFLOW_MINIMAL",
-  "version": "0.3.3-DESIGN",
+  "version": "0.3.4-DESIGN",
   "status": "PROPOSED_NOT_DEPLOYED",
-  "purpose": "One theorem, one registered Leaner, three microgoals, one automatic certification and publication pipeline.",
+  "purpose": "One theorem, one registered Leaner, three GPT-side reasoning microgoals, one automatic certification and publication pipeline.",
   "sources": {
     "provider_repository": "https://github.com/randogelist/workflows-paradise",
     "provider_commit": "311d5609f3b3bc31024cc275308d38d3f58a1209",
@@ -41,7 +41,7 @@
     "wire_version": "system-joint-api-v1"
   },
   "components": {
-    "leaner": "GPT indexes or derives the theorem, prepares source and three microgoals, and reads authenticated API status.",
+    "leaner": "GPT indexes or derives the theorem, maintains three internal reasoning microgoals, submits Lean source and reads authenticated API status. Microgoals are not required API input.",
     "netcup": "One persistent coordinator owns authentication, admission, fenced leases, queue, compiler observations, closure and publication. Isolated workers execute Lean; publishing credentials stay outside compiler containers.",
     "store": "One transactional catalog/event database plus immutable content-addressed source/binary objects. Strict, conditional and DUMMY eligibility are separate.",
     "github": "Final source branch, immutable binary/Docker assets and one mode-specific evidence flag. Native work requires no CI; any enabled central CI is transport/receipt/hash/publication only."
@@ -50,7 +50,6 @@
     "run": [
       "immutable assignment",
       "signed registration",
-      "exactly three microgoal slots",
       "phase",
       "blocker/resume_step",
       "publication step ledger",
@@ -92,7 +91,7 @@
       "operation": "FEED",
       "method": "POST",
       "path": "/api/v1/feed",
-      "role": "Submit immutable hashed source amendments and the current three-slot plan; one build in flight per lease."
+      "role": "Submit immutable hashed Lean source amendments with request and source/lease fences; one build in flight per lease. No microgoal payload is required."
     },
     {
       "operation": "STATUS",
@@ -227,7 +226,7 @@
       "VERIFIED",
       "NOT_NEEDED"
     ],
-    "microgoal_rule": "Exactly three distinct slots, all scoped to the run target. NOT_NEEDED is explicit; no invented work. VERIFIED requires matching evidence. Plan revision/digest changes do not alter the immutable assignment.",
+    "microgoal_rule": "GPT maintains exactly three reasoning slots scoped to the theorem. These are internal planning, not required API input or server state. NOT_NEEDED is explicit; VERIFIED requires matching evidence in GPT reasoning. Microgoal count, state, revision and digest never gate admission, FEED acceptance, source CAS, compilation, success_lock or publication.",
     "compiler_1": "Required full-candidate compiler check inside the registered Netcup Docker instance. PASS binds the exact current attempt, registration, fence, source and pinned environment.",
     "compiler_2": "Second required compiler check inside the same registered Netcup Docker instance, with its own PASS/FAIL result for the same exact attempt, registration, fence, source and pinned environment. Diagnostic output alone cannot satisfy this check.",
     "compiler_names": "1/2 (A/B) are two required work compiler checks, not legacy publication packages A/B. Local means local to the authorized Netcup Docker instance; it never authorizes execution in the prompt workspace.",
@@ -239,9 +238,7 @@
       "workspace_epoch",
       "library_lock_sha256",
       "source_revision",
-      "source_sha256",
-      "microgoal_plan_revision",
-      "microgoal_plan_sha256"
+      "source_sha256"
     ],
     "transport": "Authenticated typed source packets; bounded inline content or immutable authorized artifact references. No shell RPC, arbitrary flags or Git operations from the prompt.",
     "serialization": "One in-flight attempt per lease. FEED, supply, resets and closure claim share the same coordinator lock. One request ID plus canonical digest is idempotent; changed payload under the same ID is rejected.",
@@ -266,7 +263,9 @@
       ],
       "durability": "Replays and restart retain the original lock and finalization transaction; they never create another lock or combine passes from different attempts. Historical results without both checks remain unknown for this rule.",
       "publication": "The lock is the work-completion trigger. Final certificate, database admission, GitHub readbacks and terminal SUCCESS_SNAP remain later evidence."
-    }
+    },
+    "microgoal_owner": "GPT_WORKER_INTERNAL_REASONING",
+    "microgoal_submission_required": false
   },
   "lifecycle": {
     "phases": [

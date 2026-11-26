@@ -199,3 +199,16 @@ matching parent memory-event counters with zero OOM deltas. The E2E observer
 resolves the real cgroup path through systemd and emits its final observation
 from an EXIT trap without changing the client exit status. Optional stage timing
 records and audit-lane wait/ownership metadata remain visible in bounded reports.
+
+### Isolated FEED contract regression
+
+`CHECK_FEED_CONTRACT` fetches one exact provider commit and runs
+`parallel_run/test_feed_contract.py --provider <commit>` on the authorized Netcup
+host. It uses temporary SQLite state and compiler test doubles to check the HTTP
+FEED contract. It does not execute Lean, call deployed APIs, use Docker, or change
+the deployed cohort. No Testboke revision is accepted for this operation.
+
+The 120-second root job emits the bounded `FEED_CONTRACT_REGRESSION` marker.
+Acceptance requires every reported check to pass, exact source identity, isolated
+state, and explicit evidence that Lean was not executed and deployed runtime was
+unchanged. Existing deployment and execution commands remain unchanged.

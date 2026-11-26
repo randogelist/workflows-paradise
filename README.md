@@ -1,6 +1,10 @@
 # workflows-paradise
 
-One theorem, one registered Leaner, three microgoals, five API operations.
+One theorem, one registered Leaner, three internal GPT reasoning microgoals, five API operations.
+
+FEED submits Lean source and its request/source/lease bindings. Microgoals are
+GPT-side planning and are not required API input. The updated contract and runtime
+candidate are separate from the frozen, already-deployed Test02/Test03 revisions.
 
 | Location | Responsibility |
 | --- | --- |
@@ -25,7 +29,7 @@ Lean, Lake and kernel audits execute only on authorized Netcup. The prompt obser
 
 ## Status
 
-Provider layout **2.7.0**; production joint runtime **not implemented or verified**.
+Provider layout **2.7.1**; production joint runtime **not implemented or verified**.
 The [API, dummy compiler and persistent binary store](API/Docker_adapter/dummy_lab/README.md)
 are deployed on Netcup. The authenticated root API deployment passed 346 workflow
 checks, 28 storage checks and 16 transport checks, including restart history and

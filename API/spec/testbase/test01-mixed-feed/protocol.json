@@ -65,17 +65,17 @@
   "microgoals": [
     {
       "id": "M1",
-      "goal": "Repair windows 1–2: imports and Cayley graph definition.",
+      "goal": "Repair windows 1\u20132: imports and Cayley graph definition.",
       "status": "READY"
     },
     {
       "id": "M2",
-      "goal": "Repair windows 3–4: order and monotonicity arguments.",
+      "goal": "Repair windows 3\u20134: order and monotonicity arguments.",
       "status": "READY"
     },
     {
       "id": "M3",
-      "goal": "Repair windows 5–6 and close the exact complete-Cayley-graph theorem.",
+      "goal": "Repair windows 5\u20136 and close the exact complete-Cayley-graph theorem.",
       "status": "READY"
     }
   ],
@@ -84,7 +84,7 @@
     "method": "POST",
     "path": "/api/v1/feed",
     "mutation": "REPLACE_EXACT25_LINE_WINDOW, never append a corrected copy. The OpenAPI/protocol and Test01 wire recipe specify the typed replacement and source CAS mapping; the runtime client/server adapter remains unimplemented.",
-    "ordering": "For each window submit WRONG_i then CORRECT_i, exactly as fixture.batches. One in-flight attempt per lease. Poll and reconcile matching terminal attempts 1–11 before advancing; FEED 12 is followed by the no-poll autonomy observation interval, not an immediate STATUS.",
+    "ordering": "For each window submit WRONG_i then CORRECT_i, exactly as fixture.batches. One in-flight attempt per lease. Poll and reconcile matching terminal attempts 1\u201311 before advancing; FEED 12 is followed by the no-poll autonomy observation interval, not an immediate STATUS.",
     "source_retention": "Accepted failing source remains the current source revision. Do not silently roll back to last-good; every next patch uses the recorded source hash.",
     "fences": [
       "request_id",
@@ -96,8 +96,7 @@
       "library_lock_sha256",
       "source_revision",
       "expected_before_source_sha256",
-      "expected_after_source_sha256",
-      "microgoal_plan_revision/digest"
+      "expected_after_source_sha256"
     ],
     "idempotence": "Allocate a distinct real request ID for each of 12 logical submissions. A transport retry reuses the same ID and byte-identical payload; it does not change the 50/50 count. Reconcile unknown outcomes before continuing.",
     "ratio": "50% intentionally faulty 25-line payloads and50% exact upstream 25-line payloads. Not 50% erroneous lines, and not 50% successful compilations.",
@@ -164,5 +163,6 @@
     "message_recipe": "../../examples/test01-blueprint.json",
     "static_validator": "../../check_api.py",
     "status": "BLUEPRINT_ONLY_NOT_IMPLEMENTED"
-  }
+  },
+  "microgoal_scope": "GPT_INTERNAL_REASONING_ONLY; not submitted or required by FEED"
 }

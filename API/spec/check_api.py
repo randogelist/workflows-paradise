@@ -111,6 +111,26 @@ def main():
                 references(child)
     references(DOCUMENT)
 
+    # Microgoals are GPT reasoning state. Omission never blocks a native
+    # request or signed receipt; legacy annotations carry no validation rules.
+    legacy_fields = {
+        'GenericFeedRequest': ['microgoal_plan', 'expected_microgoal_plan_revision'],
+        'Test01FeedRequest': ['microgoal_plan', 'expected_microgoal_plan_revision'],
+        'RegistrationReadyPayload': ['initial_microgoal_plan_revision'],
+        'StatusPayload': ['resulting_microgoal_plan_revision'],
+    }
+    for schema_name, names in legacy_fields.items():
+        schema = SCHEMAS[schema_name]
+        for name in names:
+            assert name not in schema['required']
+            assert schema['properties'][name].get('deprecated') is True
+            assert set(schema['properties'][name]) == {'deprecated', 'description'}
+    assert SCHEMAS['ResetLocalRequest']['required'] == [
+        'wire_version', 'request_id', 'request_sha256', 'fence']
+    for schema_name in ['Microgoal', 'MicrogoalPlan']:
+        assert SCHEMAS[schema_name].get('deprecated') is True
+        assert set(SCHEMAS[schema_name]) == {'deprecated', 'description'}
+
     fixture_path = SPEC / 'testbase/test01-mixed-feed/fixture.json'
     fixture = read(fixture_path)
     protocol = read(SPEC / 'testbase/test01-mixed-feed/protocol.json')
@@ -156,10 +176,6 @@ def main():
         before = digest(source.encode('utf-8'))
         assert before == 'sha256:' + batch['expected_before_source_sha256']
         assert fence['source_sha256'] == before
-        plan = {'revision': i, 'assignment_sha256': fake_hash,
-                'goals': [{'id': goal['id'], 'goal': goal['goal'], 'state': 'SUBMITTED', 'evidence': None}
-                          for goal in protocol['microgoals']]}
-        stamp(plan, 'plan_sha256')
         patch = {'path': fixture['source_path'], 'start_line': batch['line_start_1based'],
                  'line_count': 25, 'replacement_utf8': batch['replacement_utf8'],
                  'replacement_sha256': 'sha256:' + batch['replacement_sha256'],
@@ -167,7 +183,6 @@ def main():
         assert digest(patch['replacement_utf8'].encode('utf-8')) == patch['replacement_sha256']
         request = env | {'request_id': 'STATIC.feed.' + str(i), 'fence': copy.deepcopy(fence),
                          'feed_profile': 'TEST01_MIXED_FEED_25_V1',
-                         'expected_microgoal_plan_revision': i - 1, 'microgoal_plan': plan,
                          'patch': patch, 'test_context': {'case_id': 'CASE016', 'submission_index': i,
                                                         'fixture_sha256': fixture_digest}}
         stamp(request, 'request_sha256')
@@ -190,17 +205,26 @@ def main():
     for path, value in [(['patch', 'start_line'], 2), (['patch', 'line_count'], 24),
                         (['patch', 'path'], '../Cayley.lean'), (['test_context', 'submission_index'], 13),
                         (['test_context', 'case_id'], 'CASE001'), (['fence'], None),
-                        (['patch', 'replacement_sha256'], 'sha256:' + 'G' * 64),
-                        (['microgoal_plan', 'goals', 1, 'id'], 'M1'),
-                        (['microgoal_plan', 'goals', 0, 'state'], 'VERIFIED')]:
+                        (['patch', 'replacement_sha256'], 'sha256:' + 'G' * 64)]:
         check('FeedRequest', mutated(requests[0], path, value), False)
-    for goals in [requests[0]['microgoal_plan']['goals'][:2], requests[0]['microgoal_plan']['goals'] * 2]:
-        check('FeedRequest', mutated(requests[0], ['microgoal_plan', 'goals'], goals), False)
+    # Legacy metadata is opaque: neither a plan shape, three-goal count,
+    # VERIFIED evidence, a plan digest nor a revision CAS is an API condition.
+    for metadata in [None, {}, [], 'ignored', False, -7,
+                     {'revision': -7, 'plan_sha256': 'not-evidence',
+                      'goals': [{'id': 'untracked', 'state': 'VERIFIED', 'evidence': None}]}]:
+        annotated = stamp(copy.deepcopy(requests[0]) | {
+            'microgoal_plan': metadata, 'expected_microgoal_plan_revision': metadata}, 'request_sha256')
+        check('FeedRequest', annotated)
+        check('Test01FeedRequest', annotated)
+        assert annotated['fence'] == requests[0]['fence']
+        assert annotated['patch'] == requests[0]['patch']
+        assert annotated['request_sha256'] != requests[0]['request_sha256']
     generic = copy.deepcopy(requests[0])
     generic.pop('test_context')
     generic['feed_profile'] = 'REPLACE_LINES_V1'
     generic['patch'].update(start_line=4, line_count=1, replacement_utf8='bad Lean is valid transport\n')
     check('FeedRequest', generic)
+    check('FeedRequest', generic | {'microgoal_plan': 'ignored', 'expected_microgoal_plan_revision': None})
 
     def evidence(kind):
         return {'kind': kind, 'evidence_id': 'STATIC.' + kind, 'sha256': fake_hash}
@@ -226,9 +250,9 @@ def main():
     ready = signed(receipt | {'kind': 'REGISTRATION_READY', 'signal': 'LEANER_REGISTERED',
                              'snap_status': 'ARMED', 'proof_closed': False, 'binding': binding,
                              'target': target, 'construction': 'ROOT', 'tier': 'STRICT',
-                             'test_profile': 'PRODUCTION', 'provider_pin': provider, 'publication': publication,
-                             'initial_microgoal_plan_revision': 0})
+                             'test_profile': 'PRODUCTION', 'provider_pin': provider, 'publication': publication})
     check('RegistrationReadyReceipt', ready)
+    check('RegistrationReadyReceipt', signed(ready['payload'] | {'initial_microgoal_plan_revision': 'ignored'}))
     check('RegistrationReadyReceipt', mutated(ready, ['payload', 'proof_closed'], True), False)
     check('RegistrationReadyReceipt', mutated(ready, ['payload', 'target', 'type_sha256'], None), False)
     check('RegistrationReadyReceipt', {k: v for k, v in ready.items() if k != 'signature'}, False)
@@ -271,13 +295,14 @@ def main():
                'work_audit': None}
     status_payload = {'wire_version': WIRE, 'request_id': 'STATIC.request', 'request_sha256': fake_hash,
                       'operation': 'FEED', 'original_scope': active, 'resulting_fence': fence,
-                      'resulting_microgoal_plan_revision': 12, 'request_state': 'FINISHED',
+                      'request_state': 'FINISHED',
                       'accepted_sequence': 10, 'ordering_domain': 'STATIC.journal', 'observation_sequence': 52,
                       'status_arrival_sequence': 51, 'observed_at': '2026-11-26T00:00:00Z', 'phase': 'ACTIVE',
                       'blocker': None, 'autonomy': None, 'attempt': attempt, 'registration': ready, 'trigger': None,
                       'terminal': None, 'supply': None, 'release_state': 'NOT_REQUESTED', 'release': None}
     status = signed(status_payload)
     check('Status', status)
+    check('Status', signed(status_payload | {'resulting_microgoal_plan_revision': {'ignored': True}}))
     check('Status', mutated(status, ['payload', 'status_arrival_sequence'], None))
     check('Status', mutated(status, ['payload', 'attempt', 'compiler_1', 'tail'], compiler['tail'] * 16), False)
     # Unexpected early PASS/SNAP remains representable; test expectations cannot falsify observations.
@@ -340,6 +365,10 @@ def main():
     assert blueprint['template_only'] is True and blueprint['actual']['e2e_pass'] is False
     assert blueprint['contracts']['fixture_sha256'] == fixture_digest
     assert len(blueprint['batch_mapping']['sequence']) == 12
+    assert blueprint['gpt_reasoning']['submission_required'] is False
+    assert [g['id'] for g in blueprint['gpt_reasoning']['microgoals']] == ['M1', 'M2', 'M3']
+    assert not any('microgoal' in field for field in blueprint['templates']['feed']['body'])
+    assert not any('microgoal' in field for field in blueprint['templates']['reset_local']['body'])
 
     def instantiate(template, values):
         if isinstance(template, dict):
@@ -355,14 +384,11 @@ def main():
 
     for batch, request, mapping in zip(fixture['batches'], requests, blueprint['batch_mapping']['sequence']):
         values = {'logical_request_id': request['request_id'], 'computed_request_sha256': fake_hash,
-                  'computed_plan_sha256': fake_hash, 'assignment_sha256': fake_hash,
+                  'assignment_sha256': fake_hash,
                   'active_fence': request['fence'], 'fixture_batch': batch,
-                  'confirmed_microgoal_plan_revision': request['expected_microgoal_plan_revision'],
-                  'submitted_microgoal_plan_revision': request['microgoal_plan']['revision'],
                   'prefixed_fixture_batch': {k: 'sha256:' + batch[k] for k in
                                             ['replacement_sha256', 'expected_after_source_sha256']}}
         rendered = instantiate(blueprint['templates']['feed']['body'], values)
-        stamp(rendered['microgoal_plan'], 'plan_sha256')
         stamp(rendered, 'request_sha256')
         check('FeedRequest', rendered)
         assert rendered['patch'] == request['patch']

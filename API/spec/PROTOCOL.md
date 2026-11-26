@@ -30,9 +30,10 @@ unpaired surrogates and integers outside the exact JSON safe range. Wire digests
 lowercase hex digits. Source hashes cover exact decoded UTF-8 bytes, not JSON escapes. Prefix fixture
 bare hex hashes explicitly; never hash that prefix as source.
 
-`request_sha256 = sha256:HEX(SHA256(C(request without request_sha256)))`. `microgoal_plan.plan_sha256`
-hashes C(plan without its own `plan_sha256`). The assignment digest hashes C(the complete provisioned
-Assignment); it has no self-digest. `binding.assignment_digest` is the alias of
+`request_sha256 = sha256:HEX(SHA256(C(request without request_sha256)))`. The assignment digest
+hashes C(the complete provisioned Assignment); it has no self-digest. Optional legacy microgoal
+metadata, if present, remains part of the complete request digest and replay identity; no separate
+plan digest is required or checked. `binding.assignment_digest` is the alias of
 `fence.assignment_sha256`. Registration binding values must already be canonical NFC; reject non-NFC
 binding values instead of silently changing them. This restriction never normalizes source.
 `registration_id = sha256:HEX(SHA256(UTF8("SYSTEM_JOINT_REGISTRATION_V1" + newline) || C(binding)))`,
@@ -67,6 +68,8 @@ post-snap publication transaction. This equality, actual authorization and absen
 baseline source/attachments and advances workspace epoch. `RESET_TARGET` reconciles the old reservation
 and advances generation/epoch before clearing or binding the new run. Keep historical diagnostics,
 receipts and shared certified objects. Unknown cleanup blocks reuse; claimed closure blocks both resets.
+Neither reset operation requires a microgoal plan or revision. `RESET_LOCAL` does not reset or advance
+GPT's internal reasoning state; its source and workspace fence rules remain unchanged.
 
 ## FEED and supply
 
@@ -83,12 +86,17 @@ fixture sequence/authorization separately from WRONG/CORRECT labels. Reject trav
 escapes. Never append a corrected copy, restore last-good silently, or substitute a cached target
 module.
 
-`microgoal_plan.goals` is ordered exactly M1,M2,M3 and binds the assignment digest. Each goal contains
-`id`, `goal`, `state`, `evidence`; VERIFIED needs matching evidence. Check
-`expected_microgoal_plan_revision` by CAS; the submitted plan's `revision` must be expected + 1, even
-when its goal text is unchanged. Validate its digest. Commit source revision, plan revision and attempt
-allocation atomically. Accepted failing source remains the next revision. Wrong Lean may be valid API
-input: HTTP acceptance is not a compiler pass, and Lean errors are not HTTP schema errors.
+The three microgoals belong to GPT's internal reasoning. They need not be submitted to the API.
+FEED requires no microgoal plan, revision, goal state or microgoal-derived evidence. Optional legacy
+`microgoal_plan` and `expected_microgoal_plan_revision` fields are deprecated opaque JSON metadata:
+ignore or record them without validating their contents, count, order, state, digest or revision.
+Their presence, absence or values never add an admission, source-CAS, compiler, `success_lock` or
+publication condition. The normal canonical-JSON, envelope-size, whole-request digest and identical
+retry rules still apply. Microgoal annotations cannot substitute for actual compiler or proof evidence.
+
+Commit source revision and attempt allocation atomically. Accepted failing source remains the next
+revision. Wrong Lean may be valid API input: HTTP acceptance is not a compiler pass, and Lean errors
+are not HTTP schema errors. These source and request guarantees do not depend on microgoal metadata.
 
 `SUPPLY_IDENTITY` resolves an exact authorized identity/package or pinned unique alias. Verify bytes,
 receipts, transitive dependencies, axioms and ABI; attach read-only while idle. A changed dependency
@@ -131,8 +139,11 @@ Serialize feed/supply/reset/snap claims under one manager; one attempt per lease
 fences late callbacks; snap winning first rejects mutations.
 
 HTTP 200 Status is a signed historical projection. Its `original_scope` remains that request's scope;
-`resulting_fence` and `resulting_microgoal_plan_revision` are that operation's result or null, never a
-new tenant's current slot state. Keep real compiler 1/2 tails, at most 15 lines each, after
+`resulting_fence` is that operation's result or null, never a new tenant's current slot state.
+ARMED registration and STATUS receipts require no microgoal revision. Retained
+`initial_microgoal_plan_revision` and `resulting_microgoal_plan_revision` fields are deprecated,
+optional annotations, not authoritative counters, fences or verification evidence.
+Keep real compiler 1/2 tails, at most 15 lines each, after
 exit/reset/release. Unknown output stays absent. STATUS reads cannot start compilation/finalization. A
 mutation replay need not have any GET arrival: `status_arrival_sequence` may be null. A real GET records
 its actual arrival in the trusted ordering domain.

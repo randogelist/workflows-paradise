@@ -58,6 +58,9 @@ def main():
     assert len(policy['api']) == 5
     assert {(r['method'], r['path']) for r in policy['api']} == EXPECTED_ROUTES
     assert policy['work']['microgoals'] == ['M1', 'M2', 'M3']
+    assert policy['work']['microgoal_submission_required'] is False
+    assert policy['work']['microgoal_owner'] == 'GPT_WORKER_INTERNAL_REASONING'
+    assert not any(name.startswith('microgoal_') for name in policy['work']['envelope'])
     assert policy['outcomes']['STRICT']['branch_rule'] == 'working_branch + "_unconditional"'
     assert policy['outcomes']['SOFT']['eligible_store'] == 'CONDITIONAL_ONLY'
     assert policy['outcomes']['DUMMY']['allowed_tiers'] == ['SOFT']
@@ -235,7 +238,12 @@ def main():
     for name in ['Dockerfile.api', 'Dockerfile.compiler']:
         for line in (real_lab / name).read_text().splitlines():
             if line.startswith('COPY '):
-                assert all(path in allowed and (real_lab / path).is_file() for path in shlex.split(line)[1:-1])
+                arguments = shlex.split(line)[1:]
+                while arguments and arguments[0].startswith('--'):
+                    assert arguments[0].startswith(('--chown=', '--chmod='))
+                    arguments.pop(0)
+                assert len(arguments) >= 2
+                assert all(path in allowed and (real_lab / path).is_file() for path in arguments[:-1])
     assert (real_lab / 'Audit.lean').is_file()
     assert state['test02']['certified_admission'] is False
     print('TEST02_STATIC_INSPECTION=PASS; LEAN_EXECUTION=NOT_RUN_LOCALLY')

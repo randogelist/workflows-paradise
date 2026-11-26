@@ -44,7 +44,8 @@ outcomes are 11 failures then 1 pass; those are expectations, never fabricated
 observations. Another theorem compiling, an old cached object, a partial build
 or a log message cannot trigger the registered target's snap.
 
-There are exactly three microgoals: repair windows 1–2, repair 3–4, and repair 5–6
+The GPT worker keeps exactly three internal reasoning microgoals; they are not
+required API input: repair windows 1–2, repair 3–4, and repair 5–6
 and close the theorem. Do not mark a proof step verified solely because its
 source now matches the fixture.
 

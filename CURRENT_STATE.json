@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "2.7.0",
+    "version": "2.7.1",
     "status": "PRODUCTION_SPECIFICATION_WITH_DUMMY_LAB"
   },
   "specification": "API/spec/workflow.json",
@@ -323,5 +323,13 @@
       "complete_root_test_job": 222.485511,
       "successful_deployment_existing_foundation": 217.622861
     }
+  },
+  "feed_contract_amendment": {
+    "scope": "GPT_MICROGOALS_INTERNAL_ONLY",
+    "status": "CANDIDATE_PENDING_NETCUP_REGRESSION",
+    "microgoal_submission_required": false,
+    "candidate_runtime": "API/Docker_adapter/parallel_run",
+    "deployed_runtime_changed": false,
+    "frozen_test02_test03_preserved": true
   }
 }
