@@ -89,3 +89,8 @@ root API subsequently completed the [persistent three-container deployment](last
 247 workflow/archival checks, 28 storage checks and 16 transport checks passed, with
 API/store restart history retained. The 44,918,714-byte Docker archive was stored
 and retrieved with a matching SHA256.
+
+The [dual-compiler upgrade](last-success-lock-deployment.json) now queues archival
+only after both matching checks PASS and `success_lock` snaps. Its 346 Docker
+workflow checks include exact snapshot/lock equality and restart retention.
+The new 44,917,786-byte runtime archive passed store readback with matching SHA256.

@@ -27,11 +27,14 @@ Lean, Lake and kernel audits execute only on authorized Netcup. The prompt obser
 
 Provider layout **2.5.0**; production joint runtime **not implemented or verified**.
 The [API, dummy compiler and persistent binary store](API/Docker_adapter/dummy_lab/README.md)
-are deployed on Netcup. The authenticated root API deployment passed 247 workflow
+are deployed on Netcup. The authenticated root API deployment passed 346 workflow
 checks, 28 storage checks and 16 transport checks, including restart history and
 hash-verified retrieval of the 44.9 MB Docker image archive.
-[Deployment evidence](API/Docker_adapter/dummy_lab/last-three-service-deployment.json)
+[Deployment evidence](API/Docker_adapter/dummy_lab/last-success-lock-deployment.json)
 binds the exact source revision, root job and GitHub run.
+`success_lock` snaps once when both matching Docker-local compiler checks PASS,
+then queues automatic archival. All 11 gate scenarios passed 299 checks, including
+mixed outcomes, stale evidence, replay and restart.
 The API listens on localhost19436, storage on localhost19437 and root administration
 on localhost19439. Stored artifacts are DUMMY/UNVERIFIED; no Lean was executed and
 certified admission remains disabled. [CURRENT_STATE.json](CURRENT_STATE.json)

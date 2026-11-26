@@ -83,7 +83,7 @@
     "wire_version": "system-joint-dummy-api-v1",
     "implementation": "NETCUP_DOCKER_VERIFIED",
     "process_integration": "PASS",
-    "docker_deployment": "THREE_SERVICE_DEPLOYMENT_VERIFIED",
+    "docker_deployment": "THREE_SERVICE_DUAL_COMPILER_LOCK_VERIFIED",
     "api_bind": "127.0.0.1:19436",
     "public_domain_enabled": false,
     "simulation": true,
@@ -94,28 +94,54 @@
     "process_integration_evidence": "API/Docker_adapter/dummy_lab/last-process-integration.json",
     "deployment_attempt_evidence": "API/Docker_adapter/dummy_lab/last-deployment-attempt.json",
     "retry_status": "COMPLETE",
-    "deployed_source_revision": "68503c84064ddd821f20afa3e53462aa73f6414c",
-    "container_test_status": "PASS_247_CHECKS_WITH_RESTART_HISTORY",
+    "deployed_source_revision": "b78e8249dc0737e8ea84dfbfd435aa2c834b8b02",
+    "container_test_status": "PASS_346_CHECKS_WITH_DUAL_COMPILER_LOCK_AND_RESTART_HISTORY",
     "api_outbound_network_policy": "NORMAL_FRONTEND_BRIDGE; NOT_EGRESS_ISOLATED",
     "compiler_network_policy": "INTERNAL_BACKEND_ONLY",
-    "successful_deployment_evidence": "API/Docker_adapter/dummy_lab/last-three-service-deployment.json",
+    "successful_deployment_evidence": "API/Docker_adapter/dummy_lab/last-success-lock-deployment.json",
     "latest_health_observation": {
-      "source": "GITHUB_ACTIONS_READ_ONLY_OBSERVER",
-      "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45738246284",
-      "observed_at_utc": "2026-11-26T01:48:47.525526+00:00",
+      "source": "AUTHENTICATED_ROOT_API_DEPLOYMENT_TRANSPORT",
+      "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45739825782",
+      "observed_at_utc": "2026-11-26T02:04:18.9896704Z",
       "api_health": true,
       "store_health": true,
-      "evidence": "API/Docker_adapter/dummy_lab/last-health-observation.json"
+      "transport_checks": 16,
+      "evidence": "API/Docker_adapter/dummy_lab/last-success-lock-deployment.json"
     },
-    "container_test_checks": 247,
+    "container_test_checks": 346,
     "transport_checks": 16,
-    "deployment_run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45737934589",
+    "deployment_run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45739825782",
     "success_lock_upgrade": {
-      "status": "NETCUP_TEST_AND_DEPLOYMENT_REQUESTED",
+      "status": "DEPLOYED_VERIFIED",
       "predicate": "compiler_1.PASS AND compiler_2.PASS with matching attempt and source fence",
       "legacy_successes": "No dual-compiler evidence is backfilled",
       "execution": "NETCUP_DOCKER_SIMULATION_ONLY",
-      "source_revision": "b78e8249dc0737e8ea84dfbfd435aa2c834b8b02"
+      "source_revision": "b78e8249dc0737e8ea84dfbfd435aa2c834b8b02",
+      "matrix_cases": 11,
+      "matrix_checks": 299,
+      "docker_workflow_checks": 346,
+      "lock": {
+        "attempt_id": "95028bca-5d67-4311-bc08-e0a41d9d38e1",
+        "compiler_results": {
+          "compiler_1": {
+            "attempt_id": "95028bca-5d67-4311-bc08-e0a41d9d38e1",
+            "outcome": "PASS",
+            "source_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d"
+          },
+          "compiler_2": {
+            "attempt_id": "95028bca-5d67-4311-bc08-e0a41d9d38e1",
+            "outcome": "PASS",
+            "source_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d"
+          }
+        },
+        "registration_id": "503285d6-5645-45d0-b930-6a1fc1710d42",
+        "simulation": true,
+        "source_revision": 12,
+        "source_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d",
+        "state": "SNAPPED",
+        "workspace_epoch": 1
+      },
+      "evidence": "API/Docker_adapter/dummy_lab/last-success-lock-deployment.json"
     }
   },
   "binary_store": {
@@ -143,32 +169,33 @@
     "process_outage_recovery": "PASS",
     "process_restart_history": "PASS",
     "build_failure_evidence": "API/Docker_adapter/dummy_lab/last-storage-build-attempt.json",
-    "deployed_source_revision": "68503c84064ddd821f20afa3e53462aa73f6414c",
+    "deployed_source_revision": "b78e8249dc0737e8ea84dfbfd435aa2c834b8b02",
     "docker_storage_checks": 28,
-    "docker_workflow_archival_checks": 247,
+    "docker_workflow_archival_checks": 346,
     "docker_restart_history": "PASS",
     "runtime_archive": {
-      "artifact_id": "3fd1966527b2888de94ac8ed236710a7d3de21443306d70fa7d3bf79d103a70f",
+      "artifact_id": "423faaffc158e6f46fe8fe9fb48105ff9d2f11abc9b08fb3183f572dd26ccf0a",
       "certified": false,
       "classification": "DUMMY",
       "eligible_for_supply": false,
-      "object_sha256": "341eb9d8ddceeb8014daaa7a72daa748b4d127251be938a89835826e56f30ee2",
+      "object_sha256": "549627332d2846b7bf449c7b92716927aa560bdb318b025efaaf6b95469b12ad",
       "readback_verified": true,
-      "size_bytes": 44918714,
+      "size_bytes": 44917786,
       "status": "PASS"
     },
     "snapshot_artifact": {
-      "artifact_id": "45711711bf4b31e3294846b33fa161202ef2a2110a553e0c78a55ecc76026eff",
-      "object_sha256": "bd190e580e15a4a738395797ac3412446daa53de95740c734e11072085cb536c"
+      "artifact_id": "d8b81cebb46e70ccc3ce5034d5d8be903f4e45468cc5be9480e2abc67fbf1789",
+      "object_sha256": "cb319fbf62314f94e33b0d2692ef4ef54e1c5dab2201b455b9752da9e1e39452"
     },
-    "deployment_evidence": "API/Docker_adapter/dummy_lab/last-three-service-deployment.json",
+    "deployment_evidence": "API/Docker_adapter/dummy_lab/last-success-lock-deployment.json",
     "latest_health_observation": {
-      "source": "GITHUB_ACTIONS_READ_ONLY_OBSERVER",
-      "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45738246284",
-      "observed_at_utc": "2026-11-26T01:48:47.525526+00:00",
+      "source": "AUTHENTICATED_ROOT_API_DEPLOYMENT_TRANSPORT",
+      "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45739825782",
+      "observed_at_utc": "2026-11-26T02:04:18.9896704Z",
       "api_health": true,
       "store_health": true,
-      "evidence": "API/Docker_adapter/dummy_lab/last-health-observation.json"
+      "transport_checks": 16,
+      "evidence": "API/Docker_adapter/dummy_lab/last-success-lock-deployment.json"
     }
   },
   "root_administration": {
@@ -199,8 +226,8 @@
     "installed_source_revision": "d19e180cf3420efdbda4fcfdc682514e580c27f9",
     "bootstrap_evidence": "API/Docker_adapter/root_admin/last-bootstrap.json",
     "relay": "PASS",
-    "relay_evidence": "API/Docker_adapter/dummy_lab/last-three-service-deployment.json",
+    "relay_evidence": "API/Docker_adapter/dummy_lab/last-success-lock-deployment.json",
     "failure_observation": "API/Docker_adapter/root_admin/last-failure-observation.json",
-    "verified_request_id": "ROOT-ADMIN-DEPLOY-20261126-03"
+    "verified_request_id": "ROOT-ADMIN-DEPLOY-20261126-04"
   }
 }

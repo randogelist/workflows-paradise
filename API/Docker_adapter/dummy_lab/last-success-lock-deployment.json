@@ -1,0 +1,425 @@
+{
+  "schema": "dual-compiler-success-lock-deployment-v1",
+  "provenance": "AUTHENTICATED_ROOT_API_AND_GITHUB_RUNNER_RELAY",
+  "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45739825782",
+  "job_id": 139641795123,
+  "observed_at_utc": "2026-11-26T02:04:18.9896704Z",
+  "projection_notice": "Whitelisted evidence only; raw root output and credentials are excluded.",
+  "deployment": {
+    "api_url": "http://127.0.0.1:19436",
+    "binary_store": {
+      "certified_admission": false,
+      "runtime_archive": {
+        "artifact_id": "423faaffc158e6f46fe8fe9fb48105ff9d2f11abc9b08fb3183f572dd26ccf0a",
+        "certified": false,
+        "classification": "DUMMY",
+        "eligible_for_supply": false,
+        "object_sha256": "549627332d2846b7bf449c7b92716927aa560bdb318b025efaaf6b95469b12ad",
+        "readback_verified": true,
+        "size_bytes": 44917786,
+        "status": "PASS"
+      },
+      "test_result": {
+        "artifact_binding": {
+          "artifact_id": "11ae5d6bd3e8efec86c8ec0e98c37e5fb1cefedcfb7d638faa06d4dd4da5e03e",
+          "object_sha256": "fecbf4e6cea7d45149ef4ba29cb0fe4464df5dec5f09a99ac56eb2753366cfc1"
+        },
+        "checks": 28,
+        "history_verification": "PASS",
+        "status": "PASS"
+      },
+      "url": "http://127.0.0.1:19437"
+    },
+    "containers": [
+      {
+        "health": "healthy",
+        "image": "sha256:bf4baf0b90c5ea959f9025cbaa18546b3c00d07ec52f599be681748d672721ba",
+        "read_only": true,
+        "service": "api",
+        "state": "running",
+        "user": "10001:10001"
+      },
+      {
+        "health": "healthy",
+        "image": "sha256:09b2ecacb5f9b69e8ca019c9efb7db88c1da780b5643bba7cca807b2d4692adb",
+        "read_only": true,
+        "service": "binary-store",
+        "state": "running",
+        "user": "10001:10001"
+      },
+      {
+        "health": "healthy",
+        "image": "sha256:8be5df5b45944fa8e588b71813a9cfcacf2829b12b6bb88b41b1a732370ac793",
+        "read_only": true,
+        "service": "compiler",
+        "state": "running",
+        "user": "10001:10001"
+      }
+    ],
+    "docker_image_archive_sha256": "549627332d2846b7bf449c7b92716927aa560bdb318b025efaaf6b95469b12ad",
+    "lean_executed": false,
+    "real_success_snap": false,
+    "relay_projection": true,
+    "simulation": true,
+    "source_revision": "b78e8249dc0737e8ea84dfbfd435aa2c834b8b02",
+    "success_lock_test": {
+      "cases": [
+        {
+          "attempt_state": "FINISHED",
+          "case": "both_fail",
+          "durable_lock_count": 0,
+          "outbox_count": 0,
+          "outcome": "FAIL",
+          "passed": true,
+          "success_lock": "OPEN"
+        },
+        {
+          "attempt_state": "FINISHED",
+          "case": "first_only",
+          "durable_lock_count": 0,
+          "outbox_count": 0,
+          "outcome": "FAIL",
+          "passed": true,
+          "success_lock": "OPEN"
+        },
+        {
+          "attempt_state": "FINISHED",
+          "case": "second_only",
+          "durable_lock_count": 0,
+          "outbox_count": 0,
+          "outcome": "FAIL",
+          "passed": true,
+          "success_lock": "OPEN"
+        },
+        {
+          "attempt_state": "BLOCKED",
+          "case": "missing_second",
+          "durable_lock_count": 0,
+          "outbox_count": 0,
+          "outcome": "UNKNOWN",
+          "passed": true,
+          "success_lock": "OPEN"
+        },
+        {
+          "attempt_state": "BLOCKED",
+          "case": "stale_second_source",
+          "durable_lock_count": 0,
+          "outbox_count": 0,
+          "outcome": "UNKNOWN",
+          "passed": true,
+          "success_lock": "OPEN"
+        },
+        {
+          "attempt_state": "BLOCKED",
+          "case": "stale_second_attempt",
+          "durable_lock_count": 0,
+          "outbox_count": 0,
+          "outcome": "UNKNOWN",
+          "passed": true,
+          "success_lock": "OPEN"
+        },
+        {
+          "attempt_state": "BLOCKED",
+          "case": "unknown_second",
+          "durable_lock_count": 0,
+          "outbox_count": 0,
+          "outcome": "UNKNOWN",
+          "passed": true,
+          "success_lock": "OPEN"
+        },
+        {
+          "attempt_state": "BLOCKED",
+          "case": "inconsistent_aggregate_pass",
+          "durable_lock_count": 0,
+          "outbox_count": 0,
+          "outcome": "UNKNOWN",
+          "passed": true,
+          "success_lock": "OPEN"
+        },
+        {
+          "attempt_state": "BLOCKED",
+          "case": "inconsistent_aggregate_fail",
+          "durable_lock_count": 0,
+          "outbox_count": 0,
+          "outcome": "UNKNOWN",
+          "passed": true,
+          "success_lock": "OPEN"
+        },
+        {
+          "attempt_state": "FINISHED",
+          "case": "early_dual_pass",
+          "durable_lock_count": 0,
+          "outbox_count": 0,
+          "outcome": "PASS",
+          "passed": true,
+          "success_lock": "OPEN"
+        },
+        {
+          "attempt_state": "FINISHED",
+          "case": "both_pass",
+          "durable_lock_count": 1,
+          "outbox_count": 1,
+          "outcome": "PASS",
+          "passed": true,
+          "success_lock": "SNAPPED"
+        }
+      ],
+      "checks": 299,
+      "checks_passed": 299,
+      "status": "PASS"
+    },
+    "test_result": {
+      "artifact_binding": {
+        "artifact_id": "d8b81cebb46e70ccc3ce5034d5d8be903f4e45468cc5be9480e2abc67fbf1789",
+        "object_sha256": "cb319fbf62314f94e33b0d2692ef4ef54e1c5dab2201b455b9752da9e1e39452"
+      },
+      "checks": 346,
+      "history_verification": "PASS",
+      "outcomes": [
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "FAIL",
+        "PASS"
+      ],
+      "status": "PASS",
+      "success_lock": {
+        "attempt_id": "95028bca-5d67-4311-bc08-e0a41d9d38e1",
+        "compiler_results": {
+          "compiler_1": {
+            "attempt_id": "95028bca-5d67-4311-bc08-e0a41d9d38e1",
+            "outcome": "PASS",
+            "source_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d"
+          },
+          "compiler_2": {
+            "attempt_id": "95028bca-5d67-4311-bc08-e0a41d9d38e1",
+            "outcome": "PASS",
+            "source_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d"
+          }
+        },
+        "registration_id": "503285d6-5645-45d0-b930-6a1fc1710d42",
+        "simulation": true,
+        "source_revision": 12,
+        "source_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d",
+        "state": "SNAPPED",
+        "workspace_epoch": 1
+      },
+      "terminal_event": "DUMMY_SUCCESS_SNAP_SIMULATED"
+    }
+  },
+  "gate_matrix": {
+    "cases": [
+      {
+        "attempt_state": "FINISHED",
+        "case": "both_fail",
+        "durable_lock_count": 0,
+        "outbox_count": 0,
+        "outcome": "FAIL",
+        "passed": true,
+        "success_lock": "OPEN"
+      },
+      {
+        "attempt_state": "FINISHED",
+        "case": "first_only",
+        "durable_lock_count": 0,
+        "outbox_count": 0,
+        "outcome": "FAIL",
+        "passed": true,
+        "success_lock": "OPEN"
+      },
+      {
+        "attempt_state": "FINISHED",
+        "case": "second_only",
+        "durable_lock_count": 0,
+        "outbox_count": 0,
+        "outcome": "FAIL",
+        "passed": true,
+        "success_lock": "OPEN"
+      },
+      {
+        "attempt_state": "BLOCKED",
+        "case": "missing_second",
+        "durable_lock_count": 0,
+        "outbox_count": 0,
+        "outcome": "UNKNOWN",
+        "passed": true,
+        "success_lock": "OPEN"
+      },
+      {
+        "attempt_state": "BLOCKED",
+        "case": "stale_second_source",
+        "durable_lock_count": 0,
+        "outbox_count": 0,
+        "outcome": "UNKNOWN",
+        "passed": true,
+        "success_lock": "OPEN"
+      },
+      {
+        "attempt_state": "BLOCKED",
+        "case": "stale_second_attempt",
+        "durable_lock_count": 0,
+        "outbox_count": 0,
+        "outcome": "UNKNOWN",
+        "passed": true,
+        "success_lock": "OPEN"
+      },
+      {
+        "attempt_state": "BLOCKED",
+        "case": "unknown_second",
+        "durable_lock_count": 0,
+        "outbox_count": 0,
+        "outcome": "UNKNOWN",
+        "passed": true,
+        "success_lock": "OPEN"
+      },
+      {
+        "attempt_state": "BLOCKED",
+        "case": "inconsistent_aggregate_pass",
+        "durable_lock_count": 0,
+        "outbox_count": 0,
+        "outcome": "UNKNOWN",
+        "passed": true,
+        "success_lock": "OPEN"
+      },
+      {
+        "attempt_state": "BLOCKED",
+        "case": "inconsistent_aggregate_fail",
+        "durable_lock_count": 0,
+        "outbox_count": 0,
+        "outcome": "UNKNOWN",
+        "passed": true,
+        "success_lock": "OPEN"
+      },
+      {
+        "attempt_state": "FINISHED",
+        "case": "early_dual_pass",
+        "durable_lock_count": 0,
+        "outbox_count": 0,
+        "outcome": "PASS",
+        "passed": true,
+        "success_lock": "OPEN"
+      },
+      {
+        "attempt_state": "FINISHED",
+        "case": "both_pass",
+        "durable_lock_count": 1,
+        "outbox_count": 1,
+        "outcome": "PASS",
+        "passed": true,
+        "success_lock": "SNAPPED"
+      }
+    ],
+    "checks": 299,
+    "checks_passed": 299,
+    "lean_executed": false,
+    "proof_verified": false,
+    "real_success_snap": false,
+    "relay_projection": true,
+    "simulation": true,
+    "status": "PASS"
+  },
+  "transport_observations": [
+    {
+      "checks": 16,
+      "checks_passed": 16,
+      "lean_executed": false,
+      "proof_verified": false,
+      "relay_projection": true,
+      "simulation": true,
+      "source_revision": "b78e8249dc0737e8ea84dfbfd435aa2c834b8b02",
+      "status": "PASS"
+    },
+    {
+      "checks": 16,
+      "checks_passed": 16,
+      "lean_executed": false,
+      "proof_verified": false,
+      "relay_projection": true,
+      "simulation": true,
+      "source_revision": "b78e8249dc0737e8ea84dfbfd435aa2c834b8b02",
+      "status": "PASS"
+    }
+  ],
+  "storage_test_observations": [
+    {
+      "artifact_binding": {
+        "artifact_id": "11ae5d6bd3e8efec86c8ec0e98c37e5fb1cefedcfb7d638faa06d4dd4da5e03e",
+        "object_sha256": "fecbf4e6cea7d45149ef4ba29cb0fe4464df5dec5f09a99ac56eb2753366cfc1"
+      },
+      "certified_admission": false,
+      "checks": 23,
+      "checks_passed": 23,
+      "lean_executed": false,
+      "proof_verified": false,
+      "relay_projection": true,
+      "simulation": true,
+      "status": "PASS"
+    },
+    {
+      "artifact_binding": {
+        "artifact_id": "11ae5d6bd3e8efec86c8ec0e98c37e5fb1cefedcfb7d638faa06d4dd4da5e03e",
+        "object_sha256": "fecbf4e6cea7d45149ef4ba29cb0fe4464df5dec5f09a99ac56eb2753366cfc1"
+      },
+      "certified_admission": false,
+      "checks": 28,
+      "checks_passed": 28,
+      "history_verification": "PASS",
+      "lean_executed": false,
+      "proof_verified": false,
+      "relay_projection": true,
+      "simulation": true,
+      "status": "PASS"
+    }
+  ],
+  "runtime_archive": {
+    "artifact_id": "423faaffc158e6f46fe8fe9fb48105ff9d2f11abc9b08fb3183f572dd26ccf0a",
+    "certified": false,
+    "classification": "DUMMY",
+    "eligible_for_supply": false,
+    "lean_executed": false,
+    "object_sha256": "549627332d2846b7bf449c7b92716927aa560bdb318b025efaaf6b95469b12ad",
+    "proof_verified": false,
+    "readback_verified": true,
+    "real_success_snap": false,
+    "relay_projection": true,
+    "simulation": true,
+    "size_bytes": 44917786,
+    "source_revision": "b78e8249dc0737e8ea84dfbfd435aa2c834b8b02",
+    "status": "PASS"
+  },
+  "root_admin_relay": {
+    "admin_origin": "http://127.0.0.1:19439",
+    "admin_source_revision": "d19e180cf3420efdbda4fcfdc682514e580c27f9",
+    "credentials_logged": false,
+    "deployment_verified": true,
+    "emitted_markers": [
+      "BINARY_STORE_TEST_REPORT",
+      "DUMMY_LAB_DEPLOYMENT",
+      "DUMMY_LAB_TRANSPORT",
+      "DUMMY_RUNTIME_ARCHIVE_STORED",
+      "SUCCESS_LOCK_TEST_REPORT"
+    ],
+    "exit_code": 0,
+    "github_run_attempt": "1",
+    "github_run_id": "45739825782",
+    "observe_only": false,
+    "output_truncated": false,
+    "relay_commit": "3a85ade33e440ef0b271c9e6e8a67c2eaa1be26b",
+    "request_file_sha256": "a3f1a4016a6c1ea19512cde9664682b2c298e59626198f0204ce3365583ce8c1",
+    "request_id": "ROOT-ADMIN-DEPLOY-20261126-04",
+    "request_sha256": "147af3ebef4e2831889e82b7110ff74138c7ceff6a121259bbcf20125066c3b6",
+    "root_probe_request_sha256": "cfc3871ed89a239bdda9f0b1eede817ec1f1f46b1623ef28c876043cd0a4c47d",
+    "root_probe_verified": true,
+    "schema": "root-admin-relay-v1",
+    "source_revision": "b78e8249dc0737e8ea84dfbfd435aa2c834b8b02",
+    "state": "SUCCEEDED",
+    "timed_out": false
+  }
+}

@@ -132,15 +132,16 @@ Do not put it in Git, build arguments, reports or workflow logs.
 
 ## Current persistent deployment
 
-The [three-service deployment](last-three-service-deployment.json) completed through
-the authenticated root API at exact source `68503c84064ddd821f20afa3e53462aa73f6414c`.
-All three containers are healthy; 247 workflow checks, 28 storage checks and 16
-transport checks passed. API/store history survived restart. The Docker archive
-was stored and hash-verified after retrieval. This supersedes the earlier
-two-service deployment as the current infrastructure state, while retaining its
-evidence. No real Lean compilation, certified admission or SUCCESS_SNAP occurred.
+The [dual-compiler deployment](last-success-lock-deployment.json) completed through
+the authenticated root API at exact source `b78e8249dc0737e8ea84dfbfd435aa2c834b8b02`.
+All three containers are healthy. The 11-case gate matrix passed 299 checks;
+Docker workflow/replay/history passed 346 checks, storage passed 28 and transport
+passed 16. Both matching compiler results passed and one `success_lock` snapped.
+Its exact binding survived replay and API restart, and the automatically stored
+snapshot contains both results and the lock. The runtime archive was also stored
+and hash-verified after retrieval.
 
-The dual-compiler `success_lock` amendment is prepared in the current source.
-The deployment above predates this gate; its historical PASS is not evidence for
-the amended two-check rule. New deployment/test evidence is tracked in
-[CURRENT_STATE.json](../../../CURRENT_STATE.json).
+The [earlier storage deployment](last-three-service-deployment.json) remains as
+historical evidence. No real Lean compilation, certified admission or production
+SUCCESS_SNAP occurred. [CURRENT_STATE.json](../../../CURRENT_STATE.json) records
+the exact deployment and evidence boundaries.
