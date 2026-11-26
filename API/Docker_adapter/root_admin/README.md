@@ -111,3 +111,15 @@ The operation retains the 600-second root-job deadline. A failed or incomplete
 publication never becomes a successful end-to-end receipt. Read-only observation
 uses the same operation and exact pins to reconstruct the original job digest;
 it submits no work. The existing `DEPLOY_DUMMY_LAB` command body is unchanged.
+
+### Test02 environment inventory
+
+`PROBE_TEST02_ENVIRONMENT` fetches the exact provider revision and performs a
+bounded read-only root inventory on Netcup. It records candidate Lean toolchain
+paths, project toolchain/Git pins and cache counts, local Docker image identifiers,
+and available RAM/disk. It does not execute Lean, inspect credentials or claim
+that an environment is ready. The relay emits only the allowlisted
+`TEST02_ENVIRONMENT` projection and an `environment_probe_verified` result.
+
+The request has the ordinary root request fields, an exact `source_revision`,
+and no `testboke_revision`. Existing deployment request bodies remain unchanged.

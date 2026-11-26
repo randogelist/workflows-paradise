@@ -65,6 +65,21 @@ python3 "$testboke_dir/client/leaner.py"
 '''
 
 
+PROBE_TEST02_SCRIPT = '''set -euo pipefail
+export GIT_TERMINAL_PROMPT=0
+revision=$1
+[[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+test "$(hostname -s)" = v2202607376101477840
+test "$(id -u)" = 0
+source_dir=$(mktemp -d /root/spinal-test02-probe.XXXXXX)
+git -C "$source_dir" init -q
+git -C "$source_dir" -c core.hooksPath=/dev/null fetch -q --depth=1 https://github.com/randogelist/workflows-paradise.git "$revision"
+test "$(git -C "$source_dir" rev-parse FETCH_HEAD)" = "$revision"
+git -C "$source_dir" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
+python3 "$source_dir/API/Docker_adapter/root_admin/probe_lean.py" "$revision"
+'''
+
+
 class Obstruction(Exception):
     """Fixed public diagnostic code, never raw server or subprocess text."""
 
@@ -104,7 +119,7 @@ def request_file():
     require(isinstance(value, dict) and required <= set(value) and
             not set(value) - required - {'observe_only', 'testboke_revision'}, 'REQUEST_SHAPE')
     require(value['schema'] == 'user-root-admin-request-v1' and
-            value['operation'] in {'DEPLOY_DUMMY_LAB', 'RUN_TESTBOKE_E2E'} and type(value['enabled']) is bool,
+            value['operation'] in {'DEPLOY_DUMMY_LAB', 'RUN_TESTBOKE_E2E', 'PROBE_TEST02_ENVIRONMENT'} and type(value['enabled']) is bool,
             'REQUEST_PROFILE')
     require(type(value.get('observe_only', False)) is bool, 'REQUEST_OBSERVATION_FLAG')
     require(isinstance(value['request_id'], str) and
@@ -252,6 +267,9 @@ class Client:
 
 
 def deployment_body(request):
+    if request['operation'] == 'PROBE_TEST02_ENVIRONMENT':
+        return {'request_id': request['request_id'], 'argv': ['/bin/bash', '-c', PROBE_TEST02_SCRIPT,
+                'root-test02-probe', request['source_revision']], 'cwd': '/root', 'timeout_seconds': 180}
     if request['operation'] == 'RUN_TESTBOKE_E2E':
         return {'request_id': request['request_id'], 'argv': ['/bin/bash', '-c', TESTBOKE_SCRIPT,
                 'root-testboke-run', request['source_revision'], request['testboke_revision']],
@@ -532,6 +550,55 @@ def testboke_summary(value):
     return summary
 
 
+def environment_summary(value, revision):
+    if value.get('schema') != 'test02-netcup-environment-v1' or value.get('source_revision') != revision:
+        return None
+    if value.get('status') != 'PASS' or value.get('host') != 'v2202607376101477840':
+        return None
+    clean = {'schema': value['schema'], 'status': 'PASS', 'host': value['host'],
+             'source_revision': revision, 'relay_projection': True}
+    for key in ['read_only', 'lean_executed', 'runtime_ready', 'scan_truncated']:
+        if type(value.get(key)) is bool:
+            clean[key] = value[key]
+    if type(value.get('directories_inspected')) is int and 0 <= value['directories_inspected'] <= 50000:
+        clean['directories_inspected'] = value['directories_inspected']
+    if isinstance(value.get('observed_at_utc'), str) and re.fullmatch(r'[0-9T:.+Z-]{1,40}', value['observed_at_utc']):
+        clean['observed_at_utc'] = value['observed_at_utc']
+    path_pattern = r'/(?:opt|srv|root|home/spinal-runner)(?:/[A-Za-z0-9._+@=:-]+)*'
+    for group in ['projects', 'toolchains', 'disks']:
+        entries = []
+        for item in value.get(group, [])[:80]:
+            if not isinstance(item, dict):
+                continue
+            row = {}
+            for key in ['path', 'cache_path', 'lean_binary']:
+                if isinstance(item.get(key), str) and len(item[key]) <= 512 and re.fullmatch(path_pattern, item[key]):
+                    row[key] = item[key]
+            if 'path' not in row:
+                continue
+            if isinstance(item.get('git_commit'), str) and HEX40.fullmatch(item['git_commit']):
+                row['git_commit'] = item['git_commit']
+            if isinstance(item.get('lean_toolchain'), str) and re.fullmatch(r'[A-Za-z0-9._:/+-]{1,256}', item['lean_toolchain']):
+                row['lean_toolchain'] = item['lean_toolchain']
+            for key in ['mathlib_tree', 'cache_present', 'lake_present', 'lean_library_present']:
+                if type(item.get(key)) is bool:
+                    row[key] = item[key]
+            for key in ['olean_count', 'total_bytes', 'free_bytes']:
+                if type(item.get(key)) is int and 0 <= item[key] <= 10**15:
+                    row[key] = item[key]
+            entries.append(row)
+        clean[group] = entries
+    clean['docker_images'] = []
+    for item in value.get('docker_images', [])[:80]:
+        if isinstance(item, dict):
+            clean['docker_images'].append({key: item[key] for key in ['ID', 'Repository', 'Tag', 'Size']
+                if isinstance(item.get(key), str) and re.fullmatch(r'[A-Za-z0-9._/:<>+ -]{1,256}', item[key])})
+    memory = value.get('memory', {})
+    clean['memory'] = {key: memory[key] for key in ['MemTotal_kib', 'MemAvailable_kib', 'SwapTotal_kib', 'SwapFree_kib']
+                       if type(memory.get(key)) is int and 0 <= memory[key] <= 10**12}
+    return clean
+
+
 def projected_marker(marker, value, revision):
     if not isinstance(value, dict):
         return None
@@ -540,6 +607,8 @@ def projected_marker(marker, value, revision):
         if value.get('source_revision') != revision:
             return None
         projected['source_revision'] = revision
+    if marker == 'TEST02_ENVIRONMENT':
+        return environment_summary(value, revision)
     if marker == 'SUCCESS_LOCK_TEST_REPORT':
         projected.update(matrix_summary(value))
     elif marker == 'TESTBOKE_E2E_REPORT':
@@ -598,7 +667,8 @@ def projected_marker(marker, value, revision):
 def emit_markers(output, revision):
     allowed = {'DUMMY_LAB_DEPLOYMENT', 'DUMMY_LAB_TRANSPORT',
                'DUMMY_RUNTIME_ARCHIVE_STORED', 'BINARY_STORE_TEST_REPORT', 'SUCCESS_LOCK_TEST_REPORT',
-               'TESTBOKE_E2E_REPORT', 'PUBLICATION_TEST_REPORT', 'TESTBOKE_PUBLISHER_TEST_REPORT'}
+               'TESTBOKE_E2E_REPORT', 'PUBLICATION_TEST_REPORT', 'TESTBOKE_PUBLISHER_TEST_REPORT',
+               'TEST02_ENVIRONMENT'}
     emitted = {}
     for line in output.splitlines():
         name, separator, raw = line.partition('=')
@@ -726,6 +796,8 @@ def main():
         if request['operation'] == 'RUN_TESTBOKE_E2E':
             receipt['testboke_revision'] = request['testboke_revision']
             receipt['testboke_verified'] = False
+        if request['operation'] == 'PROBE_TEST02_ENVIRONMENT':
+            receipt['environment_probe_verified'] = False
         if not request['enabled']:
             receipt['state'] = 'DISABLED'
             print('ROOT_ADMIN_RELAY=' + json.dumps(receipt, sort_keys=True))
@@ -776,6 +848,12 @@ def main():
         if request['operation'] == 'RUN_TESTBOKE_E2E':
             receipt['testboke_verified'] = bool(succeeded and testboke_verified(markers, request))
             complete = complete and receipt['testboke_verified']
+        if request['operation'] == 'PROBE_TEST02_ENVIRONMENT':
+            observation = markers.get('TEST02_ENVIRONMENT', {})
+            receipt['environment_probe_verified'] = bool(succeeded and observation.get('status') == 'PASS' and
+                observation.get('source_revision') == request['source_revision'] and observation.get('read_only') is True and
+                observation.get('lean_executed') is False and observation.get('host') == 'v2202607376101477840')
+            complete = receipt['environment_probe_verified']
         if not succeeded:
             receipt['diagnostic'] = failure_projection(result)
         if succeeded and not complete:
