@@ -56,6 +56,9 @@ def main():
         if target.is_symlink() or (target.exists() and target.read_bytes() != raw):
             raise SystemExit('Refusing to replace a different existing package member')
         target.write_bytes(raw)
+        # Source bundles contain no credentials. Match the archive's modes even
+        # when the root administration service uses a restrictive umask.
+        target.chmod(0o644)
     archive = output / ('system-dummy-lab-' + args.revision + '.tar')
     memory = io.BytesIO()
     with tarfile.open(fileobj=memory, mode='w', format=tarfile.USTAR_FORMAT) as tar:

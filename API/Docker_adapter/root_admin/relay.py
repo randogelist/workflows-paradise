@@ -239,6 +239,7 @@ def failure_projection(result):
         'FILESYSTEM_ACCESS_FAILURE': ['permission denied', 'unable to create directory',
             'could not create work tree dir', 'read-only file system'],
         'GIT_NOT_AVAILABLE': ['git: command not found', '/usr/bin/git: no such file or directory'],
+        'DOCKER_SERVICE_UNHEALTHY': ['unhealthy', 'dependency failed to start'],
     }
     classes = sorted(name for name, choices in patterns.items() if any(pattern in stderr for pattern in choices))
     if result['state'] in {'FAILED', 'UNKNOWN'} and not classes:

@@ -184,6 +184,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-26T01:43:00Z",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0024",
+      "correction": "Make the secret-free Docker source bundle file modes deterministic at0644 regardless of the root service umask. Copy the API fixture with ownership10001:10001 so the non-root API can read it even from a restrictive build context. Root administrative secrets and their permissions remain separate from this source bundle.",
+      "scope": "SYSTEM_DUMMY_LAB_BINARY_STORE_V1",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-26T01:46:00Z",
+      "cleared_at_utc": null
     }
   ]
 }

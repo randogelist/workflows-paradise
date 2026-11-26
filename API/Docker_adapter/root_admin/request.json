@@ -4,5 +4,5 @@
   "enabled": true,
   "operation": "DEPLOY_DUMMY_LAB",
   "source_revision": "d19e180cf3420efdbda4fcfdc682514e580c27f9",
-  "observe_only": false
+  "observe_only": true
 }

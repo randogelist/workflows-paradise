@@ -83,7 +83,7 @@
     "wire_version": "system-joint-dummy-api-v1",
     "implementation": "PROCESS_INTEGRATION_VERIFIED",
     "process_integration": "PASS",
-    "docker_deployment": "TWO_SERVICE_DEPLOYMENT_VERIFIED_FROM_OPERATOR_OUTPUT",
+    "docker_deployment": "UPGRADE_ATTEMPT_FAILED; CURRENT_TRANSPORT_NOT_REVERIFIED",
     "api_bind": "127.0.0.1:19436",
     "public_domain_enabled": false,
     "simulation": true,
@@ -93,7 +93,7 @@
     "process_integration_checks": 224,
     "process_integration_evidence": "API/Docker_adapter/dummy_lab/last-process-integration.json",
     "deployment_attempt_evidence": "API/Docker_adapter/dummy_lab/last-deployment-attempt.json",
-    "retry_status": "ROOT_API_DEPLOYMENT_02_REQUESTED",
+    "retry_status": "FIXTURE_OWNERSHIP_AND_PACKAGE_MODE_FIX_PREPARED",
     "deployed_source_revision": "2e3fdccd5f7a222e8822f607371ab224a9bb33af",
     "container_test_status": "PASS_224_CHECKS_WITH_RESTART_HISTORY",
     "api_outbound_network_policy": "NORMAL_FRONTEND_BRIDGE; NOT_EGRESS_ISOLATED",
@@ -111,7 +111,7 @@
     "path": "API/Docker_adapter/dummy_lab/binary_store.py",
     "contract": "API/Docker_adapter/dummy_lab/store-contract.json",
     "status": "NETCUP_PROCESS_INTEGRATION_PASS",
-    "deployment": "BUILD_CONTEXT_FAILURE_CORRECTED_AWAITING_ROOT_API_DEPLOYMENT",
+    "deployment": "UPGRADE_ATTEMPT_FAILED; CONTAINER_PERMISSION_FIX_PREPARED",
     "volume": "spinal-system-dummy-v1_binary_store_data",
     "bind": "127.0.0.1:19437",
     "classes": [
@@ -160,8 +160,8 @@
     "port_file": "/etc/spinal-lab-admin/port",
     "installed_source_revision": "d19e180cf3420efdbda4fcfdc682514e580c27f9",
     "bootstrap_evidence": "API/Docker_adapter/root_admin/last-bootstrap.json",
-    "relay": "ROOT_PROBE_PASS; AUTHENTICATION_FIX_RETRY_REQUESTED",
-    "relay_evidence": "API/Docker_adapter/root_admin/last-deployment-attempt.json",
+    "relay": "ROOT_PROBE_PASS; RETRY_02_FAILED; CONTAINER_PERMISSION_FIX_PREPARED",
+    "relay_evidence": "API/Docker_adapter/root_admin/deployment-attempt-02.json",
     "failure_observation": "API/Docker_adapter/root_admin/last-failure-observation.json"
   }
 }
