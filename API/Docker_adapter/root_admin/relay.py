@@ -80,6 +80,69 @@ python3 "$source_dir/API/Docker_adapter/root_admin/probe_lean.py" "$revision"
 '''
 
 
+TEST02_DEPLOY_SCRIPT = '''set -euo pipefail
+export GIT_TERMINAL_PROMPT=0
+revision=$1
+testboke_revision=$2
+[[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+[[ "$testboke_revision" =~ ^[0-9a-f]{40}$ ]]
+test "$(hostname -s)" = v2202607376101477840
+test "$(id -u)" = 0
+source_dir=$(mktemp -d /root/spinal-test02-provider.XXXXXX)
+git -C "$source_dir" init -q
+git -C "$source_dir" -c core.hooksPath=/dev/null fetch -q --depth=1 https://github.com/randogelist/workflows-paradise.git "$revision"
+test "$(git -C "$source_dir" rev-parse FETCH_HEAD)" = "$revision"
+git -C "$source_dir" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
+testboke_dir=$(mktemp -d /root/spinal-test02-client.XXXXXX)
+git -C "$testboke_dir" init -q
+git -C "$testboke_dir" -c core.hooksPath=/dev/null fetch -q --depth=1 https://github.com/randogelist/Testboke.git "$testboke_revision"
+test "$(git -C "$testboke_dir" rev-parse FETCH_HEAD)" = "$testboke_revision"
+git -C "$testboke_dir" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
+python3 - "$testboke_dir/testcase02.json" "$revision" <<'PY_TEST02_PIN'
+import json,pathlib,sys
+value=json.loads(pathlib.Path(sys.argv[1]).read_text())
+if value.get('provider_commit')!=sys.argv[2] or value.get('execution_enabled') is not True:
+ raise SystemExit('TEST02_PROVIDER_PIN_OR_EXECUTION_POLICY_MISMATCH')
+PY_TEST02_PIN
+export TEST02_BASE_COMMIT="$testboke_revision"
+export TEST02_PROVIDER_COMMIT="$revision"
+export TEST02_CLIENT_DIR="$testboke_dir"
+bash "$source_dir/API/Docker_adapter/lean_lab/deploy.sh"
+'''
+
+TEST02_RUN_SCRIPT = '''set -euo pipefail
+export GIT_TERMINAL_PROMPT=0
+revision=$1
+testboke_revision=$2
+[[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+[[ "$testboke_revision" =~ ^[0-9a-f]{40}$ ]]
+test "$(hostname -s)" = v2202607376101477840
+test "$(id -u)" = 0
+source_dir=$(mktemp -d /root/spinal-test02-provider.XXXXXX)
+git -C "$source_dir" init -q
+git -C "$source_dir" -c core.hooksPath=/dev/null fetch -q --depth=1 https://github.com/randogelist/workflows-paradise.git "$revision"
+test "$(git -C "$source_dir" rev-parse FETCH_HEAD)" = "$revision"
+git -C "$source_dir" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
+testboke_dir=$(mktemp -d /root/spinal-test02-client.XXXXXX)
+git -C "$testboke_dir" init -q
+git -C "$testboke_dir" -c core.hooksPath=/dev/null fetch -q --depth=1 https://github.com/randogelist/Testboke.git "$testboke_revision"
+test "$(git -C "$testboke_dir" rev-parse FETCH_HEAD)" = "$testboke_revision"
+git -C "$testboke_dir" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
+python3 - "$testboke_dir/testcase02.json" "$revision" <<'PY_TEST02_PIN'
+import json,pathlib,sys
+value=json.loads(pathlib.Path(sys.argv[1]).read_text())
+if value.get('provider_commit')!=sys.argv[2] or value.get('execution_enabled') is not True:
+ raise SystemExit('TEST02_PROVIDER_PIN_OR_EXECUTION_POLICY_MISMATCH')
+PY_TEST02_PIN
+export TEST02_BASE_COMMIT="$testboke_revision"
+export TEST02_PROVIDER_COMMIT="$revision"
+export TEST02_CLIENT_DIR="$testboke_dir"
+export API_TOKEN_FILE=/opt/spinal-test02/secrets/api_token
+export TEST02_REPORT_PATH="/opt/spinal-test02/reports/$revision.test02.json"
+python3 "$testboke_dir/client/test02.py"
+'''
+
+
 class Obstruction(Exception):
     """Fixed public diagnostic code, never raw server or subprocess text."""
 
@@ -119,7 +182,7 @@ def request_file():
     require(isinstance(value, dict) and required <= set(value) and
             not set(value) - required - {'observe_only', 'testboke_revision'}, 'REQUEST_SHAPE')
     require(value['schema'] == 'user-root-admin-request-v1' and
-            value['operation'] in {'DEPLOY_DUMMY_LAB', 'RUN_TESTBOKE_E2E', 'PROBE_TEST02_ENVIRONMENT'} and type(value['enabled']) is bool,
+            value['operation'] in {'DEPLOY_DUMMY_LAB', 'RUN_TESTBOKE_E2E', 'PROBE_TEST02_ENVIRONMENT', 'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E'} and type(value['enabled']) is bool,
             'REQUEST_PROFILE')
     require(type(value.get('observe_only', False)) is bool, 'REQUEST_OBSERVATION_FLAG')
     require(isinstance(value['request_id'], str) and
@@ -127,7 +190,7 @@ def request_file():
     revision = value['source_revision']
     require((revision is None and not value['enabled']) or
             (isinstance(revision, str) and HEX40.fullmatch(revision)), 'EXACT_SOURCE_REVISION_REQUIRED')
-    if value['operation'] == 'RUN_TESTBOKE_E2E':
+    if value['operation'] in {'RUN_TESTBOKE_E2E', 'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E'}:
         require(isinstance(value.get('testboke_revision'), str) and
                 HEX40.fullmatch(value['testboke_revision']), 'EXACT_TESTBOKE_REVISION_REQUIRED')
     else:
@@ -267,6 +330,11 @@ class Client:
 
 
 def deployment_body(request):
+    if request['operation'] in {'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E'}:
+        script = TEST02_DEPLOY_SCRIPT if request['operation'] == 'DEPLOY_TEST02_LAB' else TEST02_RUN_SCRIPT
+        return {'request_id': request['request_id'], 'argv': ['/bin/bash', '-c', script,
+                'root-test02-run', request['source_revision'], request['testboke_revision']],
+                'cwd': '/root', 'timeout_seconds': 600}
     if request['operation'] == 'PROBE_TEST02_ENVIRONMENT':
         return {'request_id': request['request_id'], 'argv': ['/bin/bash', '-c', PROBE_TEST02_SCRIPT,
                 'root-test02-probe', request['source_revision']], 'cwd': '/root', 'timeout_seconds': 180}
@@ -593,6 +661,44 @@ def environment_summary(value, revision):
         if isinstance(item, dict):
             clean['docker_images'].append({key: item[key] for key in ['ID', 'Repository', 'Tag', 'Size']
                 if isinstance(item.get(key), str) and re.fullmatch(r'[A-Za-z0-9._/:<>+ -]{1,256}', item[key])})
+    image_ids = {'docker_environment': 'sha256:e26ea40a60ac33aa560df302b1d2c23f2eefdd275bca49354ee61244a0d4eb38',
+                 'lean_base_environment': 'sha256:3fc233b25c67dfe398deec1a216578207735a5c4dbb0b218a53cfe4beb6b0159'}
+    for environment_name, image_id in image_ids.items():
+        docker = value.get(environment_name)
+        if not isinstance(docker, dict) or docker.get('image_id') != image_id:
+            continue
+        item = {'image_id': docker['image_id']}
+        for key in ['inspection_complete', 'read_only', 'network_disabled', 'lean_executed']:
+            if type(docker.get(key)) is bool:
+                item[key] = docker[key]
+        inside_path = r'/[A-Za-z0-9._/+@=:-]{1,511}'
+        for path_name in ['working_directory', 'python3_binary']:
+            if isinstance(docker.get(path_name), str) and re.fullmatch(inside_path, docker[path_name]):
+                item[path_name] = docker[path_name]
+        for os_name in ['os_id', 'os_version_id']:
+            if isinstance(docker.get(os_name), str) and re.fullmatch(r'[A-Za-z0-9._-]{1,64}', docker[os_name]):
+                item[os_name] = docker[os_name]
+        item['lean_binaries'] = [path for path in docker.get('lean_binaries', [])[:40]
+            if isinstance(path, str) and re.fullmatch(inside_path, path)]
+        item['projects'] = []
+        for project in docker.get('projects', [])[:80]:
+            if not isinstance(project, dict):
+                continue
+            row = {key: project[key] for key in ['path', 'cache_path'] if isinstance(project.get(key), str)
+                   and re.fullmatch(inside_path, project[key])}
+            if 'path' not in row:
+                continue
+            for key in ['mathlib_tree', 'cache_present']:
+                if type(project.get(key)) is bool:
+                    row[key] = project[key]
+            if type(project.get('olean_count')) is int and 0 <= project['olean_count'] <= 1000000:
+                row['olean_count'] = project['olean_count']
+            if isinstance(project.get('git_commit'), str) and HEX40.fullmatch(project['git_commit']):
+                row['git_commit'] = project['git_commit']
+            if isinstance(project.get('lean_toolchain'), str) and re.fullmatch(r'[A-Za-z0-9._:/+-]{1,256}', project['lean_toolchain']):
+                row['lean_toolchain'] = project['lean_toolchain']
+            item['projects'].append(row)
+        clean[environment_name] = item
     memory = value.get('memory', {})
     clean['memory'] = {key: memory[key] for key in ['MemTotal_kib', 'MemAvailable_kib', 'SwapTotal_kib', 'SwapFree_kib']
                        if type(memory.get(key)) is int and 0 <= memory[key] <= 10**12}
@@ -798,6 +904,9 @@ def main():
             receipt['testboke_verified'] = False
         if request['operation'] == 'PROBE_TEST02_ENVIRONMENT':
             receipt['environment_probe_verified'] = False
+        if request['operation'] in {'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E'}:
+            receipt['testboke_revision'] = request['testboke_revision']
+            receipt['test02_verified'] = False
         if not request['enabled']:
             receipt['state'] = 'DISABLED'
             print('ROOT_ADMIN_RELAY=' + json.dumps(receipt, sort_keys=True))

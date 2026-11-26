@@ -15,6 +15,8 @@ ROOTS = ['/opt', '/srv', '/home/spinal-runner', '/root']
 SKIP = {'.git', '.ssh', '.gnupg', '.config', '.cache', 'secrets', 'node_modules',
         'objects', 'blobs', 'overlay2', 'proc', 'sys', 'dev'}
 HEX40 = re.compile(r'[0-9a-f]{40}\Z')
+MATHLIB_IMAGE = 'sha256:e26ea40a60ac33aa560df302b1d2c23f2eefdd275bca49354ee61244a0d4eb38'
+LEAN_BASE_IMAGE = 'sha256:3fc233b25c67dfe398deec1a216578207735a5c4dbb0b218a53cfe4beb6b0159'
 
 
 def command(argv, timeout=10):
@@ -60,6 +62,70 @@ def project(path):
                 break
         value['olean_count'] = count
     return value
+
+
+def image_inventory(image_id):
+    script = r"""set -eu
++for root in /opt /workspace /app /home /root; do
++ test ! -d "$root" || find "$root" -maxdepth 9 -type f -name lean-toolchain -not -path '*/.git/*' 2>/dev/null
++done | sort -u | head -n 80 | while IFS= read -r file; do
++ dir=$(dirname "$file")
++ printf 'PROJECT\t%s\t' "$dir"
++ head -c 256 "$file" | tr -d '\r\n'
++ printf '\t'
++ git -c safe.directory="$dir" -C "$dir" rev-parse HEAD 2>/dev/null | tr -d '\r\n' || true
++ printf '\t'
++ if test -d "$dir/Mathlib"; then printf true; else printf false; fi
++ printf '\t'
++ if test -d "$dir/.lake/build/lib/lean"; then
++  find "$dir/.lake/build/lib/lean" -type f -name '*.olean' 2>/dev/null | wc -l | tr -d ' \r\n'
++ else printf 0; fi
++ printf '\n'
++done
++for root in /opt /workspace /app /home /root /usr/local; do
++ test ! -d "$root" || find "$root" -maxdepth 9 -type f -path '*/bin/lean' 2>/dev/null
++done | sort -u | head -n 40 | while IFS= read -r file; do printf 'LEAN\t%s\n' "$file"; done
++printf 'PYTHON\t'; command -v python3 || true
++if test -f /etc/os-release; then
++ sed -n 's/^ID=/OS_ID\t/p;s/^VERSION_ID=/OS_VERSION_ID\t/p' /etc/os-release
++fi
++printf 'IMAGE_PROBE_COMPLETE\n'
++""".replace('\n+', '\n')
+    raw = command(['docker', '--host', 'unix:///var/run/docker.sock', 'run', '--rm', '--read-only',
+                   '--network', 'none', '--user', '0:0', '--cap-drop', 'ALL', '--security-opt',
+                   'no-new-privileges', '--pids-limit', '64', '--memory', '1g', '--tmpfs',
+                   '/tmp:rw,nosuid,nodev,size=16m', '--entrypoint', '/bin/sh', image_id, '-c', script], timeout=90)
+    working = command(['docker', '--host', 'unix:///var/run/docker.sock', 'image', 'inspect',
+                       '--format', '{{json .Config.WorkingDir}}', image_id]).strip()
+    try:
+        working = json.loads(working)
+    except ValueError:
+        working = ''
+    result = {'image_id': image_id, 'inspection_complete': 'IMAGE_PROBE_COMPLETE' in raw.splitlines(),
+              'projects': [], 'lean_binaries': [], 'read_only': True, 'network_disabled': True, 'lean_executed': False}
+    if isinstance(working, str) and safe_path(working):
+        result['working_directory'] = working
+    for line in raw.splitlines():
+        parts = line.split('\t')
+        if len(parts) == 6 and parts[0] == 'PROJECT' and safe_path(parts[1]):
+            item = {'path': parts[1], 'cache_path': parts[1]+'/.lake/build/lib/lean',
+                    'mathlib_tree': parts[4] == 'true'}
+            if re.fullmatch(r'[A-Za-z0-9._:/+-]{1,256}', parts[2]):
+                item['lean_toolchain'] = parts[2]
+            if HEX40.fullmatch(parts[3]):
+                item['git_commit'] = parts[3]
+            if parts[5].isdecimal():
+                item['olean_count'] = int(parts[5]); item['cache_present'] = int(parts[5]) > 0
+            result['projects'].append(item)
+        elif len(parts) == 2 and parts[0] == 'PYTHON' and safe_path(parts[1]):
+            result['python3_binary'] = parts[1]
+        elif len(parts) == 2 and parts[0] in {'OS_ID', 'OS_VERSION_ID'}:
+            val = parts[1].strip(chr(34))
+            if re.fullmatch(r'[A-Za-z0-9._-]{1,64}', val):
+                result[parts[0].lower()] = val
+        elif len(parts) == 2 and parts[0] == 'LEAN' and safe_path(parts[1]):
+            result['lean_binaries'].append(parts[1])
+    return result
 
 
 def main():
@@ -133,7 +199,8 @@ def main():
               'read_only': True, 'lean_executed': False, 'runtime_ready': False,
               'scan_truncated': scan_truncated or len(found) > 80, 'directories_inspected': visited,
               'projects': projects, 'toolchains': toolchains, 'docker_images': images,
-              'memory': memory, 'disks': disks,
+              'memory': memory, 'disks': disks, 'docker_environment': image_inventory(MATHLIB_IMAGE),
+              'lean_base_environment': image_inventory(LEAN_BASE_IMAGE),
               'scope': 'Filesystem and Docker inventory only; no Lean execution or readiness claim.'}
     print('TEST02_ENVIRONMENT=' + json.dumps(report, sort_keys=True))
 

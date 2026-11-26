@@ -123,3 +123,10 @@ that an environment is ready. The relay emits only the allowlisted
 
 The request has the ordinary root request fields, an exact `source_revision`,
 and no `testboke_revision`. Existing deployment request bodies remain unchanged.
+
+A second inventory step inspects the fixed existing Mathlib and Lean-base images by immutable
+image ID, with a read-only root filesystem, no network and no capabilities. It
+reports only toolchain paths, project pins/cache counts and the image working
+directory, Python path and OS ID/version. No image environment variables, credentials or Lean processes are read
+or executed. This discovers cached toolchains inside Docker without installing
+anything or changing existing containers.
