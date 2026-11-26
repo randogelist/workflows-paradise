@@ -224,6 +224,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-26T03:19:00.231926+00:00",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0029",
+      "correction": "Accept the observed 18.2 MB pinned dependency inventory in the Test02 API with a bounded 32 MiB configuration limit. Keep exact manifest hashing and the separate 20 MiB binary package cap; never truncate dependency evidence to satisfy a reader limit.",
+      "scope": "TESTBOKE_REAL_LEAN_BINARY_V1",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-26T03:29:06.381127+00:00",
+      "cleared_at_utc": null
     }
   ]
 }

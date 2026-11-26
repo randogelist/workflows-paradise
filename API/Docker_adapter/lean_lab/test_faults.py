@@ -34,6 +34,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 HOST = 'v2202607376101477840'
 SOURCE_PATH = 'Mathlib/Combinatorics/SimpleGraph/Cayley.lean'
+MAX_SEED_JSON = 64 * 1024 * 1024
+MAX_EVIDENCE_JSON = 8 * 1024 * 1024
 
 
 def canonical(value):
@@ -112,6 +114,14 @@ def variables(values):
 def write_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(canonical(value) + b'\n')
+
+
+def read_json(path, limit=MAX_EVIDENCE_JSON):
+    with path.open('rb') as stream:
+        raw = stream.read(limit + 1)
+    if len(raw) > limit:
+        raise CheckFailure('evidence_json_size_limit')
+    return json.loads(raw)
 
 
 def primitive_git(directory, args, data=None):
@@ -314,7 +324,7 @@ def replay_reuser(seed_reuse):
 
 
 def negative_controls(h, path, seed):
-    value = json.loads(path.read_text())
+    value = read_json(path)
     h.check('negative_controls_are_real_preflight_evidence', value.get('schema') == 'test02-negative-audits-v1' and
         value.get('status') == 'PASS' and value.get('simulation') is False and value.get('lean_executed') is True)
     cases = value.get('cases') or []
@@ -643,8 +653,8 @@ def main():
         import api
         import delivery
         import shared
-        seed = json.loads(args.seed_job.read_text())
-        reuse = json.loads(args.reuse_receipt.read_text())
+        seed = read_json(args.seed_job, MAX_SEED_JSON)
+        reuse = read_json(args.reuse_receipt)
         envelope = {'operation_id': seed['attempt_id'], 'payload_sha256': sha(canonical(seed)), 'payload': seed}
         delivery.validate_job(envelope)
         h.check('seed_source_revision', seed['provider_commit'] == report['source_revision'])
@@ -657,7 +667,7 @@ def main():
         report['seed_binding'] = {'registration_id': seed['registration_id'], 'attempt_id': seed['attempt_id'],
             'source_sha256': seed['source_sha256'], 'success_lock_sha256': seed['success_lock']['success_lock_sha256'],
             'selected_output_inventory_sha256': seed['selected_output_inventory_sha256']}
-        fixture = json.loads((HERE.parents[1]/'spec/testbase/test01-mixed-feed/fixture.json').read_text())
+        fixture = read_json(HERE.parents[1]/'spec/testbase/test01-mixed-feed/fixture.json')
         with tempfile.TemporaryDirectory(prefix='test02-faults-', dir='/opt/spinal-test02') as temporary:
             run_faults(h, api, delivery, shared, seed, reuse, fixture, args.negative_audits, Path(temporary))
         h.check('all_fourteen_scenarios_recorded', [x['id'] for x in report['scenarios']] == ['F' + str(n).zfill(2) for n in range(1, 15)])

@@ -101,7 +101,9 @@ class Manager:
                 self.policy.get('base_branch') == 'main' and is_hex(self.policy.get('base_commit'), 40) and
                 is_hex(self.policy.get('provider_commit'), 40), 'CONFIG_INVALID')
         self.environment = read_json(os.environ.get('ENVIRONMENT_PATH', '/environment/environment.json'))
-        self.dependency_lock = read_json(os.environ.get('DEP_LOCK_PATH', '/environment/dependency-lock.json'), 12 * 1024 * 1024)
+        # The pinned full dependency inventory observed on Netcup is 18,246,233
+        # bytes. Keep a finite metadata cap above that verified inventory size.
+        self.dependency_lock = read_json(os.environ.get('DEP_LOCK_PATH', '/environment/dependency-lock.json'), 32 * 1024 * 1024)
         require(self.environment.get('schema') == 'test02-environment-v1' and self.environment.get('ready') is True and
                 self.environment.get('environment_sha256') == object_sha({k: v for k, v in self.environment.items() if k != 'environment_sha256'}) and
                 self.environment.get('dependency_lock_sha256') == object_sha(self.dependency_lock) and
