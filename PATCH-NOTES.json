@@ -104,6 +104,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-26T00:18:52.944650Z",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0014",
+      "correction": "For user-requested connectivity recovery, permit a main-only, fixed read-only Netcup observer via the existing spinal-relay runner. An explicit recovery request-file change or manual dispatch triggers only identity, selected service-state and loopback checks. This narrowly qualifies NOTE-0010 static-only CI; archived deployment workflows stay inactive. No sudo, credentials, host changes, Lean/Lake/kernel work, API admission or proof promotion.",
+      "scope": "NETCUP_CONNECTIVITY_RECOVERY",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-26T00:37:25.416004Z",
+      "cleared_at_utc": null
     }
   ]
 }

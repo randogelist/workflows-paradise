@@ -1,4 +1,4 @@
-WORKFLOWS_PARADISE 2.1.0
+WORKFLOWS_PARADISE 2.1.1
 GPT behavior: GPT/spec/GPT.txt
 GPT outline: GPT/spec/README.md
 Shared architecture: API/spec/workflow.json
@@ -16,3 +16,6 @@ Legacy provenance: API/Docker_adapter/legacy/SNAPSHOT.json
 Five operations: RESET_TARGET FEED STATUS RESET_LOCAL SUPPLY_IDENTITY
 Signals: A-TIERABLE; LEANER_REGISTERED/ARMED; SUCCESS_SNAP_TRIGGERED; SUCCESS_SNAP
 Work pass != final certificate != database admission != GitHub publication.
+
+CONNECTIVITY_OBSERVER := API/Docker_adapter/recovery/README.md
+CONNECTIVITY_SCOPE := READ_ONLY_HOST_OBSERVATION; NOT_API_OR_PROOF_READINESS

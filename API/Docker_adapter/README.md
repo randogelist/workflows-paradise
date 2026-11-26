@@ -13,7 +13,8 @@ results. It cannot select a theorem, change a destination, grant a lease or
 promote a compiler result into proof evidence.
 
 Lean, Lake and kernel checks execute only on authorized Netcup workers.
-The local workspace and root GitHub CI perform static preparation/checks only.
+The local workspace performs static preparation/checks only. Root GitHub CI
+also permits the read-only connectivity observation described below.
 Unavailable Netcup execution produces a retained candidate and an obstruction;
 there is no local or CI compilation fallback.
 
@@ -53,3 +54,10 @@ and original tree `733722200b3b8ed815f9e6a82b98f688398216de`.
 That snapshot is reference-only. Existing deployment tooling belongs to an
 original pinned checkout; relocated files are not an activation path, and
 archived root deployment workflows are not active CI.
+
+## Connectivity recovery
+
+The [read-only recovery observer](recovery/README.md) uses the existing Netcup
+GitHub runner for fixed service/loopback checks. It is an infrastructure
+observation exception to static-only root CI; all runtime deployment, admission
+and compiler integration requirements above remain unchanged.

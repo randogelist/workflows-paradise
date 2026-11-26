@@ -86,7 +86,7 @@ The snapshot records provider commit
 `311d5609f3b3bc31024cc275308d38d3f58a1209`, tree
 `733722200b3b8ed815f9e6a82b98f688398216de`.
 It is reference-only; historical tooling must run from its original exact
-checkout, not from relocated snapshot paths. Root CI performs static checks
-only. The proposed wire schemas and static checks are supplied here. Runtime
+checkout, not from relocated snapshot paths. Root CI performs static checks and the narrowly scoped read-only
+[connectivity observer](../Docker_adapter/recovery/README.md). The proposed wire schemas and static checks are supplied here. Runtime
 client/manager integration, signature verification, deployment and live
 verification remain implementation work. No service origin is asserted.

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Static provider checks. Never import a runtime or execute Lean/Docker."""
 import argparse
+import ast
 import hashlib
 import json
 import re
@@ -114,12 +115,38 @@ def main():
                     continue
                 assert relative.startswith(legacy + '/') and relative[len(legacy) + 1:] in source_paths, \
                     f'broken link: {path.relative_to(ROOT)} -> {target}'
-    workflows = list((ROOT / '.github/workflows').glob('*'))
-    assert [p.name for p in workflows] == ['validate-provider.yml']
-    workflow = workflows[0].read_text()
+    workflows = {p.name: p for p in (ROOT / '.github/workflows').glob('*')}
+    assert set(workflows) == {'validate-provider.yml', 'netcup-connectivity.yml'}
+    workflow = workflows['validate-provider.yml'].read_text()
     assert 'workflow_dispatch:' in workflow and 'python3 API/spec/validate.py' in workflow
     assert 'persist-credentials: false' in workflow and 'contents: read' in workflow
     assert not re.search(r'^\s*(push|pull_request|schedule):', workflow, re.M)
+    observer = workflows['netcup-connectivity.yml'].read_text()
+    assert 'workflow_dispatch:' in observer
+    assert 'branches: [main]' in observer
+    assert 'paths:\n      - API/Docker_adapter/recovery/request.json' in observer
+    assert 'runs-on: [self-hosted, linux, x64, spinal-relay]' in observer
+    assert "github.repository == 'randogelist/workflows-paradise'" in observer
+    assert "github.ref == 'refs/heads/main'" in observer
+    assert 'persist-credentials: false' in observer and 'contents: read' in observer
+    assert 'timeout-minutes: 3' in observer and 'cancel-in-progress: false' in observer
+    assert not re.search(r'^\s*(pull_request|pull_request_target|schedule):', observer, re.M)
+    assert 'secrets.' not in observer and 'sudo' not in observer
+    recovery = ROOT / 'API/Docker_adapter/recovery'
+    request = read_json(recovery / 'request.json')
+    assert request['schema'] == 'netcup-connectivity-request-v1'
+    assert request['read_only'] is True
+    assert request['expected_host'] == 'v2202607376101477840'
+    assert request['expected_user'] == 'spinal-runner'
+    assert request['operations'] == ['HOST_IDENTITY', 'SERVICE_STATES', 'LOOPBACK_TCP', 'LOOPBACK_HTTP']
+    observer_code = (recovery / 'observe.py').read_text()
+    ast.parse(observer_code)  # Do not import or execute the host observer locally.
+    assert "os.O_RDONLY | os.O_NOFOLLOW" in observer_code
+    assert "object_pairs_hook=unique_object" in observer_code
+    assert "'127.0.0.1'" in observer_code and "'--noproxy', '*'" in observer_code
+    assert "['/usr/bin/curl', '-q', '--noproxy'" in observer_code
+    assert 'shell=True' not in observer_code and 'sudo' not in observer_code
+    print('NETCUP_OBSERVER_STATIC_INSPECTION=PASS; OBSERVER_EXECUTION=NOT_RUN_LOCALLY')
     subprocess.run(['python3', str(ROOT / 'API/spec/testbase/validate.py')], check=True)
     subprocess.run(['python3', str(ROOT / 'API/spec/check_api.py')], check=True)
     print('PROVIDER_STATIC_VALIDATION=PASS')

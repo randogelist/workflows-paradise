@@ -1,0 +1,41 @@
+name: "[NETCUP][CONNECTIVITY][READ-ONLY]"
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - API/Docker_adapter/recovery/request.json
+permissions:
+  contents: read
+concurrency:
+  group: netcup-connectivity-read-only
+  cancel-in-progress: false
+jobs:
+  observe:
+    if: github.repository == 'randogelist/workflows-paradise' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, x64, spinal-relay]
+    timeout-minutes: 3
+    steps:
+      - name: Verify designated unprivileged Netcup runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(hostname -s)" = v2202607376101477840
+          test "$(id -un)" = spinal-runner
+          test "$(id -u)" != 0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          path: recovery-observer-${{ github.run_id }}-${{ github.run_attempt }}
+          sparse-checkout: API/Docker_adapter/recovery
+      - name: Observe fixed service states and loopback connectivity
+        shell: bash
+        env:
+          OBSERVER_COMMIT: ${{ github.sha }}
+          OBSERVER_RUN_ID: ${{ github.run_id }}
+          OBSERVER_RUN_ATTEMPT: ${{ github.run_attempt }}
+          OBSERVER_EVENT: ${{ github.event_name }}
+          OBSERVER_RUNNER: ${{ runner.name }}
+        run: |
+          python3 "recovery-observer-${{ github.run_id }}-${{ github.run_attempt }}/API/Docker_adapter/recovery/observe.py"

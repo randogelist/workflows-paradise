@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Fixed read-only Netcup observations. No privileged or compiler operations."""
+import datetime
+import hashlib
+import json
+import os
+import pwd
+import re
+import socket
+import stat
+import subprocess
+from pathlib import Path
+
+EXPECTED_HOST = 'v2202607376101477840'
+EXPECTED_USER = 'spinal-runner'
+OPERATIONS = ['HOST_IDENTITY', 'SERVICE_STATES', 'LOOPBACK_TCP', 'LOOPBACK_HTTP']
+
+
+def command(arguments, timeout=8):
+    # No shell, caller commands, credentials or environment dump.
+    try:
+        completed = subprocess.run(arguments, capture_output=True, text=True,
+                                   timeout=timeout, check=False)
+        return completed.returncode, completed.stdout[:8192]
+    except subprocess.TimeoutExpired:
+        return 124, ''
+    except OSError:
+        return 127, ''
+
+
+def service(unit):
+    code, output = command(['/usr/bin/systemctl', 'show', unit,
+                            '-p', 'Id', '-p', 'LoadState', '-p', 'ActiveState', '-p', 'SubState'])
+    allowed = {'Id', 'LoadState', 'ActiveState', 'SubState'}
+    fields = {}
+    for line in output.splitlines():
+        key, sep, value = line.partition('=')
+        if sep and key in allowed:
+            fields[key] = value
+    return {'unit': unit, 'command_exit': code, 'properties': fields}
+
+
+def tcp(port):
+    try:
+        with socket.create_connection(('127.0.0.1', port), timeout=2):
+            return {'host': '127.0.0.1', 'port': port, 'state': 'ACCEPTED'}
+    except ConnectionRefusedError:
+        return {'host': '127.0.0.1', 'port': port, 'state': 'REFUSED'}
+    except TimeoutError:
+        return {'host': '127.0.0.1', 'port': port, 'state': 'TIMEOUT'}
+    except OSError:
+        return {'host': '127.0.0.1', 'port': port, 'state': 'UNAVAILABLE'}
+
+
+def http(use_tls):
+    url = ('https://randogelion.xyz/api/v1/status' if use_tls else
+           'http://127.0.0.1:19435/api/v1/status')
+    args = ['/usr/bin/curl', '-q', '--noproxy', '*', '--connect-timeout', '3', '--max-time', '7',
+            '-sS', '-o', '/dev/null', '-w', '%{http_code}', '-H', 'Accept: application/json']
+    if use_tls:
+        args += ['--resolve', 'randogelion.xyz:443:127.0.0.1']
+    code, output = command(args + [url], timeout=9)
+    value = output.strip()
+    status = int(value) if re.fullmatch(r'[1-5][0-9]{2}', value) else None
+    return {'probe': 'LOOPBACK_HTTPS' if use_tls else 'LOOPBACK_API',
+            'curl_exit': code, 'http_status': status,
+            'authentication_sent': False, 'tls_verification_disabled': False}
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError('duplicate request key')
+        result[key] = value
+    return result
+
+
+def main():
+    host = socket.gethostname().split('.')[0]
+    user = pwd.getpwuid(os.getuid()).pw_name
+    if host != EXPECTED_HOST or user != EXPECTED_USER or os.getuid() == 0:
+        raise SystemExit('OBSERVER_REFUSED: designated unprivileged Netcup runner required')
+    request_path = Path(__file__).with_name('request.json')
+    descriptor = os.open(request_path, os.O_RDONLY | os.O_NOFOLLOW)
+    with os.fdopen(descriptor, 'rb') as stream:
+        if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+            raise SystemExit('OBSERVER_REFUSED: regular request file required')
+        raw = stream.read(4097)
+    if len(raw) > 4096:
+        raise SystemExit('OBSERVER_REFUSED: request too large')
+    request = json.loads(raw, object_pairs_hook=unique_object)
+    if (not isinstance(request, dict) or set(request) != {'schema', 'request_id', 'expected_host', 'expected_user', 'read_only',
+                        'operations', 'purpose'} or
+            request['schema'] != 'netcup-connectivity-request-v1' or
+            request['expected_host'] != EXPECTED_HOST or request['expected_user'] != EXPECTED_USER or
+            request['read_only'] is not True or request['operations'] != OPERATIONS or
+            not isinstance(request['purpose'], str) or len(request['purpose']) > 512 or
+            not isinstance(request['request_id'], str) or
+            not re.fullmatch(r'NETCUP-CONNECTIVITY-[0-9]{8}-[0-9]{2}', request['request_id'])):
+        raise SystemExit('OBSERVER_REFUSED: unsupported request')
+    commit = os.environ.get('OBSERVER_COMMIT', '')
+    run_id = os.environ.get('OBSERVER_RUN_ID', '')
+    attempt = os.environ.get('OBSERVER_RUN_ATTEMPT', '')
+    event = os.environ.get('OBSERVER_EVENT', '')
+    if (not re.fullmatch(r'[0-9a-f]{40}', commit) or not run_id.isdecimal() or
+            not attempt.isdecimal() or event not in {'push', 'workflow_dispatch'}):
+        raise SystemExit('OBSERVER_REFUSED: authenticated workflow context required')
+    runner_code, runner_text = command(['/usr/bin/systemctl', 'list-units', '--all', '--type=service',
+                                       '--no-legend', '--no-pager', '--plain', '--full',
+                                       'actions.runner.randogelist-workflows-paradise*'])
+    runner_units = [line.split()[0] for line in runner_text.splitlines() if line.strip() and
+                    re.fullmatch(r'actions\.runner\.randogelist-workflows-paradise[^\s/]*\.service',
+                                 line.split()[0])]
+    report = {
+        'schema': 'netcup-connectivity-observation-v1',
+        'request_id': request['request_id'],
+        'request_sha256': 'sha256:' + hashlib.sha256(raw).hexdigest(),
+        'observed_at_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        'provider_commit': commit, 'github_run_id': run_id, 'github_run_attempt': attempt,
+        'github_event': event, 'runner_name': os.environ.get('OBSERVER_RUNNER'),
+        'host': host, 'unix_user': user, 'uid': os.getuid(),
+        'services': [service(unit) for unit in ['spinal-native-api.service',
+                                               'spinal-native-https.service', 'ssh.service']],
+        'runner_discovery_exit': runner_code,
+        'runner_services': [service(unit) for unit in runner_units[:8]],
+        'loopback_tcp': [tcp(port) for port in [22, 443, 19434, 19435]],
+        'http': [http(False), http(True)],
+        'observation_complete': True,
+        'host_configuration_changed': False,
+        'api_admission_verified': False,
+        'lean_executed': False,
+        'proof_evidence': False,
+        'trust': 'GitHub workflow observation only; not a signed manager registration or proof receipt.'
+    }
+    print('NETCUP_CONNECTIVITY_OBSERVATION=' + json.dumps(report, sort_keys=True))
+
+
+if __name__ == '__main__':
+    main()

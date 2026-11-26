@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "2.1.0",
+    "version": "2.1.1",
     "status": "SPECIFICATION_ONLY"
   },
   "specification": "API/spec/workflow.json",
@@ -67,5 +67,13 @@
     "assignment_schema": "API/spec/openapi.json#/components/schemas/Assignment",
     "test01_blueprint": "API/spec/examples/test01-blueprint.json",
     "static_validator": "API/spec/check_api.py"
+  },
+  "infrastructure_observation": {
+    "workflow": ".github/workflows/netcup-connectivity.yml",
+    "request": "API/Docker_adapter/recovery/request.json",
+    "status": "REQUESTED_NOT_VERIFIED",
+    "host_configuration_changes": false,
+    "api_ready": false,
+    "run_url": null
   }
 }
