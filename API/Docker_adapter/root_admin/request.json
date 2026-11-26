@@ -1,8 +1,8 @@
 {
   "schema": "user-root-admin-request-v1",
-  "request_id": "ROOT-ADMIN-DEPLOY-20261126-06",
+  "request_id": "ROOT-ADMIN-DEPLOY-20261126-07",
   "enabled": true,
   "operation": "PROBE_TEST02_ENVIRONMENT",
-  "source_revision": "9eb85bf5de9f15374051777000521e79a1bb577d",
+  "source_revision": "8fffdb0ed8360b1a0f45417188302b0f81dee7e8",
   "observe_only": false
 }
