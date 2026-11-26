@@ -111,10 +111,11 @@
     "transport_checks": 16,
     "deployment_run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45737934589",
     "success_lock_upgrade": {
-      "status": "PREPARED_NOT_DEPLOYED",
+      "status": "NETCUP_TEST_AND_DEPLOYMENT_REQUESTED",
       "predicate": "compiler_1.PASS AND compiler_2.PASS with matching attempt and source fence",
       "legacy_successes": "No dual-compiler evidence is backfilled",
-      "execution": "NETCUP_DOCKER_SIMULATION_ONLY"
+      "execution": "NETCUP_DOCKER_SIMULATION_ONLY",
+      "source_revision": "b78e8249dc0737e8ea84dfbfd435aa2c834b8b02"
     }
   },
   "binary_store": {
