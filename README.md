@@ -90,21 +90,21 @@ from registration to publication; the full test job took 222.486 seconds includi
 the deliberate no-poll interval, fault scenarios and restart checks. Current test
 dispatch is disabled; running services are preserved.
 
-[Test03 six-worker setup](API/Docker_adapter/parallel_lab/README.md) is **SETUP_READY**:
-six healthy API/compiler pairs and six `ARMED` registrations passed 136 checks.
-[Retained evidence](API/Docker_adapter/parallel_lab/last-setup.json) records
-241.930811 seconds for deployment and 3.32948 seconds for registration verification.
-FEED remains disabled; no Test03 Lean compilation or binary publication occurred.
-The one-time dispatch is disabled while services remain available. Test02 stays
-frozen; a future execution stage requires an adapter change and complete dependency
-mounts for fresh binary reuse, beyond changing the policy boolean.
+[Test03 six-worker setup](API/Docker_adapter/parallel_lab/README.md) completed as
+**SETUP_READY**: six healthy API/compiler pairs and six `ARMED` registrations
+passed 136 checks. [Retained setup evidence](API/Docker_adapter/parallel_lab/last-setup.json)
+records 241.930811 seconds for deployment and 3.32948 seconds for registration
+verification. That stage kept FEED disabled and produced no binaries. Its state
+and receipts are preserved separately from the subsequent execution runtime.
 
-[Test03 concurrent execution](API/Docker_adapter/parallel_run/README.md) is
-**PREFLIGHT_BLOCKED**: target compilation passed, but its audit exhausted the
-1024 MiB Lean heap and exited `-6`, with no observed container/cgroup OOM.
-[Retained diagnostic evidence](API/Docker_adapter/parallel_run/preflight-attempt-01.json)
-records the failure; the six ready setup workers remain intact. A revised candidate proposes a 4 GiB
-compiler-container maximum, 1024 MiB source heap and 4096 MiB audit heap, with
-serialized audits under the shared 12 GiB envelope. That capacity remains
-unverified; six-way source compilation and root memory-event checks must pass
-before end-to-end execution can be accepted. Test02 remains frozen.
+[Test03 concurrent execution](API/Docker_adapter/parallel_run/README.md) **passed**:
+1337 checks, 72 submissions, six locked binary packages and six automatic
+GitHub result publications. [Retained execution evidence](API/Docker_adapter/parallel_run/last-e2e.json)
+records 1.887 seconds of actual six-way source-compilation overlap, serialized
+audits and delivery, and zero observed parent-cgroup OOM-event deltas.
+The end-to-end test took 406.067199 seconds, including the 360-second no-STATUS
+interval; every publication preceded its worker's first subsequent STATUS.
+The successful provider pin is `5cb295ab4a32e0bab7da32e9020994b3afb31dbd`.
+Artifacts remain `UNVERIFIED`; the completed dispatch is disabled and Test02
+remains frozen. The [initial preflight failure](API/Docker_adapter/parallel_run/preflight-attempt-01.json)
+is retained as history.

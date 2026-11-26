@@ -272,6 +272,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-26T04:51:20.848711+00:00",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0035",
+      "correction": "Record PASS for Test03 run TEST03-RUN-20261126-01 at provider 5cb295ab4a32e0bab7da32e9020994b3afb31dbd and consumer c73ac5a339d0cae49635eadad7cc52ac0bdd6ad4. Revised resource probe run 45758202457 passed in 45.178 seconds; deployment run 45758393560 passed in 355.714546 seconds; end-to-end run 45759086598 passed 1337 checks and 72 FEED submissions in 406.067199 seconds including the 360-second no-STATUS interval. All six workers produced matching dual-compiler locks, stored 18,698,240-byte UNVERIFIED archives, passed fresh binary import without target recompilation and published new result branches with publisher byte readbacks before their first post-final-FEED STATUS. Final-batch compiler-1 source processes overlapped across all six workers for 1.887 seconds. Audits and full delivery remained serialized; root-collected parent-cgroup oom, oom_kill and oom_group_kill deltas were zero under the 12 GiB aggregate limit. Retain parallel_run/last-e2e.json and earlier failed-probe/setup evidence; disable the completed one-time root dispatch while retaining runtime state. Independent GitHub readback passed 358 ref, parent, tree-chain, mode, diff, source/manifest byte and receipt-digest checks; archive SHA256 remains supported by authenticated Netcup full-byte readback; the Test02 fault suite was not repeated. Preserve frozen Test02 and all earlier notes. This verifies the recorded integration cohort, not general six-worker proof capacity, production SUCCESS_SNAP, certified admission or unconditional supply.",
+      "scope": "TEST03_PARALLEL_EXECUTION_V1",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-26T05:13:19.579533+00:00",
+      "cleared_at_utc": null
     }
   ]
 }
