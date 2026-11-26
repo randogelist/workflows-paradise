@@ -25,22 +25,22 @@ Lean, Lake and kernel audits execute only on authorized Netcup. The prompt obser
 
 ## Status
 
-Provider layout **2.4.0**; production joint runtime **not implemented or verified**.
+Provider layout **2.4.1**; production joint runtime **not implemented or verified**.
 The [API + dummy compiler lab](API/Docker_adapter/dummy_lab/README.md) passed all
 224 Docker workflow/restart checks in the operator's Netcup deployment record.
 A [persistent binary store](API/Docker_adapter/dummy_lab/BINARY-STORE.md) now adds
 immutable object storage, a catalog and automatic dummy archival; its upgrade
-passed 265 workflow/archival and28 storage checks in Netcup process integration;
+passed 265 workflow/archival and 28 storage checks in Netcup process integration;
 the first Docker build exposed a context allowlist omission, now corrected.
 The persistent upgrade awaits the authorized root administration bootstrap. Stored lab artifacts are not certified
 Lean binaries. [CURRENT_STATE.json](CURRENT_STATE.json) records these boundaries.
-No downstream pin is changed. [CURRENT_STATE.json](CURRENT_STATE.json) records that boundary.
+No downstream pin is changed.
 
 The complete former tree is retained byte-for-byte in [the legacy snapshot](API/Docker_adapter/legacy/README.md). Old operational workflows are archived rather than activated against moved paths. Existing exact provider commits remain available. Root CI performs static specification validation and the explicitly requested
 [read-only Netcup connectivity observation](API/Docker_adapter/recovery/README.md).
 The observer changes no host configuration and does not enable the API. A separate
 explicit [dummy-lab request](API/Docker_adapter/dummy_lab/deployment-request.json)
-authorizes Netcup-only simulation tests and the isolated two-container deployment
+authorizes Netcup-only simulation tests and the isolated three-container deployment
 when Docker authority is available.
 
 ## Authority

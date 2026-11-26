@@ -59,17 +59,38 @@ regular(unit)
 existing_unit=unit.exists()
 if existing_unit and '# ROOT_ADMIN_MANAGED' not in unit.read_text():
  raise SystemExit('Refusing an unrelated existing administration unit')
+port_file=pathlib.Path('/etc/spinal-lab-admin/port')
+regular(port_file)
+if existing_unit:
+ # Preserve the endpoint on upgrades. Older managed releases used fixed19438.
+ if port_file.exists():
+  fd=os.open(port_file,os.O_RDONLY|os.O_NOFOLLOW)
+  with os.fdopen(fd,'rb') as stream:
+   info=os.fstat(stream.fileno());raw=stream.read(17)
+  if info.st_mode & 0o027 or len(raw)>16 or not re.fullmatch(rb'[0-9]{5}\n?',raw):
+   raise SystemExit('Existing administration port file is unsafe or invalid')
+  port=int(raw)
+  if not 19438<=port<=19447:raise SystemExit('Existing administration port is outside its reserved range')
+ else:port=19438
 if not existing_unit:
  # Do not shadow an unrelated vendor unit or reuse another listener.
  result=subprocess.run(['systemctl','show','spinal-lab-admin.service','-p','LoadState','--value'],
                        capture_output=True,text=True,check=False)
  if result.stdout.strip() not in {'','not-found'}:
   raise SystemExit('Refusing an existing administration service outside the managed unit path')
- with socket.socket() as listener:
-  try:listener.bind(('127.0.0.1',19438))
-  except OSError:raise SystemExit('Port19438 is occupied; no listener is replaced')
+ port=None
+ for candidate in range(19438,19448):
+  with socket.socket() as listener:
+   try:listener.bind(('127.0.0.1',candidate))
+   except OSError:continue
+   port=candidate
+   break
+ if port is None:raise SystemExit('No free administration port19438..19447; no listener is replaced')
 
 secret_dir=directory('/etc/spinal-lab-admin',0o750,group.gr_gid)
+replace_file(port_file,(str(port)+'\n').encode(),0o440)
+os.chown(port_file,0,group.gr_gid);port_file.chmod(0o440)
+sync_directory(secret_dir)
 token=secret_dir/'token';regular(token)
 if not token.exists():
  fd=os.open(token,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o440)
@@ -121,26 +142,37 @@ systemctl enable spinal-lab-admin.service >/dev/null
 systemctl restart spinal-lab-admin.service
 
 python3 - <<'PY'
-import grp,json,os,pwd,time,urllib.request
+import grp,json,os,pathlib,pwd,re,stat,subprocess,time,urllib.request
 class NoRedirect(urllib.request.HTTPRedirectHandler):
  def redirect_request(self,*args,**kwargs):return None
 opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())
 revision=os.environ['ADMIN_INSTALL_REVISION']
+fd=os.open('/etc/spinal-lab-admin/port',os.O_RDONLY|os.O_NOFOLLOW)
+with os.fdopen(fd,'rb') as stream:
+ info=os.fstat(stream.fileno());raw=stream.read(17)
+if (not stat.S_ISREG(info.st_mode) or info.st_uid!=0 or info.st_mode & 0o027 or
+    len(raw)>16 or not re.fullmatch(rb'[0-9]{5}\n?',raw)):
+ raise SystemExit('ROOT_ADMIN_BOOTSTRAP_FAILED: invalid installed port file')
+port=int(raw)
+if not 19438<=port<=19447:raise SystemExit('ROOT_ADMIN_BOOTSTRAP_FAILED: installed port outside range')
 for attempt in range(50):
  try:
-  with opener.open('http://127.0.0.1:19438/healthz',timeout=1) as response:
+  with opener.open(f'http://127.0.0.1:{port}/healthz',timeout=1) as response:
    raw=response.read(2049)
    if response.status!=200 or len(raw)>2048:raise ValueError('health response')
   value=json.loads(raw)
+  pid=int(subprocess.check_output(['systemctl','show','spinal-lab-admin.service','-p','MainPID','--value'],text=True).strip())
+  active=subprocess.run(['systemctl','is-active','--quiet','spinal-lab-admin.service'],check=False).returncode==0
   if (value.get('status')!='ok' or value.get('service')!='root-admin' or value.get('euid')!=0 or
       value.get('root_execution') is not True or value.get('worker_alive') is not True or
-      value.get('source_revision')!=revision):raise ValueError('health identity')
+      value.get('source_revision')!=revision or not active or pid<=0 or value.get('pid')!=pid):raise ValueError('health identity')
   break
  except Exception:
   if attempt==49:raise SystemExit('ROOT_ADMIN_BOOTSTRAP_FAILED: installed service did not become healthy') from None
   time.sleep(0.1)
 print('ROOT_ADMIN_BOOTSTRAP='+json.dumps({'host':'v2202607376101477840','source_revision':revision,
- 'service':'spinal-lab-admin.service','state':'healthy','bind':'127.0.0.1:19438','root_execution':True,
+ 'service':'spinal-lab-admin.service','state':'healthy','bind':f'127.0.0.1:{port}','root_execution':True,
+ 'port_file':'/etc/spinal-lab-admin/port','service_pid':pid,
  'token_path':'/etc/spinal-lab-admin/token','credential_reader':'spinal-runner',
  'credential_group':grp.getgrgid(pwd.getpwnam('spinal-runner').pw_gid).gr_name,'public_endpoint':False},sort_keys=True))
 PY

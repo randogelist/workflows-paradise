@@ -3,7 +3,7 @@
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "2.4.0",
+    "version": "2.4.1",
     "status": "PRODUCTION_SPECIFICATION_WITH_DUMMY_LAB"
   },
   "specification": "API/spec/workflow.json",
@@ -98,7 +98,14 @@
     "container_test_status": "PASS_224_CHECKS_WITH_RESTART_HISTORY",
     "api_outbound_network_policy": "NORMAL_FRONTEND_BRIDGE; NOT_EGRESS_ISOLATED",
     "compiler_network_policy": "INTERNAL_BACKEND_ONLY",
-    "successful_deployment_evidence": "API/Docker_adapter/dummy_lab/last-successful-deployment.json"
+    "successful_deployment_evidence": "API/Docker_adapter/dummy_lab/last-successful-deployment.json",
+    "latest_health_observation": {
+      "source": "GITHUB_ACTIONS_READ_ONLY_OBSERVER",
+      "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45736291868",
+      "observed_at_utc": "2026-11-26T01:31:19.060402+00:00",
+      "api_health": true,
+      "store_health": false
+    }
   },
   "binary_store": {
     "path": "API/Docker_adapter/dummy_lab/binary_store.py",
@@ -127,16 +134,29 @@
     "build_failure_evidence": "API/Docker_adapter/dummy_lab/last-storage-build-attempt.json"
   },
   "root_administration": {
-    "status": "STATIC_REVIEWED_AWAITING_BOOTSTRAP",
+    "status": "PORT_CONFLICT_CORRECTION_STATICALLY_VERIFIED",
     "authorization": "USER_EXPLICIT_FULL_ROOT_API_ACCESS_ON_DUMMY_SERVER",
-    "bind": "127.0.0.1:19438",
+    "bind": "127.0.0.1:<recorded-port>",
     "service": "spinal-lab-admin.service",
     "host": "v2202607376101477840",
     "execution_uid": 0,
     "public_domain_enabled": false,
     "credential_scope": "SEPARATE_ROOT_ADMIN_TOKEN",
-    "bootstrap": "PENDING",
+    "bootstrap": "PREVIOUS_ATTEMPT_BLOCKED_BEFORE_INSTALL; RETRY_PENDING",
     "worker_operations_changed": false,
-    "request": "API/Docker_adapter/root_admin/request.json"
+    "request": "API/Docker_adapter/root_admin/request.json",
+    "allowed_ports": [
+      19438,
+      19439,
+      19440,
+      19441,
+      19442,
+      19443,
+      19444,
+      19445,
+      19446,
+      19447
+    ],
+    "port_file": "/etc/spinal-lab-admin/port"
   }
 }

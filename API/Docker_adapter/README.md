@@ -76,7 +76,7 @@ and credentials are deliberately separate from the production specification.
 
 The user explicitly authorizes full root API access on this dummy Netcup host.
 The separate [root administration API](root_admin/README.md) binds only to
-localhost19438, uses its own credential, and executes authenticated administrative
+a recorded localhost port in19438..19447, uses its own credential, and executes authenticated administrative
 jobs as UID0. The designated runner relays these jobs after a one-time root
 bootstrap. This is an explicit administrative privilege grant, independent of the
 five theorem-worker operations. Compiler and artifact-store credentials cannot

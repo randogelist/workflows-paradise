@@ -2,7 +2,10 @@
   "schema": "root-admin-jobs-v1",
   "scope": "EXPLICITLY_AUTHORIZED_HOST_ROOT_ADMINISTRATION",
   "host": "v2202607376101477840",
-  "bind": "127.0.0.1:19438",
+  "bind": "127.0.0.1:<validated port from /etc/spinal-lab-admin/port>",
+  "port_range": [19438, 19447],
+  "port_selection": "New installation chooses first free port; existing managed installation preserves recorded port; no listener is killed or replaced",
+  "port_file": "Root-owned, runner-primary-group-readable mode0440; exact five decimal digits plus optional LF, maximum16 bytes",
   "authentication": "Separate bearer token at /etc/spinal-lab-admin/token; root and the runner's existing primary group, mode0440",
   "routes": [
     {"method": "GET", "path": "/healthz", "authentication": false},

@@ -19,8 +19,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 HOST = 'v2202607376101477840'
-BIND = ('127.0.0.1', 19438)
 TOKEN = Path('/etc/spinal-lab-admin/token')
+PORT = Path('/etc/spinal-lab-admin/port')
 STATE = Path('/var/lib/spinal-lab-admin')
 MAX_BODY = 32768
 MAX_OUTPUT = 262144
@@ -95,6 +95,22 @@ def read_token():
     return raw.strip()
 
 
+def read_port():
+    descriptor = os.open(PORT, os.O_RDONLY | os.O_NOFOLLOW)
+    with os.fdopen(descriptor, 'rb') as stream:
+        info = os.fstat(stream.fileno())
+        if (not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or
+                info.st_mode & 0o027):
+            raise ValueError('unsafe port file')
+        raw = stream.read(17)
+    if len(raw) > 16 or not re.fullmatch(rb'[0-9]{5}\n?', raw):
+        raise ValueError('invalid port file')
+    port = int(raw)
+    if not 19438 <= port <= 19447:
+        raise ValueError('port outside reserved administration range')
+    return port
+
+
 def terminate_group(process):
     try:
         os.killpg(process.pid, signal.SIGKILL)
@@ -165,6 +181,7 @@ class Admin:
         if not re.fullmatch(r'[0-9a-f]{40}', self.revision):
             raise ValueError('exact installed revision required')
         self.token = read_token()
+        self.port = read_port()
         info = STATE.lstat()
         if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o077:
             raise ValueError('unsafe state directory')
@@ -324,6 +341,7 @@ class Handler(BaseHTTPRequestHandler):
                 alive = self.server.admin.worker.is_alive()
                 self.send_json(200 if alive else 503, {'status': 'ok' if alive else 'blocked',
                     'service': 'root-admin', 'euid': os.geteuid(), 'root_execution': True,
+                    'pid': os.getpid(),
                     'source_revision': self.server.admin.revision, 'worker_alive': alive})
                 return
             self.authenticate()
@@ -354,7 +372,7 @@ class Server(ThreadingHTTPServer):
     def __init__(self, admin):
         self.admin = admin
         self.slots = threading.BoundedSemaphore(16)
-        super().__init__(BIND, Handler)
+        super().__init__(('127.0.0.1', admin.port), Handler)
 
     def process_request(self, request, address):
         if not self.slots.acquire(blocking=False):
@@ -384,7 +402,7 @@ def main():
         admin.worker.start()  # Never execute queued work before a successful bind.
     except Exception:
         raise SystemExit('ROOT_ADMIN_STARTUP_FAILED') from None
-    print('ROOT_ADMIN_READY: authenticated host-root jobs on localhost19438', flush=True)
+    print('ROOT_ADMIN_READY: authenticated host-root jobs on localhost' + str(admin.port), flush=True)
     server.serve_forever(poll_interval=0.25)
 
 

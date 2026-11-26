@@ -160,6 +160,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-26T01:27:02.592228+00:00",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0021",
+      "correction": "The authorized root API bootstrap must not assume localhost19438 is free. Choose an available localhost port in 19438..19447 for a new managed installation and record it in a root-owned, runner-readable port file. Existing managed installations retain their recorded port. The server and relay validate this file; no arbitrary network destination or replacement of an unrelated listener is permitted.",
+      "scope": "USER_AUTHORIZED_NETCUP_ROOT_ADMIN",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-26T01:33:32.777660+00:00",
+      "cleared_at_utc": null
     }
   ]
 }

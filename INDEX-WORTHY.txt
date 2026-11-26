@@ -1,4 +1,4 @@
-WORKFLOWS_PARADISE 2.4.0
+WORKFLOWS_PARADISE 2.4.1
 GPT behavior: GPT/spec/GPT.txt
 GPT outline: GPT/spec/README.md
 Shared architecture: API/spec/workflow.json

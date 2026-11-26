@@ -12,8 +12,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-ORIGIN = 'http://127.0.0.1:19438'
 TOKEN_FILE = Path('/etc/spinal-lab-admin/token')
+PORT_FILE = Path('/etc/spinal-lab-admin/port')
 MAX_RESPONSE = 2 * 1024 * 1024
 MAX_OUTPUT = 262144
 STATES = {'QUEUED', 'RUNNING', 'SUCCEEDED', 'FAILED', 'UNKNOWN'}
@@ -101,9 +101,30 @@ def read_token():
     return raw.decode('ascii')
 
 
+def read_port():
+    parent = PORT_FILE.parent.lstat()
+    expected_group = pwd.getpwnam('spinal-runner').pw_gid
+    require(stat.S_ISDIR(parent.st_mode) and parent.st_uid == 0 and
+            parent.st_gid == expected_group and not parent.st_mode & 0o027,
+            'UNSAFE_ADMIN_PORT_DIRECTORY')
+    descriptor = os.open(PORT_FILE, os.O_RDONLY | os.O_NOFOLLOW)
+    with os.fdopen(descriptor, 'rb') as stream:
+        info = os.fstat(stream.fileno())
+        require(stat.S_ISREG(info.st_mode) and info.st_uid == 0 and
+                info.st_gid == expected_group and not info.st_mode & 0o027,
+                'UNSAFE_ADMIN_PORT_FILE')
+        raw = stream.read(17)
+    require(len(raw) <= 16 and re.fullmatch(rb'[0-9]{5}\n?', raw), 'INVALID_ADMIN_PORT')
+    port = int(raw)
+    require(19438 <= port <= 19447, 'INVALID_ADMIN_PORT')
+    return port
+
+
 class Client:
-    def __init__(self, token):
+    def __init__(self, token, port):
+        require(type(port) is int and 19438 <= port <= 19447, 'INVALID_ADMIN_PORT')
         self.token = token
+        self.origin = 'http://127.0.0.1:' + str(port)
         self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
 
     def http(self, method, path, body=None, authenticated=True):
@@ -113,7 +134,7 @@ class Client:
         raw = None if body is None else canonical(body)
         if raw is not None:
             headers['Content-Type'] = 'application/json'
-        request = urllib.request.Request(ORIGIN + path, data=raw, headers=headers, method=method)
+        request = urllib.request.Request(self.origin + path, data=raw, headers=headers, method=method)
         try:
             response = self.opener.open(request, timeout=5)
         except urllib.error.HTTPError as error:
@@ -333,7 +354,9 @@ def main():
             receipt['state'] = 'DISABLED'
             print('ROOT_ADMIN_RELAY=' + json.dumps(receipt, sort_keys=True))
             return 0
-        client = Client(read_token())
+        port = read_port()
+        client = Client(read_token(), port)
+        receipt['admin_origin'] = client.origin
         probe = {'request_id': request['request_id'] + '-root-check',
                  'argv': ['/usr/bin/id', '-u'], 'cwd': '/root', 'timeout_seconds': 10}
         code, _ = client.http('GET', '/admin/v1/jobs/' + probe['request_id'], authenticated=False)
