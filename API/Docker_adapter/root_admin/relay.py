@@ -153,6 +153,77 @@ PY_TEST02_DIAGNOSE
 '''
 
 
+TEST02_TIMING_SCRIPT = r'''set -euo pipefail
+test "$(hostname -s)" = v2202607376101477840
+test "$(id -u)" = 0
+python3 - "$1" <<'PY_TEST02_TIMINGS'
+import datetime,hashlib,json,pathlib,sqlite3,subprocess,sys
+provider='410c42874f5190621c570fe61872ce01f97b6afa'
+registration='e2b788eb-8f07-4827-8720-0215613c8c03'
+attempt='f10958ec-ea54-45d1-8555-33e669b17e10'
+if sys.argv[1]!=provider:raise SystemExit('TEST02_TIMING_PIN_MISMATCH')
+root=pathlib.Path('/opt/spinal-test02')
+def database(path):
+ connection=sqlite3.connect('file:'+str(path)+'?mode=ro',uri=True,timeout=10)
+ connection.row_factory=sqlite3.Row
+ connection.execute('PRAGMA query_only=ON')
+ return connection
+def rows(connection,query,args=()):return [dict(row) for row in connection.execute(query,args).fetchall()]
+def sha(path):
+ digest=hashlib.sha256()
+ with path.open('rb') as stream:
+  for block in iter(lambda:stream.read(1024*1024),b''):digest.update(block)
+ return digest.hexdigest()
+with database(root/'api-data/api.sqlite') as db:
+ db.execute('BEGIN')
+ run=db.execute('SELECT registration_id,state,created_at,data_json FROM runs WHERE registration_id=?',(registration,)).fetchone()
+ if not run:raise SystemExit('TEST02_TIMING_REGISTRATION_MISSING')
+ data=json.loads(run['data_json'])
+ if data.get('publication',{}).get('provider_commit')!=provider:raise SystemExit('TEST02_TIMING_REGISTRATION_PIN_MISMATCH')
+ attempts=rows(db,'SELECT source_revision,attempt_id,created_at,state,outcome FROM attempts WHERE registration_id=? ORDER BY source_revision LIMIT 100',(registration,))
+ if len(attempts)!=12 or attempts[-1]['attempt_id']!=attempt or attempts[-1]['outcome']!='PASS':raise SystemExit('TEST02_TIMING_ATTEMPTS_MISMATCH')
+ events=rows(db,'SELECT sequence,event,attempt_id,request_id,observed_at FROM events WHERE registration_id=? ORDER BY sequence LIMIT 4097',(registration,))
+ if len(events)>4096:raise SystemExit('TEST02_TIMING_EVENTS_LIMIT')
+ registration_row={key:run[key] for key in ('registration_id','state','created_at')}
+ db.rollback()
+reports=[]
+transcript=[]
+for suffix,kind in [('.test02.json','happy'),('.faults.json','faults'),('.test02.json.history.json','history')]:
+ path=root/'reports'/(provider+suffix)
+ if path.stat().st_size>10*1024*1024:raise SystemExit('TEST02_TIMING_REPORT_LIMIT')
+ report=json.loads(path.read_text())
+ if report.get('source_revision')!=provider:raise SystemExit('TEST02_TIMING_REPORT_PIN_MISMATCH')
+ if kind in {'happy','history'} and report.get('registration_id')!=registration:raise SystemExit('TEST02_TIMING_REPORT_REGISTRATION_MISMATCH')
+ reports.append({'kind':kind,'status':report.get('status'),'started_at':report.get('started_at'),
+  'finished_at':report.get('finished_at'),'file_sha256':sha(path)})
+ if kind=='happy':
+  transcript=[{key:item[key] for key in ('sequence','phase','observed_at') if key in item}
+   for item in report.get('transcript',[])[:256] if isinstance(item,dict)]
+with database(pathlib.Path('/var/lib/spinal-lab-admin/jobs.sqlite')) as db:
+ jobs=rows(db,'SELECT request_id,submitted_at,started_at,finished_at,state,exit_code FROM jobs WHERE request_id IN (?,?) ORDER BY request_id',
+  ('ROOT-ADMIN-DEPLOY-20261126-11','ROOT-ADMIN-DEPLOY-20261126-12'))
+containers=[]
+for service,name in [('api','spinal-test02-real-v1-api-1'),('compiler','spinal-test02-real-v1-compiler-1'),
+ ('binary-store','spinal-system-dummy-v1-binary-store-1')]:
+ result=subprocess.run(['docker','--host','unix:///var/run/docker.sock','inspect',name],
+  stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=10,check=True)
+ value=json.loads(result.stdout)[0]
+ label=value['Config'].get('Labels',{}).get('io.spinal.source_revision')
+ containers.append({'service':service,'image':value['Image'],'source_revision':label,
+  'state':value['State']['Status'],'health':value['State'].get('Health',{}).get('Status')})
+files=[]
+for kind,path in [('policy',root/'secrets/test02_policy'),('environment',root/'environments'/provider/'environment.json'),
+ ('dependency_lock',root/'environments'/provider/'dependency-lock.json'),('compose',root/'releases'/provider/'compose.yaml')]:
+ files.append({'kind':kind,'file_sha256':sha(path),'size_bytes':path.stat().st_size})
+print('TEST02_TIMING_OBSERVATION='+json.dumps({'schema':'test02-timing-observation-v1','status':'PASS',
+ 'source_revision':provider,'registration_id':registration,'final_attempt_id':attempt,
+ 'observed_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'read_only':True,'lean_executed':False,
+ 'api_requests_sent':False,'runtime_mutated':False,'registration':registration_row,'attempts':attempts,
+ 'events':events,'reports':reports,'transcript':transcript,'root_jobs':jobs,'containers':containers,'files':files},sort_keys=True))
+PY_TEST02_TIMINGS
+'''
+
+
 TEST02_DEPLOY_SCRIPT = '''set -euo pipefail
 export GIT_TERMINAL_PROMPT=0
 revision=$1
@@ -294,7 +365,7 @@ def request_file():
     require(isinstance(value, dict) and required <= set(value) and
             not set(value) - required - {'observe_only', 'testboke_revision'}, 'REQUEST_SHAPE')
     require(value['schema'] == 'user-root-admin-request-v1' and
-            value['operation'] in {'DEPLOY_DUMMY_LAB', 'RUN_TESTBOKE_E2E', 'PROBE_TEST02_ENVIRONMENT', 'DIAGNOSE_TEST02_LAB', 'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E'} and type(value['enabled']) is bool,
+            value['operation'] in {'DEPLOY_DUMMY_LAB', 'RUN_TESTBOKE_E2E', 'PROBE_TEST02_ENVIRONMENT', 'DIAGNOSE_TEST02_LAB', 'OBSERVE_TEST02_TIMINGS', 'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E'} and type(value['enabled']) is bool,
             'REQUEST_PROFILE')
     require(type(value.get('observe_only', False)) is bool, 'REQUEST_OBSERVATION_FLAG')
     require(isinstance(value['request_id'], str) and
@@ -442,6 +513,10 @@ class Client:
 
 
 def deployment_body(request):
+    if request['operation'] == 'OBSERVE_TEST02_TIMINGS':
+        require(request['source_revision'] == '410c42874f5190621c570fe61872ce01f97b6afa', 'TEST02_TIMING_PIN_MISMATCH')
+        return {'request_id': request['request_id'], 'argv': ['/bin/bash', '-c', TEST02_TIMING_SCRIPT,
+                'root-test02-timings', request['source_revision']], 'cwd': '/root', 'timeout_seconds': 120}
     if request['operation'] == 'DIAGNOSE_TEST02_LAB':
         return {'request_id': request['request_id'], 'argv': ['/bin/bash', '-c', TEST02_DIAGNOSE_SCRIPT,
                 'root-test02-diagnose', request['source_revision']], 'cwd': '/root', 'timeout_seconds': 120}
@@ -1078,10 +1153,53 @@ def service_diagnostic_summary(value, revision):
     return result
 
 
+def timing_observation_summary(value, revision):
+    registration = 'e2b788eb-8f07-4827-8720-0215613c8c03'
+    attempt = 'f10958ec-ea54-45d1-8555-33e669b17e10'
+    if (revision != '410c42874f5190621c570fe61872ce01f97b6afa' or
+            value.get('source_revision') != revision or value.get('status') != 'PASS' or
+            value.get('registration_id') != registration or value.get('final_attempt_id') != attempt or
+            value.get('read_only') is not True or value.get('lean_executed') is not False or
+            value.get('api_requests_sent') is not False or value.get('runtime_mutated') is not False):
+        return None
+    string_fields = {'observed_at', 'created_at', 'started_at', 'finished_at', 'submitted_at',
+                     'event', 'attempt_id', 'request_id', 'registration_id', 'state', 'outcome',
+                     'kind', 'status', 'file_sha256', 'service', 'image', 'source_revision', 'health', 'phase'}
+    integer_fields = {'sequence', 'source_revision', 'exit_code', 'size_bytes'}
+    def clean(item):
+        if not isinstance(item, dict):
+            return {}
+        result = {}
+        for key, val in item.items():
+            if key in integer_fields and type(val) is int and -1000 <= val <= 10**12:
+                result[key] = val
+            elif key in string_fields and isinstance(val, str) and re.fullmatch(r'[A-Za-z0-9_./:+-]{1,200}', val):
+                result[key] = val
+            elif key in string_fields and val is None:
+                result[key] = None
+        return result
+    result = {'schema': 'test02-timing-observation-v1', 'relay_projection': True, 'status': 'PASS',
+              'source_revision': revision, 'registration_id': registration, 'final_attempt_id': attempt,
+              'read_only': True, 'lean_executed': False, 'api_requests_sent': False, 'runtime_mutated': False}
+    result.update(clean({'observed_at': value.get('observed_at')}))
+    result['registration'] = clean(value.get('registration'))
+    for key, bound in [('attempts', 12), ('events', 4096), ('reports', 3), ('root_jobs', 2),
+                       ('containers', 3), ('files', 4), ('transcript', 256)]:
+        items = value.get(key)
+        if not isinstance(items, list) or len(items) > bound:
+            return None
+        result[key] = [clean(item) for item in items]
+    if len(result['attempts']) != 12 or len(result['reports']) != 3 or len(result['root_jobs']) != 2:
+        return None
+    return result
+
+
 def projected_marker(marker, value, revision):
     if not isinstance(value, dict):
         return None
     projected = {'relay_projection': True}
+    if marker == 'TEST02_TIMING_OBSERVATION':
+        return timing_observation_summary(value, revision)
     if marker == 'TEST02_SERVICE_DIAGNOSTIC':
         return service_diagnostic_summary(value, revision)
     if marker == 'TEST02_COMPILER_FAILURE':
@@ -1180,7 +1298,7 @@ def emit_markers(output, revision):
                'TEST02_ENVIRONMENT', 'TEST02_DEPLOYMENT', 'TEST02_PREFLIGHT',
                'TEST02_E2E_REPORT', 'TEST02_FAULT_REPORT', 'TEST02_RESTART_VERIFICATION', 'TEST02_HISTORY_REPORT',
                'TEST02_COMPILER_PREFLIGHT', 'TEST02_COMPILER_FAILURE', 'TEST02_DEPLOYMENT_FAILURE',
-               'TEST02_SERVICE_DIAGNOSTIC'}
+               'TEST02_SERVICE_DIAGNOSTIC', 'TEST02_TIMING_OBSERVATION'}
     emitted = {}
     for line in output.splitlines():
         name, separator, raw = line.partition('=')
@@ -1312,6 +1430,8 @@ def main():
             receipt['environment_probe_verified'] = False
         if request['operation'] == 'DIAGNOSE_TEST02_LAB':
             receipt['service_diagnostic_verified'] = False
+        if request['operation'] == 'OBSERVE_TEST02_TIMINGS':
+            receipt['timing_observation_verified'] = False
         if request['operation'] in {'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E'}:
             receipt['testboke_revision'] = request['testboke_revision']
             receipt['test02_verified'] = False
@@ -1381,6 +1501,13 @@ def main():
                 diagnostic.get('source_revision') == request['source_revision'] and
                 diagnostic.get('read_only') is True and diagnostic.get('lean_executed') is False)
             complete = receipt['service_diagnostic_verified']
+        elif request['operation'] == 'OBSERVE_TEST02_TIMINGS':
+            timing = markers.get('TEST02_TIMING_OBSERVATION', {})
+            receipt['timing_observation_verified'] = bool(succeeded and timing.get('status') == 'PASS' and
+                timing.get('source_revision') == request['source_revision'] and timing.get('read_only') is True and
+                timing.get('lean_executed') is False and timing.get('api_requests_sent') is False and
+                timing.get('runtime_mutated') is False)
+            complete = receipt['timing_observation_verified']
         elif request['operation'] == 'RUN_TEST02_E2E':
             receipt['test02_happy_verified'] = bool(test02_e2e_verified(markers, request))
             receipt['test02_faults_verified'] = bool(test02_faults_verified(markers, request))
