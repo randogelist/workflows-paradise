@@ -18,6 +18,7 @@ PORT_FILE = Path('/etc/spinal-lab-admin/port')
 MAX_RESPONSE = 2 * 1024 * 1024
 MAX_OUTPUT = 262144
 STATES = {'QUEUED', 'RUNNING', 'SUCCEEDED', 'FAILED', 'UNKNOWN'}
+PILOT_OPERATION = 'RUN_BITCOIN_PRIME_ROOT_PILOT'
 HEX40 = re.compile(r'[0-9a-f]{40}\Z')
 HEX64 = re.compile(r'[0-9a-f]{64}\Z')
 DEPLOY_SCRIPT = '''set -euo pipefail
@@ -684,7 +685,7 @@ def request_file():
     require(isinstance(value, dict) and required <= set(value) and
             not set(value) - required - {'observe_only', 'testboke_revision'}, 'REQUEST_SHAPE')
     require(value['schema'] == 'user-root-admin-request-v1' and
-            value['operation'] in {'DEPLOY_DUMMY_LAB', 'RUN_TESTBOKE_E2E', 'PROBE_TEST02_ENVIRONMENT', 'DIAGNOSE_TEST02_LAB', 'OBSERVE_TEST02_TIMINGS', 'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E', 'DEPLOY_TEST03_SETUP', 'PROBE_TEST03_EXECUTION', 'DEPLOY_TEST03_EXECUTION', 'RUN_TEST03_E2E', 'DIAGNOSE_TEST03_EXECUTION', 'CHECK_FEED_CONTRACT', 'PROBE_API_DOCS', 'DEPLOY_API_DOCS'} and type(value['enabled']) is bool,
+            value['operation'] in {'DEPLOY_DUMMY_LAB', 'RUN_TESTBOKE_E2E', 'PROBE_TEST02_ENVIRONMENT', 'DIAGNOSE_TEST02_LAB', 'OBSERVE_TEST02_TIMINGS', 'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E', 'DEPLOY_TEST03_SETUP', 'PROBE_TEST03_EXECUTION', 'DEPLOY_TEST03_EXECUTION', 'RUN_TEST03_E2E', 'DIAGNOSE_TEST03_EXECUTION', 'CHECK_FEED_CONTRACT', 'PROBE_API_DOCS', 'DEPLOY_API_DOCS', PILOT_OPERATION} and type(value['enabled']) is bool,
             'REQUEST_PROFILE')
     require(type(value.get('observe_only', False)) is bool, 'REQUEST_OBSERVATION_FLAG')
     require(isinstance(value['request_id'], str) and
@@ -831,7 +832,56 @@ class Client:
         return value
 
 
+def prime_root_pilot_body(request):
+    # Bind the installed handler, bundle and producer to the immutable source commit.
+    import subprocess
+    root = Path(__file__).resolve().parents[3]
+    base = 'API/Docker_adapter/root_admin/'
+    pin = request['source_revision']
+    artifacts = [base + name for name in ('bitcoin_pilot.py', 'bitcoin_pilot_bundle.b64')]
+    governed = [*artifacts, base + 'relay.py', '.github/workflows/netcup-root-admin.yml']
+    def git_ok(*args):
+        return subprocess.run(['git', '-C', str(root), *args], stdout=subprocess.DEVNULL,
+                              stderr=subprocess.DEVNULL, check=False).returncode == 0
+    require(HEX40.fullmatch(pin) and git_ok('merge-base', '--is-ancestor', pin, 'HEAD') and
+            all(git_ok('cat-file', '-e', pin + ':' + path) for path in artifacts) and
+            git_ok('diff', '--quiet', '--no-ext-diff', pin, 'HEAD', '--', *governed) and
+            git_ok('diff', '--quiet', '--no-ext-diff', 'HEAD', '--', *governed),
+            'PILOT_SOURCE_BINDING')
+    import bitcoin_pilot
+    return bitcoin_pilot.body(request)
+
+
+def accept_prime_root_pilot(result, request, receipt):
+    # Preserve only fixed public codes from failures. Backend stdout may hold binary data.
+    ok = (result['state'] == 'SUCCEEDED' and result['exit_code'] == 0 and
+          result['timed_out'] is False and result['output_truncated'] is False)
+    if not ok:
+        codes = {'PILOT_BUNDLE_HASH', 'PILOT_HOST', 'PILOT_ID', 'PILOT_INPUT_MEMBER',
+                 'PILOT_RESULT_DIRECTORY', 'PILOT_RESULT_FILE', 'PILOT_RESULT_LIMIT',
+                 'PILOT_NATIVE_FAILURE_missing_openssl_header', 'PILOT_NATIVE_FAILURE_missing_crypto_link',
+                 'PILOT_NATIVE_FAILURE_missing_compiler', 'PILOT_NATIVE_FAILURE_sentinel_or_report_check',
+                 'PILOT_NATIVE_FAILURE_subprocess'}
+        receipt['diagnostic'] = sorted(codes.intersection(result['stderr'].splitlines()))
+        raise Obstruction('PILOT_NATIVE_JOB_FAILED')
+    import bitcoin_pilot
+    try:
+        receipt['pilot_receipt'] = bitcoin_pilot.accept(result, request)
+    except ValueError as error:
+        # The module's validation errors use fixed uppercase tokens.
+        code = str(error)
+        raise Obstruction(code if re.fullmatch(r'PILOT_[A-Z0-9_]{1,64}', code)
+                          else 'PILOT_RECEIPT_INVALID') from None
+    receipt['pilot_verified'] = True
+    # The artifact step can only run after this exact job and its complete report pass validation.
+    if 'GITHUB_OUTPUT' in os.environ:
+        with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as stream:
+            print('pilot_verified=true', file=stream)
+
+
 def deployment_body(request):
+    if request['operation'] == PILOT_OPERATION:
+        return prime_root_pilot_body(request)
     if request['operation'] == 'DEPLOY_API_DOCS':
         return {'request_id': request['request_id'], 'argv': ['/bin/bash', '-c', DEPLOY_API_DOCS_SCRIPT,
                 'root-api-docs-deploy', request['source_revision']], 'cwd': '/root', 'timeout_seconds': 300}
@@ -2441,6 +2491,8 @@ def main():
         if request['operation'] in {'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E'}:
             receipt['testboke_revision'] = request['testboke_revision']
             receipt['test02_verified'] = False
+        if request['operation'] == PILOT_OPERATION:
+            receipt['pilot_verified'] = False
         if not request['enabled']:
             receipt['state'] = 'DISABLED'
             print('ROOT_ADMIN_RELAY=' + json.dumps(receipt, sort_keys=True))
@@ -2456,6 +2508,12 @@ def main():
             receipt['request_sha256'] = accepted['request_sha256']
             receipt.update({name: result[name] for name in ['state', 'exit_code', 'timed_out', 'output_truncated']})
             receipt['admin_source_revision'] = result['source_revision']
+            if request['operation'] == PILOT_OPERATION:
+                receipt.update(root_probe_checked=False, job_submitted=False, observation_complete=True)
+                if result['state'] not in {'RUNNING', 'QUEUED'}:
+                    accept_prime_root_pilot(result, request, receipt)
+                print('ROOT_ADMIN_RELAY=' + json.dumps(receipt, sort_keys=True))
+                return 0
             receipt['diagnostic'] = failure_projection(result)
             markers = emit_markers(result['stdout'], request['source_revision'])
             receipt['emitted_markers'] = sorted(markers)
@@ -2482,6 +2540,10 @@ def main():
         result = client.observe(acceptance, 660)
         receipt.update({name: result[name] for name in ['state', 'exit_code', 'timed_out', 'output_truncated']})
         receipt['admin_source_revision'] = result['source_revision']
+        if request['operation'] == PILOT_OPERATION:
+            accept_prime_root_pilot(result, request, receipt)
+            print('ROOT_ADMIN_RELAY=' + json.dumps(receipt, sort_keys=True))
+            return 0
         markers = emit_markers(result['stdout'], request['source_revision'])
         receipt['emitted_markers'] = sorted(markers)
         succeeded = (result['state'] == 'SUCCEEDED' and result['exit_code'] == 0 and

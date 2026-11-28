@@ -26,10 +26,12 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
           path: root-admin-${{ github.run_id }}-${{ github.run_attempt }}
           sparse-checkout: API/Docker_adapter/root_admin
       - name: Relay the explicit root deployment request
+        id: relay
         shell: bash
         env:
           ROOT_ADMIN_RELAY_COMMIT: ${{ github.sha }}
@@ -38,3 +40,11 @@ jobs:
           ROOT_ADMIN_RELAY_EVENT: ${{ github.event_name }}
         run: |
           python3 "root-admin-${{ github.run_id }}-${{ github.run_attempt }}/API/Docker_adapter/root_admin/relay.py"
+      - name: Publish the verified native pilot output
+        if: success() && steps.relay.outputs.pilot_verified == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: netcup-prime-root-pilot-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/prime-root-pilot-${{ github.run_id }}-${{ github.run_attempt }}/
+          if-no-files-found: error
+          retention-days: 30
