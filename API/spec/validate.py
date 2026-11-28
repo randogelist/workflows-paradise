@@ -125,7 +125,13 @@ def main():
     assert set(workflows) == {'validate-provider.yml', 'netcup-connectivity.yml', 'netcup-dummy-lab.yml',
                               'netcup-root-admin.yml', 'publish-netcup-pilot-release.yml',
                               'netcup-primeroot1081.yml', 'netcup-response-v2.yml', 'netcup-score1081.yml',
-                              'netcup-ranked-replication.yml'}
+                              'netcup-ranked-replication.yml', 'netcup-historical1081.yml'}
+    historical = yaml.safe_load(workflows['netcup-historical1081.yml'].read_text())
+    historical_events = historical.get('on', historical.get(True))
+    assert historical_events == {'push': {'branches': ['main'], 'paths': ['API/Docker_adapter/root_admin/historical1081_request.json']}}
+    assert historical['permissions'] == {'contents': 'read'}
+    assert all(job['runs-on'] == ['self-hosted', 'linux', 'x64', 'spinal-relay'] for job in historical['jobs'].values())
+    assert historical['jobs']['publish']['permissions'] == {'contents': 'write'}
     ranked = yaml.safe_load(workflows['netcup-ranked-replication.yml'].read_text())
     ranked_events = ranked.get('on', ranked.get(True))
     assert ranked_events == {'push': {'branches': ['main'], 'paths': [

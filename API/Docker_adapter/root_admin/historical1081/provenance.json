@@ -1,0 +1,39 @@
+{
+  "network": "bitcoin mainnet",
+  "selection": "All consecutive heights 799937 through 800000 inclusive, selected before replay.",
+  "count": 64,
+  "first_height": 799937,
+  "last_height": 800000,
+  "first_hash": "0000000000000000000330eec39371cf38937bbf8bfee81b9225ac8a4d02337c",
+  "last_hash": "00000000000000000002a7c4c1e48d76c5a37902165a270156b7a8d72728a054",
+  "parent_of_first": "0000000000000000000330dab31c98d327c06629ca35e6a060e3016dd1af9034",
+  "dataset_file": "headers.tsv",
+  "dataset_sha256": "c8e50a6ac9d222610a01f2a28e8d1c8d4a15778183969d85bd82e7569e024e57",
+  "format": "ASCII TSV with a header row, ascending height, LF terminators. Height in decimal, block_hash in displayed big-endian hex, header_hex the 80-byte wire serialization.",
+  "nbits_hex": "17053894",
+  "target_hex": "0000000000000000000538940000000000000000000000000000000000000000",
+  "per_distinct_uniform_hash_success_probability": "4.31871684438467653419037908498270827983844811E-24",
+  "mean_distinct_uniform_hashes_per_success": "231550258105073408054453.274850656410376310775",
+  "source": "Blockstream Esplora Bitcoin mainnet",
+  "source_pages": [
+    "https://blockstream.info/api/blocks/800000",
+    "https://blockstream.info/api/blocks/799990",
+    "https://blockstream.info/api/blocks/799980",
+    "https://blockstream.info/api/blocks/799970",
+    "https://blockstream.info/api/blocks/799960",
+    "https://blockstream.info/api/blocks/799950",
+    "https://blockstream.info/api/blocks/799940"
+  ],
+  "raw_header_cross_checks": [
+    "https://blockstream.info/api/block/0000000000000000000330eec39371cf38937bbf8bfee81b9225ac8a4d02337c/header",
+    "https://blockstream.info/api/block/00000000000000000002a7c4c1e48d76c5a37902165a270156b7a8d72728a054/header"
+  ],
+  "first_parent_source": "https://blockstream.info/api/block-height/799936",
+  "independent_endpoint_anchor": "https://mempool.space/block/00000000000000000002a7c4c1e48d76c5a37902165a270156b7a8d72728a054",
+  "api_documentation": "https://github.com/Blockstream/esplora/blob/master/API.md",
+  "checks": [
+    "Every reconstructed 80-byte header reproduces the displayed block ID under double SHA256.",
+    "Every ID interpreted as a big-endian displayed hash integer is at most the positive decoded nBits target, which is at most the mainnet proof-of-work limit.",
+    "All parent hashes match within the contiguous interval. The preceding block ID and two raw endpoint headers were also fetched separately."
+  ]
+}
