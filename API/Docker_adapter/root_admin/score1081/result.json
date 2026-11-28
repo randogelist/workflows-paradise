@@ -1,0 +1,185 @@
+{
+  "schema": "netcup-score1081-result.v1",
+  "run_id": 46144283662,
+  "activation_commit": "b20570f6a624f05a42f1bb5fc543e50dc91403f4",
+  "source_commit": "7229543dbf4b4cfaff9e669d01fb9f4dfec8dff2",
+  "netcup_job_id": "ROOT-ADMIN-DEPLOY-20261128-06",
+  "job_state": "SUCCEEDED",
+  "source_sha256": "0445c10e2729bc61234c2d3caf39662afa07ae3cd43b6b2d7d5adcc8d28790d1",
+  "protocol_sha256": "cc44ff42cf5e9752930ba84453be6f3826c2142c18439daa4c8fb9744706980f",
+  "request_sha256": "ba00b4572b8eb51d62c52300b391e29611fa9af817e7336ae56a75ff16b5c107",
+  "binary_sha256": "11f8adcd16908a1b5afa68a91f2aca2747469173013f8b112e3f20368f36bd6f",
+  "original_receipt_sha256": "ab1e0cbc7a3695f561cfdf0781f53b5956a8483c2d5a2306744c8e9bd95b0e2e",
+  "private_zip": {
+    "sha256": "09d6ab223cbfdc23864d8f19c1cb950789d2f465a7a9c39a618327a0babebed9",
+    "url": "https://github.com/randogelist/workflows-paradise/releases/download/untagged-16537ee65b8f0e8a7b5b/PrimeRoot1081-Score-v2-Netcup.zip"
+  },
+  "result": {
+    "joint_alive_ns": 3622076234953381,
+    "parallel": [
+      {
+        "end_ns": 3622085936902991,
+        "pid": 18,
+        "stage": 1,
+        "start_ns": 3622076234734549
+      },
+      {
+        "end_ns": 3622085936932648,
+        "pid": 19,
+        "stage": 2,
+        "start_ns": 3622076234953031
+      }
+    ],
+    "proxy_hit_confirmed": false,
+    "schema": "prime-root-score-v2",
+    "score_replicates": false,
+    "stages": [
+      {
+        "arms": {
+          "own": {
+            "hits": 4265,
+            "sum_k": 4197039
+          },
+          "swap": {
+            "hits": 4171,
+            "sum_k": 4195807
+          },
+          "uniform": {
+            "hits": 4103,
+            "sum_k": 4193947
+          }
+        },
+        "blocks": 524288,
+        "blocks_delta": {
+          "own_minus_swap": {
+            "sum_hits": 94,
+            "sum_hits_sq": 8400,
+            "sum_k": 1232,
+            "sum_k_sq": 4197256
+          },
+          "own_minus_uniform": {
+            "sum_hits": 162,
+            "sum_hits_sq": 8324,
+            "sum_k": 3092,
+            "sum_k_sq": 4202104
+          }
+        },
+        "comparisons": {
+          "own_minus_swap": {
+            "hits": {
+              "delta_per_header": 0.0000896453857421875,
+              "p_one_sided": 0.1525343933416073,
+              "positive_significant": false,
+              "se_per_header": 0.00008740569053872705,
+              "z": 1.0256241348779014
+            },
+            "score": {
+              "delta_per_header": 0.0011749267578125,
+              "p_one_sided": 0.27380326294763957,
+              "positive_significant": false,
+              "se_per_header": 0.0019538133846575757,
+              "z": 0.6013505522270833
+            }
+          },
+          "own_minus_uniform": {
+            "hits": {
+              "delta_per_header": 0.0001544952392578125,
+              "p_one_sided": 0.0378978388056717,
+              "positive_significant": true,
+              "se_per_header": 0.00008700921107132206,
+              "z": 1.7756193551872532
+            },
+            "score": {
+              "delta_per_header": 0.002948760986328125,
+              "p_one_sided": 0.06573049298644718,
+              "positive_significant": false,
+              "se_per_header": 0.001954937858093759,
+              "z": 1.5083655851871594
+            }
+          }
+        },
+        "first_hits": 33098,
+        "first_queries": 8405239,
+        "logical_hashes_per_arm": 9453815,
+        "n": 1048576,
+        "physical_sha256d": 11550967,
+        "seed": 3222345543,
+        "stage": 1,
+        "unique_followups": 3145728
+      },
+      {
+        "arms": {
+          "own": {
+            "hits": 4100,
+            "sum_k": 4195154
+          },
+          "swap": {
+            "hits": 4157,
+            "sum_k": 4192684
+          },
+          "uniform": {
+            "hits": 3932,
+            "sum_k": 4193672
+          }
+        },
+        "blocks": 524288,
+        "blocks_delta": {
+          "own_minus_swap": {
+            "sum_hits": -57,
+            "sum_hits_sq": 8217,
+            "sum_k": 2470,
+            "sum_k_sq": 4186202
+          },
+          "own_minus_uniform": {
+            "sum_hits": 168,
+            "sum_hits_sq": 7992,
+            "sum_k": 1482,
+            "sum_k_sq": 4188164
+          }
+        },
+        "comparisons": {
+          "own_minus_swap": {
+            "hits": {
+              "delta_per_header": -0.00005435943603515625,
+              "p_one_sided": 0.7352625732285001,
+              "positive_significant": false,
+              "se_per_header": 0.00008644840416451201,
+              "z": -0.62880786013944
+            },
+            "score": {
+              "delta_per_header": 0.0023555755615234375,
+              "p_one_sided": 0.11367337768406871,
+              "positive_significant": false,
+              "se_per_header": 0.001951236843151884,
+              "z": 1.2072217525979134
+            }
+          },
+          "own_minus_uniform": {
+            "hits": {
+              "delta_per_header": 0.00016021728515625,
+              "p_one_sided": 0.030105763295163353,
+              "positive_significant": true,
+              "se_per_header": 0.00008525635788360265,
+              "z": 1.8792414915845777
+            },
+            "score": {
+              "delta_per_header": 0.0014133453369140625,
+              "p_one_sided": 0.23448291962418935,
+              "positive_significant": false,
+              "se_per_header": 0.0019516957814819176,
+              "z": 0.7241627257301919
+            }
+          }
+        },
+        "first_hits": 32599,
+        "first_queries": 8385235,
+        "logical_hashes_per_arm": 9433811,
+        "n": 1048576,
+        "physical_sha256d": 11530963,
+        "seed": 3490780999,
+        "stage": 2,
+        "unique_followups": 3145728
+      }
+    ]
+  }
+}
