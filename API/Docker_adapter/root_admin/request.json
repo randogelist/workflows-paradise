@@ -1,8 +1,8 @@
 {
   "schema": "user-root-admin-request-v1",
+  "operation": "RUN_BITCOIN_PRIME_ROOT_PILOT",
   "request_id": "ROOT-ADMIN-DEPLOY-20261128-73",
   "enabled": true,
-  "operation": "RUN_BITCOIN_PRIME_ROOT_PILOT",
   "source_revision": "9469c29d5a7459bd4a3c47b8d412aa1c184726eb",
   "observe_only": true
 }

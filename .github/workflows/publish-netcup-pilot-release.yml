@@ -15,11 +15,18 @@ permissions: {}
 jobs:
   publish:
     if: github.repository == 'randogelist/workflows-paradise' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, spinal-relay]
     timeout-minutes: 5
     permissions:
       contents: write
     steps:
+      - name: Verify the designated publisher
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(hostname -s)" = v2202607376101477840
+          test "$(id -un)" = spinal-runner
+          test "$(id -u)" != 0
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ github.sha }}
@@ -42,7 +49,7 @@ jobs:
           raw = base64.b64decode(encoded, validate=True)
           if len(raw) != size or hashlib.sha256(raw).hexdigest() != expected:
               raise SystemExit('Pilot archive transport mismatch')
-          path = pathlib.Path(os.environ['RUNNER_TEMP']) / 'BitcoinPrimeRootPilot-Netcup-results.tar.gz'
+          path = pathlib.Path(os.environ['RUNNER_TEMP']) / ('BitcoinPrimeRootPilot-' + os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT'] + '.tar.gz')
           with path.open('xb') as f:
               f.write(raw)
           PY
@@ -53,5 +60,5 @@ jobs:
           PILOT_HASH: ${{ inputs.archive_sha256 }}
         run: |
           python3 API/Docker_adapter/root_admin/publish_pilot_release.py \
-            --archive "$RUNNER_TEMP/BitcoinPrimeRootPilot-Netcup-results.tar.gz" \
+            --archive "$RUNNER_TEMP/BitcoinPrimeRootPilot-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tar.gz" \
             --sha256 "$PILOT_HASH" --source 9469c29d5a7459bd4a3c47b8d412aa1c184726eb

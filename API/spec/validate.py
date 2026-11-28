@@ -131,7 +131,7 @@ def main():
     assert set(release_events) == {'workflow_call'} and release_workflow['permissions'] == {}
     assert set(release_workflow['jobs']) == {'publish'}
     release_job = release_workflow['jobs']['publish']
-    assert release_job['runs-on'] == 'ubuntu-latest' and release_job['permissions'] == {'contents': 'write'}
+    assert release_job['runs-on'] == ['self-hosted', 'linux', 'x64', 'spinal-relay'] and release_job['permissions'] == {'contents': 'write'}
     assert 'refs/heads/main' in release_job['if'] and 'randogelist/workflows-paradise' in release_job['if']
     admin_model = yaml.safe_load(workflows['netcup-root-admin.yml'].read_text())
     assert admin_model['permissions'] == {'contents': 'read'}
