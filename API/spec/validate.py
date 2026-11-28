@@ -124,7 +124,15 @@ def main():
     workflows = {p.name: p for p in (ROOT / '.github/workflows').glob('*')}
     assert set(workflows) == {'validate-provider.yml', 'netcup-connectivity.yml', 'netcup-dummy-lab.yml',
                               'netcup-root-admin.yml', 'publish-netcup-pilot-release.yml',
-                              'netcup-primeroot1081.yml', 'netcup-response-v2.yml', 'netcup-score1081.yml'}
+                              'netcup-primeroot1081.yml', 'netcup-response-v2.yml', 'netcup-score1081.yml',
+                              'netcup-ranked-replication.yml'}
+    ranked = yaml.safe_load(workflows['netcup-ranked-replication.yml'].read_text())
+    ranked_events = ranked.get('on', ranked.get(True))
+    assert ranked_events == {'push': {'branches': ['main'], 'paths': [
+        'API/Docker_adapter/root_admin/bitcoin_ranked_replication/request.json']}}
+    assert ranked['permissions'] == {'contents': 'read'}
+    assert all(job['runs-on'] == ['self-hosted', 'linux', 'x64', 'spinal-relay']
+               for job in ranked['jobs'].values())
     score = yaml.safe_load(workflows['netcup-score1081.yml'].read_text())
     score_events = score.get('on', score.get(True))
     assert set(score_events) == {'push', 'workflow_dispatch'}

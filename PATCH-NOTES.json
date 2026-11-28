@@ -360,6 +360,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-28T12:19:37.567Z",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0046",
+      "scope": "NETCUP_RANKED_NONCE_REPLICATION",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-28T12:25:33.335Z",
+      "cleared_at_utc": null,
+      "correction": "Run one fixed independent replication of the V2 ranked-pair choice on the original additive gate and eight-bit diagnostic target, four shards with 16777216 eligible templates each. Primary: paired own ranked success minus the mean of eight uniform unused choices, directional test of positive lift at alpha 0.05 and two-sided 95% uncertainty interval using independent two-header clusters. Secondary: swap preferred masks across the two independent gated headers to test the contribution of matching a selection to its own failure history. The eight control evaluations estimate the rate of a single uniform attempt. No outcome-dependent tuning or early stopping. Additional fixed-sample interval for primary pair averages Z=x/16 in [-1,1]: invert both bounded-mean betting tests with lambda=0.01, alpha=0.025 per tail, and log(1+t) >= t-t^2/(2*(1-2*lambda)^2) for abs(t)<=2*lambda. Report uncertainty under independent template-pair sampling."
     }
   ]
 }
