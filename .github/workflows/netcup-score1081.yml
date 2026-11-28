@@ -87,25 +87,3 @@ jobs:
           SCORE_RELEASE_TOKEN: ${{ github.token }}
         run: |
           python3 "score-publish-${{ github.run_id }}-${{ github.run_attempt }}/API/Docker_adapter/root_admin/score1081/score_publish.py"
-
-  check-status-api:
-    needs: score
-    if: success() && github.event_name == 'push' && github.run_attempt == 1 && github.event.head_commit.message == 'Close score submission and verify the read-only status endpoint'
-    runs-on: [self-hosted, linux, x64, spinal-relay]
-    timeout-minutes: 3
-    permissions:
-      actions: write
-    steps:
-      - name: Dispatch one read-only status check
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          code=$(curl --fail --silent --show-error --max-time 20 -o /dev/null -w '%{http_code}' --request POST \
-            --header "Authorization: Bearer ${GH_TOKEN}" \
-            --header 'Accept: application/vnd.github+json' \
-            --header 'X-GitHub-Api-Version: 2022-11-28' \
-            --data '{"ref":"main","inputs":{"operation":"status"}}' \
-            'https://api.github.com/repos/randogelist/workflows-paradise/actions/workflows/netcup-score1081.yml/dispatches')
-          case "$code" in 200|201|202|204) echo "STATUS_DISPATCH_HTTP=$code" ;; *) exit 1 ;; esac
