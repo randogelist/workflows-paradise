@@ -2,7 +2,7 @@
   "schema": "user-root-admin-request-v1",
   "operation": "RUN_WINNER_CLASS_1081",
   "request_id": "ROOT-ADMIN-DEPLOY-20261128-10",
-  "enabled": true,
+  "enabled": false,
   "source_revision": "ce60d93a0b75c97b4adea66601032186a791b9d8",
   "source_sha256": "316439f38d03eba6ac36287659b3380e48b19c693e4eb03634d959609f27702a",
   "protocol_sha256": "432e75020ec547e1048f9373d4938fa909bc411203a954cecf6b953c4f4175a9",
