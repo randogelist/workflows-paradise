@@ -384,6 +384,14 @@
       "created_at_utc": "2026-11-28T12:38:20.013Z",
       "cleared_at_utc": null,
       "correction": "Use one fixed direct C historical reverse-route audit on the previously frozen 64 mainnet block headers at heights 799937–800000, using each actual target. On each full 256-nonce low-byte cube of the published winner compute J (eligible two-bit predecessors routing to the winner), E (eligible two-bit predecessors), all gate and pass counts. The primary statistic is sum(28*J-E). Compare against 4095 prespecified within-header permutations that hold the winner fixed, permuting all other observed digests, and sum replicate indices across the two contiguous half-cohorts. One-sided Monte Carlo rank p=(1+# shuffled scores at least as large as observed)/4096. Cube-wide uniform-unused comparison and split totals are descriptive. Observe once through fixed authenticated native relay and disable after readback."
+    },
+    {
+      "id": "NOTE-0049",
+      "scope": "NETCUP_WINNER1081_STATISTICS",
+      "correction": "Run one offline class-frequency comparison for the 64 archived Bitcoin headers from heights 799937 through 800000. The fixed predictors receive only public 76-byte prefixes and heights. Collect and hash both complete stage tables before attaching historical winner-class labels. Verify the size-corrected statistics, archive the receipt, and disable the request.",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-28T12:46:35.907Z",
+      "cleared_at_utc": null
     }
   ]
 }

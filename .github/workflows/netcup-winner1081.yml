@@ -1,0 +1,77 @@
+name: "[NETCUP] Archived Bitcoin winner-class test"
+on:
+  push:
+    branches: [main]
+    paths:
+      - API/Docker_adapter/root_admin/winner1081_request.json
+permissions:
+  contents: read
+concurrency:
+  group: netcup-winner1081
+  cancel-in-progress: false
+jobs:
+  replay:
+    if: github.repository == 'randogelist/workflows-paradise' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, x64, spinal-relay]
+    timeout-minutes: 15
+    outputs:
+      winner_ready: ${{ steps.relay.outputs.winner_ready }}
+      binary_sha256: ${{ steps.relay.outputs.binary_sha256 }}
+      receipt_sha256: ${{ steps.relay.outputs.receipt_sha256 }}
+    steps:
+      - name: Verify the designated Netcup runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(hostname -s)" = v2202607376101477840
+          test "$(id -un)" = spinal-runner
+          test "$(id -u)" != 0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          path: winner-${{ github.run_id }}-${{ github.run_attempt }}
+          sparse-checkout: API/Docker_adapter/root_admin
+      - id: relay
+        name: Verify the archive and run the blinded class test
+        shell: bash
+        env:
+          WINNER_READ_TOKEN: ${{ github.token }}
+        run: |
+          python3 "winner-${{ github.run_id }}-${{ github.run_attempt }}/API/Docker_adapter/root_admin/winner1081/submit.py"
+  publish:
+    needs: replay
+    if: success() && needs.replay.outputs.winner_ready == 'true'
+    runs-on: [self-hosted, linux, x64, spinal-relay]
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    env:
+      WINNER_BINARY_SHA256: ${{ needs.replay.outputs.binary_sha256 }}
+      WINNER_RECEIPT_SHA256: ${{ needs.replay.outputs.receipt_sha256 }}
+    steps:
+      - name: Verify the designated Netcup runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(hostname -s)" = v2202607376101477840
+          test "$(id -un)" = spinal-runner
+          test "$(id -u)" != 0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          path: winner-publish-${{ github.run_id }}-${{ github.run_attempt }}
+          sparse-checkout: API/Docker_adapter/root_admin
+      - name: Recover the hash-verified package from the saved job
+        shell: bash
+        run: |
+          python3 "winner-publish-${{ github.run_id }}-${{ github.run_attempt }}/API/Docker_adapter/root_admin/winner1081/submit.py" --recover-for-publication
+      - name: Attach the verified ZIP to its private draft
+        shell: bash
+        env:
+          WINNER_RELEASE_TOKEN: ${{ github.token }}
+        run: |
+          python3 "winner-publish-${{ github.run_id }}-${{ github.run_attempt }}/API/Docker_adapter/root_admin/winner1081/publish.py"

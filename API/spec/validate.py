@@ -125,7 +125,13 @@ def main():
     assert set(workflows) == {'validate-provider.yml', 'netcup-connectivity.yml', 'netcup-dummy-lab.yml',
                               'netcup-root-admin.yml', 'publish-netcup-pilot-release.yml',
                               'netcup-primeroot1081.yml', 'netcup-response-v2.yml', 'netcup-score1081.yml',
-                              'netcup-ranked-replication.yml', 'netcup-historical1081.yml', 'netcup-reverse-routes.yml'}
+                              'netcup-ranked-replication.yml', 'netcup-historical1081.yml', 'netcup-reverse-routes.yml', 'netcup-winner1081.yml'}
+    winner = yaml.safe_load(workflows['netcup-winner1081.yml'].read_text())
+    winner_events = winner.get('on', winner.get(True))
+    assert winner_events == {'push': {'branches': ['main'], 'paths': ['API/Docker_adapter/root_admin/winner1081_request.json']}}
+    assert winner['permissions'] == {'contents': 'read'}
+    assert all(job['runs-on'] == ['self-hosted', 'linux', 'x64', 'spinal-relay'] for job in winner['jobs'].values())
+    assert winner['jobs']['publish']['permissions'] == {'contents': 'write'}
     reverse = yaml.safe_load(workflows['netcup-reverse-routes.yml'].read_text())
     assert reverse.get('on', reverse.get(True)) == {'push': {'branches': ['main'], 'paths': [
         'API/Docker_adapter/root_admin/bitcoin_reverse_routes/request.json']}}
