@@ -124,7 +124,14 @@ def main():
     workflows = {p.name: p for p in (ROOT / '.github/workflows').glob('*')}
     assert set(workflows) == {'validate-provider.yml', 'netcup-connectivity.yml', 'netcup-dummy-lab.yml',
                               'netcup-root-admin.yml', 'publish-netcup-pilot-release.yml',
-                              'netcup-primeroot1081.yml', 'netcup-primeroot1081-recovery.yml'}
+                              'netcup-primeroot1081.yml', 'netcup-primeroot1081-recovery.yml', 'netcup-response-v2.yml'}
+    response = yaml.safe_load(workflows['netcup-response-v2.yml'].read_text())
+    triggers = response.get('on', response.get(True))
+    assert set(triggers) == {'push'} and triggers['push']['branches'] == ['main']
+    assert triggers['push']['paths'] == ['API/Docker_adapter/root_admin/bitcoin_response_v2/request.json']
+    assert response['permissions'] == {'contents': 'read'}
+    assert all(job['runs-on'] == ['self-hosted', 'linux', 'x64', 'spinal-relay']
+               for job in response['jobs'].values())
     release_workflow = yaml.safe_load(workflows['publish-netcup-pilot-release.yml'].read_text())
     # PyYAML's YAML 1.1 loader also interprets the Actions "on" key as True.
     release_events = release_workflow.get('on', release_workflow.get(True))
