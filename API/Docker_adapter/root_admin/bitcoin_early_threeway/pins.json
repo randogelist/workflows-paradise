@@ -1,0 +1,8 @@
+{
+  "source_sha256": "1b4ff4ae05cfdde728f6d0bbd76b002fd902ba597bf96575886981dd69579cb5",
+  "dataset_sha256": "ab9857629ca02ff324d900dbfdfe0e8b9bec12643c8e449afc8ef9344db93379",
+  "first_height": 1,
+  "last_height": 2015,
+  "first_prev": "000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f",
+  "last_hash": "00000000693067b0e6b440bc51450b9f3850561b07f6d3c021c54fbd6abb9763"
+}
