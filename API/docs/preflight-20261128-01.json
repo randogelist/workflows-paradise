@@ -1,0 +1,108 @@
+{
+  "schema": "native-api-docs-observation-v1",
+  "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/46097235220",
+  "provider_source": "d748fc01ed338f223dc4dd96797eb031d4dbdc2d",
+  "relay_commit": "a9d5ace5bb9870775a07790c50e87cb63e70b5ea",
+  "observation": {
+    "api_requests_sent": false,
+    "caddy": {
+      "path": "/usr/bin/caddy",
+      "status": "OBSERVED",
+      "version": "v2.11.4"
+    },
+    "configs": [
+      {
+        "path": "/etc/spinal-native-https/Caddyfile",
+        "status": "ABSENT"
+      },
+      {
+        "admin_off_mentioned": false,
+        "basic_auth_directive_present": false,
+        "hostname_mentioned": true,
+        "import_directive_present": false,
+        "local_upstream_ports": [
+          8100
+        ],
+        "path": "/etc/caddy/Caddyfile",
+        "route_paths": [],
+        "sha256": "8d04ff2c02e8dbfa00ac1f62f0afe40e07cfbeb922a869c7e5f8a372897b88b6",
+        "size_bytes": 143,
+        "status": "OBSERVED",
+        "syntax_validated": false,
+        "tls_directive_present": false
+      }
+    ],
+    "credentials_read": false,
+    "dns": {
+      "hostname": "randogelion.xyz",
+      "ipv4": [
+        "159.195.58.17"
+      ],
+      "ipv6": [],
+      "status": "OBSERVED",
+      "truncated": false
+    },
+    "host": "v2202607376101477840",
+    "lean_executed": false,
+    "observed_at_utc": "2026-11-28T02:16:27.243139+00:00",
+    "read_only": true,
+    "relay_projection": true,
+    "runtime_mutated": false,
+    "schema": "api-docs-preflight-v1",
+    "services": [
+      {
+        "active_state": "inactive",
+        "fragment_path": "",
+        "load_state": "not-found",
+        "main_pid": 0,
+        "name": "spinal-native-https.service",
+        "status": "OBSERVED"
+      },
+      {
+        "active_state": "inactive",
+        "fragment_path": "",
+        "load_state": "not-found",
+        "main_pid": 0,
+        "name": "spinal-native-api.service",
+        "status": "OBSERVED"
+      },
+      {
+        "active_state": "inactive",
+        "fragment_path": "/usr/lib/systemd/system/caddy.service",
+        "load_state": "loaded",
+        "main_pid": 0,
+        "name": "caddy.service",
+        "status": "OBSERVED"
+      },
+      {
+        "active_state": "inactive",
+        "fragment_path": "/usr/lib/systemd/system/nginx.service",
+        "load_state": "loaded",
+        "main_pid": 0,
+        "name": "nginx.service",
+        "status": "OBSERVED"
+      }
+    ],
+    "source_revision": "d748fc01ed338f223dc4dd96797eb031d4dbdc2d",
+    "status": "PASS",
+    "tcp_local": [
+      {
+        "port": 80,
+        "reachable": false
+      },
+      {
+        "port": 443,
+        "reachable": false
+      },
+      {
+        "port": 19435,
+        "reachable": false
+      },
+      {
+        "port": 19436,
+        "reachable": true
+      }
+    ]
+  },
+  "deployment_verified": false
+}

@@ -1154,15 +1154,69 @@ def api_docs_preflight_summary(value, revision):
     required = {'schema', 'status', 'host', 'source_revision', 'observed_at_utc', 'read_only',
                 'runtime_mutated', 'lean_executed', 'credentials_read', 'api_requests_sent',
                 'dns', 'tcp_local', 'services', 'configs', 'caddy'}
+    v2 = isinstance(value, dict) and value.get('schema') == 'api-docs-preflight-v2'
+    if v2:
+        required |= {'docs_requests_sent', 'worker_operations_sent', 'backend8100'}
     if (not isinstance(value, dict) or set(value) != required or
-            value.get('schema') != 'api-docs-preflight-v1' or value.get('status') != 'PASS' or
+            value.get('schema') not in {'api-docs-preflight-v1', 'api-docs-preflight-v2'} or value.get('status') != 'PASS' or
             value.get('source_revision') != revision or value.get('host') != 'v2202607376101477840' or
             value.get('read_only') is not True or
             any(value.get(key) is not False for key in
-                ['runtime_mutated', 'lean_executed', 'credentials_read', 'api_requests_sent']) or
+                ['runtime_mutated', 'lean_executed', 'credentials_read']) or
+            value.get('api_requests_sent') is not v2 or
+            (v2 and (value.get('docs_requests_sent') is not True or value.get('worker_operations_sent') is not False)) or
             not isinstance(value.get('observed_at_utc'), str) or
             not re.fullmatch(r'[0-9T:.+Z-]{1,40}', value['observed_at_utc'])):
         return None
+    if v2:
+        backend = value['backend8100']
+        if (not isinstance(backend, dict) or set(backend) != {'origin', 'responses'} or
+                backend.get('origin') != 'http://127.0.0.1:8100' or
+                not isinstance(backend.get('responses'), list) or len(backend['responses']) != 3):
+            return None
+        for row, path in zip(backend['responses'], ['/openapi.json', '/docs', '/redoc']):
+            base = {'path', 'status', 'http_status', 'content_type', 'size_bytes', 'sha256'}
+            if not isinstance(row, dict) or row.get('path') != path:
+                return None
+            if row.get('status') == 'UNAVAILABLE':
+                if (set(row) != base or row.get('http_status') is not None or row.get('content_type') is not None or
+                        row.get('size_bytes') != 0 or row.get('sha256') is not None):
+                    return None
+                continue
+            if (row.get('status') not in {'OBSERVED', 'REJECTED'} or
+                    type(row.get('http_status')) is not int or not 100 <= row['http_status'] <= 599 or
+                    row.get('content_type') not in {'application/json', 'text/html', 'text/plain', 'OTHER'} or
+                    type(row.get('size_bytes')) is not int or not 0 <= row['size_bytes'] <= 2097153):
+                return None
+            if row['status'] == 'REJECTED':
+                if set(row) != base or row['size_bytes'] != 2097153 or row.get('sha256') is not None:
+                    return None
+                continue
+            if (row['size_bytes'] > 2097152 or not isinstance(row.get('sha256'), str) or
+                    not HEX64.fullmatch(row['sha256'])):
+                return None
+            if path != '/openapi.json' or not 200 <= row['http_status'] < 300:
+                if set(row) != base:
+                    return None
+                continue
+            if row.get('openapi_detected') is False and set(row) == base | {'openapi_detected'}:
+                continue
+            extra = {'openapi_detected', 'openapi_version', 'paths_count', 'routes', 'routes_truncated'}
+            if (set(row) != base | extra or row.get('openapi_detected') is not True or
+                    not isinstance(row.get('openapi_version'), str) or
+                    not re.fullmatch(r'3\.[0-9]{1,2}\.[0-9]{1,2}', row['openapi_version']) or
+                    type(row.get('paths_count')) is not int or not 0 <= row['paths_count'] <= 100000 or
+                    type(row.get('routes_truncated')) is not bool or
+                    not isinstance(row.get('routes'), list) or len(row['routes']) > 32):
+                return None
+            for route in row['routes']:
+                if (not isinstance(route, dict) or set(route) != {'path', 'methods'} or
+                        not isinstance(route.get('path'), str) or
+                        not re.fullmatch(r'/[A-Za-z0-9_./{}:-]{0,199}', route['path']) or
+                        not isinstance(route.get('methods'), list) or len(route['methods']) > 8 or
+                        any(method not in {'GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'HEAD', 'TRACE'}
+                            for method in route['methods'])):
+                    return None
     dns = value['dns']
     if (not isinstance(dns, dict) or set(dns) != {'hostname', 'status', 'ipv4', 'ipv6', 'truncated'} or
             dns.get('hostname') != 'randogelion.xyz' or dns.get('status') not in {'OBSERVED', 'UNAVAILABLE'} or
@@ -2299,7 +2353,10 @@ def main():
             receipt['api_docs_preflight_verified'] = bool(succeeded and
                 observation.get('status') == 'PASS' and observation.get('source_revision') == request['source_revision'] and
                 observation.get('read_only') is True and observation.get('runtime_mutated') is False and
-                observation.get('lean_executed') is False and observation.get('api_requests_sent') is False and
+                observation.get('lean_executed') is False and
+                ((observation.get('schema') == 'api-docs-preflight-v1' and observation.get('api_requests_sent') is False) or
+                 (observation.get('schema') == 'api-docs-preflight-v2' and observation.get('api_requests_sent') is True and
+                  observation.get('docs_requests_sent') is True and observation.get('worker_operations_sent') is False)) and
                 observation.get('credentials_read') is False and observation.get('host') == 'v2202607376101477840')
             complete = receipt['api_docs_preflight_verified']
         if request['operation'] == 'DEPLOY_TEST02_LAB':

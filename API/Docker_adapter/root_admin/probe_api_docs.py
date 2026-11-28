@@ -12,6 +12,8 @@ import stat
 import subprocess
 import sys
 import threading
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 HOST = 'v2202607376101477840'
@@ -26,6 +28,73 @@ LOAD_STATES = {'stub', 'loaded', 'not-found', 'bad-setting', 'error', 'merged', 
 ACTIVE_STATES = {'active', 'reloading', 'inactive', 'failed', 'activating', 'deactivating',
                  'maintenance', 'refreshing'}
 MAX_CONFIG = 65536
+BACKEND_ORIGIN = 'http://127.0.0.1:8100'
+DOC_PATHS = ('/openapi.json', '/docs', '/redoc')
+MAX_DOC_BODY = 2 * 1024 * 1024
+DOC_METHODS = ('get', 'post', 'put', 'patch', 'delete', 'options', 'head', 'trace')
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def summarize_doc_response(path, code, content_type, raw):
+    """Inspect bounded response bytes without emitting content or unknown header values."""
+    row = {'path': path, 'status': 'OBSERVED', 'http_status': code,
+           'content_type': content_type if content_type in {'application/json', 'text/html', 'text/plain'} else 'OTHER',
+           'size_bytes': len(raw), 'sha256': None}
+    if len(raw) > MAX_DOC_BODY:
+        row['status'] = 'REJECTED'
+        return row
+    row['sha256'] = hashlib.sha256(raw).hexdigest()
+    if path != '/openapi.json' or not 200 <= code < 300:
+        return row
+    row['openapi_detected'] = False
+    try:
+        document = json.loads(raw)
+    except (ValueError, UnicodeError):
+        return row
+    if (not isinstance(document, dict) or not isinstance(document.get('openapi'), str) or
+            not re.fullmatch(r'3\.[0-9]{1,2}\.[0-9]{1,2}', document['openapi']) or
+            not isinstance(document.get('info'), dict) or
+            not isinstance(document['info'].get('title'), str) or
+            not isinstance(document['info'].get('version'), str) or
+            not isinstance(document.get('paths'), dict)):
+        return row
+    routes = []
+    for route, operations in document['paths'].items():
+        if (isinstance(route, str) and re.fullmatch(r'/[A-Za-z0-9_./{}:-]{0,199}', route) and
+                isinstance(operations, dict)):
+            methods = [method.upper() for method in DOC_METHODS
+                       if isinstance(operations.get(method), dict)]
+            routes.append({'path': route, 'methods': methods})
+    row.update(openapi_detected=True, openapi_version=document['openapi'],
+               paths_count=len(document['paths']), routes=routes[:32],
+               routes_truncated=len(document['paths']) > len(routes[:32]))
+    return row
+
+
+def observe_backend8100():
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+    responses = []
+    for path in DOC_PATHS:
+        request = urllib.request.Request(BACKEND_ORIGIN + path, method='GET',
+                                         headers={'Accept': 'application/json' if path == '/openapi.json' else 'text/html'})
+        try:
+            try:
+                response = opener.open(request, timeout=3)
+            except urllib.error.HTTPError as error:
+                # Redirects are reported as status codes, never followed.
+                response = error
+            with response:
+                raw = response.read(MAX_DOC_BODY + 1)
+                row = summarize_doc_response(path, response.code, response.headers.get_content_type(), raw)
+        except (OSError, ValueError, urllib.error.URLError):
+            row = {'path': path, 'status': 'UNAVAILABLE', 'http_status': None,
+                   'content_type': None, 'size_bytes': 0, 'sha256': None}
+        responses.append(row)
+    return {'origin': BACKEND_ORIGIN, 'responses': responses}
 
 
 def run_fixed(argv):
@@ -189,11 +258,13 @@ def observe_caddy():
 
 def collect(revision):
     return {
-        'schema': 'api-docs-preflight-v1', 'status': 'PASS', 'host': HOST,
+        'schema': 'api-docs-preflight-v2', 'status': 'PASS', 'host': HOST,
         'source_revision': revision,
         'observed_at_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
         'read_only': True, 'runtime_mutated': False, 'lean_executed': False,
-        'credentials_read': False, 'api_requests_sent': False,
+        'credentials_read': False, 'api_requests_sent': True,
+        'docs_requests_sent': True, 'worker_operations_sent': False,
+        'backend8100': observe_backend8100(),
         'dns': observe_dns(),
         'tcp_local': [observe_tcp(port) for port in PORTS],
         'services': [observe_service(name) for name in SERVICES],
