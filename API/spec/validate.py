@@ -124,7 +124,15 @@ def main():
     workflows = {p.name: p for p in (ROOT / '.github/workflows').glob('*')}
     assert set(workflows) == {'validate-provider.yml', 'netcup-connectivity.yml', 'netcup-dummy-lab.yml',
                               'netcup-root-admin.yml', 'publish-netcup-pilot-release.yml',
-                              'netcup-primeroot1081.yml', 'netcup-primeroot1081-recovery.yml', 'netcup-response-v2.yml'}
+                              'netcup-primeroot1081.yml', 'netcup-response-v2.yml', 'netcup-score1081.yml'}
+    score = yaml.safe_load(workflows['netcup-score1081.yml'].read_text())
+    score_events = score.get('on', score.get(True))
+    assert set(score_events) == {'push', 'workflow_dispatch'}
+    assert score_events['push'] == {'branches': ['main'], 'paths': ['API/Docker_adapter/root_admin/score1081_request.json']}
+    score_operation = score_events['workflow_dispatch']['inputs']['operation']
+    assert score_operation['default'] == 'status' and set(score_operation['options']) == {'start', 'status'}
+    assert score['jobs']['score'].get('permissions', score['permissions']) == {'contents': 'read'}
+    assert all(job['runs-on'] == ['self-hosted', 'linux', 'x64', 'spinal-relay'] for job in score['jobs'].values())
     response = yaml.safe_load(workflows['netcup-response-v2.yml'].read_text())
     triggers = response.get('on', response.get(True))
     assert set(triggers) == {'push'} and triggers['push']['branches'] == ['main']

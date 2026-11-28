@@ -1,0 +1,89 @@
+name: "[NETCUP] PrimeRoot1081 paired score"
+on:
+  push:
+    branches: [main]
+    paths:
+      - API/Docker_adapter/root_admin/score1081_request.json
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Fixed experiment operation
+        type: choice
+        options:
+          - status
+          - start
+        required: true
+        default: status
+permissions:
+  contents: read
+jobs:
+  score:
+    if: github.repository == 'randogelist/workflows-paradise' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, x64, spinal-relay]
+    timeout-minutes: 15
+    concurrency:
+      group: netcup-score1081-${{ github.event.inputs.operation == 'status' && github.run_id || 'start' }}
+      cancel-in-progress: false
+    outputs:
+      score_ready: ${{ steps.relay.outputs.score_ready }}
+      binary_sha256: ${{ steps.relay.outputs.binary_sha256 }}
+      receipt_sha256: ${{ steps.relay.outputs.receipt_sha256 }}
+    steps:
+      - name: Check the designated relay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(hostname -s)" = v2202607376101477840
+          test "$(id -un)" = spinal-runner
+          test "$(id -u)" != 0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          path: score-${{ github.run_id }}-${{ github.run_attempt }}
+          sparse-checkout: API/Docker_adapter/root_admin
+      - name: Run the fixed operation or read its saved result
+        id: relay
+        shell: bash
+        env:
+          SCORE_OPERATION: ${{ github.event.inputs.operation }}
+          SCORE_READ_TOKEN: ${{ github.token }}
+        run: |
+          python3 "score-${{ github.run_id }}-${{ github.run_attempt }}/API/Docker_adapter/root_admin/score1081/score_relay.py"
+  publish:
+    needs: score
+    if: success() && github.event_name == 'push' && needs.score.outputs.score_ready == 'true'
+    runs-on: [self-hosted, linux, x64, spinal-relay]
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    env:
+      SCORE_BINARY_SHA256: ${{ needs.score.outputs.binary_sha256 }}
+      SCORE_RECEIPT_SHA256: ${{ needs.score.outputs.receipt_sha256 }}
+    steps:
+      - name: Check the designated relay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(hostname -s)" = v2202607376101477840
+          test "$(id -un)" = spinal-runner
+          test "$(id -u)" != 0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          path: score-publish-${{ github.run_id }}-${{ github.run_attempt }}
+          sparse-checkout: API/Docker_adapter/root_admin
+      - name: Recover the verified files from the saved job
+        shell: bash
+        run: |
+          python3 "score-publish-${{ github.run_id }}-${{ github.run_attempt }}/API/Docker_adapter/root_admin/score1081/score_relay.py" --recover-for-publication
+      - name: Attach the verified bundle to its private draft
+        id: release
+        shell: bash
+        env:
+          SCORE_RELEASE_TOKEN: ${{ github.token }}
+        run: |
+          python3 "score-publish-${{ github.run_id }}-${{ github.run_attempt }}/API/Docker_adapter/root_admin/score1081/score_publish.py"

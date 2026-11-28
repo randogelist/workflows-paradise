@@ -352,6 +352,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-28T12:16:33.528Z",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0045",
+      "scope": "NETCUP_PRIMEROOT1081_SCORE",
+      "correction": "Expose the fixed PrimeRoot1081 score experiment through the authenticated CI start and status interface. Two isolated native C stage processes share a bounded Netcup container. Require fresh stages, the predeclared score and hit decisions, a verified numerical receipt, and disable the numerical request on completion. Status remains available for the saved job.",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-28T12:19:37.567Z",
+      "cleared_at_utc": null
     }
   ]
 }
