@@ -1,0 +1,154 @@
+{
+  "schema": "netcup-score1081-tail-result.v1",
+  "original_run_id": 46144283662,
+  "run_id": 46150139274,
+  "original_receipt_sha256": "ab1e0cbc7a3695f561cfdf0781f53b5956a8483c2d5a2306744c8e9bd95b0e2e",
+  "receipt_sha256": "d95b3f3a1af39c585537c701c1e38a95d4ed486bdecafb28beb657ce8d575a9d",
+  "package": {
+    "url": "https://github.com/randogelist/workflows-paradise/releases/download/untagged-60208cc787ec8dc189d5/PrimeRoot1081-Tail-Netcup.zip",
+    "release_url": "https://github.com/randogelist/workflows-paradise/releases/tag/untagged-60208cc787ec8dc189d5",
+    "sha256": "4f3e837a503407b9686b4a65c5acf77eaca345efa3f0e4e70af007ea63191c6c",
+    "size": 30221,
+    "asset_id": 804690621,
+    "release_id": 461583460,
+    "draft": true
+  },
+  "receipt": {
+    "attempt": "1",
+    "binary_sha256": "ab859fdd5a1a9b5b39844ffed65956d72c9ced24769764c8fd57d05d96369fdc",
+    "compiler": "cc (Debian 12.2.0-14+deb12u1) 12.2.0",
+    "compiler_image": "docker.io/library/python@sha256:5f6832e5000620ac0f6262ae9f99c58315ed38f0c10d6898d6a69f3da72e2f02",
+    "host": "v2202607376101477840",
+    "protocol_sha256": "dbd24c95ed5f211fdd4574dac62d1a438d9dff766e368cf54b828755b82ae2f6",
+    "reference_sha256": "f25df3b1d68fea3887056eed5bef437bf907884a2e4262d1874d8337437838b6",
+    "relay_commit": "d918e712cd0fbeecc3b0dc8cc238776a518607fe",
+    "request_id": "ROOT-ADMIN-DEPLOY-20261128-11",
+    "request_sha256": "95ee20df9ed58dd9a4512ff65f5091a892a01d7ae3795c15860f9e6f421cfd2a",
+    "result_sha256": "af6032aed502d4188c803b446e5338a1f9e110cab8212b754d29ae61dd028ede",
+    "run_id": "46150139274",
+    "schema": "score1081.tail.ci.v1",
+    "server_revision": "d19e180cf3420efdbda4fcfdc682514e580c27f9",
+    "source_revision": "48fa957b82a6a028feb60091be9ef560b0d16af6",
+    "source_sha256": "039e3b7506528c6483a94bf4831d39eb0f2f0799bde4c3e4f5af3d3923e978c8",
+    "state": "SUCCEEDED",
+    "uid": 65534,
+    "verifier_sha256": "a4d519b84e1d9fb3a30dcfa10dcd67903df6f37593a2c522945bfe04c62b50c7",
+    "worker_sha256": "353bf5b01cc452a1514abe9365ef15dbeb521b18bf76aa075b395b6340039fad"
+  },
+  "result": {
+    "check": "pass",
+    "schema": "prime-root-score-v2-tail",
+    "stages": [
+      {
+        "arms": {
+          "own": {
+            "hits": 4265,
+            "hits12": 277,
+            "hits16": 18,
+            "sum_k": 4197039
+          },
+          "swap": {
+            "hits": 4171,
+            "hits12": 298,
+            "hits16": 17,
+            "sum_k": 4195807
+          },
+          "uniform": {
+            "hits": 4103,
+            "hits12": 288,
+            "hits16": 25,
+            "sum_k": 4193947
+          }
+        },
+        "blocks": 524288,
+        "blocks_delta": {
+          "own_minus_swap": {
+            "sum_hits": 94,
+            "sum_hits12": -21,
+            "sum_hits12_sq": 575,
+            "sum_hits16": 1,
+            "sum_hits16_sq": 35,
+            "sum_hits_sq": 8400,
+            "sum_k": 1232,
+            "sum_k_sq": 4197256
+          },
+          "own_minus_uniform": {
+            "sum_hits": 162,
+            "sum_hits12": -11,
+            "sum_hits12_sq": 563,
+            "sum_hits16": -7,
+            "sum_hits16_sq": 43,
+            "sum_hits_sq": 8324,
+            "sum_k": 3092,
+            "sum_k_sq": 4202104
+          }
+        },
+        "first_hits": 33098,
+        "first_hits12": 2089,
+        "first_hits16": 144,
+        "first_queries": 8405239,
+        "logical_hashes_per_arm": 9453815,
+        "n": 1048576,
+        "physical_sha256d": 11550967,
+        "seed": 3222345543,
+        "stage": 1,
+        "unique_followups": 3145728
+      },
+      {
+        "arms": {
+          "own": {
+            "hits": 4100,
+            "hits12": 234,
+            "hits16": 12,
+            "sum_k": 4195154
+          },
+          "swap": {
+            "hits": 4157,
+            "hits12": 272,
+            "hits16": 18,
+            "sum_k": 4192684
+          },
+          "uniform": {
+            "hits": 3932,
+            "hits12": 246,
+            "hits16": 15,
+            "sum_k": 4193672
+          }
+        },
+        "blocks": 524288,
+        "blocks_delta": {
+          "own_minus_swap": {
+            "sum_hits": -57,
+            "sum_hits12": -38,
+            "sum_hits12_sq": 506,
+            "sum_hits16": -6,
+            "sum_hits16_sq": 30,
+            "sum_hits_sq": 8217,
+            "sum_k": 2470,
+            "sum_k_sq": 4186202
+          },
+          "own_minus_uniform": {
+            "sum_hits": 168,
+            "sum_hits12": -12,
+            "sum_hits12_sq": 480,
+            "sum_hits16": -3,
+            "sum_hits16_sq": 27,
+            "sum_hits_sq": 7992,
+            "sum_k": 1482,
+            "sum_k_sq": 4188164
+          }
+        },
+        "first_hits": 32599,
+        "first_hits12": 1974,
+        "first_hits16": 120,
+        "first_queries": 8385235,
+        "logical_hashes_per_arm": 9433811,
+        "n": 1048576,
+        "physical_sha256d": 11530963,
+        "seed": 3490780999,
+        "stage": 2,
+        "unique_followups": 3145728
+      }
+    ]
+  }
+}

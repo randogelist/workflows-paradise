@@ -2,7 +2,7 @@
   "schema": "user-root-admin-request-v1",
   "operation": "RUN_PRIMEROOT1081_TAIL_REPLAY",
   "request_id": "ROOT-ADMIN-DEPLOY-20261128-11",
-  "enabled": true,
+  "enabled": false,
   "source_revision": "48fa957b82a6a028feb60091be9ef560b0d16af6",
   "source_sha256": "039e3b7506528c6483a94bf4831d39eb0f2f0799bde4c3e4f5af3d3923e978c8",
   "protocol_sha256": "dbd24c95ed5f211fdd4574dac62d1a438d9dff766e368cf54b828755b82ae2f6"
