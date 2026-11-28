@@ -1,0 +1,10 @@
+{
+  "schema": "user-root-admin-request-v1",
+  "operation": "RUN_HISTORICAL1081",
+  "request_id": "ROOT-ADMIN-DEPLOY-20261128-09",
+  "enabled": true,
+  "source_revision": "4e35dcc5634ac0396ff1681d98b22ad504156e1e",
+  "source_sha256": "8dd0409c7bedc4f416d2e297ad0b7a131f50ab1b8ffb9158d749084695ef51f7",
+  "protocol_sha256": "4bfa9815b0a1c8f081e80826c2101d2e283292a503badc76cc0e75921613b3db",
+  "headers_sha256": "c8e50a6ac9d222610a01f2a28e8d1c8d4a15778183969d85bd82e7569e024e57"
+}
