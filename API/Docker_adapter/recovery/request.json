@@ -1,6 +1,6 @@
 {
   "schema": "netcup-connectivity-request-v1",
-  "request_id": "NETCUP-CONNECTIVITY-20261126-04",
+  "request_id": "NETCUP-CONNECTIVITY-20261128-01",
   "expected_host": "v2202607376101477840",
   "expected_user": "spinal-runner",
   "read_only": true,
@@ -8,7 +8,8 @@
     "HOST_IDENTITY",
     "SERVICE_STATES",
     "LOOPBACK_TCP",
-    "LOOPBACK_HTTP"
+    "LOOPBACK_HTTP",
+    "EXTRACTION_CAPACITY"
   ],
-  "purpose": "Read-only verification of localhost API19436 and persistent binary-store19437 health after the successful root API deployment."
+  "purpose": "Measure current CPU, memory, disk and installed Test03 container limits to assess branch-cached two-CPU extraction workers. Read-only observation."
 }

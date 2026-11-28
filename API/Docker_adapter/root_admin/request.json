@@ -1,8 +1,7 @@
 {
   "schema": "user-root-admin-request-v1",
   "request_id": "ROOT-ADMIN-DEPLOY-20261128-04",
-  "enabled": true,
+  "enabled": false,
   "operation": "PROBE_API_DOCS",
-  "source_revision": "58a39b11a1300c70d2e7d71bbcc5a38093ce7181",
   "observe_only": false
 }

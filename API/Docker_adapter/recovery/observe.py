@@ -158,6 +158,46 @@ def binary_store_health():
     return bounded_health('binary_store')
 
 
+
+def extraction_capacity():
+    # Kernel counters and the existing Test03 cgroup. No containers are started.
+    cg = Path('/sys/fs/cgroup')
+    parent = cg / 'spinal.slice' / 'spinal-test03.slice'
+
+    def value(path):
+        try:
+            return path.read_text().strip()
+        except OSError:
+            return None
+
+    def counters(group):
+        return {name: value(group / name) for name in
+                ('cpu.max', 'cpuset.cpus.effective', 'memory.current', 'memory.max',
+                 'memory.swap.max', 'pids.current')}
+
+    memory = {}
+    for line in Path('/proc/meminfo').read_text().splitlines():
+        key, _, raw = line.partition(':')
+        if key in ('MemTotal', 'MemAvailable', 'SwapTotal', 'SwapFree'):
+            memory[key] = int(raw.split()[0]) * 1024
+    scopes = []
+    if parent.is_dir():
+        for group in parent.glob('docker-*.scope'):
+            if re.fullmatch(r'docker-[0-9a-f]{64}\.scope', group.name):
+                scopes.append(counters(group))
+    disk = os.statvfs('/opt')
+    return {
+        'logical_cpus_online': os.sysconf('SC_NPROCESSORS_ONLN'),
+        'runner_cpu_affinity_count': len(os.sched_getaffinity(0)),
+        'host_memory_bytes': memory,
+        'opt_free_bytes': disk.f_bavail * disk.f_frsize,
+        'docker': service('docker.service'),
+        'slice_parent': counters(parent.parent),
+        'test03_slice': counters(parent),
+        'test03_docker_scopes': scopes,
+    }
+
+
 def main():
     host = socket.gethostname().split('.')[0]
     user = pwd.getpwuid(os.getuid()).pw_name
@@ -176,7 +216,7 @@ def main():
                         'operations', 'purpose'} or
             request['schema'] != 'netcup-connectivity-request-v1' or
             request['expected_host'] != EXPECTED_HOST or request['expected_user'] != EXPECTED_USER or
-            request['read_only'] is not True or request['operations'] != OPERATIONS or
+            request['read_only'] is not True or request['operations'] not in (OPERATIONS, OPERATIONS + ['EXTRACTION_CAPACITY']) or
             not isinstance(request['purpose'], str) or len(request['purpose']) > 512 or
             not isinstance(request['request_id'], str) or
             not re.fullmatch(r'NETCUP-CONNECTIVITY-[0-9]{8}-[0-9]{2}', request['request_id'])):
@@ -217,6 +257,8 @@ def main():
         'proof_evidence': False,
         'trust': 'GitHub workflow observation only; not a signed manager registration or proof receipt.'
     }
+    if 'EXTRACTION_CAPACITY' in request['operations']:
+        report['extraction_capacity'] = extraction_capacity()
     print('NETCUP_CONNECTIVITY_OBSERVATION=' + json.dumps(report, sort_keys=True))
 
 
