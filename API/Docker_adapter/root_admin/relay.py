@@ -861,7 +861,10 @@ def accept_prime_root_pilot(result, request, receipt):
                  'PILOT_RESULT_DIRECTORY', 'PILOT_RESULT_FILE', 'PILOT_RESULT_LIMIT',
                  'PILOT_NATIVE_FAILURE_missing_openssl_header', 'PILOT_NATIVE_FAILURE_missing_crypto_link',
                  'PILOT_NATIVE_FAILURE_missing_compiler', 'PILOT_NATIVE_FAILURE_sentinel_or_report_check',
-                 'PILOT_NATIVE_FAILURE_subprocess'}
+                 'PILOT_NATIVE_FAILURE_subprocess', 'PILOT_RUNTIME_DOCKER_UNAVAILABLE', 'PILOT_RUNTIME_PULL_FAILED',
+                 'PILOT_RUNTIME_PULL_TIMEOUT', 'PILOT_RUNTIME_IMAGE_BINDING', 'PILOT_RUNTIME_MISSING_TOOLS',
+                 'PILOT_RUNTIME_CONTAINER_FAILED', 'PILOT_RUNTIME_CONTAINER_TIMEOUT', 'PILOT_RUNTIME_HOST',
+                 'PILOT_RUNTIME_RECEIPT'}
         receipt['diagnostic'] = sorted(codes.intersection(result['stderr'].splitlines()))
         raise Obstruction('PILOT_NATIVE_JOB_FAILED')
     import bitcoin_pilot

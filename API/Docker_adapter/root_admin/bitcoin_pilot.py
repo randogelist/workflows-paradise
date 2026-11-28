@@ -33,7 +33,7 @@ def need(ok, code):
 digest = lambda data: hashlib.sha256(data).hexdigest()
 bundle = base64.b64decode(sys.argv[1], validate=True)
 need(digest(bundle) == "e26df192c55272c86c2db6027a483d72cc18e180a790e4de8760c62d9f7d0567", "PILOT_BUNDLE_HASH")
-need(os.getuid() == os.geteuid() == 65534 and os.getgid() == 65534 and not os.getgroups(), "PILOT_ID")
+need(os.getuid() == os.geteuid() == 65534 and os.getgid() == 65534 and set(os.getgroups()) <= {65534}, "PILOT_ID")
 hostname = socket.gethostname().split(".")[0]
 need(hostname == "v2202607376101477840", "PILOT_HOST")
 os.umask(0o077)
@@ -89,6 +89,119 @@ with tempfile.TemporaryDirectory(prefix="prime-root-", dir="/tmp") as work:
 '''
 
 
+HOST_NATIVE = r'''
+import json, os, re, socket, subprocess, sys
+def fail(code):
+    raise SystemExit("PILOT_RUNTIME_" + code)
+host = socket.gethostname().split(".")[0]
+if host != "v2202607376101477840" or os.geteuid() != 0:
+    fail("HOST")
+docker = ["/usr/bin/docker", "--host", "unix:///var/run/docker.sock"]
+if not os.path.isfile(docker[0]):
+    fail("DOCKER_UNAVAILABLE")
+official_digest = "sha256:5f6832e5000620ac0f6262ae9f99c58315ed38f0c10d6898d6a69f3da72e2f02"
+official = "docker.io/library/python@" + official_digest
+choices = [
+    ("sha256:e26ea40a60ac33aa560df302b1d2c23f2eefdd275bca49354ee61244a0d4eb38", None),
+    ("sha256:3fc233b25c67dfe398deec1a216578207735a5c4dbb0b218a53cfe4beb6b0159", None),
+    (official, "sha256:a1c404451f1f5d5a2068abcef4e09ee9778792df37830f8ef45a7f1e8dae86b1"),
+]
+def inspect(ref):
+    args = ["image","inspect","--format","{{.Id}} {{.Os}} {{.Architecture}} {{json .RepoDigests}}",ref]
+    proc = subprocess.run(docker+args,capture_output=True,timeout=6)
+    if proc.returncode:
+        return None
+    value = proc.stdout.decode("ascii").strip().split(" ",3)
+    if len(value) != 4 or value[1:3] != ["linux","amd64"]:
+        return None
+    try:
+        repo_digests = json.loads(value[3]) or []
+    except ValueError:
+        return None
+    if ref == official and not any(x in repo_digests for x in
+            ("python@"+official_digest,"library/python@"+official_digest,official)):
+        return None
+    return value[0]
+options = ["run","--rm","--pull=never","--platform=linux/amd64","--network=none","--uts=host",
+           "--user=65534:65534","--security-opt=no-new-privileges","--cap-drop=ALL","--read-only",
+           "--tmpfs=/tmp:rw,exec,nosuid,nodev,mode=1777,size=256m","--pids-limit=64","--memory=512m",
+           "--workdir=/tmp","--entrypoint=/usr/bin/env"]
+env = ["-i","PATH=/usr/local/bin:/usr/bin:/bin","LANG=C","TZ=UTC","HOME=/tmp","TMPDIR=/tmp"]
+smoke = """import pathlib, shutil, subprocess, tempfile, sys
+if not all(shutil.which(x) for x in ('cc','bash','sha256sum','hostname','uname','cp','mktemp','dirname','date','mv','cat')):
+    sys.exit(2)
+with tempfile.TemporaryDirectory(dir='/tmp') as root:
+    out = str(pathlib.Path(root)/'check')
+    check = subprocess.run(['cc','-x','c','-','-o',out,'-lcrypto','-lm'],
+        input=b'#include <openssl/sha.h>\\nint main(void){unsigned char d[32];return SHA256(d,0,d)==0;}\\n',
+        capture_output=True)
+    if check.returncode or subprocess.run([out],capture_output=True).returncode:
+        sys.exit(2)
+"""
+def container_args(image):
+    return docker + options + [image] + env + ["python3","-I","-c"]
+pulled = False
+for ref,config in choices:
+    expected = config or ref
+    image = inspect(ref)
+    if ref == official and image != expected:
+        try:
+            proc = subprocess.run(docker+["pull","--platform=linux/amd64",ref],timeout=300,
+                                  stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        except subprocess.TimeoutExpired:
+            fail("PULL_TIMEOUT")
+        if proc.returncode:
+            fail("PULL_FAILED")
+        pulled = True
+        image = inspect(ref)
+        if image != expected:
+            fail("IMAGE_BINDING")
+    if image != expected:
+        continue
+    try:
+        proc = subprocess.run(container_args(image)+[smoke],timeout=12,
+                              stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired:
+        continue
+    if proc.returncode == 0:
+        break
+else:
+    fail("MISSING_TOOLS")
+try:
+    proc = subprocess.run(container_args(image) + sys.argv[1:], timeout=200, capture_output=True)
+except subprocess.TimeoutExpired:
+    fail("CONTAINER_TIMEOUT")
+if proc.returncode:
+    for line in proc.stderr.splitlines():
+        if re.fullmatch(rb"PILOT_NATIVE_FAILURE_(missing_openssl_header|missing_crypto_link|missing_compiler|sentinel_or_report_check|subprocess)|PILOT_(BUNDLE_HASH|HOST|ID|INPUT_MEMBER|RESULT_DIRECTORY|RESULT_FILE|RESULT_LIMIT)",line):
+            raise SystemExit(line.decode("ascii"))
+    fail("CONTAINER_FAILED")
+try:
+    if len(proc.stdout) > 210000:
+        fail("RECEIPT")
+    envelope = json.loads(proc.stdout)
+    if envelope["host"] != host:
+        fail("RECEIPT")
+except (KeyError, ValueError, TypeError):
+    fail("RECEIPT")
+envelope["image_id"] = image
+envelope["image_ref"] = ref
+envelope["image_pulled"] = pulled
+envelope["native_host"] = host
+print(json.dumps(envelope,separators=(",",":")))
+'''
+
+
+IMAGE_PINS = {
+    "sha256:e26ea40a60ac33aa560df302b1d2c23f2eefdd275bca49354ee61244a0d4eb38":
+    "sha256:e26ea40a60ac33aa560df302b1d2c23f2eefdd275bca49354ee61244a0d4eb38",
+    "sha256:3fc233b25c67dfe398deec1a216578207735a5c4dbb0b218a53cfe4beb6b0159":
+    "sha256:3fc233b25c67dfe398deec1a216578207735a5c4dbb0b218a53cfe4beb6b0159",
+    "docker.io/library/python@sha256:5f6832e5000620ac0f6262ae9f99c58315ed38f0c10d6898d6a69f3da72e2f02":
+    "sha256:a1c404451f1f5d5a2068abcef4e09ee9778792df37830f8ef45a7f1e8dae86b1",
+}
+
+
 def require(ok, code):
     if not ok:
         raise ValueError(code)
@@ -105,10 +218,9 @@ def body(request):
     payload = "".join(Path(__file__).with_name("bitcoin_pilot_bundle.b64").read_text("ascii").splitlines())
     require(len(payload) < 20000 and sha(base64.b64decode(payload, validate=True)) == BUNDLE_SHA,
             "PILOT_PACKAGE_HASH")
-    argv = ["/usr/bin/setpriv", "--reuid=65534", "--regid=65534", "--clear-groups",
-            "--no-new-privs", "--", "/usr/bin/env", "-i", "PATH=/usr/bin:/bin", "LANG=C",
-            "TZ=UTC", "/usr/bin/python3", "-I", "-c", NATIVE, payload, revision]
-    return {"request_id": request["request_id"], "argv": argv, "cwd": "/tmp", "timeout_seconds": 240}
+    argv = ["/usr/bin/env", "-i", "PATH=/usr/bin:/bin", "LANG=C", "TZ=UTC",
+            "/usr/bin/python3", "-I", "-c", HOST_NATIVE, NATIVE, payload, revision]
+    return {"request_id": request["request_id"], "argv": argv, "cwd": "/tmp", "timeout_seconds": 590}
 
 
 def verify_report(report, cases, seed):
@@ -168,6 +280,11 @@ def accept(result, request):
             envelope["uid"] == envelope["gid"] == 65534 and envelope["source_revision"] == request["source_revision"]
             and envelope["package_sha256"] == BUNDLE_SHA and set(envelope["files"]) == FILES,
             "PILOT_NATIVE_BINDING")
+    require(envelope.get("native_host") == HOST and envelope.get("image_ref") in IMAGE_PINS
+            and IMAGE_PINS[envelope["image_ref"]] == envelope["image_id"]
+            and type(envelope.get("image_pulled")) is bool
+            and (not envelope["image_pulled"] or envelope["image_ref"].startswith("docker.io/")),
+            "PILOT_RUNTIME_BINDING")
     files = {name:base64.b64decode(data,validate=True) for name,data in envelope["files"].items()}
     require(sum(map(len,files.values())) <= 145000 and
             sha(files["BitcoinPrimeRootPilot.c"]) == SOURCE_SHA, "PILOT_NATIVE_FILES")
@@ -204,7 +321,9 @@ def accept(result, request):
               "request_sha256":result["request_sha256"], "admin_source_revision":result["source_revision"],
               "bundle_sha256":BUNDLE_SHA, "source_sha256":SOURCE_SHA, "report_sha256":digest,
               "binary_sha256":checks["BitcoinPrimeRootPilot"], "checksums_sha256":sha(files["SHA256SUMS"]),
-              "parity_templates":128, "templates":100000, "seed":20261128}
+              "parity_templates":128, "templates":100000, "seed":20261128,
+              "runtime_image":envelope["image_ref"], "runtime_image_id":envelope["image_id"],
+              "runtime_image_pulled":envelope["image_pulled"]}
     (folder/"ci-receipt.json").write_text(json.dumps(public,sort_keys=True)+"\n",encoding="ascii")
     print("BITCOIN_PILOT_REPORT_SHA256=" + digest)
     print("BITCOIN_PILOT_REPORT_B64=" + base64.b64encode(files["report.json"]).decode("ascii"))
