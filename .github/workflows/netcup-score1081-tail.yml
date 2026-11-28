@@ -1,0 +1,63 @@
+name: "[NETCUP] PrimeRoot1081 nested targets"
+on:
+  push:
+    branches: [main]
+    paths:
+      - API/Docker_adapter/root_admin/score1081_tail_request.json
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    if: github.repository == 'randogelist/workflows-paradise' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, x64, spinal-relay]
+    timeout-minutes: 15
+    concurrency:
+      group: netcup-score1081-tail-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'replay' }}
+      cancel-in-progress: false
+    outputs:
+      ready: ${{ steps.relay.outputs.ready }}
+      bundle_sha256: ${{ steps.relay.outputs.bundle_sha256 }}
+      receipt_sha256: ${{ steps.relay.outputs.receipt_sha256 }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          path: replay-${{ github.run_id }}-${{ github.run_attempt }}
+          sparse-checkout: API/Docker_adapter/root_admin
+      - name: Submit the replay or read its verified result
+        id: relay
+        env:
+          SCORE_READ_TOKEN: ${{ github.token }}
+        run: python3 "replay-${{ github.run_id }}-${{ github.run_attempt }}/API/Docker_adapter/root_admin/score1081_tail/submit.py"
+  publish:
+    needs: replay
+    if: github.event_name == 'push' && needs.replay.outputs.ready == 'true'
+    runs-on: [self-hosted, linux, x64, spinal-relay]
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          path: draft-${{ github.run_id }}-${{ github.run_attempt }}
+          sparse-checkout: API/Docker_adapter/root_admin
+      - name: Recover the completed replay
+        id: recover
+        env:
+          SCORE_READ_TOKEN: ${{ github.token }}
+        run: python3 "draft-${{ github.run_id }}-${{ github.run_attempt }}/API/Docker_adapter/root_admin/score1081_tail/submit.py"
+      - name: Attach the verified bundle to the private draft
+        env:
+          TAIL_BUNDLE: ${{ steps.recover.outputs.bundle }}
+          TAIL_BUNDLE_SHA256: ${{ needs.replay.outputs.bundle_sha256 }}
+          TAIL_RECEIPT_SHA256: ${{ needs.replay.outputs.receipt_sha256 }}
+          TAIL_RECOVERED_SHA256: ${{ steps.recover.outputs.bundle_sha256 }}
+          TAIL_RECOVERED_RECEIPT_SHA256: ${{ steps.recover.outputs.receipt_sha256 }}
+          SCORE_RELEASE_TOKEN: ${{ github.token }}
+        run: python3 "draft-${{ github.run_id }}-${{ github.run_attempt }}/API/Docker_adapter/root_admin/score1081_tail/publish.py"
