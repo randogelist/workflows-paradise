@@ -47,6 +47,10 @@ not a final proof certificate.
 
 ## Packaging and retained history
 
+A **Theorem-binary** packages a theorem’s Lean source, compiled artifacts and
+manifest together. The plural is **Theorem-binaries**. Rebuild and publication
+status are recorded separately for each package.
+
 Archive jobs preserve the exact certified package bytes and evidence in a
 data-only Docker wrapper. Verify inner members and saved archive hash/size;
 wrapping does not certify a theorem. The manager performs database admission

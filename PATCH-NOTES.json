@@ -304,6 +304,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-28T02:25:10.954516+00:00",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0039",
+      "correction": "Name the packaged theorem bricks Theorem-binaries (singular: Theorem-binary). The name applies on packaging; rebuild and publication have their own evidence.",
+      "scope": "THEOREM_PACKAGING_TERMINOLOGY",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-28T03:02:15.931Z",
+      "cleared_at_utc": null
     }
   ]
 }
