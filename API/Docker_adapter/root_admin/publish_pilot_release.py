@@ -19,7 +19,7 @@ SOURCE = "9469c29d5a7459bd4a3c47b8d412aa1c184726eb"
 TAG = "bitcoin-prime-root-pilot-100000-20261128"
 ASSET = "BitcoinPrimeRootPilot-Netcup-results.tar.gz"
 TITLE = "Netcup C prime-root pilot (100,000 templates, seed 20261128)"
-BODY = "Direct C experiment on 100,000 synthetic headers. The archive includes the native ELF, paired counts and checksum receipts."
+BODY = "Direct C experiment on 100,000 synthetic headers at native source " + SOURCE + ". The release tag marks publication on main. The archive includes the native ELF, paired counts and checksum receipts."
 KNOWN = {
     "BitcoinPrimeRootPilot": "69c0e2c1f81e0b9bebdf1741d5b0b819fa2b16a4a2e4cb54c7034a0d23b261db",
     "report.json": "3e322b3a44b117660914fb50cd5a8de5a058a944d83d15a85225bf1e3437d362",
@@ -96,7 +96,20 @@ def request(method, url, *, data=None, accept="application/vnd.github+json", mim
 def rest(method, path, value=None, allowed=(200,)):
     payload = json.dumps(value).encode() if value is not None else None
     status, _, body = request(method, API+path, data=payload, mime="application/json" if payload else None)
-    require(status in allowed, "GITHUB_" + method + "_" + str(status))
+    if status not in allowed:
+        detail = ""
+        if status == 403:
+            try:
+                msg = json.loads(body).get("message", "").lower()
+                if "resource not accessible" in msg:
+                    detail = "_APP_PERMISSION"
+                elif "workflow" in msg:
+                    detail = "_WORKFLOW_PERMISSION"
+                elif "rate limit" in msg:
+                    detail = "_RATE_LIMIT"
+            except (TypeError, ValueError):
+                pass
+        raise RuntimeError("GITHUB_" + method + "_" + str(status) + detail)
     return status, json.loads(body) if body else None
 
 
@@ -108,7 +121,10 @@ def tag_target():
     for _ in range(4):
         require(re.fullmatch("[a-f0-9]{40}",obj["sha"]),"INVALID_TAG_OBJECT")
         if obj["type"] == "commit":
-            require(obj["sha"] == SOURCE,"TAG_POINTS_ELSEWHERE")
+            # The immutable release records both the publication commit and the exact
+            # native source. An existing, unrelated tag may never be claimed.
+            compare = rest("GET", "/compare/" + SOURCE + "..." + obj["sha"])[1]
+            require(compare["status"] in {"ahead","identical"}, "TAG_SOURCE_ANCESTRY")
             return obj["sha"]
         require(obj["type"] == "tag","INVALID_TAG_TYPE")
         obj = rest("GET","/git/tags/"+obj["sha"])[1]["object"]
@@ -127,10 +143,10 @@ def lookup_release():
 def verify_release(r):
     require(r and r["tag_name"] == TAG and type(r["id"]) is int and r["id"] > 0, "RELEASE_ID")
     if r["draft"]:
-        require(r["target_commitish"] == SOURCE and r["name"] == TITLE and r["body"] == BODY,
+        require(r["target_commitish"] == "main" and r["name"] == TITLE and r["body"] == BODY,
                 "DRAFT_RELEASE_CONFLICT")
     else:
-        require(tag_target() == SOURCE, "PUBLISHED_TAG_MISSING")
+        require(tag_target() is not None and r["name"] == TITLE and r["body"] == BODY, "PUBLISHED_TAG_MISSING")
     return r
 
 
@@ -162,10 +178,11 @@ def read_asset(asset, size, expected):
 def publish(archive, expected):
     require(rest("GET","")[1]["private"] is True, "PRIVATE_REPOSITORY_REQUIRED")
     require(rest("GET","/commits/"+SOURCE)[1]["sha"] == SOURCE, "SOURCE_MISSING")
-    tag_target()
+    prior_tag = tag_target()
     release = lookup_release()
+    require(release is not None or prior_tag is None, "EXISTING_UNRELATED_TAG")
     if release is None:
-        status, result = rest("POST","/releases",dict(tag_name=TAG,target_commitish=SOURCE,name=TITLE,
+        status, result = rest("POST","/releases",dict(tag_name=TAG,target_commitish="main",name=TITLE,
                               body=BODY,draft=True,prerelease=True,make_latest="false"),allowed=(201,422))
         release = result if status==201 else lookup_release()
     release_id = verify_release(release)["id"]
@@ -181,11 +198,12 @@ def publish(archive, expected):
     if release["draft"]:
         rest("PATCH",f"/releases/{release_id}",{"draft":False,"prerelease":True,"make_latest":"false"})
     final = verify_release(rest("GET",f"/releases/{release_id}")[1])
-    require(not final["draft"] and tag_target()==SOURCE,"RELEASE_PUBLICATION")
+    publication_commit = tag_target()
+    require(not final["draft"] and publication_commit, "RELEASE_PUBLICATION")
     item = get_asset(release_id)
     require(item and item["id"] == asset["id"], "PUBLISHED_ASSET_CHANGED")
     read_asset(item,len(archive),expected)
-    return {"repository":REPO,"tag":TAG,"source":SOURCE,"asset":ASSET,"asset_id":asset["id"],
+    return {"repository":REPO,"tag":TAG,"source":SOURCE,"publication_commit":publication_commit,"asset":ASSET,"asset_id":asset["id"],
             "sha256":expected,"size":len(archive),"release_id":release_id,
             "url":"https://github.com/"+REPO+"/releases/tag/"+TAG}
 
