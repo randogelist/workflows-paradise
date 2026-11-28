@@ -242,3 +242,14 @@ isolated spinal-api-docs-https.service after fixed preconditions pass.
 API_DOCS_DEPLOYMENT carries bounded route, TLS, source/served hash, DNS, service
 and rollback evidence. docs_deployment_verified requires every success binding;
 this is website availability evidence and creates no Lean/proof evidence.
+
+### PrimeRoot1081 native C experiment
+
+`RUN_BITCOIN_PRIMEROOT_1081` binds one request identity to seven fixed C
+source files. An unprivileged process compiles and runs both preregistered
+stages on Netcup inside a network-isolated container. The launcher first
+checks the cached foundation image for a C toolchain and otherwise uses a
+digest-pinned Debian compiler image. Each stage compares the residue rule
+against a uniformly sampled fresh nonce and a swapped-residue control using
+524,288 eligible pairs. The relay recomputes the paired tests, verifies the
+binary hash and publishes the executable, JSON receipt and SHA256SUMS.

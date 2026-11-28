@@ -1,0 +1,44 @@
+name: "[NETCUP] PrimeRoot1081 C experiment"
+on:
+  push:
+    branches: [main]
+    paths:
+      - API/Docker_adapter/root_admin/primeroot_request.json
+permissions:
+  contents: read
+concurrency:
+  group: netcup-primeroot1081
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.repository == 'randogelist/workflows-paradise' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, x64, spinal-relay]
+    timeout-minutes: 15
+    steps:
+      - name: Verify designated Netcup runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(hostname -s)" = v2202607376101477840
+          test "$(id -un)" = spinal-runner
+          test "$(id -u)" != 0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          path: root-admin-${{ github.run_id }}-${{ github.run_attempt }}
+          sparse-checkout: API/Docker_adapter/root_admin
+      - name: Submit or observe the fixed C benchmark
+        id: relay
+        shell: bash
+        run: |
+          python3 "root-admin-${{ github.run_id }}-${{ github.run_attempt }}/API/Docker_adapter/root_admin/primeroot_relay.py"
+      - name: Publish verified native C experiment and receipt
+        if: steps.relay.outputs.primeroot_ready == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: primeroot1081-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/primeroot1081-${{ github.run_id }}-${{ github.run_attempt }}/
+          if-no-files-found: error
+          retention-days: 14

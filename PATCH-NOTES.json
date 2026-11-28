@@ -336,6 +336,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-28T11:46:46.204Z",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0043",
+      "correction": "Authorize one authenticated Netcup execution of the pinned PrimeRoot1081 native C benchmark. Run its two fixed stages as an unprivileged user, verify the counts and hashes, publish the binary and receipt, and disable the request after collection.",
+      "scope": "NETCUP_BITCOIN_PRIMEROOT_1081",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-28T11:54:51.856411+00:00",
+      "cleared_at_utc": null
     }
   ]
 }
