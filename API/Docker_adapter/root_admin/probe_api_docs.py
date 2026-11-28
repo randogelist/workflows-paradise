@@ -32,6 +32,9 @@ BACKEND_ORIGIN = 'http://127.0.0.1:8100'
 DOC_PATHS = ('/openapi.json', '/docs', '/redoc')
 MAX_DOC_BODY = 2 * 1024 * 1024
 DOC_METHODS = ('get', 'post', 'put', 'patch', 'delete', 'options', 'head', 'trace')
+DOCS_UNIT = 'spinal-api-docs-https.service'
+DOCS_UNIT_SHA = 'd22690d3c9817b9e1168059eb9cacd10d7a509ce79369f7fcad6f61fe1da63f3'
+DOCS_DEPLOY_REVISION = '8588ed329312cc6dc7c6f967c939c17d3a1a2949'
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -97,11 +100,11 @@ def observe_backend8100():
     return {'origin': BACKEND_ORIGIN, 'responses': responses}
 
 
-def run_fixed(argv):
+def run_fixed(argv, max_bytes=16384):
     try:
         result = subprocess.run(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                 stderr=subprocess.DEVNULL, check=False, timeout=10)
-        if len(result.stdout) > 16384:
+        if len(result.stdout) > max_bytes:
             return None
         return result.returncode, result.stdout.decode('utf-8', 'strict')
     except (OSError, ValueError, UnicodeError, subprocess.TimeoutExpired):
@@ -152,7 +155,7 @@ def observe_tcp(port):
 
 
 def observe_service(name):
-    if name not in SERVICES:
+    if name not in SERVICES + (DOCS_UNIT,):
         raise ValueError('SERVICE_NOT_ALLOWLISTED')
     row = {'name': name, 'status': 'UNAVAILABLE'}
     observed = run_fixed(['/usr/bin/systemctl', 'show', name, '--no-pager',
@@ -174,6 +177,63 @@ def observe_service(name):
     row.update(status='OBSERVED', load_state=values['LoadState'],
                active_state=values['ActiveState'], main_pid=int(values['MainPID']),
                fragment_path=fragment if fragment in known else 'OTHER')
+    return row
+
+
+def classify_docs_journal(text):
+    """Report fixed categories only, not journal messages or arbitrary matched values."""
+    lowered = text.lower()
+    release = '/opt/spinal/api-docs/releases/' + DOCS_DEPLOY_REVISION
+    known_paths = {
+        'docs_config': '/etc/spinal-api-docs/Caddyfile',
+        'html_file': release + '/index.html',
+        'openapi_file': release + '/openapi.json',
+        'data_directory': '/var/lib/spinal-api-docs/data',
+        'config_directory': '/var/lib/spinal-api-docs/config',
+        'caddy_binary': '/usr/bin/caddy',
+    }
+    return {
+        'permission_denied': bool(re.search(r'permission denied|operation not permitted|access is denied', lowered)),
+        'startup_error': bool(re.search(r'failed to start|error during parsing|unrecognized directive|loading initial config|(?:loading|adapting) config.{0,100}(?:error|failed)|main process exited', lowered)),
+        'bind_conflict': bool(re.search(r'address already in use|bind:.{0,50}(?:failed|error)', lowered)),
+        'acme_error': bool(re.search(r'acme.{0,200}(?:error|failed)|(?:challenge|authorization).{0,200}(?:failed|invalid|timeout|timed out|connection)', lowered)),
+        'connection_timeout_or_unreachable': bool(re.search(r'timeout during connect|i/o timeout|timed out|context deadline exceeded|connection refused|no route to host|network is unreachable', lowered)),
+        'certificate_obtained': bool(re.search(r'certificate obtained successfully|certificate successfully obtained|certificate renewal succeeded', lowered)),
+        'mentioned_paths': [key for key, path in known_paths.items() if path.lower() in lowered],
+    }
+
+
+def observe_docs_diagnostic():
+    row = {'schema': 'api-docs-diagnostic-v1', 'unit_sha256_matches': False,
+           'journal_status': 'NOT_READ'}
+    path = Path('/etc/systemd/system') / DOCS_UNIT
+    try:
+        for parent in path.parents:
+            info = parent.lstat()
+            if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022:
+                return row
+        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(descriptor, 'rb') as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022 or info.st_size > MAX_CONFIG:
+                return row
+            raw = stream.read(MAX_CONFIG + 1)
+        if len(raw) > MAX_CONFIG or hashlib.sha256(raw).hexdigest() != DOCS_UNIT_SHA:
+            return row
+    except OSError:
+        return row
+    row['unit_sha256_matches'] = True
+    service = observe_service(DOCS_UNIT)
+    row['service_status'] = service['status']
+    if service['status'] == 'OBSERVED':
+        row.update(service_load=service['load_state'], service_active=service['active_state'],
+                   service_main_pid=service['main_pid'])
+    observed = run_fixed(['/usr/bin/journalctl', '-u', DOCS_UNIT, '-n', '100', '-o', 'cat', '--no-pager'],
+                         max_bytes=262144)
+    if observed is None or observed[0] != 0:
+        row['journal_status'] = 'UNAVAILABLE'
+        return row
+    row.update(journal_status='OBSERVED', categories=classify_docs_journal(observed[1]))
     return row
 
 
@@ -265,6 +325,7 @@ def collect(revision):
         'credentials_read': False, 'api_requests_sent': True,
         'docs_requests_sent': True, 'worker_operations_sent': False,
         'backend8100': observe_backend8100(),
+        'docs_diagnostic': observe_docs_diagnostic(),
         'dns': observe_dns(),
         'tcp_local': [observe_tcp(port) for port in PORTS],
         'services': [observe_service(name) for name in SERVICES],

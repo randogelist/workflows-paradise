@@ -1,0 +1,45 @@
+{
+  "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/46098002361",
+  "relay_commit": "80dd2195079e9921c6c4a8c52f9fe1bd59386526",
+  "observation": {
+    "api_mutations_enabled": false,
+    "credentials_read": false,
+    "dns": {
+      "matches_authorized_host": true
+    },
+    "elapsed_seconds": 121.006,
+    "existing_api_services_modified": false,
+    "hashes": {
+      "config_sha256": "981a6e2c37b6b703346fc9266fff04f6e8749c0d01b012b12b7bb3cdd5e31037",
+      "html_sha256": "520574291b8592276f55e65dd42f0cfc97bfd3bc9d8fca4fe82c3e33f3db29bb",
+      "openapi_sha256": "d65d98dafdf90143c3e5e7a60b431c7659231ce756a78bd117f05eb0ec0c9c73",
+      "unit_sha256": "d22690d3c9817b9e1168059eb9cacd10d7a509ce79369f7fcad6f61fe1da63f3"
+    },
+    "host": "v2202607376101477840",
+    "initial_service": {
+      "active": "inactive",
+      "enabled": "",
+      "load": "not-found"
+    },
+    "lean_executed": false,
+    "mode": "FIRST_INSTALL",
+    "new_unit_owned": true,
+    "obstruction": "HTTPS_ROUTE_VERIFICATION_FAILED",
+    "relay_projection": true,
+    "report_retained": true,
+    "rollback": {
+      "attempted": true,
+      "disabled": true,
+      "ports_80_443_closed": true,
+      "service_state": {
+        "active": "inactive",
+        "enabled": "disabled",
+        "load": "loaded"
+      },
+      "stopped": true
+    },
+    "schema": "api-docs-deployment-v1",
+    "source_revision": "8588ed329312cc6dc7c6f967c939c17d3a1a2949",
+    "status": "FAIL"
+  }
+}

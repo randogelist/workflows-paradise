@@ -1266,6 +1266,8 @@ def api_docs_preflight_summary(value, revision):
     v2 = isinstance(value, dict) and value.get('schema') == 'api-docs-preflight-v2'
     if v2:
         required |= {'docs_requests_sent', 'worker_operations_sent', 'backend8100'}
+        if 'docs_diagnostic' in value:
+            required.add('docs_diagnostic')
     if (not isinstance(value, dict) or set(value) != required or
             value.get('schema') not in {'api-docs-preflight-v1', 'api-docs-preflight-v2'} or value.get('status') != 'PASS' or
             value.get('source_revision') != revision or value.get('host') != 'v2202607376101477840' or
@@ -1277,6 +1279,40 @@ def api_docs_preflight_summary(value, revision):
             not isinstance(value.get('observed_at_utc'), str) or
             not re.fullmatch(r'[0-9T:.+Z-]{1,40}', value['observed_at_utc'])):
         return None
+    if v2 and 'docs_diagnostic' in value:
+        diagnostic = value['docs_diagnostic']
+        base = {'schema', 'unit_sha256_matches', 'journal_status'}
+        if (not isinstance(diagnostic, dict) or diagnostic.get('schema') != 'api-docs-diagnostic-v1' or
+                type(diagnostic.get('unit_sha256_matches')) is not bool):
+            return None
+        if diagnostic['unit_sha256_matches'] is False:
+            if set(diagnostic) != base or diagnostic.get('journal_status') != 'NOT_READ':
+                return None
+        else:
+            fields = base | {'service_status'}
+            if diagnostic.get('service_status') == 'OBSERVED':
+                fields |= {'service_load', 'service_active', 'service_main_pid'}
+                if (diagnostic.get('service_load') not in {'stub', 'loaded', 'not-found', 'bad-setting', 'error', 'merged', 'masked'} or
+                        diagnostic.get('service_active') not in {'active', 'reloading', 'inactive', 'failed', 'activating', 'deactivating', 'maintenance', 'refreshing'} or
+                        type(diagnostic.get('service_main_pid')) is not int or not 0 <= diagnostic['service_main_pid'] <= 4294967295):
+                    return None
+            elif diagnostic.get('service_status') != 'UNAVAILABLE':
+                return None
+            if diagnostic.get('journal_status') == 'OBSERVED':
+                fields.add('categories')
+                categories = diagnostic.get('categories')
+                flags = {'permission_denied', 'startup_error', 'bind_conflict', 'acme_error',
+                         'connection_timeout_or_unreachable', 'certificate_obtained'}
+                if (not isinstance(categories, dict) or set(categories) != flags | {'mentioned_paths'} or
+                        any(type(categories.get(key)) is not bool for key in flags) or
+                        not isinstance(categories.get('mentioned_paths'), list) or len(categories['mentioned_paths']) > 6 or
+                        any(path not in {'docs_config', 'html_file', 'openapi_file', 'data_directory',
+                                         'config_directory', 'caddy_binary'} for path in categories['mentioned_paths'])):
+                    return None
+            elif diagnostic.get('journal_status') != 'UNAVAILABLE':
+                return None
+            if set(diagnostic) != fields:
+                return None
     if v2:
         backend = value['backend8100']
         if (not isinstance(backend, dict) or set(backend) != {'origin', 'responses'} or
