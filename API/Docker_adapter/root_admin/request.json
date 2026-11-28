@@ -1,6 +1,6 @@
 {
   "schema": "user-root-admin-request-v1",
-  "request_id": "ROOT-ADMIN-DOCS-PREFLIGHT-20261128-01",
+  "request_id": "ROOT-ADMIN-DEPLOY-20261128-01",
   "enabled": true,
   "operation": "PROBE_API_DOCS",
   "source_revision": "d748fc01ed338f223dc4dd96797eb031d4dbdc2d",
