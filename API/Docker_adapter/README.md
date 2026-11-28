@@ -54,6 +54,14 @@ A **Theorem-binary** (plural **Theorem-binaries**) is the ordered triple
 2. **`union_lean_file`** is the single Lean source file that brings together the proofs of those statements.
 3. **`compiled_binary`** is the compiled artifact produced from that exact file.
 
+The formal-statements layer is the public Lean interface. List one signature per
+designated top-level theorem, using its fully qualified declaration name and
+Lean type in the package’s pinned environment. Preserve universe parameters,
+explicit, implicit and instance binders, hypotheses and conclusion. The same
+name and type must resolve after importing the compiled module. Proof bodies
+and helper lemmas stay behind this interface unless a lemma is itself a
+designated endpoint.
+
 The manifest describes the triple. Rebuild and publication status are tracked separately.
 
 Archive jobs preserve the exact certified package bytes and evidence in a

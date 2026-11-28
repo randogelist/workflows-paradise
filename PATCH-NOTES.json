@@ -320,6 +320,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-28T03:03:13.697Z",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0041",
+      "correction": "Expose the designated top-level theorem endpoints of a Theorem-binary as Lean signatures. Each public entry gives the fully qualified declaration name and exact Lean type exported by the compiled module in its pinned environment. Proof bodies and implementation helpers stay behind that interface.",
+      "scope": "THEOREM_PACKAGING_TERMINOLOGY",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-28T03:08:53.242Z",
+      "cleared_at_utc": null
     }
   ]
 }
