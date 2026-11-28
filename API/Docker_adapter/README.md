@@ -47,9 +47,14 @@ not a final proof certificate.
 
 ## Packaging and retained history
 
-A **Theorem-binary** packages a theorem’s Lean source, compiled artifacts and
-manifest together. The plural is **Theorem-binaries**. Rebuild and publication
-status are recorded separately for each package.
+A **Theorem-binary** (plural **Theorem-binaries**) is the ordered triple
+`(formal statements)-(union_lean_file)-(compiled_binary)`.
+
+1. **Formal statements** specify the exact theorem declarations the brick provides.
+2. **`union_lean_file`** is the single Lean source file that brings together the proofs of those statements.
+3. **`compiled_binary`** is the compiled artifact produced from that exact file.
+
+The manifest describes the triple. Rebuild and publication status are tracked separately.
 
 Archive jobs preserve the exact certified package bytes and evidence in a
 data-only Docker wrapper. Verify inner members and saved archive hash/size;

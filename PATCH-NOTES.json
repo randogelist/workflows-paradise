@@ -312,6 +312,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-28T03:02:15.931Z",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0040",
+      "correction": "Define a Theorem-binary as the ordered triple (formal statements)-(union_lean_file)-(compiled_binary). One Lean source file proves the specified statements, and the binary is compiled from that exact file. The manifest describes the triple.",
+      "scope": "THEOREM_PACKAGING_TERMINOLOGY",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-28T03:03:13.697Z",
+      "cleared_at_utc": null
     }
   ]
 }
