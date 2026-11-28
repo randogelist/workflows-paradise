@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Relay one explicit deployment to the authorized localhost root administration API."""
 import hashlib
+import ipaddress
 import json
 import os
 import pwd
@@ -62,6 +63,21 @@ bash "$source_dir/API/Docker_adapter/dummy_lab/deploy.sh"
 export API_TOKEN_FILE=/opt/spinal-dummy-lab/secrets/api_token
 export TESTBOKE_REPORT_PATH="/opt/spinal-dummy-lab/reports/$revision.testboke.json"
 python3 "$testboke_dir/client/leaner.py"
+'''
+
+
+PROBE_API_DOCS_SCRIPT = '''set -euo pipefail
+export GIT_TERMINAL_PROMPT=0
+revision=$1
+[[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+test "$(hostname -s)" = v2202607376101477840
+test "$(id -u)" = 0
+source_dir=$(mktemp -d /root/spinal-api-docs-probe.XXXXXX)
+git -C "$source_dir" init -q
+git -C "$source_dir" -c core.hooksPath=/dev/null fetch -q --depth=1 https://github.com/randogelist/workflows-paradise.git "$revision"
+test "$(git -C "$source_dir" rev-parse FETCH_HEAD)" = "$revision"
+git -C "$source_dir" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
+python3 "$source_dir/API/Docker_adapter/root_admin/probe_api_docs.py" "$revision"
 '''
 
 
@@ -653,7 +669,7 @@ def request_file():
     require(isinstance(value, dict) and required <= set(value) and
             not set(value) - required - {'observe_only', 'testboke_revision'}, 'REQUEST_SHAPE')
     require(value['schema'] == 'user-root-admin-request-v1' and
-            value['operation'] in {'DEPLOY_DUMMY_LAB', 'RUN_TESTBOKE_E2E', 'PROBE_TEST02_ENVIRONMENT', 'DIAGNOSE_TEST02_LAB', 'OBSERVE_TEST02_TIMINGS', 'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E', 'DEPLOY_TEST03_SETUP', 'PROBE_TEST03_EXECUTION', 'DEPLOY_TEST03_EXECUTION', 'RUN_TEST03_E2E', 'DIAGNOSE_TEST03_EXECUTION', 'CHECK_FEED_CONTRACT'} and type(value['enabled']) is bool,
+            value['operation'] in {'DEPLOY_DUMMY_LAB', 'RUN_TESTBOKE_E2E', 'PROBE_TEST02_ENVIRONMENT', 'DIAGNOSE_TEST02_LAB', 'OBSERVE_TEST02_TIMINGS', 'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E', 'DEPLOY_TEST03_SETUP', 'PROBE_TEST03_EXECUTION', 'DEPLOY_TEST03_EXECUTION', 'RUN_TEST03_E2E', 'DIAGNOSE_TEST03_EXECUTION', 'CHECK_FEED_CONTRACT', 'PROBE_API_DOCS'} and type(value['enabled']) is bool,
             'REQUEST_PROFILE')
     require(type(value.get('observe_only', False)) is bool, 'REQUEST_OBSERVATION_FLAG')
     require(isinstance(value['request_id'], str) and
@@ -801,6 +817,9 @@ class Client:
 
 
 def deployment_body(request):
+    if request['operation'] == 'PROBE_API_DOCS':
+        return {'request_id': request['request_id'], 'argv': ['/bin/bash', '-c', PROBE_API_DOCS_SCRIPT,
+                'root-api-docs-probe', request['source_revision']], 'cwd': '/root', 'timeout_seconds': 120}
     if request['operation'] == 'CHECK_FEED_CONTRACT':
         return {'request_id': request['request_id'], 'argv': ['/bin/bash', '-c', FEED_CONTRACT_SCRIPT,
                 'root-feed-contract', request['source_revision']], 'cwd': '/root', 'timeout_seconds': 120}
@@ -1128,6 +1147,100 @@ def testboke_summary(value):
     if failure:
         summary['failure'] = failure
     return summary
+
+
+def api_docs_preflight_summary(value, revision):
+    """Strict projection: never emit raw config, commands, headers or unknown strings."""
+    required = {'schema', 'status', 'host', 'source_revision', 'observed_at_utc', 'read_only',
+                'runtime_mutated', 'lean_executed', 'credentials_read', 'api_requests_sent',
+                'dns', 'tcp_local', 'services', 'configs', 'caddy'}
+    if (not isinstance(value, dict) or set(value) != required or
+            value.get('schema') != 'api-docs-preflight-v1' or value.get('status') != 'PASS' or
+            value.get('source_revision') != revision or value.get('host') != 'v2202607376101477840' or
+            value.get('read_only') is not True or
+            any(value.get(key) is not False for key in
+                ['runtime_mutated', 'lean_executed', 'credentials_read', 'api_requests_sent']) or
+            not isinstance(value.get('observed_at_utc'), str) or
+            not re.fullmatch(r'[0-9T:.+Z-]{1,40}', value['observed_at_utc'])):
+        return None
+    dns = value['dns']
+    if (not isinstance(dns, dict) or set(dns) != {'hostname', 'status', 'ipv4', 'ipv6', 'truncated'} or
+            dns.get('hostname') != 'randogelion.xyz' or dns.get('status') not in {'OBSERVED', 'UNAVAILABLE'} or
+            type(dns.get('truncated')) is not bool):
+        return None
+    for version in [4, 6]:
+        addresses = dns.get('ipv' + str(version))
+        if not isinstance(addresses, list) or len(addresses) > 16:
+            return None
+        for address in addresses:
+            try:
+                parsed = ipaddress.ip_address(address) if isinstance(address, str) else None
+            except ValueError:
+                return None
+            if parsed is None or parsed.version != version or str(parsed) != address or '%' in address:
+                return None
+    if dns['status'] == 'UNAVAILABLE' and (dns['ipv4'] or dns['ipv6'] or dns['truncated']):
+        return None
+    tcp = value['tcp_local']
+    if not isinstance(tcp, list) or len(tcp) != 4:
+        return None
+    for row, port in zip(tcp, [80, 443, 19435, 19436]):
+        if (not isinstance(row, dict) or set(row) != {'port', 'reachable'} or
+                type(row.get('port')) is not int or row['port'] != port or type(row.get('reachable')) is not bool):
+            return None
+    names = ['spinal-native-https.service', 'spinal-native-api.service', 'caddy.service', 'nginx.service']
+    services = value['services']
+    if not isinstance(services, list) or len(services) != len(names):
+        return None
+    for row, name in zip(services, names):
+        if not isinstance(row, dict) or row.get('name') != name:
+            return None
+        if row.get('status') == 'UNAVAILABLE' and set(row) == {'name', 'status'}:
+            continue
+        fragments = {'', 'OTHER', '/etc/systemd/system/' + name, '/lib/systemd/system/' + name,
+                     '/usr/lib/systemd/system/' + name, '/run/systemd/system/' + name}
+        if (set(row) != {'name', 'status', 'load_state', 'active_state', 'main_pid', 'fragment_path'} or
+                row.get('status') != 'OBSERVED' or
+                row.get('load_state') not in {'stub', 'loaded', 'not-found', 'bad-setting', 'error', 'merged', 'masked'} or
+                row.get('active_state') not in {'active', 'reloading', 'inactive', 'failed', 'activating', 'deactivating', 'maintenance', 'refreshing'} or
+                type(row.get('main_pid')) is not int or not 0 <= row['main_pid'] <= 4294967295 or
+                row.get('fragment_path') not in fragments):
+            return None
+    configs = value['configs']
+    paths = ['/etc/spinal-native-https/Caddyfile', '/etc/caddy/Caddyfile']
+    if not isinstance(configs, list) or len(configs) != len(paths):
+        return None
+    hints = {'hostname_mentioned', 'admin_off_mentioned', 'tls_directive_present',
+             'import_directive_present', 'basic_auth_directive_present', 'syntax_validated'}
+    routes = {'/', '/docs', '/docs/*', '/redoc', '/openapi.json', '/api/v1/feed',
+              '/api/v1/status', '/api/v1/status/*', '/api/v1/reset_target',
+              '/api/v1/reset_local', '/api/v1/supply_identity'}
+    for row, path in zip(configs, paths):
+        if not isinstance(row, dict) or row.get('path') != path:
+            return None
+        if row.get('status') in {'ABSENT', 'REJECTED', 'UNAVAILABLE'} and set(row) == {'path', 'status'}:
+            continue
+        if (set(row) != {'path', 'status', 'size_bytes', 'sha256', 'route_paths', 'local_upstream_ports'} | hints or
+                row.get('status') != 'OBSERVED' or type(row.get('size_bytes')) is not int or
+                not 0 <= row['size_bytes'] <= 65536 or
+                not isinstance(row.get('sha256'), str) or not HEX64.fullmatch(row['sha256']) or
+                any(type(row.get(key)) is not bool for key in hints) or row.get('syntax_validated') is not False):
+            return None
+        if (not isinstance(row.get('route_paths'), list) or len(row['route_paths']) > len(routes) or
+                any(not isinstance(route, str) or route not in routes for route in row['route_paths']) or
+                not isinstance(row.get('local_upstream_ports'), list) or len(row['local_upstream_ports']) > 32 or
+                any(type(port) is not int or not 1 <= port <= 65535 for port in row['local_upstream_ports'])):
+            return None
+    caddy = value['caddy']
+    if (not isinstance(caddy, dict) or set(caddy) != {'path', 'status', 'version'} or
+            caddy.get('path') != '/usr/bin/caddy' or caddy.get('status') not in {'OBSERVED', 'ABSENT', 'REJECTED', 'UNAVAILABLE'}):
+        return None
+    if caddy['status'] == 'OBSERVED':
+        if not isinstance(caddy['version'], str) or not re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]{1,64})?', caddy['version']):
+            return None
+    elif caddy['version'] is not None:
+        return None
+    return {**value, 'relay_projection': True}
 
 
 def environment_summary(value, revision):
@@ -1832,6 +1945,8 @@ def projected_marker(marker, value, revision):
     if not isinstance(value, dict):
         return None
     projected = {'relay_projection': True}
+    if marker == 'API_DOCS_PREFLIGHT':
+        return api_docs_preflight_summary(value, revision)
     if marker == 'FEED_CONTRACT_REGRESSION':
         if value.get('schema') != 'feed-contract-regression-v1' or value.get('source_revision') != revision:
             return None
@@ -1971,7 +2086,7 @@ def emit_markers(output, revision):
                'TEST02_SERVICE_DIAGNOSTIC', 'TEST02_TIMING_OBSERVATION',
                'TEST03_SETUP_DEPLOYMENT', 'TEST03_REGISTRATION_REPORT', 'TEST03_SETUP_FAILURE',
                'TEST03_EXECUTION_DEPLOYMENT', 'TEST03_E2E_REPORT', 'TEST03_EXECUTION_FAILURE', 'TEST03_RESOURCE_PROBE', 'TEST03_EXECUTION_PREFLIGHT',
-               'TEST03_EXECUTION_DIAGNOSTIC', 'TEST03_EXECUTION_MEMORY', 'FEED_CONTRACT_REGRESSION'}
+               'TEST03_EXECUTION_DIAGNOSTIC', 'TEST03_EXECUTION_MEMORY', 'FEED_CONTRACT_REGRESSION', 'API_DOCS_PREFLIGHT'}
     emitted = {}
     for line in output.splitlines():
         name, separator, raw = line.partition('=')
@@ -2101,6 +2216,8 @@ def main():
             receipt['testboke_verified'] = False
         if request['operation'] == 'PROBE_TEST02_ENVIRONMENT':
             receipt['environment_probe_verified'] = False
+        if request['operation'] == 'PROBE_API_DOCS':
+            receipt['api_docs_preflight_verified'] = False
         if request['operation'] == 'DIAGNOSE_TEST02_LAB':
             receipt['service_diagnostic_verified'] = False
         if request['operation'] == 'OBSERVE_TEST02_TIMINGS':
@@ -2177,6 +2294,14 @@ def main():
                 observation.get('source_revision') == request['source_revision'] and observation.get('read_only') is True and
                 observation.get('lean_executed') is False and observation.get('host') == 'v2202607376101477840')
             complete = receipt['environment_probe_verified']
+        if request['operation'] == 'PROBE_API_DOCS':
+            observation = markers.get('API_DOCS_PREFLIGHT', {})
+            receipt['api_docs_preflight_verified'] = bool(succeeded and
+                observation.get('status') == 'PASS' and observation.get('source_revision') == request['source_revision'] and
+                observation.get('read_only') is True and observation.get('runtime_mutated') is False and
+                observation.get('lean_executed') is False and observation.get('api_requests_sent') is False and
+                observation.get('credentials_read') is False and observation.get('host') == 'v2202607376101477840')
+            complete = receipt['api_docs_preflight_verified']
         if request['operation'] == 'DEPLOY_TEST02_LAB':
             receipt['test02_deployment_verified'] = bool(succeeded and test02_deployment_verified(markers, request))
             receipt['deployment_verified'] = receipt['test02_deployment_verified']
@@ -2251,3 +2376,4 @@ def main():
 
 if __name__ == '__main__':
     raise SystemExit(main())
+

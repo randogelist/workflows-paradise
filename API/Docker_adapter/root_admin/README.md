@@ -212,3 +212,23 @@ The 120-second root job emits the bounded `FEED_CONTRACT_REGRESSION` marker.
 Acceptance requires every reported check to pass, exact source identity, isolated
 state, and explicit evidence that Lean was not executed and deployed runtime was
 unchanged. Existing deployment and execution commands remain unchanged.
+
+
+### Native API documentation preflight
+
+`PROBE_API_DOCS` fetches one exact provider revision and performs a bounded,
+read-only observation on the authorized Netcup host. It records DNS results for
+`randogelion.xyz`, local TCP availability on ports 80/443/19435/19436, the fixed
+native HTTPS/API/Caddy/nginx service states, and hashes plus allowlisted syntax
+hints from the two known Caddy configuration paths. It never emits raw config,
+credentials, environment variables, or commands. It does not send worker API
+requests, modify services, or execute Lean.
+
+The root job emits `API_DOCS_PREFLIGHT`; the relay verifies its exact source and
+fixed observation shape. `api_docs_preflight_verified` means the observation
+completed, not that HTTPS, Swagger UI, the API, or any proof is ready.
+
+The standard browser documentation candidate is in `API/docs`. Its schema source
+is `API/spec/openapi.json`; the proposed contract remains distinct from deployed
+lab profiles. Domain and HTTPS deployment require matching follow-up evidence.
+

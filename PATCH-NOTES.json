@@ -288,6 +288,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-11-26T05:32:49.792305+00:00",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0037",
+      "correction": "User requests standard Swagger UI on the native Netcup API hostname randogelion.xyz, rather than a ChatGPT-hosted website. Prepare an isolated GET-only documentation surface at /docs and /openapi.json, with / redirecting to /docs. Render the exact production blueprint with submission disabled because frozen lab runtimes use separate wire contracts. First perform authenticated read-only native-HTTPS/DNS/configuration preflight; preserve existing API handlers, credentials, provider consumer pins, frozen Test02/Test03 services and proof evidence. No Lean or kernel execution is part of this documentation work. Record deployment and public reachability only after matching evidence.",
+      "scope": "NATIVE_API_DOCUMENTATION",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-11-28T02:13:03.008445+00:00",
+      "cleared_at_utc": null
     }
   ]
 }
