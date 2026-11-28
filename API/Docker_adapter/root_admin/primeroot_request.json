@@ -1,0 +1,7 @@
+{
+  "schema": "user-root-admin-request-v1",
+  "operation": "RUN_BITCOIN_PRIMEROOT_1081",
+  "request_id": "ROOT-ADMIN-DEPLOY-20261128-05",
+  "enabled": true,
+  "source_revision": "c1cca1aba148d2c22ae458e1b9d031d89540cfea"
+}
