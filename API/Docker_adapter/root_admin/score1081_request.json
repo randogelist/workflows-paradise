@@ -1,0 +1,9 @@
+{
+  "schema": "user-root-admin-request-v1",
+  "operation": "RUN_PRIMEROOT1081_SCORE",
+  "request_id": "ROOT-ADMIN-DEPLOY-20261128-06",
+  "enabled": true,
+  "source_revision": "7229543dbf4b4cfaff9e669d01fb9f4dfec8dff2",
+  "source_sha256": "0445c10e2729bc61234c2d3caf39662afa07ae3cd43b6b2d7d5adcc8d28790d1",
+  "protocol_sha256": "cc44ff42cf5e9752930ba84453be6f3826c2142c18439daa4c8fb9744706980f"
+}
