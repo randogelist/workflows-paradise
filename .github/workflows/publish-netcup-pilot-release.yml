@@ -1,0 +1,57 @@
+name: Publish verified Netcup C pilot
+on:
+  workflow_call:
+    inputs:
+      archive_sha256:
+        type: string
+        required: true
+      archive_size:
+        type: string
+        required: true
+    secrets:
+      archive_b64:
+        required: true
+permissions: {}
+jobs:
+  publish:
+    if: github.repository == 'randogelist/workflows-paradise' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: API/Docker_adapter/root_admin
+      - name: Recover checked archive bytes
+        shell: bash
+        env:
+          PILOT_B64: ${{ secrets.archive_b64 }}
+          PILOT_HASH: ${{ inputs.archive_sha256 }}
+          PILOT_SIZE: ${{ inputs.archive_size }}
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, os, pathlib, re
+          encoded = os.environ['PILOT_B64']
+          size = int(os.environ['PILOT_SIZE'])
+          expected = os.environ['PILOT_HASH']
+          if not (0 < size <= 36000 and re.fullmatch('[0-9a-f]{64}', expected)):
+              raise SystemExit('Invalid pilot archive metadata')
+          raw = base64.b64decode(encoded, validate=True)
+          if len(raw) != size or hashlib.sha256(raw).hexdigest() != expected:
+              raise SystemExit('Pilot archive transport mismatch')
+          path = pathlib.Path(os.environ['RUNNER_TEMP']) / 'BitcoinPrimeRootPilot-Netcup-results.tar.gz'
+          with path.open('xb') as f:
+              f.write(raw)
+          PY
+      - name: Publish and verify release asset
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PILOT_HASH: ${{ inputs.archive_sha256 }}
+        run: |
+          python3 API/Docker_adapter/root_admin/publish_pilot_release.py \
+            --archive "$RUNNER_TEMP/BitcoinPrimeRootPilot-Netcup-results.tar.gz" \
+            --sha256 "$PILOT_HASH" --source 9469c29d5a7459bd4a3c47b8d412aa1c184726eb

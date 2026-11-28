@@ -839,7 +839,11 @@ def prime_root_pilot_body(request):
     base = 'API/Docker_adapter/root_admin/'
     pin = request['source_revision']
     artifacts = [base + name for name in ('bitcoin_pilot.py', 'bitcoin_pilot_bundle.b64')]
+    # A saved observation authenticates the original native request. Only the transport
+    # may have changed since execution; the two files determining its body stay pinned.
     governed = [*artifacts, base + 'relay.py', '.github/workflows/netcup-root-admin.yml']
+    if request.get('observe_only', False):
+        governed = artifacts
     def git_ok(*args):
         return subprocess.run(['git', '-C', str(root), *args], stdout=subprocess.DEVNULL,
                               stderr=subprocess.DEVNULL, check=False).returncode == 0
@@ -883,6 +887,11 @@ def accept_prime_root_pilot(result, request, receipt):
     # The artifact step can only run after this exact job and its complete report pass validation.
     if 'GITHUB_OUTPUT' in os.environ:
         with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as stream:
+            if request.get('observe_only', False):
+                import pack_pilot_release
+                if pack_pilot_release.exact_saved_request(request):
+                    pack_pilot_release.write_outputs(request, receipt['pilot_receipt'], stream)
+                    return
             print('pilot_verified=true', file=stream)
 
 

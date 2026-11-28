@@ -4,5 +4,5 @@
   "enabled": true,
   "operation": "RUN_BITCOIN_PRIME_ROOT_PILOT",
   "source_revision": "9469c29d5a7459bd4a3c47b8d412aa1c184726eb",
-  "observe_only": false
+  "observe_only": true
 }

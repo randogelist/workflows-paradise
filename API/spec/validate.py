@@ -122,7 +122,21 @@ def main():
                 assert relative.startswith(legacy + '/') and relative[len(legacy) + 1:] in source_paths, \
                     f'broken link: {path.relative_to(ROOT)} -> {target}'
     workflows = {p.name: p for p in (ROOT / '.github/workflows').glob('*')}
-    assert set(workflows) == {'validate-provider.yml', 'netcup-connectivity.yml', 'netcup-dummy-lab.yml', 'netcup-root-admin.yml'}
+    assert set(workflows) == {'validate-provider.yml', 'netcup-connectivity.yml', 'netcup-dummy-lab.yml',
+                              'netcup-root-admin.yml', 'publish-netcup-pilot-release.yml',
+                              'netcup-primeroot1081.yml', 'netcup-primeroot1081-recovery.yml'}
+    release_workflow = yaml.safe_load(workflows['publish-netcup-pilot-release.yml'].read_text())
+    # PyYAML's YAML 1.1 loader also interprets the Actions "on" key as True.
+    release_events = release_workflow.get('on', release_workflow.get(True))
+    assert set(release_events) == {'workflow_call'} and release_workflow['permissions'] == {}
+    assert set(release_workflow['jobs']) == {'publish'}
+    release_job = release_workflow['jobs']['publish']
+    assert release_job['runs-on'] == 'ubuntu-latest' and release_job['permissions'] == {'contents': 'write'}
+    assert 'refs/heads/main' in release_job['if'] and 'randogelist/workflows-paradise' in release_job['if']
+    admin_model = yaml.safe_load(workflows['netcup-root-admin.yml'].read_text())
+    assert admin_model['permissions'] == {'contents': 'read'}
+    assert admin_model['jobs']['deploy'].get('permissions', admin_model['permissions']) == {'contents': 'read'}
+    assert admin_model['jobs']['publish-pilot']['uses'] == './.github/workflows/publish-netcup-pilot-release.yml'
     workflow = workflows['validate-provider.yml'].read_text()
     assert 'workflow_dispatch:' in workflow and 'python3 API/spec/validate.py' in workflow
     assert 'persist-credentials: false' in workflow and 'contents: read' in workflow

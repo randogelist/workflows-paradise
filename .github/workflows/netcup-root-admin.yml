@@ -15,6 +15,11 @@ jobs:
     if: github.repository == 'randogelist/workflows-paradise' && github.ref == 'refs/heads/main'
     runs-on: [self-hosted, linux, x64, spinal-relay]
     timeout-minutes: 15
+    outputs:
+      release_verified: ${{ steps.relay.outputs.release_verified }}
+      release_archive_b64: ${{ steps.relay.outputs.release_archive_b64 }}
+      release_archive_sha256: ${{ steps.relay.outputs.release_archive_sha256 }}
+      release_archive_size: ${{ steps.relay.outputs.release_archive_size }}
     steps:
       - name: Verify designated Netcup runner
         shell: bash
@@ -48,3 +53,14 @@ jobs:
           path: ${{ runner.temp }}/prime-root-pilot-${{ github.run_id }}-${{ github.run_attempt }}/
           if-no-files-found: error
           retention-days: 30
+  publish-pilot:
+    needs: deploy
+    if: github.repository == 'randogelist/workflows-paradise' && github.ref == 'refs/heads/main' && needs.deploy.outputs.release_verified == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/publish-netcup-pilot-release.yml
+    with:
+      archive_sha256: ${{ needs.deploy.outputs.release_archive_sha256 }}
+      archive_size: ${{ needs.deploy.outputs.release_archive_size }}
+    secrets:
+      archive_b64: ${{ needs.deploy.outputs.release_archive_b64 }}
