@@ -232,3 +232,13 @@ The standard browser documentation candidate is in `API/docs`. Its schema source
 is `API/spec/openapi.json`; the proposed contract remains distinct from deployed
 lab profiles. Domain and HTTPS deployment require matching follow-up evidence.
 
+
+### Native Swagger deployment
+
+DEPLOY_API_DOCS accepts one exact provider source_revision and executes only
+API/docs/deploy.py on the authorized Netcup host. It uses a300-second job ceiling,
+serves the proposed OpenAPI contract with submission disabled, and installs the
+isolated spinal-api-docs-https.service after fixed preconditions pass.
+API_DOCS_DEPLOYMENT carries bounded route, TLS, source/served hash, DNS, service
+and rollback evidence. docs_deployment_verified requires every success binding;
+this is website availability evidence and creates no Lean/proof evidence.

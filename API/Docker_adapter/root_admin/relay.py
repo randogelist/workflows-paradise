@@ -81,6 +81,21 @@ python3 "$source_dir/API/Docker_adapter/root_admin/probe_api_docs.py" "$revision
 '''
 
 
+DEPLOY_API_DOCS_SCRIPT = '''set -euo pipefail
+export GIT_TERMINAL_PROMPT=0
+revision=$1
+[[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+test "$(hostname -s)" = v2202607376101477840
+test "$(id -u)" = 0
+source_dir=$(mktemp -d /root/spinal-api-docs-deploy.XXXXXX)
+git -C "$source_dir" init -q
+git -C "$source_dir" -c core.hooksPath=/dev/null fetch -q --depth=1 https://github.com/randogelist/workflows-paradise.git "$revision"
+test "$(git -C "$source_dir" rev-parse FETCH_HEAD)" = "$revision"
+git -C "$source_dir" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD
+python3 "$source_dir/API/docs/deploy.py" "$revision"
+'''
+
+
 PROBE_TEST02_SCRIPT = '''set -euo pipefail
 export GIT_TERMINAL_PROMPT=0
 revision=$1
@@ -669,7 +684,7 @@ def request_file():
     require(isinstance(value, dict) and required <= set(value) and
             not set(value) - required - {'observe_only', 'testboke_revision'}, 'REQUEST_SHAPE')
     require(value['schema'] == 'user-root-admin-request-v1' and
-            value['operation'] in {'DEPLOY_DUMMY_LAB', 'RUN_TESTBOKE_E2E', 'PROBE_TEST02_ENVIRONMENT', 'DIAGNOSE_TEST02_LAB', 'OBSERVE_TEST02_TIMINGS', 'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E', 'DEPLOY_TEST03_SETUP', 'PROBE_TEST03_EXECUTION', 'DEPLOY_TEST03_EXECUTION', 'RUN_TEST03_E2E', 'DIAGNOSE_TEST03_EXECUTION', 'CHECK_FEED_CONTRACT', 'PROBE_API_DOCS'} and type(value['enabled']) is bool,
+            value['operation'] in {'DEPLOY_DUMMY_LAB', 'RUN_TESTBOKE_E2E', 'PROBE_TEST02_ENVIRONMENT', 'DIAGNOSE_TEST02_LAB', 'OBSERVE_TEST02_TIMINGS', 'DEPLOY_TEST02_LAB', 'RUN_TEST02_E2E', 'DEPLOY_TEST03_SETUP', 'PROBE_TEST03_EXECUTION', 'DEPLOY_TEST03_EXECUTION', 'RUN_TEST03_E2E', 'DIAGNOSE_TEST03_EXECUTION', 'CHECK_FEED_CONTRACT', 'PROBE_API_DOCS', 'DEPLOY_API_DOCS'} and type(value['enabled']) is bool,
             'REQUEST_PROFILE')
     require(type(value.get('observe_only', False)) is bool, 'REQUEST_OBSERVATION_FLAG')
     require(isinstance(value['request_id'], str) and
@@ -817,6 +832,9 @@ class Client:
 
 
 def deployment_body(request):
+    if request['operation'] == 'DEPLOY_API_DOCS':
+        return {'request_id': request['request_id'], 'argv': ['/bin/bash', '-c', DEPLOY_API_DOCS_SCRIPT,
+                'root-api-docs-deploy', request['source_revision']], 'cwd': '/root', 'timeout_seconds': 300}
     if request['operation'] == 'PROBE_API_DOCS':
         return {'request_id': request['request_id'], 'argv': ['/bin/bash', '-c', PROBE_API_DOCS_SCRIPT,
                 'root-api-docs-probe', request['source_revision']], 'cwd': '/root', 'timeout_seconds': 120}
@@ -1147,6 +1165,97 @@ def testboke_summary(value):
     if failure:
         summary['failure'] = failure
     return summary
+
+
+def api_docs_deployment_summary(value, revision):
+    """Emit fixed documentation deployment evidence, never raw server output."""
+    if (not isinstance(value, dict) or value.get('schema') != 'api-docs-deployment-v1' or
+            value.get('source_revision') != revision or value.get('host') != 'v2202607376101477840' or
+            value.get('status') not in {'PASS', 'FAIL'}):
+        return None
+    result = {key: value[key] for key in ['schema', 'status', 'host', 'source_revision']}
+    result['relay_projection'] = True
+    for key in ['lean_executed', 'existing_api_services_modified', 'credentials_read',
+                'api_mutations_enabled', 'new_unit_owned', 'existing_caddy_config_preserved', 'report_retained']:
+        if type(value.get(key)) is bool:
+            result[key] = value[key]
+    if value.get('mode') in {'FIRST_INSTALL', 'IDEMPOTENT_OBSERVATION'}:
+        result['mode'] = value['mode']
+    if isinstance(value.get('obstruction'), str) and re.fullmatch(r'[A-Z0-9_]{1,100}', value['obstruction']):
+        result['obstruction'] = value['obstruction']
+    if type(value.get('elapsed_seconds')) in {int, float} and 0 <= value['elapsed_seconds'] <= 600:
+        result['elapsed_seconds'] = value['elapsed_seconds']
+    hashes = value.get('hashes')
+    if isinstance(hashes, dict):
+        result['hashes'] = {key: hashes[key] for key in
+            ['html_sha256', 'openapi_sha256', 'config_sha256', 'unit_sha256']
+            if isinstance(hashes.get(key), str) and HEX64.fullmatch(hashes[key])}
+    dns = value.get('dns')
+    if isinstance(dns, dict) and type(dns.get('matches_authorized_host')) is bool:
+        result['dns'] = {'matches_authorized_host': dns['matches_authorized_host']}
+
+    def service_state(source):
+        if not isinstance(source, dict):
+            return {}
+        allowed = {
+            'load': {'stub', 'loaded', 'not-found', 'bad-setting', 'error', 'merged', 'masked', 'unknown'},
+            'active': {'active', 'reloading', 'inactive', 'failed', 'activating', 'deactivating', 'maintenance', 'refreshing', 'unknown'},
+            'enabled': {'', 'enabled', 'enabled-runtime', 'disabled', 'static', 'indirect', 'linked', 'linked-runtime',
+                        'alias', 'masked', 'masked-runtime', 'generated', 'transient', 'bad', 'not-found', 'unknown'},
+        }
+        return {key: source[key] for key, permitted in allowed.items()
+                if isinstance(source.get(key), str) and source[key] in permitted}
+
+    for key in ['initial_service', 'service']:
+        if isinstance(value.get(key), dict):
+            result[key] = service_state(value[key])
+    checks = value.get('checks')
+    if isinstance(checks, dict):
+        clean = {}
+        for key in ['docs', 'openapi', 'root_redirect', 'tls_verified']:
+            if type(checks.get(key)) is bool:
+                clean[key] = checks[key]
+        for key in ['docs_status', 'openapi_status', 'root_status']:
+            if type(checks.get(key)) is int and 100 <= checks[key] <= 599:
+                clean[key] = checks[key]
+        for key in ['served_html_sha256', 'served_openapi_sha256']:
+            if isinstance(checks.get(key), str) and HEX64.fullmatch(checks[key]):
+                clean[key] = checks[key]
+        if checks.get('root_location') == '/docs':
+            clean['root_location'] = '/docs'
+        result['checks'] = clean
+    rollback = value.get('rollback')
+    if isinstance(rollback, dict):
+        result['rollback'] = {key: rollback[key] for key in
+            ['attempted', 'stopped', 'disabled', 'ports_80_443_closed', 'verification_unavailable']
+            if type(rollback.get(key)) is bool}
+        if isinstance(rollback.get('service_state'), dict):
+            result['rollback']['service_state'] = service_state(rollback['service_state'])
+    return result
+
+
+def api_docs_deployment_verified(markers, request):
+    value = markers.get('API_DOCS_DEPLOYMENT', {})
+    checks = value.get('checks', {})
+    hashes = value.get('hashes', {})
+    return bool(
+        value.get('schema') == 'api-docs-deployment-v1' and value.get('status') == 'PASS' and
+        value.get('source_revision') == request['source_revision'] and value.get('host') == 'v2202607376101477840' and
+        all(value.get(key) is False for key in
+            ['lean_executed', 'existing_api_services_modified', 'credentials_read', 'api_mutations_enabled']) and
+        value.get('mode') in {'FIRST_INSTALL', 'IDEMPOTENT_OBSERVATION'} and
+        (value.get('mode') != 'FIRST_INSTALL' or value.get('new_unit_owned') is True) and
+        value.get('dns', {}).get('matches_authorized_host') is True and
+        value.get('service') == {'load': 'loaded', 'active': 'active', 'enabled': 'enabled'} and
+        value.get('existing_caddy_config_preserved') is True and value.get('report_retained') is True and
+        value.get('rollback', {}).get('attempted') is False and not value.get('obstruction') and
+        set(hashes) == {'html_sha256', 'openapi_sha256', 'config_sha256', 'unit_sha256'} and
+        all(isinstance(digest, str) and HEX64.fullmatch(digest) for digest in hashes.values()) and
+        all(checks.get(key) is True for key in ['docs', 'openapi', 'root_redirect', 'tls_verified']) and
+        checks.get('docs_status') == 200 and checks.get('openapi_status') == 200 and checks.get('root_status') == 302 and
+        checks.get('root_location') == '/docs' and
+        checks.get('served_html_sha256') == hashes.get('html_sha256') and
+        checks.get('served_openapi_sha256') == hashes.get('openapi_sha256'))
 
 
 def api_docs_preflight_summary(value, revision):
@@ -1999,6 +2108,8 @@ def projected_marker(marker, value, revision):
     if not isinstance(value, dict):
         return None
     projected = {'relay_projection': True}
+    if marker == 'API_DOCS_DEPLOYMENT':
+        return api_docs_deployment_summary(value, revision)
     if marker == 'API_DOCS_PREFLIGHT':
         return api_docs_preflight_summary(value, revision)
     if marker == 'FEED_CONTRACT_REGRESSION':
@@ -2140,7 +2251,7 @@ def emit_markers(output, revision):
                'TEST02_SERVICE_DIAGNOSTIC', 'TEST02_TIMING_OBSERVATION',
                'TEST03_SETUP_DEPLOYMENT', 'TEST03_REGISTRATION_REPORT', 'TEST03_SETUP_FAILURE',
                'TEST03_EXECUTION_DEPLOYMENT', 'TEST03_E2E_REPORT', 'TEST03_EXECUTION_FAILURE', 'TEST03_RESOURCE_PROBE', 'TEST03_EXECUTION_PREFLIGHT',
-               'TEST03_EXECUTION_DIAGNOSTIC', 'TEST03_EXECUTION_MEMORY', 'FEED_CONTRACT_REGRESSION', 'API_DOCS_PREFLIGHT'}
+               'TEST03_EXECUTION_DIAGNOSTIC', 'TEST03_EXECUTION_MEMORY', 'FEED_CONTRACT_REGRESSION', 'API_DOCS_PREFLIGHT', 'API_DOCS_DEPLOYMENT'}
     emitted = {}
     for line in output.splitlines():
         name, separator, raw = line.partition('=')
@@ -2272,6 +2383,8 @@ def main():
             receipt['environment_probe_verified'] = False
         if request['operation'] == 'PROBE_API_DOCS':
             receipt['api_docs_preflight_verified'] = False
+        if request['operation'] == 'DEPLOY_API_DOCS':
+            receipt['docs_deployment_verified'] = False
         if request['operation'] == 'DIAGNOSE_TEST02_LAB':
             receipt['service_diagnostic_verified'] = False
         if request['operation'] == 'OBSERVE_TEST02_TIMINGS':
@@ -2363,6 +2476,10 @@ def main():
             receipt['test02_deployment_verified'] = bool(succeeded and test02_deployment_verified(markers, request))
             receipt['deployment_verified'] = receipt['test02_deployment_verified']
             complete = receipt['test02_deployment_verified']
+        elif request['operation'] == 'DEPLOY_API_DOCS':
+            receipt['docs_deployment_verified'] = bool(succeeded and api_docs_deployment_verified(markers, request))
+            receipt['deployment_verified'] = receipt['docs_deployment_verified']
+            complete = receipt['docs_deployment_verified']
         elif request['operation'] == 'DIAGNOSE_TEST02_LAB':
             diagnostic = markers.get('TEST02_SERVICE_DIAGNOSTIC', {})
             receipt['service_diagnostic_verified'] = bool(succeeded and diagnostic.get('status') == 'PASS' and

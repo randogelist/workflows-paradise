@@ -23,3 +23,17 @@ Deployment must first observe the current native HTTPS configuration, validate
 the exact new configuration, retain its previous bytes, and verify the served
 OpenAPI SHA-256. All Lean execution and kernel audits remain Netcup-only; this
 documentation change requires neither.
+
+## Native deployment
+
+The authenticated root relay operation DEPLOY_API_DOCS installs the separate
+spinal-api-docs-https.service using the existing Caddy executable. It preserves
+/etc/caddy/Caddyfile and all API/compiler services. The new frontend serves only
+GET/HEAD documentation routes, redirects the site root to /docs, and returns404
+for other routes. Exact source files, HTTPS response hashes, trusted TLS, DNS and
+service state must match before the relay reports docs_deployment_verified.
+
+A failed first install stops and disables only the new owned documentation unit.
+The candidate and failure report remain under /opt/spinal/api-docs. No unrelated
+service is disabled. Current deployment status must be read from retained evidence;
+source preparation and mock tests alone do not establish availability.
