@@ -1,0 +1,90 @@
+name: "[NETCUP] Bitcoin D1 equal attempts"
+on:
+  push:
+    branches: [main]
+    paths:
+      - API/Docker_adapter/root_admin/bitcoin_d1_equal/request.json
+permissions:
+  contents: read
+concurrency:
+  group: netcup-bitcoin-d1-equal
+  cancel-in-progress: false
+jobs:
+  preflight:
+    if: github.repository == 'randogelist/workflows-paradise' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, x64, spinal-relay]
+    timeout-minutes: 5
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          path: d1-preflight-${{ github.run_id }}-${{ github.run_attempt }}
+          sparse-checkout: API/Docker_adapter/root_admin
+      - name: Validate the fixed source pins and bounded requests
+        id: check
+        env:
+          SCORE_READ_TOKEN: ${{ github.token }}
+        run: python3 "d1-preflight-${{ github.run_id }}-${{ github.run_attempt }}/API/Docker_adapter/root_admin/bitcoin_d1_equal/submit.py" --enabled
+  benchmark:
+    needs: preflight
+    if: needs.preflight.outputs.enabled == 'true'
+    runs-on: [self-hosted, linux, x64, spinal-relay]
+    timeout-minutes: 15
+    strategy:
+      fail-fast: true
+      max-parallel: 1
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          path: d1-shard-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+          sparse-checkout: API/Docker_adapter/root_admin
+      - name: Run and verify the fixed shard on Netcup
+        id: relay
+        env:
+          SCORE_READ_TOKEN: ${{ github.token }}
+        run: python3 "d1-shard-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}/API/Docker_adapter/root_admin/bitcoin_d1_equal/submit.py" --shard "${{ matrix.shard }}"
+      - name: Publish the verified source, binary and shard receipt
+        if: steps.relay.outputs.ready == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: bitcoin-d1-equal-shard-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
+          path: ${{ steps.relay.outputs.bundle }}
+          if-no-files-found: error
+          retention-days: 90
+          compression-level: 0
+  aggregate:
+    needs: [preflight, benchmark]
+    if: needs.preflight.outputs.enabled == 'true'
+    runs-on: [self-hosted, linux, x64, spinal-relay]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          path: d1-aggregate-${{ github.run_id }}-${{ github.run_attempt }}
+          sparse-checkout: API/Docker_adapter/root_admin
+      - name: Recover all sixteen receipts and verify the common attempt budget
+        id: recover
+        env:
+          SCORE_READ_TOKEN: ${{ github.token }}
+        run: python3 "d1-aggregate-${{ github.run_id }}-${{ github.run_attempt }}/API/Docker_adapter/root_admin/bitcoin_d1_equal/submit.py" --aggregate
+      - name: Publish the complete verified benchmark bundle
+        if: steps.recover.outputs.ready == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: bitcoin-d1-equal-complete-attempt-${{ github.run_attempt }}
+          path: ${{ steps.recover.outputs.bundle }}
+          if-no-files-found: error
+          retention-days: 90
+          compression-level: 0
