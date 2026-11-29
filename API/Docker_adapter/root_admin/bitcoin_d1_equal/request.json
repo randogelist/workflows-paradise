@@ -2,8 +2,8 @@
   "schema": "user-root-admin-request-v1",
   "operation": "RUN_BITCOIN_D1_EQUAL_ATTEMPTS",
   "request_id": "BITCOIN-D1-EQUAL-20261129-01",
-  "enabled": false,
-  "source_revision": null,
-  "source_sha256": null,
-  "protocol_sha256": null
+  "enabled": true,
+  "source_revision": "ac9afc11bc33dd3a5c7691b4d573201be236da18",
+  "source_sha256": "0ade072d727e9b142b8e90308af27dc9a3a46e88cc0af2e0ea7f2d92d41b87f7",
+  "protocol_sha256": "f022380849bb29795b033744da95fea205cbdbb703cdcff7704330f9d68a6802"
 }
