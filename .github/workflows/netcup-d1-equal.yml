@@ -52,20 +52,13 @@ jobs:
         env:
           SCORE_READ_TOKEN: ${{ github.token }}
         run: python3 "d1-shard-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}/API/Docker_adapter/root_admin/bitcoin_d1_equal/submit.py" --shard "${{ matrix.shard }}"
-      - name: Publish the verified source, binary and shard receipt
-        if: steps.relay.outputs.ready == 'true'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: bitcoin-d1-equal-shard-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
-          path: ${{ steps.relay.outputs.bundle }}
-          if-no-files-found: error
-          retention-days: 90
-          compression-level: 0
   aggregate:
     needs: [preflight, benchmark]
     if: needs.preflight.outputs.enabled == 'true'
     runs-on: [self-hosted, linux, x64, spinal-relay]
     timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -79,12 +72,10 @@ jobs:
         env:
           SCORE_READ_TOKEN: ${{ github.token }}
         run: python3 "d1-aggregate-${{ github.run_id }}-${{ github.run_attempt }}/API/Docker_adapter/root_admin/bitcoin_d1_equal/submit.py" --aggregate
-      - name: Publish the complete verified benchmark bundle
+      - name: Publish the verified bundle to the private draft release
         if: steps.recover.outputs.ready == 'true'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: bitcoin-d1-equal-complete-attempt-${{ github.run_attempt }}
-          path: ${{ steps.recover.outputs.bundle }}
-          if-no-files-found: error
-          retention-days: 90
-          compression-level: 0
+        env:
+          D1_BUNDLE: ${{ steps.recover.outputs.bundle }}
+          D1_BUNDLE_SHA256: ${{ steps.recover.outputs.bundle_sha256 }}
+          SCORE_RELEASE_TOKEN: ${{ github.token }}
+        run: python3 "d1-aggregate-${{ github.run_id }}-${{ github.run_attempt }}/API/Docker_adapter/root_admin/bitcoin_d1_equal/publish.py"
