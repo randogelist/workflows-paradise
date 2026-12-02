@@ -1,30 +1,10 @@
 {
   "document": "SYSTEM_WORKFLOW_MINIMAL",
-  "version": "0.3.4-DESIGN",
+  "version": "3.0.0-DESIGN",
   "status": "PROPOSED_NOT_DEPLOYED",
-  "purpose": "One theorem, one registered Leaner, three GPT-side reasoning microgoals, one automatic certification and publication pipeline.",
+  "purpose": "One theorem, one registered worker and three GPT-side reasoning microgoals. The five-operation design defines certification and separately authorized source/metadata publication.",
   "sources": {
     "provider_repository": "https://github.com/randogelist/workflows-paradise",
-    "provider_commit": "311d5609f3b3bc31024cc275308d38d3f58a1209",
-    "provider_files": [
-      "README.md",
-      "GPT.txt",
-      "INDEX-WORTHY.txt",
-      "PATCH-NOTES.json",
-      "provider/LEANER_CONSTRUCTION_MODES.md",
-      "provider/LEANER_BRANCH_BOUND_IDENTITY_LOCK.md",
-      "provider/LEANER_BINARY_LIBRARY_PROTOCOL.md",
-      "provider/LEANER_IDENTITY_FINALIZATION.md",
-      "provider/LEANER_BRANCH_UNCONDITIONAL_FLAG.md",
-      "provider/LEANER_MINIMAL_API_PROTOCOL.md",
-      "ops/netcup-native-api/candidate-v6/openapi.json"
-    ],
-    "active_notes": [
-      "NOTE-0001",
-      "NOTE-0002",
-      "NOTE-0003",
-      "NOTE-0004"
-    ],
     "prior_blueprint": {
       "version": "0.2.2-DESIGN",
       "library_file_id": "libfile_4a228967f62c8191a02bd9fbf94a1808",
@@ -32,19 +12,43 @@
     },
     "proposed_profile": "SYSTEM_JOINT_NATIVE_V1",
     "adopted": false,
-    "compatibility": "New architecture/schema proposal reusing the five v6 route paths; not a claim that existing ingress accepts these extensions. Existing consumer pins and sessions are unchanged.",
+    "compatibility": "The five routes retain wire v1. Read historical evidence and receipts under the exact provider pin that issued them. No pin selects the retired host for new work.",
     "repository_layout": "GPT/spec + API/spec + API/Docker_adapter",
     "canonical_policy_path": "API/spec/workflow.json",
     "wire_contract_path": "API/spec/openapi.json",
     "wire_semantics_path": "API/spec/PROTOCOL.md",
     "wire_status": "PROPOSED_NOT_IMPLEMENTED",
-    "wire_version": "system-joint-api-v1"
+    "wire_version": "system-joint-api-v1",
+    "historical_design_sources": {
+      "provider_commit": "311d5609f3b3bc31024cc275308d38d3f58a1209",
+      "provider_files": [
+        "README.md",
+        "GPT.txt",
+        "INDEX-WORTHY.txt",
+        "PATCH-NOTES.json",
+        "provider/LEANER_CONSTRUCTION_MODES.md",
+        "provider/LEANER_BRANCH_BOUND_IDENTITY_LOCK.md",
+        "provider/LEANER_BINARY_LIBRARY_PROTOCOL.md",
+        "provider/LEANER_IDENTITY_FINALIZATION.md",
+        "provider/LEANER_BRANCH_UNCONDITIONAL_FLAG.md",
+        "provider/LEANER_MINIMAL_API_PROTOCOL.md",
+        "ops/netcup-native-api/candidate-v6/openapi.json"
+      ],
+      "notes_at_that_revision": [
+        "NOTE-0001",
+        "NOTE-0002",
+        "NOTE-0003",
+        "NOTE-0004"
+      ]
+    },
+    "current_runner_policy": "CURRENT_STATE.json at this provider revision",
+    "current_behavioral_adjustments": "PATCH-NOTES.json at the resolved provider revision, subject to explicit consumer pin adoption"
   },
   "components": {
     "leaner": "GPT indexes or derives the theorem, maintains three internal reasoning microgoals, submits Lean source and reads authenticated API status. Microgoals are not required API input.",
-    "netcup": "One persistent coordinator owns authentication, admission, fenced leases, queue, compiler observations, closure and publication. Isolated workers execute Lean; publishing credentials stay outside compiler containers.",
-    "store": "One transactional catalog/event database plus immutable content-addressed source/binary objects. Strict, conditional and DUMMY eligibility are separate.",
-    "github": "Final source branch, immutable binary/Docker assets and one mode-specific evidence flag. Native work requires no CI; any enabled central CI is transport/receipt/hash/publication only."
+    "wsl_leaner_e": "The proposed persistent coordinator on E owns authentication, admission, fenced leases, queue, compiler observations and closure. The certified native WSL service is unimplemented. Isolate workers and keep publication credentials outside them.",
+    "store": "The proposed native E store holds one transactional catalog/event database and immutable source/binary objects. Keep strict, conditional and DUMMY eligibility separate.",
+    "github": "Scheduling, ordinary job logs, step summaries, status and authorized Git source/metadata. Retain build artifacts in native E storage."
   },
   "records": {
     "run": [
@@ -194,8 +198,8 @@
     "digest": "sha256:HEX(SHA256(UTF8(\"SYSTEM_JOINT_REGISTRATION_V1\" + newline) || canonical_json(binding)))",
     "canonical_json": "UTF-8; NFC strings; sorted ASCII keys; compact separators; no duplicate keys/floats/NaN; integers within exact JSON safe range. Binding values must equal assignment/manager records.",
     "armed_requires": [
-      "authenticated authorized assignment and live exclusive worker lease",
-      "verified pinned toolchain/image/foundation/cache",
+      "authenticated authorized assignment and live exclusive worker lease on the independently verified E-backed Leaner WSL instance",
+      "verified pinned native E toolchain, execution environment, foundation and consumer-scoped cache",
       "working branch/head/tree and authorized future destination frozen",
       "strict output name valid, absent and exclusively reserved by manager",
       "mode-bound detector and durable finalization/publication handler installed and read back",
@@ -204,7 +208,9 @@
     "signal": "LEANER_REGISTERED",
     "authentication": "SHA-256 commits identity; credentials, trusted signature verification and fencing authenticate actions. Hashes alone grant no access.",
     "uniqueness": "At most one active run per prompt session, worker lease, exact obligation and reserved publication destination. Replay of the same accepted request returns the same identity/nonce.",
-    "changes": "Different target, tier, construction, branch/base, foundation or publication authorization requires a new approved assignment/registration."
+    "changes": "Different target, tier, construction, branch/base, foundation or publication authorization requires a new approved assignment/registration.",
+    "worker_identity": "For wire-v1 compatibility netcup_worker_instance_id retains its serialized spelling. For a new registration its value must match the independently authenticated E-backed Leaner worker instance in the manager inventory. The field grants no authority and cannot select a host. Reject a retired or unknown instance before lease allocation.",
+    "publication_authority": "Only the frozen assignment can authorize its Git source branch and metadata flag. A valid existing publication authorization satisfies this requirement; selecting the E runner grants none."
   },
   "work": {
     "microgoals": [
@@ -227,9 +233,9 @@
       "NOT_NEEDED"
     ],
     "microgoal_rule": "GPT maintains exactly three reasoning slots scoped to the theorem. These are internal planning, not required API input or server state. NOT_NEEDED is explicit; VERIFIED requires matching evidence in GPT reasoning. Microgoal count, state, revision and digest never gate admission, FEED acceptance, source CAS, compilation, success_lock or publication.",
-    "compiler_1": "Required full-candidate compiler check inside the registered Netcup Docker instance. PASS binds the exact current attempt, registration, fence, source and pinned environment.",
-    "compiler_2": "Second required compiler check inside the same registered Netcup Docker instance, with its own PASS/FAIL result for the same exact attempt, registration, fence, source and pinned environment. Diagnostic output alone cannot satisfy this check.",
-    "compiler_names": "1/2 (A/B) are two required work compiler checks, not legacy publication packages A/B. Local means local to the authorized Netcup Docker instance; it never authorizes execution in the prompt workspace.",
+    "compiler_1": "Required full-candidate compiler check inside the registered E-backed native WSL worker. PASS binds the exact current attempt, registration, fence, source and pinned environment.",
+    "compiler_2": "Second required compiler check inside the same registered E-backed native WSL worker, with its own PASS/FAIL result for the same exact attempt, registration, fence, source and pinned environment. Diagnostic output alone cannot satisfy this check.",
+    "compiler_names": "1/2 (A/B) are two required work compiler checks, not legacy publication packages A/B. Local means local to the authorized E-backed native WSL worker; it never authorizes execution in the prompt workspace.",
     "envelope": [
       "request_id",
       "registration_id",
@@ -245,12 +251,12 @@
     "observation": "Active A/soft-A uses only the compiler/API view. Preserve real per-attempt tails and terminal evidence after exit/release/reset. No GitHub polling or manual commit/snap call.",
     "supply": "Exact canonical ID/version or authorized pinned unique alias; verify bytes, receipts, transitive imports, axioms and ABI. Attach only while idle and within frozen supply policy; changed attachment lock advances epoch. Supply is not proof of the target.",
     "foundation": "Default is Lean 4.33.0 plus own certified Mathlib-free library. Mathbook/project indexing may inspect other source profiles; execution/reuse requires a separately authorized compatible pinned profile. No automatic hydration, dependency rebuild or profile conversion.",
-    "capacity": "Eight logical provider slots do not imply available compilers; one build per lease and initially at most two heavy jobs globally, subject to verified host admission.",
-    "execution": "Lean/lake/kernel audits run only on authorized Netcup. If unavailable, retain candidates and report the obstruction.",
-    "proof_policy": "Every tier and test profile rejects sorry, sorryAx, admitted placeholder proofs, skipped kernel checks and unapproved transitive axioms. A caller allowlist cannot override these exclusions. Verify actual declarations and dependencies on Netcup; source text alone is insufficient.",
+    "capacity": "One build per exclusive lease. Verify actual E worker capacity and isolation before admission. A runner label or a slot count grants no authority.",
+    "execution": "E-backed Leaner WSL is the sole target for every consumer. Production Lean/Lake/kernel execution remains blocked pending an authorized, verified E worker integration. If unavailable, retain the candidate and report pending.",
+    "proof_policy": "Every tier and test profile rejects sorry, sorryAx, admitted placeholder proofs, skipped kernel checks and unapproved transitive axioms. A caller allowlist cannot override these exclusions. Verify actual declarations and dependencies in the independently verified native E worker; source text alone is insufficient.",
     "wire_v1_scope": "One editable target module and one existing-span patch per FEED; certified dependencies are read-only. General line replacement plus a Test01 exact25-line profile. Multiple editable files need a future wire contract.",
     "success_lock": {
-      "predicate": "compiler_1 == PASS AND compiler_2 == PASS for the same exact current attempt, registration, lease/generation, workspace epoch, source revision/hash, library lock and pinned environment in the registered Netcup Docker instance",
+      "predicate": "compiler_1 == PASS AND compiler_2 == PASS for the same exact current attempt, registration, lease/generation, workspace epoch, source revision/hash, library lock and pinned environment in the registered native E WSL worker",
       "claim": "Atomically persist one immutable SNAPPED success_lock, freeze its candidate, append the mode-specific trigger and enqueue one durable packaging/finalization transaction under the same coordinator lock.",
       "requires": "Both checks completed with exit_code0 and verified PASS, plus the existing exact target/type/axiom/dependency work audit. An aggregate PASS cannot replace either individual check.",
       "rejects": [
@@ -262,7 +268,7 @@
         "inconsistent aggregate result"
       ],
       "durability": "Replays and restart retain the original lock and finalization transaction; they never create another lock or combine passes from different attempts. Historical results without both checks remain unknown for this rule.",
-      "publication": "The lock is the work-completion trigger. Final certificate, database admission, GitHub readbacks and terminal SUCCESS_SNAP remain later evidence."
+      "publication": "The lock is the work-completion trigger. Final certificate, database admission, native package and authorized source/metadata readbacks and terminal SUCCESS_SNAP remain later evidence."
     },
     "microgoal_owner": "GPT_WORKER_INTERNAL_REASONING",
     "microgoal_submission_required": false
@@ -307,7 +313,7 @@
       [
         "PUBLISHING",
         "COMPLETE",
-        "GitHub source/binary/flag readbacks verified; terminal receipt persisted"
+        "Authorized Git source/metadata readbacks and native E binary readback verified; terminal receipt persisted"
       ],
       [
         "ARMING",
@@ -331,7 +337,7 @@
     "release": "After COMPLETE, release the exact fenced lease; release failure is RELEASE_PENDING and never erases completion. Failed or unknown stop cannot free the worker."
   },
   "finalization": {
-    "owner": "Persistent Netcup coordinator; continues without a prompt or poll.",
+    "owner": "Proposed persistent native E coordinator. Separate authorization governs Git source/metadata publication. No worker integration is verified.",
     "steps": [
       [
         "CLAIM",
@@ -339,7 +345,7 @@
       ],
       [
         "PREPARE_SOURCE",
-        "On Netcup profile new modules, preserve measured sidecar and safe 30-second annotations; prepare exact final source and source lineage. Never recompile reused certified dependencies."
+        "On the authorized E worker, profile new modules, preserve measured sidecar and safe 30-second annotations; prepare exact final source and source lineage. Never recompile reused certified dependencies."
       ],
       [
         "LOCAL_COMMIT",
@@ -347,27 +353,27 @@
       ],
       [
         "CERTIFY",
-        "Certify exact final source/binaries on Netcup, including rebuild if annotation/source bytes changed; audit declaration/type, transitive axioms, premises, serialized objects/imports and dependencies. No duplicate build merely for delivery retry."
+        "Certify exact final source/binaries in the pinned native E environment, including rebuild if annotation/source bytes changed; audit declaration/type, transitive axioms, premises, serialized objects/imports and dependencies. No duplicate build merely for delivery retry."
       ],
       [
         "PACKAGE",
-        "Freeze intact source/.olean/.ilean/needed native objects, ownership and dependency lock, evidence and measured sidecars. SHA-256 every member; wrap exact certified bytes in a data-only Docker archive and verify inner/archive bytes."
+        "Freeze intact source/.olean/.ilean/needed native objects, ownership and dependency lock, evidence and measured sidecars in an immutable native E package. Verify each member and its enclosing package against the exact final certificate. No container runtime or Docker packaging required."
       ],
       [
         "DATABASE",
-        "Atomically admit verified strict supply or store conditional/DUMMY output in its separate partition. Preserve immutable type identity and namespace ownership; publication_status=PENDING_GITHUB."
+        "Atomically admit verified strict supply or store conditional/DUMMY output in its separate partition. Preserve immutable type identity and namespace ownership; publication_status=PENDING_GITHUB for separately authorized source/metadata only."
       ],
       [
         "GITHUB_SOURCE",
-        "Create the frozen strict output ref at the certified commit with atomic absent-ref precondition; verify ref/parent/tree/source bytes. Soft uses its frozen conditional create-or-update plan."
+        "With separate Git source/metadata publication authorization, create the frozen strict output ref at the certified commit with atomic absent-ref precondition; verify ref/parent/tree/source bytes. Soft uses its frozen conditional create-or-update plan."
       ],
       [
-        "GITHUB_BINARY",
-        "Publish the unchanged package, Docker archive and authenticated receipts to the authorized destination; read back actual bytes/hash/size."
+        "NATIVE_BINARY_READBACK",
+        "Read back the immutable native package and authenticated receipts from the authorized E store. Verify actual bytes, digest and size against the certificate and admission. Retain those files on E."
       ],
       [
         "GITHUB_FLAG",
-        "Write the single authorized mode-specific metadata flag as a child of the certified source commit on the output branch; verify parent, allowed diff, unchanged source and actual flag bytes."
+        "With that authorization, write the single authorized mode-specific metadata flag as a child of the certified source commit on the output branch; verify parent, allowed diff, unchanged source and actual flag bytes."
       ],
       [
         "COMPLETE",
@@ -375,7 +381,7 @@
       ]
     ],
     "no_circular_hashes": "Manifests exclude themselves/containing archive hashes; final receipt binds package and source hashes. Flag binds earlier evidence but not its own commit; terminal receipt binds flag commit. Later publication is an immutable sidecar to admission.",
-    "recovery": "Persist each step ID, inputs, outputs and authenticated readback. Retry the same objects/transaction; no automatic recompile, overwrite, force push, rebase or destination change. Retain admitted objects if publication blocks."
+    "recovery": "Persist each step ID, inputs, outputs and authenticated readback. Retry the same objects/transaction; no automatic recompile, overwrite, force push, rebase or destination change. Retain admitted objects if publication blocks. If Git source/metadata authorization is absent, keep the publication transaction pending and retain its native E evidence."
   },
   "outcomes": {
     "STRICT": {
@@ -426,8 +432,8 @@
     "User-directed database-first admission replaces provider source/binary-publication-before-eligible-registry order; PENDING_GITHUB stays visible.",
     "User-directed API-only observation moves GitHub flag readback to the trusted publisher; prompt receives authenticated evidence and does not independently poll GitHub.",
     "SOFT production mode is an explicit extension beyond strict provider supply; DUMMY remains isolated.",
-    "Retain native final profiling/exact-source certification and intact Docker packaging. Historical compile-once v1.8 and legacy A/rebuild/B replay are not mixed into this profile.",
-    "Existing legacy pins stay on their original rules. Design review neither adopts the new profile nor deploys the manager."
+    "Retain native final profiling, exact-source certification and intact native packaging. Interpret archived Docker packages under their issuing pin.",
+    "Historical pins retain their evidence and signed wire semantics. No new job or replay may dispatch to Netcup. The E production implementation requires independent verification and authorization."
   ],
   "validation": {
     "json": "STATIC_PASS",
@@ -440,5 +446,24 @@
     "scope": "Static architecture, JSON Schema and fixture-to-wire conformance only; no service execution, signature authenticity, proof certification or live publication verified.",
     "independent_review": "Architecture reviewed during repository overhaul; run API/spec/validate.py for current static structure.",
     "wire_schema": "Run API/spec/check_api.py; tests are structural vectors, never live receipts."
+  },
+  "runner_policy": {
+    "scope": "ALL_CONSUMERS_ALL_NEW_JOBS",
+    "target": "WSL_LEANER_E_ONLY",
+    "distribution": "Leaner",
+    "volume": "E:",
+    "legacy_netcup": "RETIRED",
+    "fallback": [],
+    "production_api_available": false,
+    "lean_execution_enabled": false,
+    "github_artifact_uploads": false,
+    "cache": {
+      "storage": "NATIVE_WSL_E",
+      "github_cache": false,
+      "scope": "Each consumer owns its E-backed native Lake/Mathlib cache, isolated by exact toolchain and dependency revisions. Build and cache access are native. Neither needs Docker."
+    },
+    "admission": "Queue only on the E-backed Leaner WSL runner. If offline, queue or retain the candidate as pending. Until an authenticated E worker integration verifies authorization, fences, pins, native cache, isolation, audits and signed receipts, keep Lean/Lake/kernel requests blocked. No cloud, prompt-workspace or retired-host fallback.",
+    "github": "GitHub may schedule jobs and display ordinary job logs, step summaries and status. Retain native build outputs, packages, caches, signed receipt files and diagnostic archives on E. Git source and metadata-only flags follow the assignment publication authorization. No artifact uploads, Releases assets or remote cache.",
+    "historical_contract": "https://github.com/randogelist/workflows-paradise/tree/b98c3977bab14e9e0eaaa5de3a8a1bb664fcf555/API/spec"
   }
 }

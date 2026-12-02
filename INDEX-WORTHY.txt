@@ -1,4 +1,6 @@
-WORKFLOWS_PARADISE 2.7.0
+WORKFLOWS_PARADISE 3.0.0
+All-consumer runner policy and verification scope: CURRENT_STATE.json
+WSL-Leaner routing and cache optimisation: README.md
 GPT behavior: GPT/spec/GPT.txt
 GPT outline: GPT/spec/README.md
 Shared architecture: API/spec/workflow.json
@@ -8,17 +10,9 @@ Wire semantics: API/spec/PROTOCOL.md
 Assignment schema: API/spec/openapi.json#/components/schemas/Assignment
 Test01 wire recipe: API/spec/examples/test01-blueprint.json
 Wire static checks: API/spec/check_api.py
-Netcup adapter: API/Docker_adapter/README.md
 Behavioral adjustments: PATCH-NOTES.json
-Current state: CURRENT_STATE.json
 Static validation: API/spec/validate.py
+Historical Netcup deployment state and receipts: API/archive/provider-2.7.1/CURRENT_STATE.json
 Legacy provenance: API/Docker_adapter/legacy/SNAPSHOT.json
 Five operations: RESET_TARGET FEED STATUS RESET_LOCAL SUPPLY_IDENTITY
-Signals: A-TIERABLE; LEANER_REGISTERED/ARMED; SUCCESS_SNAP_TRIGGERED; SUCCESS_SNAP
-Work pass != final certificate != database admission != GitHub publication.
-
-CONNECTIVITY_OBSERVER := API/Docker_adapter/recovery/README.md
-CONNECTIVITY_SCOPE := READ_ONLY_HOST_OBSERVATION; NOT_API_OR_PROOF_READINESS
-
-DUMMY_API_LAB := API/Docker_adapter/dummy_lab/README.md
-DUMMY_API_WIRE := system-joint-dummy-api-v1; NO_LEAN_NO_PROOF
+Evidence stages: work pass, final certification, database admission, authorized publication.

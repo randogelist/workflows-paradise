@@ -86,6 +86,19 @@ def main():
     assert DOCUMENT['openapi'] == '3.1.0'
     assert DOCUMENT['jsonSchemaDialect'] == 'https://json-schema.org/draft/2020-12/schema'
     assert DOCUMENT['x-status'] == 'PROPOSED_NOT_IMPLEMENTED'
+    policy = read(SPEC / 'workflow.json')['runner_policy']
+    assert policy['scope'] == 'ALL_CONSUMERS_ALL_NEW_JOBS'
+    assert DOCUMENT['x-execution-host'] == policy['target'] == 'WSL_LEANER_E_ONLY'
+    assert (policy['distribution'], policy['volume']) == ('Leaner', 'E:')
+    assert policy['legacy_netcup'] == 'RETIRED' and policy['fallback'] == []
+    assert DOCUMENT['x-production-available'] is policy['production_api_available'] is False
+    assert policy['lean_execution_enabled'] is False
+    assert DOCUMENT['x-github-artifact-uploads'] is policy['github_artifact_uploads'] is False
+    assert policy['cache']['storage'] == 'NATIVE_WSL_E' and policy['cache']['github_cache'] is False
+    worker = SCHEMAS['RegistrationBinding']['properties']['netcup_worker_instance_id']
+    assert worker['x-verified-worker-target'] == policy['target']
+    store = SCHEMAS['PublicationPlan']['properties']['artifact_destination']
+    assert store['x-authorized-storage'] == policy['cache']['storage']
     expected = {('/api/v1/reset_target', 'post', 'RESET_TARGET'),
                 ('/api/v1/feed', 'post', 'FEED'),
                 ('/api/v1/status/{request_id}', 'get', 'STATUS'),
@@ -363,6 +376,8 @@ def main():
     assert blueprint.is_file()
     blueprint = read(blueprint)
     assert blueprint['template_only'] is True and blueprint['actual']['e2e_pass'] is False
+    assert blueprint['execution']['host'] == policy['target']
+    assert blueprint['execution']['github_artifact_uploads'] is False
     assert blueprint['contracts']['fixture_sha256'] == fixture_digest
     assert len(blueprint['batch_mapping']['sequence']) == 12
     assert blueprint['gpt_reasoning']['submission_required'] is False

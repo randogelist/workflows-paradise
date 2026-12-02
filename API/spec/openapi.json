@@ -3,12 +3,12 @@
   "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
   "info": {
     "title": "System joint Lean API blueprint",
-    "version": "1.1.1-DESIGN",
-    "description": "Proposed SYSTEM_JOINT_NATIVE_V1 wire contract. Five worker routes, one theorem; three microgoals stay in GPT reasoning and are not required API submissions. No server/deployment/registration/proof result is implied. Normative semantics: PROTOCOL.md; lifecycle: workflow.json."
+    "version": "3.0.0-DESIGN",
+    "description": "Proposed SYSTEM_JOINT_NATIVE_V1 wire contract. Five worker routes, one theorem; three microgoals stay in GPT reasoning and are not required API submissions. No server/deployment/registration/proof result is implied. Normative semantics: PROTOCOL.md; lifecycle: workflow.json. The only target for new work is native E-backed Leaner WSL. No production service is available. Preserve historical envelopes under their issuing pin."
   },
   "x-wire-version": "system-joint-api-v1",
   "x-status": "PROPOSED_NOT_IMPLEMENTED",
-  "x-execution-host": "AUTHORIZED_NETCUP_ONLY",
+  "x-execution-host": "WSL_LEANER_E_ONLY",
   "x-request-max-bytes": 2097152,
   "security": [
     {
@@ -1483,7 +1483,8 @@
             "$ref": "#/components/schemas/Digest"
           },
           "image_sha256": {
-            "$ref": "#/components/schemas/Digest"
+            "$ref": "#/components/schemas/Digest",
+            "description": "Pinned execution-environment identity. For native E this binds the verified WSL installation image used for the run, without requiring Docker. Historical envelopes retain their original image identity. A missing independently verified identity blocks arming."
           },
           "foundation_lock_sha256": {
             "$ref": "#/components/schemas/Digest"
@@ -1547,7 +1548,9 @@
             "$ref": "#/components/schemas/RelativePath"
           },
           "artifact_destination": {
-            "$ref": "#/components/schemas/Id"
+            "$ref": "#/components/schemas/Id",
+            "description": "Authorized native E object-store identity. The manager must resolve this ID to local E storage and reject remote or GitHub artifact destinations. Git source/metadata publication is separately authorized.",
+            "x-authorized-storage": "NATIVE_WSL_E"
           },
           "visibility": {
             "type": "string",
@@ -1806,7 +1809,9 @@
             "$ref": "#/components/schemas/Digest"
           },
           "netcup_worker_instance_id": {
-            "$ref": "#/components/schemas/Id"
+            "$ref": "#/components/schemas/Id",
+            "description": "Legacy wire-v1 field spelling. For a new registration the manager must match this opaque identifier to an authenticated E-backed Leaner worker in its own inventory before allocating a lease. Reject any other, retired or unknown worker. This field cannot select a host.",
+            "x-verified-worker-target": "WSL_LEANER_E_ONLY"
           },
           "workspace_id": {
             "$ref": "#/components/schemas/Id"
@@ -2910,7 +2915,7 @@
             "description": "Explicit per-compiler outcome. May be absent only from legacy observations; absent cannot satisfy a new success_lock."
           }
         },
-        "description": "One of two required local Netcup Docker compiler observations. A successful result must be finished with exit_code0 and explicitly verified PASS for its exact attempt; tails or zero exit alone do not establish the target audit."
+        "description": "One of two required native E WSL compiler observations. A successful result must be finished with exit_code0 and explicitly verified PASS for its exact attempt; tails or zero exit alone do not establish the target audit."
       },
       "Attempt": {
         "type": "object",
@@ -3364,7 +3369,7 @@
             "const": 0
           }
         },
-        "description": "Completed required compiler pass. Its attempt, fence and environment must equal the enclosing success_lock and the registered Netcup worker/container; equality and authenticity require semantic verification."
+        "description": "Completed required compiler pass. Its attempt, fence and environment must equal the enclosing success_lock and the registered native E WSL worker; equality and authenticity require semantic verification."
       },
       "SuccessLock": {
         "type": "object",
@@ -3410,8 +3415,10 @@
             "$ref": "#/components/schemas/Time"
           }
         },
-        "description": "Immutable once-only claim after both local Netcup Docker compiler checks PASS for the same exact current attempt/fence/environment and work audit. Persist atomically with the trigger and durable packaging transaction. It is not terminal SUCCESS_SNAP or certified publication."
+        "description": "Immutable once-only claim after both native E WSL compiler checks PASS for the same exact current attempt/fence/environment and work audit. Persist atomically with the trigger and durable packaging transaction. It is not terminal SUCCESS_SNAP or certified publication."
       }
     }
-  }
+  },
+  "x-production-available": false,
+  "x-github-artifact-uploads": false
 }

@@ -1,27 +1,36 @@
 {
-  "schema": "workflow-provider-state-v2",
+  "schema": "workflow-provider-state-v3",
   "provider": {
     "repository": "randogelist/workflows-paradise",
     "branch": "main",
-    "version": "2.7.1",
-    "status": "PRODUCTION_SPECIFICATION_WITH_DUMMY_LAB"
+    "version": "3.0.0",
+    "status": "WSL_LEANER_TARGET_SPECIFICATION"
   },
   "specification": "API/spec/workflow.json",
   "layout": {
     "gpt": "GPT/spec",
     "api": "API/spec",
-    "docker_adapter": "API/Docker_adapter"
+    "historical_adapter": "API/Docker_adapter"
   },
   "execution": {
-    "lean_host": "AUTHORIZED_NETCUP_ONLY",
+    "scope": "ALL_CONSUMERS",
+    "runner_target": "WSL-Leaner",
+    "distribution": "Leaner",
+    "runner_repository": "randogelist/test",
+    "runner_label": "leaner-e",
+    "windows_base_path": "E:\\WSL\\Leaner",
+    "fallback": null,
+    "netcup_dispatch": false,
+    "lean_host": "WSL_LEANER_PENDING_AUTHORIZATION",
     "local_lean": false,
     "local_lake": false,
     "local_kernel_audits": false,
-    "github_ci_lean": false
+    "github_ci_lean": false,
+    "github_artifact_uploads": false
   },
   "runtime": {
     "joint_profile": "SYSTEM_JOINT_NATIVE_V1",
-    "implementation": "PENDING",
+    "implementation": "PENDING_WSL_IMPLEMENTATION",
     "deployment": "NOT_VERIFIED",
     "admission_enabled": false,
     "actual_registered_workers": null
@@ -29,8 +38,27 @@
   "migration": {
     "legacy_snapshot": "API/Docker_adapter/legacy/provider-v1.15",
     "legacy_workflows": "ARCHIVED_INACTIVE",
+    "previous_provider_revision": "b98c3977bab14e9e0eaaa5de3a8a1bb664fcf555",
+    "historical_state": "API/archive/provider-2.7.1/CURRENT_STATE.json",
     "installed_services_changed": false,
     "downstream_pins_changed": false
+  },
+  "runner_evidence": {
+    "routing": {
+      "scope": "12 concurrent shell jobs",
+      "jobs": 12,
+      "overlap_seconds": 119,
+      "run": "https://github.com/randogelist/test/actions/runs/46830966324"
+    },
+    "cache_reuse": {
+      "scope": "SlotCache fixture, Lean 4.33.0",
+      "producer": "Leaner",
+      "consumer": "Leaner-05",
+      "restored_modules": 2,
+      "rebuilding_enabled_on_restore": false,
+      "downstream_import_check": "PASS",
+      "run": "https://github.com/randogelist/test/actions/runs/46839246982"
+    }
   },
   "proof_evidence_created": false,
   "testbase": {
@@ -40,7 +68,6 @@
     "source_commit": "db584cd6d46c92f209a44c0f1c829460d327499d",
     "toolchain": "leanprover/lean4:v4.33.0",
     "classification": "EXEMPLARY_MATHLIB_SOURCE_FIXTURES",
-    "netcup_compilation": "NOT_RUN",
     "unconditional_supply_admission": false,
     "snap_contracts": {
       "count": 100,
@@ -58,7 +85,8 @@
       "correct_batches": 6,
       "e2e_pass": false,
       "wire_blueprint": "API/spec/examples/test01-blueprint.json"
-    }
+    },
+    "provider_project_build": "NOT_RUN"
   },
   "wire_specification": {
     "status": "SPECIFIED_NOT_IMPLEMENTED",
@@ -67,272 +95,5 @@
     "assignment_schema": "API/spec/openapi.json#/components/schemas/Assignment",
     "test01_blueprint": "API/spec/examples/test01-blueprint.json",
     "static_validator": "API/spec/check_api.py"
-  },
-  "infrastructure_observation": {
-    "workflow": ".github/workflows/netcup-connectivity.yml",
-    "request": "API/Docker_adapter/recovery/request.json",
-    "status": "READ_ONLY_OBSERVATION_VERIFIED",
-    "host_configuration_changes": false,
-    "api_ready": false,
-    "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45730297532",
-    "evidence": "API/Docker_adapter/recovery/last-observation.json",
-    "observed_at_utc": "2026-11-26T00:39:42.449008+00:00"
-  },
-  "dummy_lab": {
-    "path": "API/Docker_adapter/dummy_lab",
-    "wire_version": "system-joint-dummy-api-v1",
-    "implementation": "NETCUP_DOCKER_VERIFIED",
-    "process_integration": "PASS",
-    "docker_deployment": "THREE_SERVICE_AND_TESTBOKE_PUBLICATION_VERIFIED",
-    "api_bind": "127.0.0.1:19436",
-    "public_domain_enabled": false,
-    "simulation": true,
-    "lean_executed": false,
-    "real_success_snap": false,
-    "tested_source_revision": "d914e06817228bc3b1dec727f803d2ce170ecbe9",
-    "process_integration_checks": 224,
-    "process_integration_evidence": "API/Docker_adapter/dummy_lab/last-process-integration.json",
-    "deployment_attempt_evidence": "API/Docker_adapter/dummy_lab/last-deployment-attempt.json",
-    "retry_status": "COMPLETE",
-    "deployed_source_revision": "ccbb635ad27c331479e8075b837a6300ee32e2f3",
-    "container_test_status": "PASS_346_CHECKS_WITH_DUAL_COMPILER_LOCK_AND_RESTART_HISTORY",
-    "api_outbound_network_policy": "NORMAL_FRONTEND_BRIDGE; NOT_EGRESS_ISOLATED",
-    "compiler_network_policy": "INTERNAL_BACKEND_ONLY",
-    "successful_deployment_evidence": "API/Docker_adapter/dummy_lab/last-testboke-e2e.json",
-    "latest_health_observation": {
-      "source": "AUTHENTICATED_ROOT_API_DEPLOYMENT_TRANSPORT",
-      "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45742102802",
-      "observed_at_utc": "2026-11-26T02:24:51.9589026Z",
-      "api_health": true,
-      "store_health": true,
-      "transport_checks": 16,
-      "evidence": "API/Docker_adapter/dummy_lab/last-testboke-e2e.json"
-    },
-    "container_test_checks": 346,
-    "transport_checks": 16,
-    "deployment_run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45742102802",
-    "success_lock_upgrade": {
-      "status": "DEPLOYED_VERIFIED",
-      "predicate": "compiler_1.PASS AND compiler_2.PASS with matching attempt and source fence",
-      "legacy_successes": "No dual-compiler evidence is backfilled",
-      "execution": "NETCUP_DOCKER_SIMULATION_ONLY",
-      "source_revision": "b78e8249dc0737e8ea84dfbfd435aa2c834b8b02",
-      "matrix_cases": 11,
-      "matrix_checks": 299,
-      "docker_workflow_checks": 346,
-      "lock": {
-        "attempt_id": "95028bca-5d67-4311-bc08-e0a41d9d38e1",
-        "compiler_results": {
-          "compiler_1": {
-            "attempt_id": "95028bca-5d67-4311-bc08-e0a41d9d38e1",
-            "outcome": "PASS",
-            "source_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d"
-          },
-          "compiler_2": {
-            "attempt_id": "95028bca-5d67-4311-bc08-e0a41d9d38e1",
-            "outcome": "PASS",
-            "source_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d"
-          }
-        },
-        "registration_id": "503285d6-5645-45d0-b930-6a1fc1710d42",
-        "simulation": true,
-        "source_revision": 12,
-        "source_sha256": "sha256:ec21f972d2a9d4c43c339d6793228b04b500b3bc21a3852a9416f6b29eb3486d",
-        "state": "SNAPPED",
-        "workspace_epoch": 1
-      },
-      "evidence": "API/Docker_adapter/dummy_lab/last-success-lock-deployment.json"
-    }
-  },
-  "binary_store": {
-    "path": "API/Docker_adapter/dummy_lab/binary_store.py",
-    "contract": "API/Docker_adapter/dummy_lab/store-contract.json",
-    "status": "DEPLOYED_AND_VERIFIED",
-    "deployment": "NETCUP_DOCKER_PASS",
-    "volume": "spinal-system-dummy-v1_binary_store_data",
-    "bind": "127.0.0.1:19437",
-    "classes": [
-      "DUMMY",
-      "UNVERIFIED"
-    ],
-    "certified_admission": false,
-    "eligible_for_unconditional_supply": false,
-    "automatic_dummy_archival": true,
-    "outbox": "API_SQLITE_DURABLE_RETRY_QUEUE",
-    "objects": "IMMUTABLE_SHA256",
-    "catalog": "SQLITE_WAL_FULL",
-    "public_domain_enabled": false,
-    "process_checks": 28,
-    "workflow_archival_checks": 265,
-    "process_test_source_revision": "d2287d92763093399d165e9b4fde4bd6b11a22b2",
-    "evidence": "API/Docker_adapter/dummy_lab/last-storage-integration.json",
-    "process_outage_recovery": "PASS",
-    "process_restart_history": "PASS",
-    "build_failure_evidence": "API/Docker_adapter/dummy_lab/last-storage-build-attempt.json",
-    "deployed_source_revision": "ccbb635ad27c331479e8075b837a6300ee32e2f3",
-    "docker_storage_checks": 28,
-    "docker_workflow_archival_checks": 346,
-    "docker_restart_history": "PASS",
-    "runtime_archive": {
-      "artifact_id": "6de6fb16dc5085d3e6f4d17b09bf4bd91a765ae92353e93b51a9642cde44afa1",
-      "certified": false,
-      "classification": "DUMMY",
-      "eligible_for_supply": false,
-      "object_sha256": "86d46eacfeefa13e71b59811e8f966759071594e1d1b52d9112ade3101078e17",
-      "readback_verified": true,
-      "size_bytes": 44919246,
-      "status": "PASS"
-    },
-    "snapshot_artifact": {
-      "artifact_id": "a900b061a5ca177d625c5693764411b9220c51f0764a2802cd8ba5849d442210",
-      "object_sha256": "30d7d474b383a2e31166974011734e8e6980ca0e31b322735b74e13ff48ec8fd"
-    },
-    "deployment_evidence": "API/Docker_adapter/dummy_lab/last-testboke-e2e.json",
-    "latest_health_observation": {
-      "source": "AUTHENTICATED_ROOT_API_DEPLOYMENT_TRANSPORT",
-      "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45742102802",
-      "observed_at_utc": "2026-11-26T02:24:51.9589026Z",
-      "api_health": true,
-      "store_health": true,
-      "transport_checks": 16,
-      "evidence": "API/Docker_adapter/dummy_lab/last-testboke-e2e.json"
-    },
-    "testboke_snapshot_artifact": {
-      "artifact_id": "e2631ead8be692c1131cfdb5d0504107f407f1cf2ed149f2e262724999f517a6",
-      "attempt_id": "752af086-02f1-46d7-a31f-b54fb1e349a8",
-      "certified": false,
-      "classification": "DUMMY",
-      "eligible_for_supply": false,
-      "object_sha256": "b4c98ade2a1dbbc62d18e9844ebdabfaa5ba172123ade423a696005cfda8938f",
-      "size_bytes": 7020,
-      "state": "STORED"
-    }
-  },
-  "root_administration": {
-    "status": "AUTHENTICATED_ROOT_EXECUTION_AND_DEPLOYMENT_VERIFIED",
-    "authorization": "USER_EXPLICIT_FULL_ROOT_API_ACCESS_ON_DUMMY_SERVER",
-    "bind": "127.0.0.1:19439",
-    "service": "spinal-lab-admin.service",
-    "host": "v2202607376101477840",
-    "execution_uid": 0,
-    "public_domain_enabled": false,
-    "credential_scope": "SEPARATE_ROOT_ADMIN_TOKEN",
-    "bootstrap": "COMPLETE",
-    "worker_operations_changed": false,
-    "request": "API/Docker_adapter/root_admin/request.json",
-    "allowed_ports": [
-      19438,
-      19439,
-      19440,
-      19441,
-      19442,
-      19443,
-      19444,
-      19445,
-      19446,
-      19447
-    ],
-    "port_file": "/etc/spinal-lab-admin/port",
-    "installed_source_revision": "d19e180cf3420efdbda4fcfdc682514e580c27f9",
-    "bootstrap_evidence": "API/Docker_adapter/root_admin/last-bootstrap.json",
-    "relay": "PASS",
-    "relay_evidence": "API/Docker_adapter/dummy_lab/last-testboke-e2e.json",
-    "failure_observation": "API/Docker_adapter/root_admin/last-failure-observation.json",
-    "verified_request_id": "ROOT-ADMIN-DEPLOY-20261126-05"
-  },
-  "testboke": {
-    "repository": "randogelist/Testboke",
-    "branch": "main",
-    "status": "NETCUP_E2E_AND_GITHUB_READBACK_VERIFIED",
-    "profile": "DUMMY",
-    "real_github_publication": true,
-    "compiler_simulation": true,
-    "certified_admission": false,
-    "provider_commit": "ccbb635ad27c331479e8075b837a6300ee32e2f3",
-    "base_commit": "cdfa27932250a825834da3076f22df88e4b3d79d",
-    "request_id": "ROOT-ADMIN-DEPLOY-20261126-05",
-    "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45742102802",
-    "result_branch": "test/case016-7ffc8c77-02dd-4e4e-bdf2-4978c7bae52d",
-    "result_commit": "2eea6c63725c6a2409986a15a41615bff5effcda",
-    "registration_id": "7ffc8c77-02dd-4e4e-bdf2-4978c7bae52d",
-    "client_checks": 119,
-    "publication_regression_checks": 152,
-    "publisher_regression_checks": 13,
-    "independent_github_readback_checks": 17,
-    "evidence": "API/Docker_adapter/dummy_lab/last-testboke-e2e.json",
-    "publisher_service": "spinal-testboke-publisher.service"
-  },
-  "test02": {
-    "repository": "randogelist/Testboke",
-    "spec": "https://github.com/randogelist/Testboke/blob/main/spec/TEST02-lock-binary-github.json",
-    "profile": "TESTBOKE_REAL_LEAN_BINARY_V1",
-    "status": "PASS",
-    "api_bind": "127.0.0.1:19450",
-    "compiler_execution": "AUTHORIZED_NETCUP_DOCKER_ONLY",
-    "foundation_image": "sha256:e26ea40a60ac33aa560df302b1d2c23f2eefdd275bca49354ee61244a0d4eb38",
-    "candidate_mathlib_commit": "db584cd6d46c92f209a44c0f1c829460d327499d",
-    "candidate_toolchain": "leanprover/lean4:v4.33.0",
-    "lean_executed": true,
-    "binary_published": true,
-    "certified_admission": false,
-    "eligible_for_supply": false,
-    "candidate_path": "API/Docker_adapter/lean_lab",
-    "provider_commit": "410c42874f5190621c570fe61872ce01f97b6afa",
-    "testboke_base_commit": "5672905bf65ae6e1a197a564a4f462dff87ede0c",
-    "github_published": true,
-    "simulation": false,
-    "compiler_pair": "PASS",
-    "fresh_binary_import": "PASS",
-    "autonomy": "ESTABLISHED",
-    "e2e_checks": 150,
-    "fault_checks": 65,
-    "fault_scenarios": 14,
-    "fault_scope": "Isolated state, transport and Git fixtures; actual negative Lean audits and fresh Docker cache rejection",
-    "restart_history_checks": 53,
-    "publication_commit": "64149945ca9bd0d5ec2f0099e89bb2c69daaf427",
-    "publication_branch": "test/binary-case016-e2b788eb-8f07-4827-8720-0215613c8c03",
-    "artifact_id": "fcbc8bdfd6d00c5328b6b5b82af8d426764a5be921e5f2fe3dc1fc7077610dd2",
-    "archive_sha256": "36985db11e424e7e41a4cc6ad95b1d800e9ce39012fe3bd56ea9d70b97953376",
-    "archive_size_bytes": 18698240,
-    "classification": "UNVERIFIED",
-    "evidence": "API/Docker_adapter/lean_lab/last-test02-e2e.json",
-    "deployment_evidence": "API/Docker_adapter/lean_lab/last-test02-deployment.json",
-    "run_url": "https://github.com/randogelist/workflows-paradise/actions/runs/45749830067",
-    "freeze": {
-      "status": "FROZEN_PASS",
-      "baseline_id": "TEST02-REAL-LEAN-BINARY-V1-20261126",
-      "manifest": "https://github.com/randogelist/Testboke/blob/886ff1012b537b9fb0b3cbd21e449e52ebbd23ac/frozen/test02-v1.json",
-      "manifest_canonical_sha256": "7ef4e246ecb34b6fe49da9d64e0d360b4d4d36947e8499563af1af3175c9586d",
-      "assignment_execution_enabled_on_main": false,
-      "running_services_preserved": true,
-      "source_behavior_unchanged": true,
-      "timing_report": "https://github.com/randogelist/Testboke/blob/886ff1012b537b9fb0b3cbd21e449e52ebbd23ac/reports/test02-timings.md",
-      "timing_observation_run": 45751715306
-    },
-    "timings_seconds": {
-      "registration_to_published": 86.018898,
-      "final_compiler_pair_cycle": 7.480819,
-      "package_store_and_readback": 2.386661,
-      "fresh_worker_verify_import": 35.207799,
-      "github_publish_and_readback": 7.453537,
-      "all_twelve_compiler_pair_cycles": 37.305977,
-      "happy_client_including_no_poll": 153.583677,
-      "fault_suite": 50.664226,
-      "restart_health_transition_interval": 16.054202,
-      "history_verification": 0.126981,
-      "complete_root_test_job": 222.485511,
-      "successful_deployment_existing_foundation": 217.622861
-    }
-  },
-  "feed_contract_amendment": {
-    "scope": "GPT_MICROGOALS_INTERNAL_ONLY",
-    "status": "ISOLATED_NETCUP_CONTRACT_PASS_NOT_DEPLOYED",
-    "microgoal_submission_required": false,
-    "candidate_runtime": "API/Docker_adapter/parallel_run",
-    "deployed_runtime_changed": false,
-    "frozen_test02_test03_preserved": true,
-    "validated_source_revision": "428afdb925e14f4cf8f4475a87a73d01c41da6c4",
-    "checks": 129,
-    "evidence": "API/Docker_adapter/parallel_run/last-feed-contract.json"
   }
 }

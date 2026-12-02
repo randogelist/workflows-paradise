@@ -21,9 +21,9 @@
       "id": "NOTE-0003",
       "correction": "Widen implication or bridge snap to root snap. On clean compilation of the exact root, automatically use Docker infrastructure to automate the push.",
       "scope": "global",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-25T11:36:49Z",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0004",
@@ -53,9 +53,9 @@
       "id": "NOTE-0007",
       "correction": "ARMED requires a verified branch-bound prompt/Netcup-worker registration. Strict publication creates working_branch + _unconditional after exact success and final certification; preserve the working branch.",
       "scope": "SYSTEM_JOINT_NATIVE_V1",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-25T23:33:54.919971Z",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0008",
@@ -77,9 +77,9 @@
       "id": "NOTE-0010",
       "correction": "Archive previous root operational workflows with their exact source tree. Current root CI validates specifications only; new runtime integration is pending and existing provider pins are not migrated.",
       "scope": "SYSTEM_JOINT_NATIVE_V1",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-25T23:33:54.919975Z",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0011",
@@ -109,181 +109,181 @@
       "id": "NOTE-0014",
       "correction": "For user-requested connectivity recovery, permit a main-only, fixed read-only Netcup observer via the existing spinal-relay runner. An explicit recovery request-file change or manual dispatch triggers only identity, selected service-state and loopback checks. This narrowly qualifies NOTE-0010 static-only CI; archived deployment workflows stay inactive. No sudo, credentials, host changes, Lean/Lake/kernel work, API admission or proof promotion.",
       "scope": "NETCUP_CONNECTIVITY_RECOVERY",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-26T00:37:25.416004Z",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0015",
       "correction": "User-requested isolated API plus dummy compiler lab: separate system-joint-dummy-api-v1 wire profile, two Docker services, Netcup-only execution. Permit explicit lab-request-triggered HTTP simulation, packaging and deployment using existing Docker authority; do not expand runner privileges or activate archived production deployments. The dummy compiler compares bytes/markers only. DUMMY_ARMED and DUMMY_SUCCESS_SNAP_SIMULATED never establish Lean closure, certified supply, real SUCCESS_SNAP or GitHub theorem publication.",
       "scope": "SYSTEM_DUMMY_LAB_V1",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-26T00:54:21.992490Z",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0016",
       "correction": "Quote each complete dummy-lab tmpfs mount so YAML cannot split comma-separated mount options. Check the parsed Compose model before image building and during static validation. Preserve existing lab state on retry. Record Netcup process integration separately from image builds, container startup and Docker deployment verification.",
       "scope": "SYSTEM_DUMMY_LAB_V1",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-26T01:02:19.501617+00:00",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0017",
       "correction": "Connect only the dummy API to a normal frontend bridge as well as the internal backend so Docker can publish 127.0.0.1:19436. The compiler remains backend-only with no published port. The API has normal outbound routing; this lab does not claim API egress isolation. Verify actual port bindings, network placement and host health before workflow tests and after restart. Extend the existing read-only observer with fixed unauthenticated dummy health inspection.",
       "scope": "SYSTEM_DUMMY_LAB_V1",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-26T01:09:11.289917+00:00",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0018",
       "correction": "Add persistent artifact storage to the dummy lab as a third container: immutable SHA256 objects and a SQLite catalog on a dedicated named volume. Separate read/write credentials; host access only on localhost19437. Queue dummy snapshot archival atomically with simulated success and retry independently of STATUS, then verify object and manifest readbacks. Store the runtime Docker archive as a DUMMY artifact. DUMMY and UNVERIFIED storage do not constitute certified database admission; the five worker operations and disabled certified supply remain unchanged. Verify binary roundtrip, role separation, restart persistence and outage recovery on Netcup.",
       "scope": "SYSTEM_DUMMY_LAB_BINARY_STORE_V1",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-26T01:18:36.426482+00:00",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0019",
       "correction": "The user explicitly authorizes full root access through the API on this dummy Netcup server. Implement a separate authenticated localhost root-administration API and allow the designated runner to use its scoped credential for root jobs. This supersedes the earlier prohibition on expanding administrative privilege for this authorized administration path only. Preserve separate compiler/artifact credentials and all Netcup-only Lean restrictions. Root job completion is infrastructure evidence, never proof certification.",
       "scope": "USER_AUTHORIZED_NETCUP_ROOT_ADMIN",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-26T01:27:02.592218+00:00",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0020",
       "correction": "Include binary_store.py and Dockerfile.store in the Docker build-context allowlist. Check every Dockerfile COPY source against both the packaged files and the build-context allowlist before building; a process integration pass does not verify the Docker build context.",
       "scope": "SYSTEM_DUMMY_LAB_BINARY_STORE_V1",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-26T01:27:02.592228+00:00",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0021",
       "correction": "The authorized root API bootstrap must not assume localhost19438 is free. Choose an available localhost port in 19438..19447 for a new managed installation and record it in a root-owned, runner-readable port file. Existing managed installations retain their recorded port. The server and relay validate this file; no arbitrary network destination or replacement of an unrelated listener is permitted.",
       "scope": "USER_AUTHORIZED_NETCUP_ROOT_ADMIN",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-26T01:33:32.777660+00:00",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0022",
       "correction": "The root administration runner may observe a previously submitted deployment without resubmitting it. Bind observations to the canonical saved request and emit fixed diagnostic classifications and output digests, never raw root-job output or credentials. This does not change the theorem worker API or promote deployment failure into success.",
       "scope": "USER_AUTHORIZED_NETCUP_ROOT_ADMIN",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-26T01:42:00Z",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0023",
       "correction": "Root deployment fetches the exact source commit from the fixed private workflows-paradise repository using the root account's existing Git authentication. Do not clear its credential helper. Disable interactive prompts and retain the no-credential-output boundary. A changed command uses a new request identity; observing or replaying the earlier failed job does not rerun it.",
       "scope": "USER_AUTHORIZED_NETCUP_ROOT_ADMIN",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-26T01:43:00Z",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0024",
       "correction": "Make the secret-free Docker source bundle file modes deterministic at0644 regardless of the root service umask. Copy the API fixture with ownership10001:10001 so the non-root API can read it even from a restrictive build context. Root administrative secrets and their permissions remain separate from this source bundle.",
       "scope": "SYSTEM_DUMMY_LAB_BINARY_STORE_V1",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-26T01:46:00Z",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0025",
       "correction": "Snap success_lock only when compiler1 AND compiler2 both report PASS for the same exact current attempt, registration, workspace epoch, source revision/hash and registered environment. The compilers are local to the authorized Netcup Docker instance. Missing, stale, failed, unknown or inconsistent results cannot snap. Persist the lock once and enqueue packaging atomically; completed SUCCESS_SNAP publication remains a later evidence stage. The prototype implements two explicit simulated checks and does not execute Lean.",
       "scope": "SYSTEM_JOINT_NATIVE_V1_AND_DUMMY_LAB",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-26T01:58:14.709837+00:00",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0026",
       "correction": "Use randogelist/Testboke as the end-to-end test repository. An opt-in DUMMY Leaner registration freezes prompt/worker identity, the exact Testboke main base and a derived test/case016-<registration-id> branch. After both matching compiler passes snap success_lock and the snapshot is verified in storage, automatically queue actual test-branch publication. A persistent host publisher uses separate authentication, creates the branch only if absent, verifies remote source/manifest/parent/tree readbacks and reports the receipt through STATUS. The Leaner client has no GitHub publication operation. This permits real DUMMY GitHub test publication without Lean certification, unconditional supply or an _unconditional branch.",
       "scope": "TESTBOKE_DUMMY_END_TO_END",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-26T02:15:03.917292+00:00",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0027",
       "correction": "Implement and run Testboke Test02 as an isolated real-Lean binary integration profile. Two genuine current compiler/audit passes on the registered Netcup Docker instance durably freeze selected output bytes before success_lock and its finalization outbox. Automatically package exact compiled artifacts, store as UNVERIFIED, import them on a fresh compatible worker without target source/cache/rebuild, then create test/binary-case016-<registration-id> with identical binary.tar bytes and verified GitHub readbacks. Preserve Test01, existing evidence and the persistent store. This test profile does not enable production SUCCESS_SNAP, certified admission or unconditional supply. Validate all fourteen isolated fault scenarios with explicit injection scope, no-poll autonomy and live API/delivery restart history.",
       "scope": "TESTBOKE_REAL_LEAN_BINARY_V1",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-26T03:08:03.404924+00:00",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0028",
       "correction": "Set explicit readable ownership and modes for Test02 container application files so restrictive root checkout permissions cannot block the non-root API or compiler. Retain fixed credential-free diagnostics for failed preflight stages.",
       "scope": "TESTBOKE_REAL_LEAN_BINARY_V1",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-26T03:19:00.231926+00:00",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0029",
       "correction": "Accept the observed 18.2 MB pinned dependency inventory in the Test02 API with a bounded 32 MiB configuration limit. Keep exact manifest hashing and the separate 20 MiB binary package cap; never truncate dependency evidence to satisfy a reader limit.",
       "scope": "TESTBOKE_REAL_LEAN_BINARY_V1",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-26T03:29:06.381127+00:00",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0030",
       "correction": "Freeze passing Test02 as TEST02-REAL-LEAN-BINARY-V1-20261126: provider410c42874f5190621c570fe61872ce01f97b6afa, executed consumer5672905bf65ae6e1a197a564a4f462dff87ede0c, exact image/environment/artifact pins and result64149945ca9bd0d5ec2f0099e89bb2c69daaf427. Current consumer assignment and root dispatch are disabled; existing Netcup services and historical evidence remain intact. Behavioral changes require a new baseline version; reviewed replay uses a new run identity. Timing observation reads historical SQLite/report timestamps without API calls, recompilation or runtime mutation. This is a versioned baseline freeze, not administrative branch protection or a server snapshot.",
       "scope": "TESTBOKE_REAL_LEAN_BINARY_V1",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-26T03:56:59.160529+00:00",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0031",
       "correction": "Prepare the user-authorized Test03 six-worker registration setup under TEST03_PARALLEL_SETUP_V1. Give each Netcup worker its own API/compiler pair, state, credentials, private backend and exact Testboke admission branch Test_branches_01 through Test_branches_06. Real REGISTERING-to-ARMED requires live compiler identity and remote exact-base/absent-result checks; reserve only the future name Test_branches_<slot>_result_<registration_uuid>, without changing admission branches. Require execution_enabled:false, reject FEED and run no compilation or finalization queue. Preserve the frozen Test02 source, services and evidence. Bound the twelve new containers to a 12 GiB aggregate envelope, share the frozen cache/toolchain read-only and stream inventory hashing in the new compiler adapter. Status is PREPARED_NOT_RUN until matching Netcup setup receipts exist; registration readiness is not compilation, success_lock, binary publication, concurrent execution validation or certified supply.",
       "scope": "TEST03_PARALLEL_SETUP_V1",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-26T04:17:20.400712+00:00",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0032",
       "correction": "Record verified Test03 SETUP_READY at runtime provider a61094b28387b20e820de5f6aafdf566749f81a1 and executed consumer 1edc3b1ce725565dbfbd9fadb22eeb01c8ae454e. Authenticated Netcup relay run 45754538138 observed six healthy API/compiler pairs and six concurrent ARMED registrations with 136 passing registration checks; deployment took 241.930811 seconds and registration verification 3.32948 seconds. Retain parallel_lab/last-setup.json, disable the completed one-time root dispatch and keep services/registrations in place. FEED remains disabled, with zero compilation attempts, locks, finalizations and binary publications; frozen Test02 remains preserved. NOTE-0031 retains its historical prepared-state wording. Before any later proof-delivery stage, revise the setup adapter and add read-only shared deps/native mounts to the fresh binary-reuse container, then validate execution admission and resources on Netcup. Flipping only execution_enabled cannot activate this setup; readiness does not establish concurrent compilation capacity or certified supply.",
       "scope": "TEST03_PARALLEL_SETUP_V1",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-26T04:26:49.420300+00:00",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0033",
       "correction": "Prepare the user-authorized actual Test03 run under TEST03_PARALLEL_EXECUTION_V1 with fresh per-run state and one new registration per slot, preserving setup receipts/state and the frozen Test02 baseline. Pin six Testboke admission branches and submit twelve 25-line batches per worker in six concurrent streams. Require a Netcup-only genuine compiler-pair resource probe at 1536 MiB before admission, in a separate bounded root job before replacing ready setup services; deployment and the end-to-end test use their own bounded root jobs. Measure actual compiler-process overlap from bound receipts. Each success_lock requires both current Docker-local compiler/audit checks PASS for the same exact attempt and durable selected bytes. Automatic delivery waits for all six locks with no compiler inflight, then serializes the complete payload/package/store/fresh binary-reuse/GitHub pipeline under the aggregate container budget. Fresh consumers mount compatible shared deps/native/toolchain bytes read-only and exclude target source/cache/recompilation. Publish only to the reserved Test_branches_<slot>_result_<registration_uuid> branches; preserve admission branches. Require a 360-second post-final-FEED no-STATUS interval, 600-second observation deadline and 180-second recovery allowance. Status is PREPARED_NOT_RUN until matching Netcup execution receipts; produced artifacts remain UNVERIFIED and certified supply stays disabled.",
       "scope": "TEST03_PARALLEL_EXECUTION_V1",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-26T04:36:45.816970+00:00",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0034",
       "correction": "Record the initial Test03 execution preflight obstruction: target source compilation passed, but the audit-only Lean process exhausted its 1024 MiB heap and exited -6; no container/cgroup OOM was observed. Retain preflight-attempt-01.json for provider d3d1d893a44bb7acffd81e6ebacb28a62f4c43d9 and consumer e5ffb25948e1fc882ef22c102eba8fa1d2fa9452, with probe run 45756727738 and read-only diagnostic 45757298166. The six ready setup services/state remain intact because replacement deployment was not admitted. Prepare a revised candidate with source heap 1024 MiB, audit heap 4096 MiB and compiler-container maximum 4 GiB under the unchanged 12 GiB aggregate container envelope. Serialize audits through an exclusive flock on the same root-owned read-only mounted coordination file; source compilation remains unlocked and six-way actual process overlap is still required. The revised 4 GiB capacity is unverified until a new Netcup probe passes, and later end-to-end admission must check root-collected memory-event deltas for the actual cohort. Keep the API compiler HTTP timeout unchanged pending measured timing evidence. Preserve historical NOTE-0033, setup receipts and frozen Test02; no lock, binary publication or certified-supply success follows from this failed preflight.",
       "scope": "TEST03_PARALLEL_EXECUTION_V1",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-26T04:51:20.848711+00:00",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0035",
       "correction": "Record PASS for Test03 run TEST03-RUN-20261126-01 at provider 5cb295ab4a32e0bab7da32e9020994b3afb31dbd and consumer c73ac5a339d0cae49635eadad7cc52ac0bdd6ad4. Revised resource probe run 45758202457 passed in 45.178 seconds; deployment run 45758393560 passed in 355.714546 seconds; end-to-end run 45759086598 passed 1337 checks and 72 FEED submissions in 406.067199 seconds including the 360-second no-STATUS interval. All six workers produced matching dual-compiler locks, stored 18,698,240-byte UNVERIFIED archives, passed fresh binary import without target recompilation and published new result branches with publisher byte readbacks before their first post-final-FEED STATUS. Final-batch compiler-1 source processes overlapped across all six workers for 1.887 seconds. Audits and full delivery remained serialized; root-collected parent-cgroup oom, oom_kill and oom_group_kill deltas were zero under the 12 GiB aggregate limit. Retain parallel_run/last-e2e.json and earlier failed-probe/setup evidence; disable the completed one-time root dispatch while retaining runtime state. Independent GitHub readback passed 358 ref, parent, tree-chain, mode, diff, source/manifest byte and receipt-digest checks; archive SHA256 remains supported by authenticated Netcup full-byte readback; the Test02 fault suite was not repeated. Preserve frozen Test02 and all earlier notes. This verifies the recorded integration cohort, not general six-worker proof capacity, production SUCCESS_SNAP, certified admission or unconditional supply.",
       "scope": "TEST03_PARALLEL_EXECUTION_V1",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-26T05:13:19.579533+00:00",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0036",
-      "correction": "User correction: the three microgoals belong to GPT internal reasoning and do not have to be supplied to the API. FEED requires Lean source plus request, registration, lease and source-integrity bindings; no microgoal count, content, state, plan revision or plan digest gates registration, FEED, compilation, success_lock or publication. Optional legacy microgoal metadata may remain in a request and its idempotency hash, without semantic enforcement. Update the native specification, blueprint and future parallel-run candidate/client; preserve frozen Test02/Test03 source pins, deployed services and receipts. A focused isolated Netcup API contract regression is required before claiming the new candidate validated; this change does not itself deploy a new cohort or rerun Lean. Static provider validation also recognizes existing Docker COPY --chown/--chmod options before checking source paths; frozen Dockerfiles are unchanged. Isolated Netcup regression run 45762835341 validated candidate 428afdb925e14f4cf8f4475a87a73d01c41da6c4 with 129 passing HTTP/API checks using compiler transport test doubles; no Lean ran and no deployed worker state changed. Native static validation passed 60 schemas and 119 conformance vectors. Retain parallel_run/last-feed-contract.json; disable the completed contract-check dispatch.",
+      "correction": "User correction: the three microgoals belong to GPT internal reasoning and do not have to be supplied to the API. FEED requires Lean source plus request, registration, lease and source-integrity bindings; no microgoal count, content, state, plan revision or plan digest gates registration, FEED, compilation, success_lock or publication. Optional legacy microgoal metadata may remain in a request and its idempotency hash, without semantic enforcement. Update the native specification, blueprint and future parallel-run candidate/client; preserve frozen Test02/Test03 source pins, deployed services and receipts. The historical candidate required an isolated Netcup API contract regression. The run recorded below fulfilled that requirement. Static provider validation also recognizes existing Docker COPY --chown/--chmod options before checking source paths; frozen Dockerfiles are unchanged. Isolated Netcup regression run 45762835341 validated candidate 428afdb925e14f4cf8f4475a87a73d01c41da6c4 with 129 passing HTTP/API checks using compiler transport test doubles; no Lean ran and no deployed worker state changed. Native static validation passed 60 schemas and 119 conformance vectors. Retain parallel_run/last-feed-contract.json; disable the completed contract-check dispatch.",
       "scope": "SYSTEM_JOINT_NATIVE_V1_AND_FUTURE_TEST03_CANDIDATE",
       "status": "ACTIVE",
       "created_at_utc": "2026-11-26T05:32:49.792305+00:00",
@@ -293,17 +293,17 @@
       "id": "NOTE-0037",
       "correction": "User requests standard Swagger UI on the native Netcup API hostname randogelion.xyz, rather than a ChatGPT-hosted website. Prepare an isolated GET-only documentation surface at /docs and /openapi.json, with / redirecting to /docs. Render the exact production blueprint with submission disabled because frozen lab runtimes use separate wire contracts. First perform authenticated read-only native-HTTPS/DNS/configuration preflight; preserve existing API handlers, credentials, provider consumer pins, frozen Test02/Test03 services and proof evidence. No Lean or kernel execution is part of this documentation work. Record deployment and public reachability only after matching evidence.",
       "scope": "NATIVE_API_DOCUMENTATION",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-28T02:13:03.008445+00:00",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0038",
       "correction": "Implement the user-requested native Swagger inspection website through a separate Caddy service on randogelion.xyz. Authenticated preflights observed correct DNS, closed80/443 listeners, inactive native proxies and an unavailable old8100 backend. Preserve existing proxy config and API/compiler services; reject conflicting listeners or enabled proxy units. Serve only GET/HEAD /docs and /openapi.json, redirect / to /docs, and disable Swagger submissions against the proposed production contract. DEPLOY_API_DOCS must verify trusted HTTPS, exact served/source hashes and the new enabled service; failed first installation stops/disables only its new owned unit. Deployment status remains unverified until matching receipts. No Lean execution or production API activation is authorized by this documentation operation.",
       "scope": "NATIVE_API_DOCUMENTATION",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-28T02:25:10.954516+00:00",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0039",
@@ -333,72 +333,80 @@
       "id": "NOTE-0042",
       "correction": "At the user's request, the authenticated Netcup relay may run the fixed Bitcoin prime-root C pilot. Its designated unprivileged native job uses 100000 synthetic templates, seed 20261128 and the eight-bit diagnostic target. CI transports the request, checks the native evidence and publishes the resulting artifact.",
       "scope": "NETCUP_BITCOIN_PRIME_ROOT_PILOT",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-28T11:46:46.204Z",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0043",
       "correction": "Authorize one authenticated Netcup execution of the pinned PrimeRoot1081 native C benchmark. Run its two fixed stages as an unprivileged user, verify the counts and hashes, publish the binary and receipt, and disable the request after collection.",
       "scope": "NETCUP_BITCOIN_PRIMEROOT_1081",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-28T11:54:51.856411+00:00",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0044",
       "correction": "Relay the fixed response-v2 C experiment to an unprivileged native Netcup job. Primary paired comparison is the ranked two-bit selection policy versus the earlier prime-root coin policy over all 1000000 templates at seed 20261130, eight leading zero bits, and at most ten distinct queries per policy. Also report the whole-policy uniform no-repeat control. A cached first SHA-256 block preserves all digest bytes. Compare cached and uncached SHA-256 evaluation on identical ten-nonce traces in alternating order as a separate throughput benchmark.",
       "scope": "NETCUP_BITCOIN_RESPONSE_V2",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-28T12:16:33.528Z",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0045",
       "scope": "NETCUP_PRIMEROOT1081_SCORE",
       "correction": "Expose the fixed PrimeRoot1081 score experiment through the authenticated CI start and status interface. Two isolated native C stage processes share a bounded Netcup container. Require fresh stages, the predeclared score and hit decisions, a verified numerical receipt, and disable the numerical request on completion. Status remains available for the saved job.",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-28T12:19:37.567Z",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0046",
       "scope": "NETCUP_RANKED_NONCE_REPLICATION",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-28T12:25:33.335Z",
-      "cleared_at_utc": null,
+      "cleared_at_utc": "2026-12-02T08:43:18Z",
       "correction": "Run one fixed independent replication of the V2 ranked-pair choice on the original additive gate and eight-bit diagnostic target, four shards with 16777216 eligible templates each. Primary: paired own ranked success minus the mean of eight uniform unused choices, directional test of positive lift at alpha 0.05 and two-sided 95% uncertainty interval using independent two-header clusters. Secondary: swap preferred masks across the two independent gated headers to test the contribution of matching a selection to its own failure history. The eight control evaluations estimate the rate of a single uniform attempt. No outcome-dependent tuning or early stopping. Additional fixed-sample interval for primary pair averages Z=x/16 in [-1,1]: invert both bounded-mean betting tests with lambda=0.01, alpha=0.025 per tail, and log(1+t) >= t-t^2/(2*(1-2*lambda)^2) for abs(t)<=2*lambda. Report uncertainty under independent template-pair sampling."
     },
     {
       "id": "NOTE-0047",
       "scope": "NETCUP_HISTORICAL1081",
       "correction": "Authorize one offline native Netcup replay of the fixed modulo-1081 policy on archived mainnet headers at heights 799937 through 800000. Reserve the published winners, forbid repeated candidate nonces, use two bounded non-root workers, verify template-level results for both actual and diagnostic targets, publish the verified binary and receipt, and disable the request on collection.",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-28T12:34:25.822Z",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0048",
       "scope": "NETCUP_HISTORICAL_RANKED_ROUTES",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-28T12:38:20.013Z",
-      "cleared_at_utc": null,
+      "cleared_at_utc": "2026-12-02T08:43:18Z",
       "correction": "Use one fixed direct C historical reverse-route audit on the previously frozen 64 mainnet block headers at heights 799937–800000, using each actual target. On each full 256-nonce low-byte cube of the published winner compute J (eligible two-bit predecessors routing to the winner), E (eligible two-bit predecessors), all gate and pass counts. The primary statistic is sum(28*J-E). Compare against 4095 prespecified within-header permutations that hold the winner fixed, permuting all other observed digests, and sum replicate indices across the two contiguous half-cohorts. One-sided Monte Carlo rank p=(1+# shuffled scores at least as large as observed)/4096. Cube-wide uniform-unused comparison and split totals are descriptive. Observe once through fixed authenticated native relay and disable after readback."
     },
     {
       "id": "NOTE-0049",
       "scope": "NETCUP_WINNER1081_STATISTICS",
       "correction": "Run one offline class-frequency comparison for the 64 archived Bitcoin headers from heights 799937 through 800000. The fixed predictors receive only public 76-byte prefixes and heights. Collect and hash both complete stage tables before attaching historical winner-class labels. Verify the size-corrected statistics, archive the receipt, and disable the request.",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-28T12:46:35.907Z",
-      "cleared_at_utc": null
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
     },
     {
       "id": "NOTE-0050",
       "scope": "NETCUP_SCORE1081_TAIL_REPLAY",
       "correction": "Run one offline numerical replay of score run 46144283662 on both original synthetic streams and collect nested 12-bit and 16-bit hits. Verify every original stage count and paired moment against the frozen eight-bit result, retain one binary and receipt, and disable the dedicated submission after collection.",
-      "status": "ACTIVE",
+      "status": "CLEARED",
       "created_at_utc": "2026-11-28T13:30:44.904Z",
+      "cleared_at_utc": "2026-12-02T08:43:18Z"
+    },
+    {
+      "id": "NOTE-0051",
+      "scope": "ALL_CONSUMERS",
+      "correction": "WSL-Leaner on E: through the private randogelist/test pool is the sole runner target for all new provider and consumer work. Retire Netcup dispatch, replay, observation and fallback across projects, including Testboke and numerical pilots. Historical source, receipts and old pins retain their original scope. Keep compiled files in compatible native E: caches. Use logs or job summaries for checks. GitHub Actions artifact uploads are disabled. E: routing and fixture cache reuse are verified separately. Project Lean execution, registration, proof certification and publication require their own authorization and evidence. This change does not dispatch jobs to Netcup, modify running services or adopt pins for consumers.",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-12-02T08:43:18Z",
       "cleared_at_utc": null
     }
   ]

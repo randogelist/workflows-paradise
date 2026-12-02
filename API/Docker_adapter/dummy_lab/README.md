@@ -1,4 +1,6 @@
-# API, dummy compiler and persistent binary store
+# Archived dummy API, compiler and binary store
+
+This profile documents the retired Netcup runner. Historical deployment receipts appear below. The [current provider policy](../../../README.md) governs new jobs.
 
 Three persistent containers exercise the single-endpoint workflow without installing
 or executing Lean. The API owns SQLite state and a background queue. A separate
@@ -87,50 +89,11 @@ and both host transport checks. The [preceding failed attempt](last-deployment-a
 is retained separately. The subsequent three-service deployment is recorded below;
 the current verification state is recorded in [CURRENT_STATE.json](../../../CURRENT_STATE.json).
 
-## Packaging and deployment
+## Historical deployment
 
-[package.py](package.py) builds a deterministic secret-free source tar and manifest
-from the exact checked-out Git blobs, not mutable working-tree contents. It performs static file preparation only.
-[deploy.sh](deploy.sh) runs only on the designated Netcup host with existing Docker
-authority over the fixed local Unix Docker socket. It does not install Docker, add runner privileges, alter other projects
-or enable the public domain. It refuses a conflicting project or occupied API
-port, builds the three images, starts the lab, verifies actual network/port bindings
-and host health, runs Test01, restarts this lab's API and store, rechecks transport and
-history, and exports a compressed Docker image archive plus SHA256. It then
-uploads that archive into the store and verifies it using the read credential.
+The [pinned deployment guide](https://github.com/randogelist/workflows-paradise/blob/b98c3977bab14e9e0eaaa5de3a8a1bb664fcf555/API/Docker_adapter/dummy_lab/README.md) records the original container packaging and deployment procedure. Its dependencies and scripts remain available for inspection.
 
-From an exact approved repository checkout **on Netcup**:
-
-```sh
-bash API/Docker_adapter/dummy_lab/deploy.sh
-```
-
-For a root operator, state, secrets, reports and image archives are under
-`/opt/spinal-dummy-lab`. If the designated runner already has Docker authority,
-its isolated state path is `/home/spinal-runner/.local/share/spinal-dummy-lab`.
-The deployment records its actual source revision, image IDs and healthy containers
-in `deployment.json`, including the workflow/restart result and image archive hash. It keeps all three services running with `unless-stopped` restart
-policy. A failure retains this project's state for inspection; no global cleanup
-or volume deletion occurs.
-
-The [Netcup lab workflow](../../../.github/workflows/netcup-dummy-lab.yml) always
-checks existing Docker capability and runs the HTTP and binary storage tests as isolated
-unprivileged loopback processes on Netcup, including a storage outage, an API
-restart with pending archival, and automatic recovery after the store returns. That process test verifies application
-behavior, not Docker deployment. Container deployment follows only if the runner
-already has Docker authority; otherwise a root operator runs the prepared command.
-Existing restricted Docker-adapter permissions are not bypassed or expanded.
-
-For use from your own computer after deployment, forward the loopback API:
-
-```sh
-ssh -L 19436:127.0.0.1:19436 root@159.195.58.17
-```
-
-The scoped API credential stays in the deployment's `secrets/api_token` file.
-Do not put it in Git, build arguments, reports or workflow logs.
-
-## Current persistent deployment
+## Recorded persistent deployment
 
 The [Testboke deployment](last-testboke-e2e.json) completed through
 the authenticated root API at exact source `ccbb635ad27c331479e8075b837a6300ee32e2f3`.

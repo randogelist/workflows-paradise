@@ -5,7 +5,7 @@
 an adopted consumer pin, or evidence of a running compiler.
 
 The [GPT contract](../../GPT/spec/README.md) describes the worker role;
-the [Docker adapter](../Docker_adapter/README.md) describes Netcup execution.
+the [adapter index](../Docker_adapter/README.md) records implementation history. For all consumers, only the E-backed `Leaner` WSL runner is eligible for new jobs. If it is offline, leave jobs queued. Production Lean/Lake/kernel execution remains blocked pending an independently verified, authorized native E worker service.
 
 ## Concrete wire blueprint
 
@@ -41,7 +41,7 @@ runtimes, requests or historical receipts.
 
 ## Registration and work
 
-One persistent Netcup manager owns the authoritative queue, lease, journal and
+The proposed persistent native E manager owns the authoritative queue, lease, journal and
 publication transaction. The frontend authenticates and validates requests;
 it does not create a second queue or decide that a theorem is proved.
 
@@ -73,12 +73,9 @@ exit, reset and release. Historical reads authorize the original request owner
 and report that request's immutable context; they do not require its old lease
 to remain live. Missing evidence is an obstruction, never a pass.
 
-## Automatic completion
+## Finalization and publication authorization
 
-An exact trusted work match claims the snap and freezes mutations. Netcup then
-prepares and certifies final source, packages intact binaries and dependencies,
-admits the appropriate database object, and publishes source, binary/Docker
-assets and one evidence flag with verified readbacks. Strict publication uses
+Under the proposed contract an exact trusted work match claims the snap and freezes mutations. The E coordinator would certify the exact final source, package its binaries and dependencies, and admit the object to the appropriate catalog. The package and signed receipts require readback from immutable native E storage. The existing frozen assignment may separately authorize publication and readback of Git source and one metadata-only flag. Keep caches, build outputs, archives and receipts on E. GitHub may display normal job logs, step summaries and status. GitHub Actions artifact uploads, Releases assets and remote cache uploads are prohibited. The native E build, cache and package require no Docker runtime. Strict publication uses
 the frozen `<working_branch>_unconditional` destination; the working branch is
 unchanged. Soft and DUMMY results remain separately classified and isolated.
 
@@ -94,14 +91,13 @@ The snapshot records provider commit
 `311d5609f3b3bc31024cc275308d38d3f58a1209`, tree
 `733722200b3b8ed815f9e6a82b98f688398216de`.
 It is reference-only; historical tooling must run from its original exact
-checkout, not from relocated snapshot paths. Root CI performs static checks and the narrowly scoped read-only
-[connectivity observer](../Docker_adapter/recovery/README.md). The proposed wire schemas and static checks are supplied here. Runtime
+checkout. The [last pre-retirement specification](https://github.com/randogelist/workflows-paradise/tree/b98c3977bab14e9e0eaaa5de3a8a1bb664fcf555/API/spec) preserves the historical Netcup contract and signed-wire interpretation. Its setup and connectivity procedures do not authorize a new job. The proposed wire schemas and static checks are supplied here. Runtime
 client/manager integration, signature verification, deployment and live
 verification remain implementation work. No service origin is asserted.
 
 ## Executable dummy profile
 
-The [two-container lab](../Docker_adapter/dummy_lab/README.md) implements
+The [two-container lab](../Docker_adapter/dummy_lab/README.md) documents the historical implementation of
 `system-joint-dummy-api-v1` for transport, source retention, queue and replay
 testing. Its simulated terminal event is not a production receipt and does not
 implement the full OpenAPI contract above. Production admission remains disabled.

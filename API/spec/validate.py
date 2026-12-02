@@ -1,314 +1,220 @@
 #!/usr/bin/env python3
-"""Static provider checks. Never import a runtime or execute Lean/Docker."""
+"""Check the provider's E runner policy, wire contract and archived CI configuration."""
 import argparse
-import ast
-import hashlib
 import json
-import re
-import shlex
-import subprocess
+import os
 from pathlib import Path
+import subprocess
+import sys
 
-import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-EXPECTED_ROUTES = {
-    ('POST', '/api/v1/reset_target'), ('POST', '/api/v1/feed'),
-    ('GET', '/api/v1/status/{request_id}'), ('POST', '/api/v1/reset_local'),
-    ('POST', '/api/v1/supply_identity'),
+ARCHIVE = Path("API/archive/provider-2.7.1")
+PRIOR_COMMIT = "b98c3977bab14e9e0eaaa5de3a8a1bb664fcf555"
+PRIOR_WORKFLOWS = "b72215784e618c88071e36fc7f7de31949d24101"
+PRIOR_VALIDATOR = "c80728f0b92dc3d51ddf7d142100331ff81200bc"
+ROUTES = {
+    ("POST", "/api/v1/reset_target"): "RESET_TARGET",
+    ("POST", "/api/v1/feed"): "FEED",
+    ("GET", "/api/v1/status/{request_id}"): "STATUS",
+    ("POST", "/api/v1/reset_local"): "RESET_LOCAL",
+    ("POST", "/api/v1/supply_identity"): "SUPPLY_IDENTITY",
 }
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
 
 
 def unique_object(pairs):
     result = {}
     for key, value in pairs:
-        if key in result:
-            raise ValueError('duplicate JSON key: ' + key)
+        require(key not in result, "duplicate JSON key: " + key)
         result[key] = value
     return result
 
 
-def read_json(path):
-    return json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=unique_object)
+def read(path):
+    return json.loads((ROOT / path).read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+
+
+def fields(record, expected, location):
+    for key, value in expected.items():
+        require(key in record and type(record[key]) is type(value) and record[key] == value,
+                f"{location}.{key} must equal {value!r}")
+
+
+def check_routing(state, policy, wire):
+    fields(state["execution"], {
+        "scope": "ALL_CONSUMERS", "runner_target": "WSL-Leaner",
+        "runner_repository": "randogelist/test", "runner_label": "leaner-e",
+        "fallback": None, "netcup_dispatch": False, "github_artifact_uploads": False,
+        "lean_host": "WSL_LEANER_PENDING_AUTHORIZATION", "github_ci_lean": False,
+        "local_lean": False, "local_lake": False, "local_kernel_audits": False,
+    }, "CURRENT_STATE.execution")
+    route = policy["runner_policy"]
+    fields(route, {
+        "scope": "ALL_CONSUMERS_ALL_NEW_JOBS", "target": "WSL_LEANER_E_ONLY",
+        "distribution": "Leaner", "volume": "E:", "legacy_netcup": "RETIRED",
+        "fallback": [], "production_api_available": False, "lean_execution_enabled": False,
+        "github_artifact_uploads": False,
+    }, "workflow.runner_policy")
+    fields(route["cache"], {"storage": "NATIVE_WSL_E", "github_cache": False},
+           "workflow.runner_policy.cache")
+    fields(wire, {"x-execution-host": "WSL_LEANER_E_ONLY", "x-production-available": False,
+                  "x-github-artifact-uploads": False, "x-status": "PROPOSED_NOT_IMPLEMENTED"},
+           "openapi")
+    require("wsl_leaner_e" in policy["components"] and "netcup" not in policy["components"],
+            "workflow.components must designate the E worker")
+    require(not wire.get("servers"), "the undeployed contract must not advertise a live server")
+    active = ROOT / ".github/workflows"
+    triggers = sorted(p.name for p in active.glob("*") if p.suffix.lower() in {".yml", ".yaml"})
+    require(not triggers, "provider-local workflows would bypass the private/test queue: " + ", ".join(triggers))
+    for request in sorted((ROOT / "API/Docker_adapter/root_admin").rglob("*request*.json")):
+        fields(read(request), {"enabled": False}, str(request.relative_to(ROOT)))
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        require(os.environ.get("GITHUB_REPOSITORY") == state["execution"]["runner_repository"],
+                "run provider CI in the registered runner repository")
+
+
+def check_contract(state, policy, wire):
+    fields(state["provider"], {"branch": "main", "version": (ROOT / "VERSION").read_text().strip()},
+           "CURRENT_STATE.provider")
+    fields(state["runtime"], {"admission_enabled": False}, "CURRENT_STATE.runtime")
+    fields(state, {"proof_evidence_created": False}, "CURRENT_STATE")
+    require({(op["method"], op["path"]) for op in policy["api"]} == set(ROUTES)
+            and len(policy["api"]) == len(ROUTES), "the five provider operations must match")
+    wire_routes = {(method.upper(), path): operation["operationId"]
+                   for path, methods in wire["paths"].items() for method, operation in methods.items()}
+    require(wire_routes == ROUTES, "OpenAPI operations differ from the provider contract")
+    fields(policy["work"], {"microgoals": ["M1", "M2", "M3"],
+                            "microgoal_submission_required": False,
+                            "microgoal_owner": "GPT_WORKER_INTERNAL_REASONING"}, "workflow.work")
+    require(not any(name.startswith("microgoal_") for name in policy["work"]["envelope"]),
+            "internal microgoals must stay outside the FEED envelope")
+    require("sorryAx" in policy["work"]["proof_policy"], "missing proof-audit boundary")
+    fields(policy["outcomes"]["STRICT"], {"branch_rule": 'working_branch + "_unconditional"',
+                                          "eligible_store": "UNCONDITIONAL"}, "STRICT")
+    fields(policy["outcomes"]["SOFT"], {"eligible_store": "CONDITIONAL_ONLY"}, "SOFT")
+    fields(policy["outcomes"]["DUMMY"], {"allowed_tiers": ["SOFT"]}, "DUMMY")
+    phases = set(policy["lifecycle"]["phases"])
+    reachable = {"DRAFT"}
+    transitions = policy["lifecycle"]["transitions"]
+    for start, end, condition in transitions:
+        require(start in phases and end in phases and condition, f"invalid transition {start} -> {end}")
+        require(end != "COMPLETE" or start == "PUBLISHING", "completion requires publication")
+        require(start not in {"FINALIZING", "PUBLISHING"} or end not in {"CANCELLING", "ABORTED"},
+                "finalization cannot be cancelled")
+    for _ in phases:
+        reachable.update(end for start, end, _ in transitions if start in reachable)
+    require(reachable == phases, "unreachable lifecycle phase")
+    steps = [name for name, description in policy["finalization"]["steps"]]
+    require(steps == ["CLAIM", "PREPARE_SOURCE", "LOCAL_COMMIT", "CERTIFY", "PACKAGE", "DATABASE",
+                      "GITHUB_SOURCE", "NATIVE_BINARY_READBACK", "GITHUB_FLAG", "COMPLETE"],
+            "invalid finalization order or publication destination")
+    notes = read("PATCH-NOTES.json")["notes"]
+    require(len({n["id"] for n in notes}) == len(notes), "duplicate patch note")
+    require(all(n["status"] in {"ACTIVE", "CLEARED"} for n in notes), "invalid patch-note status")
+    require(all(n["cleared_at_utc"] for n in notes if n["status"] == "CLEARED"),
+            "cleared patch note lacks its timestamp")
+
+
+def check_history(source_tree):
+    record = read(ARCHIVE / "manifest.json")
+    fields(record, {"source_commit": PRIOR_COMMIT, "workflow_tree": PRIOR_WORKFLOWS,
+                    "legacy_workflows_active": False}, "archived provider")
+    listed = {entry["path"]: entry for entry in record["files"]}
+    require(len(listed) == len(record["files"]) == 16, "archive must identify 15 workflows and the prior validator")
+    archive_files = {p.relative_to(ROOT / ARCHIVE).as_posix()
+                     for p in (ROOT / ARCHIVE / ".github/workflows").iterdir() if p.is_file()}
+    require(set(listed) == archive_files | {"API/spec/validate.py"}, "incomplete workflow archive")
+    fields(listed["API/spec/validate.py"], {"git_blob": PRIOR_VALIDATOR}, "archived validator")
+    for name, info in listed.items():
+        path = ROOT / ARCHIVE / name
+        require(path.is_file() and path.stat().st_size == info["bytes"],
+                f"archived file missing or size changed: {name}")
+    snapshot = read("API/Docker_adapter/legacy/SNAPSHOT.json")
+    fields(snapshot, {"snapshot_path": "API/Docker_adapter/legacy/provider-v1.15",
+                      "source_tree": "733722200b3b8ed815f9e6a82b98f688398216de",
+                      "legacy_workflows_active": False, "mode": "REFERENCE_ONLY"}, "v1.15 snapshot")
+    old_root = ROOT / snapshot["snapshot_path"]
+    if source_tree:
+        tree = read(source_tree.resolve())
+        fields(tree, {"truncated": False}, "archived tree")
+        require(tree["sha"] in {snapshot["source_tree"], snapshot["source_commit"]},
+                "supplied tree belongs to a different legacy source")
+        require(sum(entry["type"] == "blob" for entry in tree["tree"]) == snapshot["blob_count"],
+                "legacy source-tree blob count has changed")
+    else:
+        require(sum(p.is_file() for p in old_root.rglob("*")) == snapshot["blob_count"],
+                "incomplete v1.15 historical snapshot")
+    # Read existing objects so an unstaged migration and a committed provider
+    # checkout can both be checked, without creating any new digest.
+    if (ROOT / ".git").exists():
+        original = subprocess.run(["git", "ls-tree", "-r", PRIOR_WORKFLOWS], cwd=ROOT,
+                                  capture_output=True, text=True, check=True)
+        for line in original.stdout.splitlines():
+            metadata, name = line.split("\t", 1)
+            fields(listed[".github/workflows/" + name], {"git_blob": metadata.split()[2]},
+                   "archived original workflow " + name)
+        for name, info in listed.items():
+            obj = subprocess.run(["git", "cat-file", "blob", info["git_blob"]], cwd=ROOT,
+                                 capture_output=True, check=True)
+            require((ROOT / ARCHIVE / name).read_bytes() == obj.stdout,
+                    f"archive differs from its original Git object: {name}")
+        path = snapshot["snapshot_path"]
+        result = subprocess.run(["git", "ls-tree", "HEAD", "--", path], cwd=ROOT,
+                                capture_output=True, text=True, check=True)
+        entries = result.stdout.split()
+        require(len(entries) == 4 and entries[2] == snapshot["source_tree"],
+                "archived v1.15 Git tree differs")
+
+
+def check_testbase():
+    folder = Path("API/spec/testbase")
+    manifest = read(folder / "manifest.json")
+    cases = manifest["cases"]
+    require([c["id"] for c in cases] == [f"CASE{i:03}" for i in range(1, 101)], "testbase needs 100 ordered cases")
+    actual_paths = {p.relative_to(ROOT / folder).as_posix()
+                    for p in (ROOT / folder / "cases").rglob("*.lean")}
+    require(actual_paths == {c["path"] for c in cases}, "testbase source inventory mismatch")
+    template = read(folder / "snap-contract.json")
+    fields(template, {"template_only": True, "initial_status": "UNARMED"}, "test contract")
+    fields(manifest["snap_contracts"], {"count": 100, "actual_registrations": 0, "triggered": 0,
+                                        "completed": 0}, "testbase.snap_contracts")
+    for case in cases:
+        fields(case, {"execution_status": "NOT_RUN", "certificate": None}, case["id"])
+        fields(case["snap_contract"], {"initial_status": "UNARMED", "terminal_receipt": None,
+                                       "branches_created": False}, case["id"])
+    fields(read(folder / "test01-mixed-feed/protocol.json")["result"],
+           {"status": "NOT_RUN", "e2e_pass": False, "observed_attempts": []}, "Test01 result")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source-tree-json', type=Path,
-                        help='Authoritative GitHub source tree for pre-commit validation')
+    parser.add_argument("--source-tree-json", type=Path, help="authoritative historical v1.15 tree metadata")
+    parser.add_argument("--verify-integrity", action="store_true",
+                        help="also calculate and check fixture digests and run full wire-schema tests")
     args = parser.parse_args()
-    state = read_json(ROOT / 'CURRENT_STATE.json')
-    policy = read_json(ROOT / 'API/spec/workflow.json')
-    snapshot = read_json(ROOT / 'API/Docker_adapter/legacy/SNAPSHOT.json')
-    legacy = snapshot['snapshot_path']
-    required = ['README.md', 'GPT.txt', 'INDEX-WORTHY.txt', 'VERSION',
-                'PATCH-NOTES.json', 'GPT/spec/README.md', 'GPT/spec/GPT.txt',
-                'API/spec/README.md', 'API/spec/workflow.json',
-                'API/Docker_adapter/README.md', '.github/workflows/validate-provider.yml']
-    for name in required:
-        assert (ROOT / name).is_file(), 'missing: ' + name
-    assert (ROOT / 'VERSION').read_text().strip() == state['provider']['version']
-    assert state['provider']['branch'] == 'main'
-    assert state['runtime']['admission_enabled'] is False
-    assert state['proof_evidence_created'] is False
-    assert state['migration']['downstream_pins_changed'] is False
-    assert all(state['execution'][key] is False for key in
-               ['local_lean', 'local_lake', 'local_kernel_audits', 'github_ci_lean'])
-    assert {p.name for p in ROOT.iterdir() if p.is_dir() and not p.name.startswith('.')} == {'GPT', 'API'}
-    assert len(policy['api']) == 5
-    assert {(r['method'], r['path']) for r in policy['api']} == EXPECTED_ROUTES
-    assert policy['work']['microgoals'] == ['M1', 'M2', 'M3']
-    assert policy['work']['microgoal_submission_required'] is False
-    assert policy['work']['microgoal_owner'] == 'GPT_WORKER_INTERNAL_REASONING'
-    assert not any(name.startswith('microgoal_') for name in policy['work']['envelope'])
-    assert policy['outcomes']['STRICT']['branch_rule'] == 'working_branch + "_unconditional"'
-    assert policy['outcomes']['SOFT']['eligible_store'] == 'CONDITIONAL_ONLY'
-    assert policy['outcomes']['DUMMY']['allowed_tiers'] == ['SOFT']
-    assert 'sorryAx' in policy['work']['proof_policy']
-    phases = set(policy['lifecycle']['phases'])
-    reachable = {'DRAFT'}
-    for start, end, condition in policy['lifecycle']['transitions']:
-        assert start in phases and end in phases and condition
-        assert end != 'COMPLETE' or start == 'PUBLISHING'
-        assert not (start in {'FINALIZING', 'PUBLISHING'} and end in {'CANCELLING', 'ABORTED'})
-    for _ in phases:
-        reachable |= {end for start, end, _ in policy['lifecycle']['transitions'] if start in reachable}
-    assert reachable == phases
-    steps = [s[0] for s in policy['finalization']['steps']]
-    order = ['CLAIM', 'LOCAL_COMMIT', 'CERTIFY', 'PACKAGE', 'DATABASE',
-             'GITHUB_SOURCE', 'GITHUB_BINARY', 'GITHUB_FLAG', 'COMPLETE']
-    assert [steps.index(s) for s in order] == sorted(steps.index(s) for s in order)
-    assert len(steps) == len(set(steps)) and 'GITHUB_REGISTER' not in steps
-    notes = read_json(ROOT / 'PATCH-NOTES.json')['notes']
-    assert len({n['id'] for n in notes}) == len(notes)
-    assert all(n['status'] in {'ACTIVE', 'CLEARED'} for n in notes)
-    assert all(n['cleared_at_utc'] is not None for n in notes if n['status'] == 'CLEARED')
-
-    source_paths = set()
-    if args.source_tree_json:
-        source = read_json(args.source_tree_json)
-        assert source.get('truncated') is False
-        assert source['sha'] in {snapshot['source_tree'], snapshot['source_commit']}
-        children = [e for e in source['tree'] if '/' not in e['path']]
-        children.sort(key=lambda e: e['path'] + ('/' if e['type'] == 'tree' else ''))
-        raw = b''.join((e['mode'].lstrip('0') + ' ' + e['path']).encode() + b'\0' +
-                       bytes.fromhex(e['sha']) for e in children)
-        digest = hashlib.sha1(b'tree ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
-        assert digest == snapshot['source_tree'], 'source tree identity mismatch'
-        assert sum(e['type'] == 'blob' for e in source['tree']) == snapshot['blob_count']
-        source_paths = {e['path'] for e in source['tree']}
-    else:
-        result = subprocess.run(['git', 'ls-tree', 'HEAD', '--', legacy], cwd=ROOT,
-                                check=True, capture_output=True, text=True)
-        fields = result.stdout.strip().split()
-        assert len(fields) == 4 and fields[:3] == ['040000', 'tree', snapshot['source_tree']], \
-            'legacy snapshot must be the exact original tree'
-        assert fields[3] == legacy
-
-    active = [p for p in ROOT.rglob('*') if p.is_file()
-              and not p.relative_to(ROOT).as_posix().startswith(legacy + '/')
-              and '.git' not in p.relative_to(ROOT).parts]
-    for path in active:
-        if path.suffix == '.json':
-            read_json(path)
-        if path.suffix == '.md':
-            for target in re.findall(r'\[[^\]]+\]\(([^)]+)\)', path.read_text()):
-                if '://' in target or target.startswith('#'):
-                    continue
-                candidate = (path.parent / target.split('#')[0]).resolve()
-                relative = candidate.relative_to(ROOT).as_posix()
-                if candidate.exists():
-                    continue
-                assert relative.startswith(legacy + '/') and relative[len(legacy) + 1:] in source_paths, \
-                    f'broken link: {path.relative_to(ROOT)} -> {target}'
-    workflows = {p.name: p for p in (ROOT / '.github/workflows').glob('*')}
-    assert set(workflows) == {'validate-provider.yml', 'netcup-connectivity.yml', 'netcup-dummy-lab.yml',
-                              'netcup-root-admin.yml', 'publish-netcup-pilot-release.yml',
-                              'netcup-primeroot1081.yml', 'netcup-response-v2.yml', 'netcup-score1081.yml',
-                              'netcup-ranked-replication.yml', 'netcup-historical1081.yml', 'netcup-reverse-routes.yml', 'netcup-winner1081.yml'}
-    winner = yaml.safe_load(workflows['netcup-winner1081.yml'].read_text())
-    winner_events = winner.get('on', winner.get(True))
-    assert winner_events == {'push': {'branches': ['main'], 'paths': ['API/Docker_adapter/root_admin/winner1081_request.json']}}
-    assert winner['permissions'] == {'contents': 'read'}
-    assert all(job['runs-on'] == ['self-hosted', 'linux', 'x64', 'spinal-relay'] for job in winner['jobs'].values())
-    assert winner['jobs']['publish']['permissions'] == {'contents': 'write'}
-    reverse = yaml.safe_load(workflows['netcup-reverse-routes.yml'].read_text())
-    assert reverse.get('on', reverse.get(True)) == {'push': {'branches': ['main'], 'paths': [
-        'API/Docker_adapter/root_admin/bitcoin_reverse_routes/request.json']}}
-    assert reverse['permissions'] == {'contents': 'read'}
-    assert all(j['runs-on'] == ['self-hosted','linux','x64','spinal-relay'] for j in reverse['jobs'].values())
-    historical = yaml.safe_load(workflows['netcup-historical1081.yml'].read_text())
-    historical_events = historical.get('on', historical.get(True))
-    assert historical_events == {'push': {'branches': ['main'], 'paths': ['API/Docker_adapter/root_admin/historical1081_request.json']}}
-    assert historical['permissions'] == {'contents': 'read'}
-    assert all(job['runs-on'] == ['self-hosted', 'linux', 'x64', 'spinal-relay'] for job in historical['jobs'].values())
-    assert historical['jobs']['publish']['permissions'] == {'contents': 'write'}
-    ranked = yaml.safe_load(workflows['netcup-ranked-replication.yml'].read_text())
-    ranked_events = ranked.get('on', ranked.get(True))
-    assert ranked_events == {'push': {'branches': ['main'], 'paths': [
-        'API/Docker_adapter/root_admin/bitcoin_ranked_replication/request.json']}}
-    assert ranked['permissions'] == {'contents': 'read'}
-    assert all(job['runs-on'] == ['self-hosted', 'linux', 'x64', 'spinal-relay']
-               for job in ranked['jobs'].values())
-    score = yaml.safe_load(workflows['netcup-score1081.yml'].read_text())
-    score_events = score.get('on', score.get(True))
-    assert set(score_events) == {'push', 'workflow_dispatch'}
-    assert score_events['push'] == {'branches': ['main'], 'paths': ['API/Docker_adapter/root_admin/score1081_request.json']}
-    score_operation = score_events['workflow_dispatch']['inputs']['operation']
-    assert score_operation['default'] == 'status' and set(score_operation['options']) == {'start', 'status'}
-    assert score['jobs']['score'].get('permissions', score['permissions']) == {'contents': 'read'}
-    assert all(job['runs-on'] == ['self-hosted', 'linux', 'x64', 'spinal-relay'] for job in score['jobs'].values())
-    response = yaml.safe_load(workflows['netcup-response-v2.yml'].read_text())
-    triggers = response.get('on', response.get(True))
-    assert set(triggers) == {'push'} and triggers['push']['branches'] == ['main']
-    assert triggers['push']['paths'] == ['API/Docker_adapter/root_admin/bitcoin_response_v2/request.json']
-    assert response['permissions'] == {'contents': 'read'}
-    assert all(job['runs-on'] == ['self-hosted', 'linux', 'x64', 'spinal-relay']
-               for job in response['jobs'].values())
-    release_workflow = yaml.safe_load(workflows['publish-netcup-pilot-release.yml'].read_text())
-    # PyYAML's YAML 1.1 loader also interprets the Actions "on" key as True.
-    release_events = release_workflow.get('on', release_workflow.get(True))
-    assert set(release_events) == {'workflow_call'} and release_workflow['permissions'] == {}
-    assert set(release_workflow['jobs']) == {'publish'}
-    release_job = release_workflow['jobs']['publish']
-    assert release_job['runs-on'] == ['self-hosted', 'linux', 'x64', 'spinal-relay'] and release_job['permissions'] == {'contents': 'write'}
-    assert 'refs/heads/main' in release_job['if'] and 'randogelist/workflows-paradise' in release_job['if']
-    admin_model = yaml.safe_load(workflows['netcup-root-admin.yml'].read_text())
-    assert admin_model['permissions'] == {'contents': 'read'}
-    assert admin_model['jobs']['deploy'].get('permissions', admin_model['permissions']) == {'contents': 'read'}
-    assert admin_model['jobs']['publish-pilot']['uses'] == './.github/workflows/publish-netcup-pilot-release.yml'
-    workflow = workflows['validate-provider.yml'].read_text()
-    assert 'workflow_dispatch:' in workflow and 'python3 API/spec/validate.py' in workflow
-    assert 'persist-credentials: false' in workflow and 'contents: read' in workflow
-    assert not re.search(r'^\s*(push|pull_request|schedule):', workflow, re.M)
-    observer = workflows['netcup-connectivity.yml'].read_text()
-    assert 'workflow_dispatch:' in observer
-    assert 'branches: [main]' in observer
-    assert 'paths:\n      - API/Docker_adapter/recovery/request.json' in observer
-    assert 'runs-on: [self-hosted, linux, x64, spinal-relay]' in observer
-    assert "github.repository == 'randogelist/workflows-paradise'" in observer
-    assert "github.ref == 'refs/heads/main'" in observer
-    assert 'persist-credentials: false' in observer and 'contents: read' in observer
-    assert 'timeout-minutes: 3' in observer and 'cancel-in-progress: false' in observer
-    assert not re.search(r'^\s*(pull_request|pull_request_target|schedule):', observer, re.M)
-    assert 'secrets.' not in observer and 'sudo' not in observer
-    recovery = ROOT / 'API/Docker_adapter/recovery'
-    request = read_json(recovery / 'request.json')
-    assert request['schema'] == 'netcup-connectivity-request-v1'
-    assert request['read_only'] is True
-    assert request['expected_host'] == 'v2202607376101477840'
-    assert request['expected_user'] == 'spinal-runner'
-    assert request['operations'] == ['HOST_IDENTITY', 'SERVICE_STATES', 'LOOPBACK_TCP', 'LOOPBACK_HTTP']
-    observer_code = (recovery / 'observe.py').read_text()
-    ast.parse(observer_code)  # Do not import or execute the host observer locally.
-    assert "os.O_RDONLY | os.O_NOFOLLOW" in observer_code
-    assert "object_pairs_hook=unique_object" in observer_code
-    assert "'127.0.0.1'" in observer_code and "'--noproxy', '*'" in observer_code
-    assert "['/usr/bin/curl', '-q', '--noproxy'" in observer_code
-    assert 'shell=True' not in observer_code and 'sudo' not in observer_code
-    lab = ROOT / 'API/Docker_adapter/dummy_lab'
-    for script in lab.glob('*.py'):
-        ast.parse(script.read_text())
-    dockerignore = (lab / '.dockerignore').read_text().splitlines()
-    assert dockerignore[0] == '*' and all(re.fullmatch(r'![A-Za-z0-9_.-]+', line) for line in dockerignore[1:])
-    build_context_files = {line[1:] for line in dockerignore[1:]}
-    for name in ['Dockerfile.api', 'Dockerfile.compiler', 'Dockerfile.store']:
-        dockerfile = (lab / name).read_text()
-        assert 'python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64' in dockerfile
-        assert 'USER 10001:10001' in dockerfile
-        for line in dockerfile.splitlines():
-            if line.startswith('COPY '):
-                copy_paths = [part for part in shlex.split(line)[1:] if not part.startswith('--')]
-                assert all(path in build_context_files for path in copy_paths[:-1]), name + ': COPY source excluded by .dockerignore'
-    compose = (lab / 'compose.yaml').read_text()
-    compose_model = yaml.safe_load(compose)
-    services = compose_model['services']
-    assert set(services) == {'api', 'compiler', 'binary-store'}
-    for service, config in services.items():
-        mounts = config.get('tmpfs')
-        assert mounts == ['/tmp:size=16m,mode=1777'], service + ': split or invalid tmpfs mount'
-    assert set(services['api']['networks']) == {'frontend', 'backend'}
-    assert services['compiler']['networks'] == ['backend']
-    assert set(services['binary-store']['networks']) == {'frontend', 'backend'}
-    assert services['binary-store']['ports'] == ['127.0.0.1:19437:8082']
-    assert services['binary-store']['volumes'] == ['binary_store_data:/data/store']
-    assert 'store_read_token' not in services['api']['secrets']
-    assert services['compiler']['secrets'] == ['compiler_token']
-    assert services['api']['ports'] == ['127.0.0.1:19436:8080']
-    assert not services['compiler'].get('ports')
-    assert compose_model['networks']['backend']['internal'] is True
-    assert not compose_model['networks']['frontend'].get('internal', False)
-    assert '127.0.0.1:19436:8080' in compose and 'internal: true' in compose
-    assert compose.count('read_only: true') == 3 and compose.count('cap_drop: [ALL]') == 3
-    assert 'docker.sock' not in compose and 'privileged:' not in compose
-    lab_workflow = workflows['netcup-dummy-lab.yml'].read_text()
-    assert 'paths:\n      - API/Docker_adapter/dummy_lab/deployment-request.json' in lab_workflow
-    assert "steps.preflight.outputs.docker_access == 'true'" in lab_workflow
-    assert 'runs-on: [self-hosted, linux, x64, spinal-relay]' in lab_workflow
-    assert 'persist-credentials: false' in lab_workflow and 'contents: read' in lab_workflow
-    assert 'sudo' not in lab_workflow and 'secrets.' not in lab_workflow
-    assert not re.search(r'^\s*(pull_request|pull_request_target|schedule):', lab_workflow, re.M)
-    assert read_json(lab / 'contract.json')['production_compatible'] is False
-    store_contract = read_json(lab / 'store-contract.json')
-    assert store_contract['certified_admission'] is False
-    assert store_contract['eligible_for_supply'] is False
-    assert store_contract['manifest']['classification'] == ['DUMMY', 'UNVERIFIED']
-    assert store_contract['worker_operations_changed'] is False
-    admin = ROOT / 'API/Docker_adapter/root_admin'
-    for script in admin.glob('*.py'):
-        ast.parse(script.read_text())
-    admin_workflow = workflows['netcup-root-admin.yml'].read_text()
-    assert 'branches: [main]' in admin_workflow
-    assert 'API/Docker_adapter/root_admin/request.json' in admin_workflow
-    assert 'runs-on: [self-hosted, linux, x64, spinal-relay]' in admin_workflow
-    assert 'persist-credentials: false' in admin_workflow and 'contents: read' in admin_workflow
-    assert not re.search(r'^\s*(pull_request|pull_request_target|schedule):', admin_workflow, re.M)
-    assert 'secrets.' not in admin_workflow
-    assert state['root_administration']['public_domain_enabled'] is False
-    assert state['root_administration']['worker_operations_changed'] is False
-    print('ROOT_ADMIN_STATIC_INSPECTION=PASS; ROOT_EXECUTION=NOT_RUN_LOCALLY')
-    publisher = ROOT / 'API/Docker_adapter/testboke_publisher'
-    for script in publisher.glob('*.py'):
-        ast.parse(script.read_text())
-    assert (publisher / 'install.sh').is_file()
-    assert (publisher / 'selftest_publish.py').is_file()
-    publication_contract = read_json(publisher / 'contract.json')
-    assert 'randogelist/Testboke' in json.dumps(publication_contract)
-    assert services['api']['environment']['PUBLISHER_TOKEN_FILE'] == '/run/secrets/publisher_token'
-    assert services['api']['environment']['TESTBOKE_POLICY_FILE'] == '/run/secrets/testboke_policy'
-    assert 'publisher_token' not in services['compiler']['secrets']
-    print('TESTBOKE_PUBLISHER_STATIC_INSPECTION=PASS; GITHUB_PUBLICATION=NOT_RUN_LOCALLY')
-    real_lab = ROOT / 'API/Docker_adapter/lean_lab'
-    for script in real_lab.glob('*.py'):
-        ast.parse(script.read_text())
-    real_compose = yaml.safe_load((real_lab / 'compose.yaml').read_text())
-    assert set(real_compose['services']) == {'api', 'compiler'}
-    assert real_compose['services']['api']['ports'] == ['127.0.0.1:19450:8080']
-    assert not real_compose['services']['compiler'].get('ports')
-    assert real_compose['services']['compiler']['secrets'] == ['compiler_token']
-    assert real_compose['networks']['backend']['internal'] is True
-    assert 'docker.sock' not in (real_lab / 'compose.yaml').read_text()
-    allowed = {line[1:] for line in (real_lab / '.dockerignore').read_text().splitlines() if line.startswith('!')}
-    for name in ['Dockerfile.api', 'Dockerfile.compiler']:
-        for line in (real_lab / name).read_text().splitlines():
-            if line.startswith('COPY '):
-                arguments = shlex.split(line)[1:]
-                while arguments and arguments[0].startswith('--'):
-                    assert arguments[0].startswith(('--chown=', '--chmod='))
-                    arguments.pop(0)
-                assert len(arguments) >= 2
-                assert all(path in allowed and (real_lab / path).is_file() for path in arguments[:-1])
-    assert (real_lab / 'Audit.lean').is_file()
-    assert state['test02']['certified_admission'] is False
-    print('TEST02_STATIC_INSPECTION=PASS; LEAN_EXECUTION=NOT_RUN_LOCALLY')
-    print('DUMMY_LAB_STATIC_INSPECTION=PASS; DUMMY_RUNTIME=NOT_RUN_LOCALLY')
-    print('NETCUP_OBSERVER_STATIC_INSPECTION=PASS; OBSERVER_EXECUTION=NOT_RUN_LOCALLY')
-    subprocess.run(['python3', str(ROOT / 'API/spec/testbase/validate.py')], check=True)
-    subprocess.run(['python3', str(ROOT / 'API/spec/check_api.py')], check=True)
-    print('PROVIDER_STATIC_VALIDATION=PASS')
-    print('LAYOUT=GPT/spec,API/spec,API/Docker_adapter')
-    print('PUBLIC_OPERATIONS=5; LEGACY_TREE=VERIFIED; LEAN_EXECUTION=NONE')
+    state, policy, wire = (read(p) for p in ("CURRENT_STATE.json", "API/spec/workflow.json", "API/spec/openapi.json"))
+    for name in ("README.md", "GPT.txt", "INDEX-WORTHY.txt", "GPT/spec/GPT.txt", "GPT/spec/README.md",
+                 "API/spec/README.md", "API/spec/PROTOCOL.md"):
+        require((ROOT / name).is_file(), "missing entrypoint: " + name)
+    check_routing(state, policy, wire)
+    check_contract(state, policy, wire)
+    check_history(args.source_tree_json)
+    check_testbase()
+    if args.verify_integrity:
+        for path in ("API/spec/testbase/validate.py", "API/spec/check_api.py"):
+            subprocess.run([sys.executable, "-B", str(ROOT / path)], cwd=ROOT, check=True)
+    print("PROVIDER_STATIC_VALIDATION=PASS")
+    print("RUNNER_REPOSITORY=randogelist/test  RUNNER_LABEL=leaner-e  PROVIDER_WORKFLOWS=0")
+    print("LEAN_EXECUTION=NONE  ARTIFACT_UPLOADS=DISABLED")
 
 
-if __name__ == '__main__':
-    main()
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError) as error:
+        sys.exit(f"Provider validation failed: {error}")

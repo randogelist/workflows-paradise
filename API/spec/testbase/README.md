@@ -1,7 +1,8 @@
 # 100 small Lean proof modules
 
-This is an exemplary testbase for source submission, compiler diagnostics and
-future Netcup integration. It contains **100 complete, unchanged Mathlib
+This directory preserves source fixtures and their historical Netcup acceptance plans. The following setup describes the archived contract. New jobs follow the current [native E policy](../workflow.json). No fixture, pin or old setup procedure authorizes a new Netcup run.
+
+The testbase contains **100 complete, unchanged Mathlib
 modules**, each with at least one named theorem/lemma and **80–120 nonblank,
 noncomment Lean code lines**. A case may contain several theorem proofs;
 it is not a single extracted 100-line tactic proof. No padding was added.
@@ -16,7 +17,7 @@ Every case now references its own `CASEnnn-SUCCESS_SNAP` fixture contract and
 the shared [snap blueprint](snap-contract.json). All 100 start **UNARMED**;
 there are no live registrations, triggers, certificates or completion receipts.
 
-Before arming, the coordinator must resolve exactly one qualified theorem and
+The historical arming contract required the coordinator to resolve exactly one qualified theorem and
 its elaborated type inside the module, authorize the branch/environment, and
 bind a live Netcup worker. The source declaration tokens are candidates, not
 formal target identities. A complete module build alone is not `SUCCESS_SNAP`.
@@ -26,7 +27,7 @@ Each contract proposes distinct `testbase/CASEnnn` and
 the actual working branch/base and absent output reservation must be verified.
 All cases cannot silently publish to one shared `main_unconditional` branch.
 
-Successful execution follows the existing API policy: exact work snap, final
+The historical API contract required exact work snap, final
 Netcup certificate, database admission, GitHub source/binary/flag readbacks,
 and the signed terminal receipt. Only the designated theorem is admitted.
 Actual run state remains separate from these immutable fixture templates.
@@ -49,7 +50,7 @@ These files require the compatible full Mathlib import closure, core libraries
 and pinned package dependencies. They are **not self-contained or Mathlib-free**.
 The own-certified-library production profile remains unchanged. The preserved
 lake manifest pins external package revisions; it is not a transitive binary
-hash certificate. Netcup must independently verify the actual cached objects
+hash certificate. The historical Netcup plan required the worker to independently verify the actual cached objects
 and full import closure before use.
 
 ## Validation boundary
@@ -61,12 +62,12 @@ This is not a transitive axiom audit or a kernel certificate. Dependencies may
 use standard authorized axioms. Upstream provenance is not a new local pass.
 
 No Lean/Lake execution has been performed for this testbase. Every case starts
-as `NOT_RUN`. A trusted Netcup result must record its exact source/environment,
+as `NOT_RUN`. A historical Netcup result required records of its exact source/environment,
 request and attempt IDs, compiler exit status and actual retained output.
 
-For Netcup execution, the manager should use an isolated workspace with the
-exact pinned, verified Mathlib dependency cache, preserve the original module
-identity, and write outputs outside shared read-only caches. Do not launch
+The historical execution plan specified an isolated workspace with the
+exact pinned, verified Mathlib dependency cache, preserving the original module
+identity, and writing outputs outside shared read-only caches. Do not launch
 compilation from GitHub CI or from this local validator. Do not rebuild all of
 Mathlib merely to exercise a selected module. Missing compatible cache blocks
 the run instead of invoking a source fallback.

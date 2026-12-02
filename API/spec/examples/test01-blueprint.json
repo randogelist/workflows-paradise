@@ -4,7 +4,7 @@
   "template_only": true,
   "wire_version": "system-joint-api-v1",
   "test_id": "TEST01-MIXED-FEED-CASE016",
-  "description": "Reusable request templates and deterministic fixture-to-wire recipe. Objects containing $slot are not valid API requests and must never be submitted. No slot has an implied default or authority.",
+  "description": "Reusable request templates and deterministic fixture-to-wire recipe. Objects containing $slot are not valid API requests and must never be submitted. No slot has an implied default or authority. The frozen test protocol supplies fixture data and observation criteria. For any future run the current E-only admission and native artifact rules take precedence.",
   "contracts": {
     "openapi": "../openapi.json",
     "semantics": "../PROTOCOL.md",
@@ -14,11 +14,12 @@
     "fixture_sha256": "sha256:6896926f2f55e8b3a97bfc5581c2f7dfcc69f4ec8c81dcb0bc4bc774fdccecbf"
   },
   "execution": {
-    "host": "AUTHORIZED_NETCUP_ONLY",
+    "host": "WSL_LEANER_E_ONLY",
     "manager_adapter": "NOT_IMPLEMENTED",
     "registration": "UNARMED",
     "lean": "NOT_RUN",
-    "e2e_pass": false
+    "e2e_pass": false,
+    "github_artifact_uploads": false
   },
   "frozen_test": {
     "case_id": "CASE016",
@@ -50,7 +51,7 @@
     {
       "slot": "authorized_assignment",
       "schema": "../openapi.json#/components/schemas/Assignment",
-      "source": "Trusted provisioner; exact target type resolved on Netcup; assignment includes actual authorized repository, branch/base, environment, snap policy, publication and timing. Blueprint constants do not authorize these resources."
+      "source": "Trusted provisioner; exact target type resolved on the authorized native E worker; assignment includes actual authorized repository, branch/base, environment, snap policy, publication and timing. Blueprint constants do not authorize these resources."
     },
     {
       "slot": "assignment_sha256",
@@ -574,7 +575,7 @@
   "recipe": [
     {
       "step": 1,
-      "action": "Verify fixture file digest and frozen source baseline. Provision the damaged baseline outside FEED; freeze compatible dependency cache independently of deliberate source syntax faults. Resolve exact target type in a separate Netcup reference context; work outputs must be fresh."
+      "action": "Verify fixture file digest and frozen source baseline. Provision the damaged baseline outside FEED; freeze compatible dependency cache independently of deliberate source syntax faults. Resolve exact target type in a separately authorized native E reference context; work outputs must be fresh."
     },
     {
       "step": 2,
@@ -614,7 +615,7 @@
     },
     {
       "step": 11,
-      "action": "Require exact original final source, actual full-module pass and target audit, matching final certificate, database admission, GitHub source/binary/flag readbacks, terminal SUCCESS_SNAP and separate RELEASED receipt. Preserve all historical evidence. Only these observed checks permit e2e_pass=true."
+      "action": "Require exact original final source, actual full-module pass and target audit, matching final certificate, database admission, native E binary readback and authorized Git source/flag readbacks, terminal SUCCESS_SNAP and separate RELEASED receipt. Preserve all historical evidence. Only these observed checks permit e2e_pass=true."
     }
   ],
   "canonicalization": {

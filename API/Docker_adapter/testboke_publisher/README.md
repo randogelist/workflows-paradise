@@ -1,4 +1,6 @@
-# Testboke automatic publisher
+# Archived Testboke automatic publisher
+
+This host service belonged to the retired Netcup runner. It describes the historical Testboke dummy publication path.
 
 The host service consumes the API's durable publication outbox after an opted-in
 registration has a matched dual-compiler `success_lock` and its artifact is
@@ -34,18 +36,6 @@ SQLite database. A crash after push but before callback is handled by recomputin
 and reading back the same commit, then replaying the idempotent callback. Temporary
 failures remain pending with API-managed backoff; permanent conflicts are blocked.
 
-## Deployment
+## Deployment record
 
-Run the pinned `install.sh` on the authorized Netcup host as root after the updated
-API is healthy. The deployment provides `/opt/spinal-dummy-lab/secrets/publisher_token`
-and the existing `store_read_token`; neither value is logged. The installed
-`spinal-testboke-publisher.service` has private state under
-`/var/lib/spinal-testboke-publisher` and pinned source under
-`/opt/spinal-testboke-publisher/releases/<provider commit>`.
-
-Readiness requires an authenticated API queue read, a fresh heartbeat and a matching
-systemd PID. `TESTBOKE_PUBLISHER_INSTALLED` contains only safe service metadata.
-
-This is real test-branch publication of a DUMMY source/evidence package. It does
-not establish Lean verification, a production `SUCCESS_SNAP`, certified binaries
-or unconditional supply.
+The [historical rollout guide](https://github.com/randogelist/workflows-paradise/blob/b98c3977bab14e9e0eaaa5de3a8a1bb664fcf555/API/Docker_adapter/testboke_publisher/README.md) records the installation and readiness checks. The [end-to-end receipt](../dummy_lab/last-testboke-e2e.json) identifies the test-branch publication observed for the pinned run.
