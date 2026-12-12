@@ -416,6 +416,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-12-12T04:47:51Z",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0053",
+      "scope": "ALL_CONSUMERS",
+      "correction": "PARTIAL_POLLING: While a request is pending, continue independent endpoints in scope. Submit each ready, authorized endpoint or allowed batch as an intermediate work check without waiting for the whole target. Use fresh immutable request IDs, exact source and target bindings, assigned workers and existing lease limits. If submission is blocked, retain the prepared candidate and keep working. At each new substantive endpoint milestone, allow one read of a relevant pending request if its result can change the next step. Use only a permitted observation channel. Active provider work remains API-only. CI/GitHub reads must meet the applicable one-shot access rules. No timed, idle or background polling, duplicate submissions, automatic retries or restarts. When independent work runs out, report the pending dependency. Missing or stale results remain UNKNOWN. Intermediate submission proves no closure.",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-12-12T04:50:20Z",
+      "cleared_at_utc": null
     }
   ]
 }
