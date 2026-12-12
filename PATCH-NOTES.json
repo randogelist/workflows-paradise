@@ -408,6 +408,14 @@
       "status": "ACTIVE",
       "created_at_utc": "2026-12-02T08:43:18Z",
       "cleared_at_utc": null
+    },
+    {
+      "id": "NOTE-0052",
+      "scope": "ALL_CONSUMERS",
+      "correction": "For Git, PowerShell, CMD and other system commands, prefer the fewest characters that reliably perform the requested task. Use full command names, short documented flags and safe defaults. Omit redundant wrappers, options and repeated paths. Preserve required quoting, shell compatibility, safeguards, diagnostics and the single-command delivery rule.",
+      "status": "ACTIVE",
+      "created_at_utc": "2026-12-12T04:47:51Z",
+      "cleared_at_utc": null
     }
   ]
 }
