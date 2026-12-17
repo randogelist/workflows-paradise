@@ -1,0 +1,147 @@
+LEANEXPORT_ERC  |  Export Record Count for one Lean theorem
+Version 1.0  |  Standalone example for native WSL Leaner on E:
+
+Reusable request
+----------------
+LEANEXPORT_ERC on <fully qualified theorem> from <compiled module>.
+Resolve the compatible native Leaner cache, export that theorem with its
+dependencies, verify the root record and report the counts and axiom names.
+
+Definition
+----------
+ERC(T) is the number of records in the complete uncompressed LeanExport
+NDJSON stream for the single selected theorem T. Count the metadata header
+once, then every name, universe level, expression and declaration record.
+Compression leaves ERC unchanged. Compare runs using the same Lean build,
+dependency revisions, exporter, format and options.
+
+The CLI imports MODULE from the cached environment. The separator -- selects
+the declaration after it. LeanExport.dumpEnv receives that one name and
+LeanExport.dumpConstant recursively emits dependencies. Omitting the selector
+can export the whole environment.
+
+Inputs and procedure
+--------------------
+1. Identify THEOREM by its fully qualified Lean name. Choose a compiled MODULE
+   that exposes it, either directly or through imports.
+2. Select the matching toolchain and exporter. Put the project library first
+   in LEAN_PATH, followed by its compatible dependency libraries.
+3. On the authorized native worker, export one theorem to a fresh directory.
+   Leave the existing caches, services and project files unchanged. Stop if
+   an import is missing. The procedure runs without Python, recompilation or CI.
+4. Read the compressed file back to the end. Resolve name indexes. Require
+   the final thm record to have the requested name and type and value
+   references. Keep diagnostics if export, decompression or lookup fails.
+5. Report ERC, declaration counts, axiom names, versions, module, theorem,
+   output location and compressed size. Keep the stream on E:. No uploads,
+   explicit digest calculation or local assistant execution of Lean.
+
+KING reference measurement
+--------------------------
+Source of figures     Operator's completed Leaner export
+Lean                  4.33.0
+Exporter / format     3.1.0 / 3.1.0, default options
+Module                FRONTDOOR_SPECIALISATION_2.KINGS_THEOREM.KX_FULL_FRONTDOOR_TRANSFER.UNCONDITIONAL_SUB_PACKAGE_MAIN
+Theorem               NumberTheory.FrontdoorSpecialisation2.Kings.KINGS_THEOREM_unconditional_candidate
+Root found            Yes, with a proof-value reference
+ERC                   4,755,692
+Declaration entries      44,339
+  thm                    32,407  including the root
+  def                     9,087
+  inductive entries       2,803  types, constructors and recursors
+  opaque                     35
+  quot                        4
+  axiom                       3  propext, Quot.sound, Classical.choice
+Compressed size       About 51 MiB as displayed by du -h
+
+An inductive group occupies one NDJSON record. The declaration total counts
+each type, constructor and recursor once per group. ERC measures output. Source
+lines, proof steps and the minimum necessary dependencies are separate questions.
+Check the theorem statement for explicit hypotheses independently of the axiom
+list. Kernel replay and certification require separate evidence.
+
+Repeat on another theorem
+-------------------------
+For a KX03 measurement, change just THEOREM in the block below to
+NumberTheory.FrontdoorSpecialisation2.Kings.kx03_native
+The KING module imports that provider. The KX03 result remains unmeasured.
+For a different project, also replace MODULE, project and deps. The archive
+paths below belong to the KING run. Supply the actual compatible paths on
+your worker. For a different Lean version, select its matching launcher,
+sysroot and format reader.
+
+One Bash command for the existing Leaner session
+-----------------------------------------------
+The example uses the leaner-runner account, the installed 4.33.0 backport,
+gzip and Perl. The small reader targets compact 3.1.0 output and ordinary
+dot-separated theorem names. It checks export structure and reports counts.
+
+(
+set -euo pipefail
+umask 077
+export LEAN_SYSROOT=/opt/lean/toolchains/lean-4.33.0-linux
+export PATH="$LEAN_SYSROOT/bin:$PATH"
+export LEAN_ABORT_ON_PANIC=1
+ulimit -c 0
+exporter="$HOME/.local/bin/leanexport-4.33.0"
+run="$HOME/dedup-full-20261214/results/full-irrationality-operator-libraries/1797279479011974744-9699e118520b"
+project="$run/root-lake/build/lib/lean"
+deps="$run/upper/LeanCutout/NativeMathlib/Mathlib433/.lake/build/lib/lean"
+export LEAN_PATH="$project:$deps"
+MODULE=FRONTDOOR_SPECIALISATION_2.KINGS_THEOREM.KX_FULL_FRONTDOOR_TRANSFER.UNCONDITIONAL_SUB_PACKAGE_MAIN
+THEOREM=NumberTheory.FrontdoorSpecialisation2.Kings.KINGS_THEOREM_unconditional_candidate
+
+[[ -x "$exporter" ]] || { echo "Missing exporter $exporter" >&2; exit 1; }
+[[ -s "$project/${MODULE//.//}.olean" ]] || { echo "Missing module $MODULE" >&2; exit 1; }
+[[ -n "$THEOREM" && "$THEOREM" != -* ]] || { echo "Invalid theorem" >&2; exit 1; }
+out=$(mktemp -d "$HOME/LEANEXPORT_ERC.XXXXXXXX")
+echo "OUTPUT $out"
+trap 'echo "Inspection stopped. See $out" >&2' ERR
+printf 'MODULE %s\nTHEOREM %s\nLEAN_PATH %s\n' "$MODULE" "$THEOREM" "$LEAN_PATH" | tee "$out/inputs.txt"
+
+if ! "$exporter" "$MODULE" -- "$THEOREM" 2>"$out/export.log" | gzip -1c >"$out/partial.gz"; then
+  tail -n 30 "$out/export.log" >&2
+  echo "Export failed. See $out/export.log" >&2
+  exit 1
+fi
+
+gzip -dc "$out/partial.gz" | perl -e '
+my $t=shift;
+my @names=("");
+while (<STDIN>) {
+  ++$records;
+  if ($records==1) {
+    die "Unexpected metadata\n" unless /^\{"meta":/ &&
+      /"lean":\{[^{}]*"version":"4\.33\.0"/ &&
+      /"format":\{[^{}]*"version":"3\.1\.0"/;
+    print "METADATA $_";
+    next;
+  }
+  if (/^\{"(?:in|str|num)":/) {
+    my ($i)=/"in":(\d+)/; my ($p)=/"pre":(\d+)/;
+    my ($s)=/"str":"((?:[^"\\]|\\.)*)"/;
+    if (!defined $s) { ($s)=/"i":(\d+)/ }
+    elsif ($s =~ /[.\s]/ || $s =~ /^\d/) { $s="\xc2\xab$s\xc2\xbb" }
+    die "Invalid name\n" unless defined $s && defined $p && defined $names[$p] && $i==@names;
+    $names[$i]=($p?"$names[$p].":"").$s;
+  } elsif (/^\{"(thm|axiom|def|opaque|quot|inductive)":/) {
+    my $k=$1;
+    while (/"name":(\d+)/g) {
+      my $x=$names[$1] // die "Unresolved name\n";
+      ++$count{$k}; ++$entries;
+      print "AXIOM $x\n" if $k eq "axiom";
+      $root=$records if $k eq "thm" && $x eq $t && /"type":\d+/ && /"value":\d+/;
+    }
+  } elsif (!/"(?:il|ie)":\d+/) {
+    die "Unexpected record $records\n";
+  }
+}
+die "Missing final theorem record\n" unless $root && $root==$records;
+print "ROOT_FOUND $t\nEXPORT_RECORDS $records\nDECLARATION_ENTRIES $entries\n";
+for (qw(thm def inductive opaque quot axiom)) { printf "%s %d\n",$_,$count{$_}//0 }
+' "$THEOREM" | tee "$out/counts.txt"
+
+mv "$out/partial.gz" "$out/theorem.jsonl.gz"
+stat -c 'COMPRESSED_BYTES %s' "$out/theorem.jsonl.gz"
+echo "LEANEXPORT_ERC_COMPLETE $out/theorem.jsonl.gz"
+)
